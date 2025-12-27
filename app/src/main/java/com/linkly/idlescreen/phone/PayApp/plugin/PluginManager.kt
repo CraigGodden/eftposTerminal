@@ -133,8 +133,19 @@ object PluginManager {
         idleHostCallbacks = callbacks
     }
 
-    fun updateIdleWidget(appId: String, newRender: RenderNode) {
+    fun loadPluginVars(pluginId: String): JsonObject? =
+        idleHostCallbacks?.loadPluginVars(pluginId)
+
+    fun storePluginVars(pluginId: String, vars: JsonObject) {
+        idleHostCallbacks?.storePluginVars(pluginId, vars)
+    }
+
+    fun updateWidget(appId: String, newRender: RenderNode) {
         idleHostCallbacks?.updateWidget(appId, newRender)
+    }
+
+    fun removeWidget(appId: String) {
+        idleHostCallbacks?.removeWidget(appId)
     }
 
     fun updateIdleBadge(appId: String, badge: Int?) {
@@ -145,22 +156,15 @@ object PluginManager {
      * Generic appLine update: key is the appLine entry name (e.g. "weather",
      * "quickLaunch"), icon/text are the new values to apply.
      */
-    fun updateStatusBarAppLineEntry(key: String, icon: String?, text: String?) {
-        idleHostCallbacks?.updateStatusBarAppLineEntry(key, icon, text)
+    fun updateStatusBarBadge(key: String, icon: String?, text: String?) {
+        idleHostCallbacks?.updateStatusBarBadge(key, icon, text)
     }
 
     /**
      * Remove a named appLine badge via the IdleHost callbacks.
      */
-    fun removeStatusBarAppLineEntry(key: String) {
-        idleHostCallbacks?.removeStatusBarAppLineEntry(key)
-    }
-
-    fun loadPluginVars(pluginId: String): JsonObject? =
-        idleHostCallbacks?.loadPluginVars(pluginId)
-
-    fun storePluginVars(pluginId: String, vars: JsonObject) {
-        idleHostCallbacks?.storePluginVars(pluginId, vars)
+    fun removeStatusBarBadge(key: String) {
+        idleHostCallbacks?.removeStatusBarBadge(key)
     }
 
     // New: plugin-driven app launcher registration
@@ -223,6 +227,13 @@ object PluginManager {
     fun addGetCardButton(button: GetCardButton) {
         synchronized(getCardButtons) {
             getCardButtons += button
+        }
+    }
+
+    /** Allow plugins to remove buttons previously registered for the Get Card screen. */
+    fun removeGetCardButton(predicate: (GetCardButton) -> Boolean) {
+        synchronized(getCardButtons) {
+            getCardButtons.removeAll(predicate)
         }
     }
 

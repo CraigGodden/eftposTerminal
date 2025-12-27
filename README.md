@@ -13,15 +13,13 @@
 ## TODO:
 - standalone Module that intercepts OxTxnStart
 - Events to add:
-  - onCardRead  - Done.
-  - 
+  - ???
+  
 - Widgets
-  - larger widget option?
-- build a weather widget
-  - onPowerUp 
-    - sets widget on screen
-    - sets weather badge
-  - onHealthMessage -> updates widget
+  - double size widget?
+  - 
+  - resize widgets
+
 
 # Notes
 - most of the json payload is not required.

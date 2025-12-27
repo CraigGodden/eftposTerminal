@@ -7,6 +7,7 @@ import com.linkly.idlescreen.phone.PayApp.TransRec
 import com.linkly.idlescreen.phone.PayApp.plugin.GetCardButton
 import com.linkly.idlescreen.phone.PayApp.plugin.PayAppBasePlugin
 import com.linkly.idlescreen.phone.PayApp.plugin.PluginManager.addGetCardButton
+import com.linkly.idlescreen.phone.PayApp.plugin.PluginManager.removeGetCardButton
 import com.linkly.idlescreen.phone.PayApp.plugin.PluginManifestInterface
 import com.linkly.idlescreen.phone.PayApp.plugin.PluginResult
 import com.linkly.idlescreen.phone.PayApp.plugin.PluginUiLaunchable
@@ -29,7 +30,7 @@ class TestModule : PayAppBasePlugin() {
         val key = "intlCards"
         val icon = "icons/pay.png"
         val text = "Intl cards: $internationalCardReadCount"
-        updateStatusBarAppLineEntry(key, icon, text)
+        updateStatusBarBadge(key, icon, text)
     }
 
 
@@ -52,6 +53,9 @@ class TestModule : PayAppBasePlugin() {
         // Ensure we are launchable by default for demo
         addToLauncher(allowLaunch)
 
+        // Clear any old TestModule buttons then register fresh ones
+        removeGetCardButton(cardType = "WeChat")
+        removeGetCardButton(cardType = "INTERNATIONAL")
         addGetCardButton(GetCardButton(label = "WeChat", cardType = "WeChat"))
         addGetCardButton(GetCardButton(label = "International Card", cardType = "INTERNATIONAL"))
 
@@ -75,12 +79,7 @@ class TestModule : PayAppBasePlugin() {
     
     override fun onTxnStart(transRec: TransRec): PluginResult {
 
-        Log.d(
-            "TestModule",
-            "onTxnStart: instance=${System.identityHashCode(this)} currentVars=$currentVars"
-        )
-
-        Log.d("TestModule", "onTxnStart: currentVars=$currentVars")
+        Log.d("TestModule", "onTxnStart: instance=${System.identityHashCode(this)} currentVars=$currentVars" )
         useFullScreenUi()
         return PluginResult.Continue
     }

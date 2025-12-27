@@ -160,6 +160,12 @@ data class RenderNode(
     val metricIcon: String? = null,
     val metricLabel: String? = null,
     val metricValue: String? = null,
+    // For IMAGE: optional content scale and shape
+    // contentScale: "FIT" (default), "CROP", "FILL_WIDTH", "FILL_HEIGHT", "FILL_BOUNDS"
+    val contentScale: String? = null,
+    // shape: "SQUARE" (default), "CIRCLE", "ROUNDED"
+    val shape: String? = null,
+    val cornerRadiusDp: Int? = null,
     @SerialName("kvItems") val kvItems: List<KvItem>? = null,
     @SerialName("children") val children: List<RenderNode>? = null,
     val file: String? = null,

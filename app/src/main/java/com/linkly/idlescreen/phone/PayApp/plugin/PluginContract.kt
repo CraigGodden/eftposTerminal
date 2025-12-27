@@ -48,20 +48,24 @@ interface PluginContract {
         get() = null
 
     // ---- Convenience helpers that do NOT require stored state (just PluginManager)
-    fun updateIdleWidget(widgetAppId: String, newRender: RenderNode) {
-        PluginManager.updateIdleWidget(widgetAppId, newRender)
+    fun updateWidget(widgetAppId: String, newRender: RenderNode) {
+        PluginManager.updateWidget(widgetAppId, newRender)
+    }
+
+    fun removeWidget(widgetAppId: String) {
+        PluginManager.removeWidget(widgetAppId)
     }
 
     fun updateIdleBadge(appId: String, badge: Int?) {
         PluginManager.updateIdleBadge(appId, badge)
     }
 
-    fun updateStatusBarAppLineEntry(key: String, icon: String?, text: String?) {
-        PluginManager.updateStatusBarAppLineEntry(key, icon, text)
+    fun updateStatusBarBadge(key: String, icon: String?, text: String?) {
+        PluginManager.updateStatusBarBadge(key, icon, text)
     }
 
-    fun removeStatusBarAppLineEntry(key: String) {
-        PluginManager.removeStatusBarAppLineEntry(key)
+    fun removeStatusBarBadge(key: String) {
+        PluginManager.removeStatusBarBadge(key)
     }
 
     // --- System bar helpers ---
@@ -89,6 +93,17 @@ interface PluginContract {
      */
     fun addGetCardButton(label: String, icon: String? = null, cardType: String) {
         PluginManager.addGetCardButton(GetCardButton(label = label, icon = icon, cardType = cardType))
+    }
+
+    /**
+     * Remove previously added Get Card buttons that match the given label and/or cardType.
+     * If either parameter is null, it is ignored in the match.
+     */
+    fun removeGetCardButton(label: String? = null, cardType: String? = null) {
+        PluginManager.removeGetCardButton { btn ->
+            (label == null || btn.label == label) &&
+            (cardType == null || btn.cardType == cardType)
+        }
     }
 }
 

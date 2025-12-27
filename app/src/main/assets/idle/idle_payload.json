@@ -164,6 +164,14 @@
             ]
           },
           {
+            "type": "IMAGE",
+            "file": "icons/sunny1.png",
+            "size": "LARGE",
+            "contentScale": "CROP",
+            "shape": "ROUNDED",
+            "cornerRadiusDp": 12
+          },
+          {
             "type": "PROGRESS_BAR",
             "text": "Cloud sync",
             "value": 72
@@ -193,7 +201,7 @@
         "header": {
           "type": "ROW",
           "children": [
-            { "type": "IMAGE", "file": "icons/sunny1.png", "size": "MEDIUM" },
+            { "type": "IMAGE", "file": "icons/sunny1.png", "size": "MEDIUM", "shape": "CIRCLE" },
             { "type": "TEXT",  "text": "Sydney" }
           ]
         },

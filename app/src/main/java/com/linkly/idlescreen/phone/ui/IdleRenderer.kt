@@ -44,10 +44,12 @@ data class LauncherEntry(val label: String, val icon: String?)
 
 interface IdleHostCallbacks {
     fun updateWidget(appId: String, newRender: RenderNode)
+    // New: remove a widget by its appId so modules can hide their widgets entirely
+    fun removeWidget(appId: String)
     fun updateBadge(appId: String, badge: Int?)
-    fun updateStatusBarAppLineEntry(key: String, icon: String?, text: String?)
-    /** Remove a badge from the appLine by its name key. */
-    fun removeStatusBarAppLineEntry(key: String)
+    // Rename: this is effectively a status bar badge update helper
+    fun updateStatusBarBadge(key: String, icon: String?, text: String?)
+    fun removeStatusBarBadge(key: String)
 
     // New: mutate systemLine.systemIcons dynamically
     fun addSystemIcon(name: String, icon: String, text: String?)
@@ -95,6 +97,10 @@ fun IdleScreen(theme: IdleScreenLayout, payload: IdlePayload) {
                 }
             }
 
+            override fun removeWidget(appId: String) {
+                widgetsState = widgetsState.filterNot { widget: WidgetPayload -> widget.appId == appId }
+            }
+
             override fun updateBadge(appId: String, badge: Int?) {
                 launchBarState = launchBarState?.let { lb ->
                     // Try to update existing items first
@@ -122,7 +128,7 @@ fun IdleScreen(theme: IdleScreenLayout, payload: IdlePayload) {
                 }
             }
 
-            override fun updateStatusBarAppLineEntry(
+            override fun updateStatusBarBadge(
                 key: String,
                 icon: String?,
                 text: String?
@@ -158,7 +164,7 @@ fun IdleScreen(theme: IdleScreenLayout, payload: IdlePayload) {
                 }
             }
 
-            override fun removeStatusBarAppLineEntry(key: String) {
+            override fun removeStatusBarBadge(key: String) {
                 statusBarState = statusBarState?.let { sb ->
                     val current = sb.appLine
                     if (current == null) return@let sb
@@ -900,13 +906,15 @@ private fun Advertising(
 }
 
 @Composable
-fun SimpleImage(path: String?, size: Dp) {
+fun SimpleImage(path: String?, size: Dp, contentScale: ContentScale = ContentScale.Fit, clipShape: androidx.compose.ui.graphics.Shape? = null) {
     if (path == null) return
+    val base = Modifier.size(size)
+    val modifier = if (clipShape != null) base.clip(clipShape) else base
     AsyncImage(
         model = path,
         contentDescription = null,
-        modifier = Modifier.size(size),
-        contentScale = ContentScale.Fit
+        modifier = modifier,
+        contentScale = contentScale
     )
 }
 
@@ -967,7 +975,22 @@ private fun RenderNodeView(node: RenderNode, theme: IdleScreenLayout, asset: (St
                     "LARGE" -> 72.dp
                     else -> 48.dp
                 }
-                SimpleImage(path, size)
+
+                val scale = when (node.contentScale) {
+                    "CROP"        -> ContentScale.Crop
+                    "FILL_WIDTH"  -> ContentScale.FillWidth
+                    "FILL_HEIGHT" -> ContentScale.FillHeight
+                    "FILL_BOUNDS" -> ContentScale.FillBounds
+                    else           -> ContentScale.Fit
+                }
+
+                val shape = when (node.shape) {
+                    "CIRCLE"  -> androidx.compose.foundation.shape.CircleShape
+                    "ROUNDED" -> RoundedCornerShape((node.cornerRadiusDp ?: 8).dp)
+                    else       -> null
+                }
+
+                SimpleImage(path, size, contentScale = scale, clipShape = shape)
             }
         }
         RenderType.KV -> {

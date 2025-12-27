@@ -39,7 +39,7 @@ class Weather : PayAppBasePlugin() {
         else{
             text = "$temp${endText} Sunny"
         }
-        updateStatusBarAppLineEntry(key, icon, text)
+        updateStatusBarBadge(key, icon, text)
 
         // Update the idle weather widget card
         val footerText = null
@@ -51,13 +51,14 @@ class Weather : PayAppBasePlugin() {
                     RenderNode(
                         type = RenderType.IMAGE,
                         file = "icons/sunny1.png",
-                        size = "LARGE" //"MEDIUM"
+                        size = "LARGE",// "SMALL", "MEDIUM", "LARGE"
+                        shape = "ROUNDED",  // "CIRCLE", "ROUNDED" or empty
+                        contentScale = "FIT" //"FIT", "CROP","FILL_WIDTH","FILL_HEIGHT","FILL_BOUNDS"
+                    ),
+                    RenderNode(
+                        type = RenderType.TEXT,
+                        text = "Sydney"
                     )
-//                    ,
-//                    RenderNode(
-//                        type = RenderType.TEXT,
-//                        text = "Sydney"
-//                    )
                 )
             ),
             rows = listOf(
@@ -94,7 +95,7 @@ class Weather : PayAppBasePlugin() {
         )
 
         // appId must match the widget's appId in idle_payload.json
-        updateIdleWidget("weather", widgetRender)
+        updateWidget("weather", widgetRender)
 
 
     }
