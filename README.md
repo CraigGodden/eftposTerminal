@@ -12,7 +12,6 @@
 
 ## TODO:
 - standalone Module that intercepts OxTxnStart
-- addToSystemBar
 - Events to add:
   - onCardRead  - Done.
   - 

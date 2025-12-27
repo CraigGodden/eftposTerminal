@@ -116,7 +116,16 @@ data class StatusBarStyle(
     val borderColor: String? = null,
     val borderWidthDp: Int = 0,
     val topCornerRadiusDp: Int? = null,
-    val bottomCornerRadiusDp: Int? = null
+    val bottomCornerRadiusDp: Int? = null,
+    // Optional dedicated style for the menu button on the status bar
+    val menuButton: MenuButtonStyle? = null,
+)
+
+@Serializable
+data class MenuButtonStyle(
+    val iconSizeDp: Int = 24,
+    val paddingDp: Int = 6,
+    val cornerRadiusDp: Int = 10,
 )
 
 @Serializable
@@ -147,14 +156,16 @@ data class LaunchBarStyle(
 @Serializable
 data class WidgetsStyle(
     val cardBackground: String,
-    val cornerRadiusDp: Int,
-    val titleTextStyleRef: String,
-    val valueTextStyleRef: String,
-    val mutedTextStyleRef: String,
-    val borderColor: String? = null,
-    val borderWidthDp: Int = 0,
+    val cornerRadiusDp: Int = 16,
     val topCornerRadiusDp: Int? = null,
-    val bottomCornerRadiusDp: Int? = null
+    val bottomCornerRadiusDp: Int? = null,
+    val titleTextStyleRef: String? = null,
+    val valueTextStyleRef: String? = null,
+    val mutedTextStyleRef: String? = null,
+    // New: text style reference for SECTION_HEADER rows inside widgets
+    val sectionHeaderTextStyleRef: String? = null,
+    val borderColor: String? = null,
+    val borderWidthDp: Int = 0
 )
 
 @Serializable

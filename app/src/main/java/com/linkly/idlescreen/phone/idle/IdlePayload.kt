@@ -139,7 +139,7 @@ data class Action(
 
 @Serializable enum class ActionType { OPEN_APP_LAUNCHER, LAUNCH_APP }
 
-@Serializable enum class RenderType { CARD, TEXT, KV, ROW, IMAGE }
+@Serializable enum class RenderType { CARD, TEXT, KV, ROW, IMAGE, PROGRESS_BAR, METRIC_ROW, SECTION_HEADER }
 
 @Serializable
 data class RenderNode(
@@ -149,6 +149,17 @@ data class RenderNode(
     val footer: RenderNode? = null,
     val style: String? = null,
     val text: String? = null,
+    // Optional numeric value, used e.g. for PROGRESS_BAR
+    val value: Double? = null,
+    // Optional min/max for numeric types like PROGRESS_BAR; defaults used when null
+    val minValue: Double? = null,
+    val maxValue: Double? = null,
+    // For PROGRESS_BAR: whether to show min/value/max labels under the bar (default true)
+    val showRangeLabels: Boolean? = null,
+    // For METRIC_ROW: optional icon + label + value
+    val metricIcon: String? = null,
+    val metricLabel: String? = null,
+    val metricValue: String? = null,
     @SerialName("kvItems") val kvItems: List<KvItem>? = null,
     @SerialName("children") val children: List<RenderNode>? = null,
     val file: String? = null,

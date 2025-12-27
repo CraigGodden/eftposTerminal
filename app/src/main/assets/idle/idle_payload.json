@@ -46,6 +46,18 @@
         "widgetNodeName": "",
         "widgetFileName": ""
       }
+    },
+    {
+      "name": "Weather",
+      "config": {
+        "allowLaunch": true,
+        "allowWidget": false,
+        "allowBadge": false,
+        "requiresMerchantPassword": false,
+        "onlyLaunchIfStandalone": false,
+        "widgetNodeName": "",
+        "widgetFileName": ""
+      }
     }
   ],
   "statusBar": {
@@ -74,28 +86,8 @@
       "badges": [
         {
           "name": "weather",
-          "icon": "icons/sunny.png",
-          "text": "24\u00b0C Sunny"
-        },
-        {
-          "name": "weather2",
-          "icon": "icons/rain.jpeg",
-          "text": "29\u00b0C Rain"
-        },
-        {
-          "name": "weather3",
-          "icon": "icons/rain.jpeg",
-          "text": "17\u00b0C Rain"
-        },
-        {
-          "name": "weather4",
-          "icon": "icons/rain.jpeg",
-          "text": "18\u00b0C Rain"
-        },
-        {
-          "name": "weather5",
-          "icon": "icons/sunny.png",
-          "text": "19\u00b0C Sunny"
+          "icon": "icons/pay.png",
+          "text": "from Config"
         }
       ]
     },
@@ -160,28 +152,27 @@
           {
             "type": "KV",
             "kvItems": [
-              {
-                "label": "Sales",
-                "value": "$4,120"
-              },
-              {
-                "label": "Txns",
-                "value": "86"
-              }
+              { "label": "Sales", "value": "$4,120" },
+              { "label": "Txns",  "value": "86" }
             ]
           },
           {
             "type": "KV",
             "kvItems": [
-              {
-                "label": "Avg",
-                "value": "$47.90"
-              },
-              {
-                "label": "Refunds",
-                "value": "2"
-              }
+              { "label": "Avg",    "value": "$47.90" },
+              { "label": "Refunds", "value": "2" }
             ]
+          },
+          {
+            "type": "PROGRESS_BAR",
+            "text": "Cloud sync",
+            "value": 72
+          },
+          {
+            "type": "METRIC_ROW",
+            "metricIcon": "icons/eftpos.png",
+            "metricLabel": "Pending Settl.",
+            "metricValue": "3"
           }
         ],
         "footer": {
@@ -202,41 +193,42 @@
         "header": {
           "type": "ROW",
           "children": [
-            {
-              "type": "IMAGE",
-              "file": "icons/sunny1.png",
-              "size": "MEDIUM"
-            },
-            {
-              "type": "TEXT",
-              "style": "title",
-              "text": "Sydney"
-            }
+            { "type": "IMAGE", "file": "icons/sunny1.png", "size": "MEDIUM" },
+            { "type": "TEXT",  "text": "Sydney" }
           ]
         },
         "rows": [
           {
-            "type": "KV",
-            "kvItems": [
-              {
-                "label": "Now",
-                "value": "24\u00b0C"
-              },
-              {
-                "label": "High",
-                "value": "27\u00b0C"
-              }
-            ]
+            "type": "SECTION_HEADER",
+            "text": "Today"
+          },
+          {
+            "type": "METRIC_ROW",
+            "metricIcon": "icons/sunny.png",
+            "metricLabel": "Now",
+            "metricValue": "24\u00b0C"
+          },
+          {
+            "type": "METRIC_ROW",
+            "metricLabel": "High",
+            "metricValue": "27\u00b0C"
+          },
+          {
+            "type": "PROGRESS_BAR",
+            "text": "Temperature",
+            "value": 24,
+            "minValue": -10,
+            "maxValue": 40,
+            "showRangeLabels": true
           }
         ],
         "footer": {
           "type": "TEXT",
           "style": "muted",
-          "text": "Sunny"
+          "text": "From payload"
         }
       }
     }
-
 
   ],
   "advertising": {

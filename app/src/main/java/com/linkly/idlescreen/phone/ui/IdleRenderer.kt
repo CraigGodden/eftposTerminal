@@ -84,8 +84,14 @@ fun IdleScreen(theme: IdleScreenLayout, payload: IdlePayload) {
     val idleHostCallbacks = remember {
         object : IdleHostCallbacks {
             override fun updateWidget(appId: String, newRender: RenderNode) {
-                widgetsState = widgetsState.map { widget: WidgetPayload ->
-                    if (widget.appId == appId) widget.copy(render = newRender) else widget
+                // If a widget with this appId exists, update it; otherwise, create a new one.
+                val hasMatch = widgetsState.any { widget: WidgetPayload -> widget.appId == appId }
+                widgetsState = if (hasMatch) {
+                    widgetsState.map { widget: WidgetPayload ->
+                        if (widget.appId == appId) widget.copy(render = newRender) else widget
+                    }
+                } else {
+                    widgetsState + WidgetPayload(appId = appId, render = newRender, onClick = null)
                 }
             }
 
@@ -166,7 +172,12 @@ fun IdleScreen(theme: IdleScreenLayout, payload: IdlePayload) {
                 statusBarState = statusBarState?.let { sb ->
                     val sys = sb.systemLine ?: SystemLine()
                     val icons = sys.systemIcons
-                    val updated = icons.filterNot { it.name == name } + SystemIcon(name = name, icon = icon, text = text)
+                    // Store text, but only the icon is rendered in StatusBar
+                    val updated = icons.filterNot { it.name == name } + SystemIcon(
+                        name = name,
+                        icon = icon,
+                        text = text
+                    )
                     sb.copy(systemLine = sys.copy(systemIcons = updated))
                 }
             }
@@ -506,11 +517,8 @@ private fun StatusBar(theme: IdleScreenLayout, statusBar: StatusBarPayload, asse
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     sys.systemIcons.forEachIndexed { idx, icon ->
-                        IconWithText(
-                            asset(icon.icon),
-                            icon.text,
-                            iconSize
-                        )
+                        // Render only the icon image; text is kept in the model for other uses
+                        SimpleImage(asset(icon.icon), iconSize)
                         if (idx != sys.systemIcons.lastIndex) {
                             Spacer(Modifier.width(10.dp))
                         }
@@ -521,6 +529,11 @@ private fun StatusBar(theme: IdleScreenLayout, statusBar: StatusBarPayload, asse
             }
 
             // --- Second line: time + menu button on the same row ---
+            val menuStyle = sb.menuButton
+            val menuIconSize = (menuStyle?.iconSizeDp ?: sb.iconSizeDp).dp
+            val menuPadding = (menuStyle?.paddingDp ?: 6).dp
+            val menuCornerRadius = (menuStyle?.cornerRadiusDp ?: 10).dp
+
             val timeAlignment = when (sb.timeDateLine.alignment) {
                 IdleAlignment.START -> Arrangement.Start
                 IdleAlignment.CENTER -> Arrangement.SpaceBetween
@@ -577,11 +590,11 @@ private fun StatusBar(theme: IdleScreenLayout, statusBar: StatusBarPayload, asse
                 sys.menuButton?.let {
                     Box(
                         Modifier
-                            .clip(RoundedCornerShape(10.dp))
+                            .clip(RoundedCornerShape(menuCornerRadius))
                             .clickable { dispatch(it.action) }
-                            .padding(6.dp)
+                            .padding(menuPadding)
                     ) {
-                        SimpleImage(asset(it.icon), iconSize)
+                        SimpleImage(asset(it.icon), menuIconSize)
                     }
                 }
             }
@@ -993,6 +1006,133 @@ private fun RenderNodeView(node: RenderNode, theme: IdleScreenLayout, asset: (St
                     RenderNodeView(it, theme, asset)
                 }
             }
+        }
+        RenderType.PROGRESS_BAR -> {
+            val raw = node.value ?: 0.0
+            val min = node.minValue ?: 0.0
+            val max = node.maxValue ?: 100.0
+            val fraction = if (max > min) {
+                ((raw - min) / (max - min)).coerceIn(0.0, 1.0).toFloat()
+            } else 0f
+
+            Column {
+                // Main label above the bar (optional)
+                node.text?.takeIf { it.isNotBlank() }?.let { label ->
+                    Text(
+                        label,
+                        color = Color.White,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Normal
+                    )
+                    Spacer(Modifier.height(4.dp))
+                }
+
+                // The bar itself
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .height(6.dp)
+                        .clip(RoundedCornerShape(3.dp))
+                        .background(Color.White.copy(alpha = 0.25f))
+                ) {
+                    if (fraction > 0f) {
+                        Box(
+                            Modifier
+                                .fillMaxWidth(fraction)
+                                .fillMaxHeight()
+                                .background(Color(0xFF81C784))
+                        )
+                    }
+                }
+
+                // Optional min / value / max labels below the bar.
+                // Default behavior: show labels when we have a valid range (max > min).
+                val wantLabels = node.showRangeLabels ?: true
+                if (wantLabels && max > min) {
+                    Spacer(Modifier.height(4.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = min.toInt().toString(),
+                            color = Color.White.copy(alpha = 0.7f),
+                            fontSize = 10.sp
+                        )
+                        Text(
+                            text = raw.coerceIn(min, max).toInt().toString(),
+                            color = Color.White,
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Text(
+                            text = max.toInt().toString(),
+                            color = Color.White.copy(alpha = 0.7f),
+                            fontSize = 10.sp
+                        )
+                    }
+                }
+            }
+        }
+        RenderType.METRIC_ROW -> {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                // Optional icon on the left
+                node.metricIcon?.let { iconPath ->
+                    val resolved = asset(iconPath)
+                    if (resolved != null) {
+                        SimpleImage(resolved, 24.dp)
+                        Spacer(Modifier.width(8.dp))
+                    }
+                }
+
+                // Label on the left
+                node.metricLabel?.let { label ->
+                    Text(
+                        text = label,
+                        color = Color.White,
+                        fontSize = 12.sp
+                    )
+                }
+
+                Spacer(Modifier.weight(1f))
+
+                // Value on the right
+                node.metricValue?.let { v ->
+                    Text(
+                        text = v,
+                        color = Color.White,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+            }
+        }
+        RenderType.SECTION_HEADER -> {
+            val ws = theme.style.widgets
+            val tsRef = ws.sectionHeaderTextStyleRef
+            val ts = tsRef?.let { ref -> theme.style.textStyles.run {
+                // Map by property name; current textStyles has fixed fields, so fall back to statusValue/muted.
+                when (ref) {
+                    "timeText" -> timeText
+                    "dateText" -> dateText
+                    "statusValue" -> statusValue
+                    "muted" -> muted
+                    "launchBarLabel" -> launchBarLabel
+                    else -> statusValue
+                }
+            } } ?: theme.style.textStyles.statusValue
+
+            Text(
+                text = node.text.orEmpty(),
+                fontSize = ts.fontSizeSp.sp,
+                fontWeight = ts.fontWeight.toCompose(),
+                color = ts.color.toColor().copy(alpha = ts.alpha.toFloat())
+            )
+            Spacer(Modifier.height(4.dp))
         }
     }
 }

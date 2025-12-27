@@ -93,6 +93,11 @@
         "timeTextStyleRef": "timeText",
         "dateTextStyleRef": "dateText"
       },
+      "menuButton": {
+        "iconSizeDp": 48,
+        "paddingDp": 6,
+        "cornerRadiusDp": 10
+      },
       "systemLine": {
         "valueTextStyleRef": "statusValue"
       },
@@ -127,6 +132,7 @@
       "titleTextStyleRef": "statusValue",
       "valueTextStyleRef": "statusValue",
       "mutedTextStyleRef": "muted",
+      "sectionHeaderTextStyleRef": "statusValue",
       "borderColor": "#2080FFFFFF",
       "borderWidthDp": 1
     },
