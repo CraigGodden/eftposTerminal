@@ -1,0 +1,158 @@
+package com.linkly.idlescreen.phone.idle
+
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+
+@Serializable
+data class IdlePayload(
+    val schemaVersion: String,
+    val assets: Assets,
+    val terminal: Terminal,
+    val launch: Launch,
+    val modules: List<ModuleConfig> = emptyList(),
+    val statusBar: StatusBarPayload? = null,
+    val launchBar: LaunchBarPayload? = null,
+    val widgets: List<WidgetPayload> = emptyList(),
+    // Use the original immutable AdvertisingPayload type so the
+    // generated serializer can be found without extra context.
+    val advertising: AdvertisingPayload? = null
+)
+
+@Serializable data class Assets(val basePath: String)
+@Serializable data class Terminal(val id: String, val model: String)
+@Serializable data class Launch(val defaultAppId: String)
+
+@Serializable
+data class ModuleConfig(
+    val name: String,
+    /**
+     * Optional per-module configuration, coming from idle_payload.json under
+     * modules[i].config. This is where we keep flags like allowLaunch, allowWidget, etc.
+     */
+    val config: ModuleUiConfig? = null
+)
+
+@Serializable
+data class ModuleUiConfig(
+    val allowLaunch: Boolean = false,
+    val allowWidget: Boolean = false,
+    val allowBadge: Boolean = false,
+    val requiresMerchantPassword: Boolean = false,
+    val onlyLaunchIfStandalone: Boolean = false,
+    val widgetNodeName: String = "",
+    val widgetFileName: String = ""
+)
+
+@Serializable
+data class StatusBarPayload(
+    val systemLine: SystemLine? = null,
+    /** Quick-launch strip now lives directly under statusBar instead of inside AppLine */
+    val quickLaunch: List<QuickLaunch> = emptyList(),
+    val appLine: AppLine? = null
+)
+
+@Serializable
+data class SystemLine(
+    val time: TimeConfig? = null,
+    val date: DateConfig? = null,
+    val systemIcons: List<SystemIcon> = emptyList(),
+    val menuButton: MenuButton? = null
+)
+
+@Serializable
+data class TimeConfig(
+    val show: Boolean = true,
+    val format: String? = null,
+    val icon: String? = null
+)
+
+@Serializable
+data class DateConfig(
+    val show: Boolean = false,
+    val format: String? = null,
+    val icon: String? = null
+)
+
+@Serializable
+data class SystemIcon(
+    val name: String,
+    val icon: String,
+    val text: String? = null
+)
+
+@Serializable
+data class AppLine(
+    val badges: List<AppLineBadge> = emptyList()
+)
+
+@Serializable
+data class AppLineBadge(
+    val name: String,
+    val icon: String,
+    val text: String
+)
+
+@Serializable data class IconValue(val icon: String, val value: String)
+@Serializable data class IconText(val icon: String, val text: String)
+@Serializable data class MenuButton(val icon: String, val action: Action)
+@Serializable data class QuickLaunch(val icon: String, val label: String, val action: Action)
+
+@Serializable data class LaunchBarPayload(val items: List<LaunchBarItem>)
+@Serializable
+data class LaunchBarItem(
+    val id: String,
+    val appId: String? = null,
+    val icon: String,
+    val label: String? = null,
+    val badge: Int? = null,
+    val onClick: Action? = null
+)
+
+@Serializable
+data class WidgetPayload(
+    val appId: String,
+    val render: RenderNode,
+    val onClick: Action? = null
+)
+
+@Serializable
+data class AdvertisingPayload(
+    val onClick: Action? = null,
+    val items: List<AdItem>
+)
+
+@Serializable
+data class AdItem(
+    val type: AdType,
+    val file: String,
+    val durationMs: Long? = null,
+    val mute: Boolean? = null
+)
+
+@Serializable enum class AdType { IMAGE, VIDEO }
+
+@Serializable
+data class Action(
+    val type: ActionType,
+    val appId: String? = null
+)
+
+@Serializable enum class ActionType { OPEN_APP_LAUNCHER, LAUNCH_APP }
+
+@Serializable enum class RenderType { CARD, TEXT, KV, ROW, IMAGE }
+
+@Serializable
+data class RenderNode(
+    val type: RenderType,
+    val header: RenderNode? = null,
+    val rows: List<RenderNode>? = null,
+    val footer: RenderNode? = null,
+    val style: String? = null,
+    val text: String? = null,
+    @SerialName("kvItems") val kvItems: List<KvItem>? = null,
+    @SerialName("children") val children: List<RenderNode>? = null,
+    val file: String? = null,
+    val size: String? = null
+)
+
+@Serializable data class KvItem(val label: String, val value: String)

@@ -1,0 +1,100 @@
+package com.linkly.idlescreen.phone.PayApp.plugin
+
+import com.linkly.idlescreen.phone.PayApp.TransRec
+import com.linkly.idlescreen.phone.idle.RenderNode
+import kotlinx.serialization.json.JsonObject
+
+/**
+ * Engine-visible contract: what a plugin can do.
+ * No state backing fields here.
+ */
+interface PluginContract {
+    val pluginManifest: PluginManifestInterface
+
+    /**
+     * App implements this to extract its module-specific vars from currentVars,
+     * called after idle-screen vars have been extracted.
+     */
+    fun extractVarsFromConfig()
+
+    // ---- Lifecycle / engine hooks (defaults)
+    fun onAfterPowerUp(): PluginResult = PluginResult.Continue
+    fun onAfterNewConfig(): PluginResult = PluginResult.Continue
+
+    fun onTxnStart(transRec: TransRec): PluginResult = PluginResult.Continue
+    fun onInternationalCardRead(transRec: TransRec): PluginResult = PluginResult.Continue
+    fun onCardRead(transRec: TransRec): PluginResult = PluginResult.Continue
+    fun onSelectAccount(transRec: TransRec): PluginResult = PluginResult.Continue
+    fun onPinEntry(transRec: TransRec): PluginResult = PluginResult.Continue
+    fun onProcessing(transRec: TransRec): PluginResult = PluginResult.Continue
+    fun onTxnComplete(transRec: TransRec): PluginResult = PluginResult.Continue
+
+    fun onTmsLogonResponse(): PluginResult = PluginResult.Continue
+    fun onPosMessageRequest(posMessage: Any): PluginResult = PluginResult.Continue
+    fun onPosMessageResponse(posMessage: Any): PluginResult = PluginResult.Continue
+    fun onIdle(): PluginResult = PluginResult.Continue
+
+    fun onEftClientDisconnect(): PluginResult = PluginResult.Continue
+    fun onCloudV1Disconnect(): PluginResult = PluginResult.Continue
+
+    fun onHealthMessageBuild(): Map.Entry<String, JsonObject>? = null
+    fun onHealthMessageResponse(response: JsonObject): PluginResult = PluginResult.Continue
+
+    // Optional UI surfaces (unchanged)
+    val pluginUi: PluginUi?
+        get() = null
+
+    val pluginUiLaunchable: PluginUiLaunchable?
+        get() = null
+
+    // ---- Convenience helpers that do NOT require stored state (just PluginManager)
+    fun updateIdleWidget(widgetAppId: String, newRender: RenderNode) {
+        PluginManager.updateIdleWidget(widgetAppId, newRender)
+    }
+
+    fun updateIdleBadge(appId: String, badge: Int?) {
+        PluginManager.updateIdleBadge(appId, badge)
+    }
+
+    fun updateStatusBarAppLineEntry(key: String, icon: String?, text: String?) {
+        PluginManager.updateStatusBarAppLineEntry(key, icon, text)
+    }
+
+    fun removeStatusBarAppLineEntry(key: String) {
+        PluginManager.removeStatusBarAppLineEntry(key)
+    }
+
+    // --- System bar helpers ---
+    /**
+     * Add or update a system-line icon identified by appId, shown on the
+     * status bar's top row (systemLine.systemIcons).
+     */
+    fun addToSystemBar(appId: String, label: String, icon: String? = null, hint: String? = null) {
+        PluginManager.addSystemBarEntry(appId, label, icon, hint)
+    }
+
+    /**
+     * Remove a previously added system-line icon by appId.
+     */
+    fun removeFromSystemBar(appId: String) {
+        PluginManager.removeSystemBarEntry(appId)
+    }
+
+    // --- New: helper for adding buttons to the GetCard screen ---
+    /**
+     * Register an extra button on the Get Card screen.
+     * @param label Text label shown on the button
+     * @param icon Optional icon path, relative to idle asset base
+     * @param cardType Value to assign to transRec.cardType when pressed
+     */
+    fun addGetCardButton(label: String, icon: String? = null, cardType: String) {
+        PluginManager.addGetCardButton(GetCardButton(label = label, icon = icon, cardType = cardType))
+    }
+}
+
+/** Simple description of a plugin-added button on the GetCard screen. */
+data class GetCardButton(
+    val label: String,
+    val icon: String? = null,
+    val cardType: String
+)

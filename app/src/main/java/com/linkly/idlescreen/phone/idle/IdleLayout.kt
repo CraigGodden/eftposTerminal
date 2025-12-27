@@ -1,0 +1,180 @@
+package com.linkly.idlescreen.phone.idle
+
+import android.annotation.SuppressLint
+import kotlinx.serialization.Contextual
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.SerialName
+
+@Serializable enum class Scale { FILL, FIT, CROP }
+@Serializable enum class Dock { TOP, FILL_REMAINING, BOTTOM }
+@Serializable enum class IdleAlignment { START, CENTER, END }
+@Serializable enum class IconPosition { LEFT, RIGHT, TOP, BOTTOM }
+@Serializable enum class FontWeight { Normal, Medium, SemiBold, Bold }
+@Serializable enum class Transition { FADE, SLIDE, NONE }
+
+@SuppressLint("UnsafeOptInUsageError")
+@Serializable
+data class IdleScreenLayout(
+    val themeVersion: String,
+    val id: String,
+    val background: Background,
+    val layout: Layout,
+    val style: Style
+)
+
+@SuppressLint("UnsafeOptInUsageError")
+@Serializable data class Background(val image: String, val scale: Scale, val dimOverlay: Double)
+@SuppressLint("UnsafeOptInUsageError")
+@Serializable data class Layout(val sections: Sections)
+@SuppressLint("UnsafeOptInUsageError")
+@Serializable data class Sections(
+    val statusBar: Section.BasicSection,
+    val widgetSection: Section.WidgetSection,
+    val advertisingSection: Section.BasicSection,
+    val launchBar: Section.BasicSection
+)
+
+@Serializable
+sealed class Section {
+    abstract val dock: Dock
+    abstract val heightDp: Int?
+    abstract val paddingDp: Int
+    abstract val zIndex: Int
+    abstract val above: String?
+
+    @SuppressLint("UnsafeOptInUsageError")
+    @Serializable
+    data class BasicSection(
+        override val dock: Dock,
+        override val heightDp: Int? = null,
+        override val paddingDp: Int,
+        override val zIndex: Int,
+        override val above: String? = null
+    ) : Section()
+
+    @Serializable
+    data class WidgetSection(
+        override val dock: Dock,
+        override val above: String,
+        val maxRows: Int,
+        val columnsDefault: Int,
+        val columnsWide: Int,
+        val tileHeightDp: Int,
+        val gapDp: Int,
+        override val paddingDp: Int,
+        override val zIndex: Int
+    ) : Section() {
+        override val heightDp: Int? = null
+    }
+}
+
+@Serializable
+data class Style(
+    val textStyles: TextStyles,
+    val statusBar: StatusBarStyle,
+    val launchBar: LaunchBarStyle,
+    val widgets: WidgetsStyle,
+    val advertising: AdvertisingStyle,
+    val widgetSectionContainer: WidgetSectionContainerStyle = WidgetSectionContainerStyle()
+)
+
+@Serializable
+data class TextStyles(
+    val timeText: TextStyle,
+    val dateText: TextStyle,
+    val statusValue: TextStyle,
+    val muted: TextStyle,
+    val launchBarLabel: TextStyle
+)
+
+@Serializable
+data class TextStyle(
+    val fontFamily: String,
+    val fontSizeSp: Int,
+    val fontWeight: FontWeight,
+    val color: String,
+    val alpha: Double,
+    val letterSpacingSp: Double? = null
+)
+
+@Serializable
+data class SectionStyle(
+    val cornerRadiusDp: Int = 0,
+    val borderColor: String? = null,
+    val borderWidthDp: Int = 0
+)
+
+@Serializable
+data class StatusBarStyle(
+    val background: String,
+    val iconSizeDp: Int,
+    val rowGapDp: Int,
+    val timeDateLine: TimeDateLineStyle,
+    val systemLine: SystemLineStyle,
+    val appLine: AppLineStyle,
+    val cornerRadiusDp: Int = 0,
+    val borderColor: String? = null,
+    val borderWidthDp: Int = 0,
+    val topCornerRadiusDp: Int? = null,
+    val bottomCornerRadiusDp: Int? = null
+)
+
+@Serializable
+data class TimeDateLineStyle(
+    val alignment: IdleAlignment,
+    val iconPosition: IconPosition,
+    val iconSpacingDp: Int,
+    val timeTextStyleRef: String,
+    val dateTextStyleRef: String
+)
+
+@Serializable data class SystemLineStyle(val valueTextStyleRef: String)
+@Serializable data class AppLineStyle(val valueTextStyleRef: String)
+
+@Serializable
+data class LaunchBarStyle(
+    val background: String,
+    val iconSizeDp: Int,
+    val labelTextStyleRef: String,
+    val badgeColor: String,
+    val cornerRadiusDp: Int = 0,
+    val borderColor: String? = null,
+    val borderWidthDp: Int = 0,
+    val topCornerRadiusDp: Int? = null,
+    val bottomCornerRadiusDp: Int? = null
+)
+
+@Serializable
+data class WidgetsStyle(
+    val cardBackground: String,
+    val cornerRadiusDp: Int,
+    val titleTextStyleRef: String,
+    val valueTextStyleRef: String,
+    val mutedTextStyleRef: String,
+    val borderColor: String? = null,
+    val borderWidthDp: Int = 0,
+    val topCornerRadiusDp: Int? = null,
+    val bottomCornerRadiusDp: Int? = null
+)
+
+@Serializable
+data class AdvertisingStyle(
+    val cornerRadiusDp: Int,
+    val transition: Transition,
+    val transitionMs: Int,
+    val borderColor: String? = null,
+    val borderWidthDp: Int = 0,
+    val topCornerRadiusDp: Int? = null,
+    val bottomCornerRadiusDp: Int? = null,
+    val background: String? = null,
+)
+
+@Serializable
+data class WidgetSectionContainerStyle(
+    val background: String = "#26000000",
+    val cornerRadiusDp: Int = 0,
+    val borderColor: String? = null,
+    val borderWidthDp: Int = 0,
+    val topCornerRadiusDp: Int? = null,
+    val bottomCornerRadiusDp: Int? = null,
+)

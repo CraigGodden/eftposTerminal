@@ -1,0 +1,106 @@
+package com.linkly.idlescreen.phone.modules.testmodule
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+import com.linkly.idlescreen.phone.PayApp.TransRec
+import com.linkly.idlescreen.phone.PayApp.plugin.PluginResult
+
+@Composable
+fun TestModuleFullScreen(
+    transRec: TransRec,
+    modifier: Modifier,
+    internationalCardReadCount: Int,
+    onFinished: (PluginResult) -> Unit
+) {
+    val (title, body) = when (transRec.currentState) {
+        com.linkly.idlescreen.phone.PayApp.PayState.START ->
+            "TestModule - Txn Start" to "Transaction is starting from TestModule."
+        com.linkly.idlescreen.phone.PayApp.PayState.GET_ACCOUNT ->
+            "TestModule - Select Account" to "Custom select-account UI from TestModule."
+        com.linkly.idlescreen.phone.PayApp.PayState.GET_PIN ->
+            "TestModule - PIN Entry" to "Custom PIN entry UI from TestModule."
+        com.linkly.idlescreen.phone.PayApp.PayState.PROCESSING ->
+            "TestModule - Processing" to "Processing transaction in TestModule."
+        com.linkly.idlescreen.phone.PayApp.PayState.RESULT,
+        com.linkly.idlescreen.phone.PayApp.PayState.END ->
+            "TestModule - Txn Complete" to "Custom completion UI from TestModule."
+        com.linkly.idlescreen.phone.PayApp.PayState.GET_CARD ->
+            "TestModuleImpl" to "International card full-screen UI"
+        com.linkly.idlescreen.phone.PayApp.PayState.PRINTING ->
+            "TestModule - Printing" to "Printing receipts in TestModule."
+        else ->
+            "TestModule - State" to "Unhandled pay state in TestModuleFullScreen."
+    }
+
+    Box(
+        modifier = modifier.fillMaxSize().background(Color(0xFF004D40)),
+        contentAlignment = Alignment.Center
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.padding(24.dp)
+        ) {
+            Text(title, style = MaterialTheme.typography.headlineSmall, color = Color.White)
+            Text(body, style = MaterialTheme.typography.bodyMedium, color = Color.White)
+            Text(
+                text = "Amount: $" + "%.2f".format(transRec.tamounts.amount / 100.0),
+                style = MaterialTheme.typography.bodyMedium,
+                color = Color.White
+            )
+            Text(
+                text = "International cards seen: $internationalCardReadCount",
+                style = MaterialTheme.typography.bodyMedium,
+                color = Color.White
+            )
+            Button(onClick = { onFinished(PluginResult.Continue) }) { Text("OK") }
+        }
+    }
+}
+
+@Composable
+fun TestModuleGetCardOverlay(
+    transRec: TransRec,
+    modifier: Modifier,
+    internationalCardReadCount: Int,
+    onDismissed: () -> Unit
+) {
+    val (title, body) = when (transRec.currentState) {
+        com.linkly.idlescreen.phone.PayApp.PayState.GET_CARD ->
+            "TestModule - International Card" to
+                    ("International card event (TestModule)\n" +
+                            "Seen: $internationalCardReadCount time" +
+                            if (internationalCardReadCount == 1) "" else "s")
+        com.linkly.idlescreen.phone.PayApp.PayState.RESULT,
+        com.linkly.idlescreen.phone.PayApp.PayState.END ->
+            "TestModule - Txn Complete" to "Transaction complete popup from TestModule."
+        else ->
+            "TestModuleImpl" to "TestModule popup UI"
+    }
+
+    Box(
+        modifier = modifier.fillMaxSize().background(Color(0xCC000000)),
+        contentAlignment = Alignment.Center
+    ) {
+        Column(
+            modifier = Modifier
+                .padding(24.dp)
+                .background(Color(0xFF00695C))
+                .padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Text(title, style = MaterialTheme.typography.headlineSmall, color = Color.White)
+            Text(body, style = MaterialTheme.typography.bodyMedium, color = Color.White)
+            Button(onClick = { onDismissed() }) { Text("OK") }
+        }
+    }
+}

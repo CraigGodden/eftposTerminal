@@ -1,0 +1,207 @@
+package com.linkly.idlescreen.phone.PayApp.plugin
+
+import com.linkly.idlescreen.phone.PayApp.TransRec
+import com.linkly.idlescreen.phone.idle.RenderNode
+import kotlinx.serialization.json.*
+import java.util.AbstractMap
+
+
+
+abstract class BasePlugin : PluginContract, PluginState {
+
+
+    final override var currentVars: JsonObject? = null
+    final override var allowLaunch: Boolean = false
+    final override var allowWidget: Boolean = false
+    final override var allowBadge: Boolean = false
+    final override var allowQuickLaunch: Boolean = false
+    final override var requiresMerchantPassword: Boolean = false
+    final override var onlyLaunchIfStandalone: Boolean = false
+    final override var widgetNodeName: String = ""
+    final override var widgetFileName: String = ""
+
+    final override var wantsFullScreenUi: Boolean = false
+    final override var wantsPopupUi: Boolean = false
+
+    // ---- UI intent helpers
+    fun useFullScreenUi() {
+        wantsPopupUi = false
+        wantsFullScreenUi = true
+    }
+
+    fun usePopupUi() {
+        wantsPopupUi = true
+        wantsFullScreenUi = false
+    }
+
+    fun useNoUi() {
+        wantsPopupUi = false
+        wantsFullScreenUi = false
+    }
+
+    // ---- Built-in handlers (kept from your interface)
+
+    fun onPowerUp(): PluginResult {
+        loadVars()
+
+        // testing only......
+        var genVars = false
+        if (currentVars != null) {
+            if (currentVars!!.containsKey("allowLaunch")) {
+                genVars = true;
+            }
+        }
+        if (currentVars == null || genVars) {
+            saveVars(buildJsonObject {
+                put("allowLaunch", pluginManifest.isLaunchable)
+                put("allowWidget", pluginManifest.isWidget)
+                put("allowBadge", pluginManifest.isBadge)
+                put("requiresMerchantPassword", pluginManifest.mustHaveMerchantPassword)
+                put("onlyLaunchIfStandalone", false)
+                put("widgetNodeName", "")
+                put("widgetFileName", "")
+            })
+        }
+        return onAfterPowerUp()
+    }
+
+    fun onNewConfiguration(config: JsonObject): PluginResult {
+        updateConfig(config)
+        onAfterNewConfig()
+        return PluginResult.Continue
+    }
+
+    /**
+     * Merge incoming cfg into currentVars, then extract idle + module vars, then persist.
+     */
+    fun updateConfig(cfg: JsonObject) {
+        val merged = buildJsonObject {
+            currentVars?.forEach { (k, v) -> put(k, v) }
+            cfg.forEach { (k, v) -> put(k, v) }
+        }
+        currentVars = merged
+        extractIdleScreenVars()
+        saveVars(merged)
+    }
+
+    /**
+     * Extract common IdleScreen vars from currentVars,
+     * then apply policy and call extractVarsFromConfig().
+     */
+    fun extractIdleScreenVars() {
+        allowLaunch = currentVars?.get("allowLaunch")?.jsonPrimitive?.boolean ?: false
+        allowWidget = currentVars?.get("allowWidget")?.jsonPrimitive?.boolean ?: false
+        allowBadge = currentVars?.get("allowBadge")?.jsonPrimitive?.boolean ?: false
+        allowQuickLaunch = currentVars?.get("allowQuickLaunch")?.jsonPrimitive?.boolean ?: false
+
+        requiresMerchantPassword = currentVars?.get("requiresMerchantPassword")?.jsonPrimitive?.boolean ?: false
+        onlyLaunchIfStandalone = currentVars?.get("onlyLaunchIfStandalone")?.jsonPrimitive?.boolean ?: false
+        widgetNodeName = currentVars?.get("widgetNodeName")?.jsonPrimitive?.content ?: ""
+        widgetFileName = currentVars?.get("widgetFileName")?.jsonPrimitive?.content ?: ""
+
+        updateIdleScreenSettings()
+        extractVarsFromConfig()
+    }
+
+    /**
+     * Enforce pluginManifest capabilities vs TMS desires.
+     */
+    fun updateIdleScreenSettings() {
+        // App launcher
+        if (allowLaunch && !pluginManifest.isLaunchable) {
+            allowLaunch = false
+        }
+        addToLauncher(allowLaunch)
+
+        // Status-bar quickLaunch
+        if (allowQuickLaunch && !pluginManifest.isLaunchable) {
+            allowQuickLaunch = false
+        }
+        addToStatusBarQuickLaunch(allowQuickLaunch)
+
+        // Widgets
+        if (allowWidget && !pluginManifest.isWidget) {
+            allowWidget = false
+        }
+
+        // Badges
+        if (allowBadge && !pluginManifest.isBadge) {
+            allowBadge = false
+        }
+
+    }
+
+    // ---- Persistence helpers
+
+    fun loadVars(): JsonObject? {
+        val loaded = PluginManager.loadPluginVars(pluginManifest.pluginId)
+        if (loaded != null) {
+            // keep in-memory + derived flags in sync
+            currentVars = loaded
+            extractIdleScreenVars()
+        }
+        return loaded
+    }
+
+    fun saveVars(vars: JsonObject? = null) {
+        // Prefer explicitly-passed vars when provided and non-empty; otherwise
+        // fall back to the current in-memory vars, and finally to an empty object.
+        val effective = when {
+            vars != null && vars.isNotEmpty() -> vars
+            currentVars != null && currentVars!!.isNotEmpty() -> currentVars!!
+            else -> buildJsonObject { }
+        }
+        currentVars = effective
+        // Do not call extractIdleScreenVars() here; extraction happens on load/updateConfig.
+        PluginManager.storePluginVars(pluginManifest.pluginId, effective)
+    }
+
+    fun updateStoredVar(key: String, value: Any) {
+        val newVars = buildJsonObject {
+            currentVars?.forEach { (k, v) -> put(k, v) }
+            when (value) {
+                is String -> put(key, value)
+                is Boolean -> put(key, value)
+                is Int -> put(key, value)
+                is Long -> put(key, value)
+                is Float -> put(key, value)
+                is Double -> put(key, value)
+                is JsonObject -> put(key, value)
+                is JsonPrimitive -> put(key, value)
+                else -> put(key, value.toString())
+            }
+        }
+        // saveVars will persist and update currentVars without re-extracting
+        saveVars(newVars)
+    }
+
+    fun buildHealthEntry(value: JsonObject): Map.Entry<String, JsonObject> =
+        AbstractMap.SimpleEntry(pluginManifest.pluginId, value)
+
+    fun addToLaunchBar(enabled: Boolean) {
+        if (!pluginManifest.isLaunchable && enabled) return;
+
+        val id = pluginManifest.pluginId
+        val label = pluginManifest.launchName
+        val icon = pluginManifest.launchIcon.ifBlank { "icons/apps.png" }
+        PluginManager.setLaunchBarEntryEnabled(id, label, icon, enabled)
+    }
+
+    fun addToLauncher(enabled: Boolean) {
+        if (!pluginManifest.isLaunchable && enabled) return;
+
+        val label = pluginManifest.pluginId
+        val icon = pluginManifest.launchIcon.ifBlank { "icons/apps.png" }
+        PluginManager.setLauncherEntryEnabled(pluginManifest.pluginId, label, icon, enabled)
+    }
+
+    /** Add or remove this plugin from the status-bar quickLaunch strip. */
+    fun addToStatusBarQuickLaunch(enabled: Boolean) {
+        if (!pluginManifest.isLaunchable && enabled) return;
+
+        val id = pluginManifest.pluginId
+        val label = pluginManifest.launchName
+        val icon = pluginManifest.launchIcon.ifBlank { "icons/apps.png" }
+        PluginManager.setStatusBarQuickLaunchEnabled(id, label, icon, enabled)
+    }
+}

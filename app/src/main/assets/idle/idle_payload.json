@@ -1,0 +1,265 @@
+{
+  "schemaVersion": "1.0",
+  "assets": {
+    "basePath": "idle"
+  },
+  "terminal": {
+    "id": "PHONE-DEMO",
+    "model": "Android Phone"
+  },
+  "launch": {
+    "defaultAppId": "sale"
+  },
+  "modules": [
+    {
+      "name": "MultiAcquirer",
+      "config": {
+        "allowLaunch": false,
+        "allowWidget": false,
+        "allowBadge": false,
+        "requiresMerchantPassword": false,
+        "onlyLaunchIfStandalone": false,
+        "widgetNodeName": "",
+        "widgetFileName": ""
+      }
+    },
+    {
+      "name": "TestModule",
+      "config": {
+        "allowLaunch": true,
+        "allowWidget": false,
+        "allowBadge": true,
+        "requiresMerchantPassword": false,
+        "onlyLaunchIfStandalone": false,
+        "widgetNodeName": "",
+        "widgetFileName": ""
+      }
+    },
+    {
+      "name": "Settings",
+      "config": {
+        "allowLaunch": true,
+        "allowWidget": false,
+        "allowBadge": false,
+        "requiresMerchantPassword": false,
+        "onlyLaunchIfStandalone": false,
+        "widgetNodeName": "",
+        "widgetFileName": ""
+      }
+    }
+  ],
+  "statusBar": {
+    "systemLine": {
+      "time": {
+        "show": true,
+        "format": "HH:mm"
+      },
+      "date": {
+        "show": true,
+        "format": "dd MMM yyyy"
+
+      },
+      "systemIcons": [
+
+      ],
+      "menuButton": {
+        "icon": "icons/menu.png",
+        "action": {
+          "type": "LAUNCH_APP",
+          "appId": "settings"
+        }
+      }
+    },
+    "appLine": {
+      "badges": [
+        {
+          "name": "weather",
+          "icon": "icons/sunny.png",
+          "text": "24\u00b0C Sunny"
+        },
+        {
+          "name": "weather2",
+          "icon": "icons/rain.jpeg",
+          "text": "29\u00b0C Rain"
+        },
+        {
+          "name": "weather3",
+          "icon": "icons/rain.jpeg",
+          "text": "17\u00b0C Rain"
+        },
+        {
+          "name": "weather4",
+          "icon": "icons/rain.jpeg",
+          "text": "18\u00b0C Rain"
+        },
+        {
+          "name": "weather5",
+          "icon": "icons/sunny.png",
+          "text": "19\u00b0C Sunny"
+        }
+      ]
+    },
+    "quickLaunch": [
+      {
+        "icon": "icons/menu.png",
+        "label": "Settings",
+        "action": {
+          "type": "LAUNCH_APP",
+          "appId": "settings"
+        }
+      }
+    ]
+  },
+  "launchBar": {
+    "items": [
+      {
+        "id": "home",
+        "icon": "icons/menu.png",
+        "label": "Home",
+        "onClick": {
+          "type": "LAUNCH_APP",
+          "appId": "settings"
+        }
+      },
+      {
+        "id": "eftpos",
+        "appId": "pay",
+        "icon": "icons/eftpos.png",
+        "badge": 3,
+        "label": "EFTPOS",
+        "onClick": {
+          "type": "LAUNCH_APP",
+          "appId": "pay"
+        }
+      },
+      {
+        "id": "apps",
+        "icon": "icons/apps.png",
+        "label": "Apps",
+        "onClick": {
+          "type": "OPEN_APP_LAUNCHER"
+        }
+      }
+    ]
+  },
+  "widgets": [
+    {
+      "appId": "business-insights",
+      "onClick": {
+        "type": "LAUNCH_APP",
+        "appId": "business-insights"
+      },
+      "render": {
+        "type": "CARD",
+        "header": {
+          "type": "TEXT",
+          "style": "title",
+          "text": "Today"
+        },
+        "rows": [
+          {
+            "type": "KV",
+            "kvItems": [
+              {
+                "label": "Sales",
+                "value": "$4,120"
+              },
+              {
+                "label": "Txns",
+                "value": "86"
+              }
+            ]
+          },
+          {
+            "type": "KV",
+            "kvItems": [
+              {
+                "label": "Avg",
+                "value": "$47.90"
+              },
+              {
+                "label": "Refunds",
+                "value": "2"
+              }
+            ]
+          }
+        ],
+        "footer": {
+          "type": "TEXT",
+          "style": "muted",
+          "text": "Updated 2 min ago"
+        }
+      }
+    },
+    {
+      "appId": "weather",
+      "onClick": {
+        "type": "LAUNCH_APP",
+        "appId": "weather"
+      },
+      "render": {
+        "type": "CARD",
+        "header": {
+          "type": "ROW",
+          "children": [
+            {
+              "type": "IMAGE",
+              "file": "icons/sunny1.png",
+              "size": "MEDIUM"
+            },
+            {
+              "type": "TEXT",
+              "style": "title",
+              "text": "Sydney"
+            }
+          ]
+        },
+        "rows": [
+          {
+            "type": "KV",
+            "kvItems": [
+              {
+                "label": "Now",
+                "value": "24\u00b0C"
+              },
+              {
+                "label": "High",
+                "value": "27\u00b0C"
+              }
+            ]
+          }
+        ],
+        "footer": {
+          "type": "TEXT",
+          "style": "muted",
+          "text": "Sunny"
+        }
+      }
+    }
+
+
+  ],
+  "advertising": {
+    "onClick": {
+      "type": "LAUNCH_APP",
+      "appId": "pay"
+    },
+    "items": [
+      {
+        "type": "IMAGE",
+        "file": "ads/JB.png",
+        "durationMs": 10000
+      },
+      {
+        "type": "IMAGE",
+        "file": "ads/boxingday.jpg",
+        "durationMs": 6000
+      },
+      {
+        "type": "VIDEO",
+        "file": "ads/loyalty_promo.mp4",
+        "mute": true
+      }
+    ]
+  }
+}

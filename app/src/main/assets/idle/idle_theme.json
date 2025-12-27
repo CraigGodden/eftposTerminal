@@ -1,0 +1,144 @@
+{
+  "themeVersion": "1.0",
+  "id": "orbit-default",
+  "background": {
+    "image": "themes/orbit/background.jpg",
+    "scale": "FILL",
+    "dimOverlay": 0.15
+  },
+  "layout": {
+    "sections": {
+      "statusBar": {
+        "dock": "TOP",
+        "heightDp": 100,
+        "paddingDp": 12,
+        "zIndex": 10
+      },
+      "widgetSection": {
+        "dock": "BOTTOM",
+        "above": "launchBar",
+        "maxRows": 3,
+        "columnsDefault": 2,
+        "columnsWide": 3,
+        "tileHeightDp": 100,
+        "gapDp": 12,
+        "paddingDp": 12,
+        "zIndex": 5
+      },
+      "advertisingSection": {
+        "dock": "FILL_REMAINING",
+        "paddingDp": 12,
+        "zIndex": 3
+      },
+      "launchBar": {
+        "dock": "BOTTOM",
+        "heightDp": 80,
+        "paddingDp": 12,
+        "zIndex": 10
+      }
+    }
+  },
+  "style": {
+    "textStyles": {
+      "timeText": {
+        "fontFamily": "System",
+        "fontSizeSp": 52,
+        "fontWeight": "SemiBold",
+        "color": "#FFFFFF",
+        "alpha": 0.98,
+        "letterSpacingSp": 0.2
+      },
+      "dateText": {
+        "fontFamily": "System",
+        "fontSizeSp": 14,
+        "fontWeight": "Normal",
+        "color": "#FFCC80",
+        "alpha": 0.9
+      },
+      "statusValue": {
+        "fontFamily": "System",
+        "fontSizeSp": 14,
+        "fontWeight": "Medium",
+        "color": "#FFE082",
+        "alpha": 1.0
+      },
+      "muted": {
+        "fontFamily": "System",
+        "fontSizeSp": 12,
+        "fontWeight": "Normal",
+        "color": "#FFCC80",
+        "alpha": 0.9
+      },
+      "launchBarLabel": {
+        "fontFamily": "System",
+        "fontSizeSp": 12,
+        "fontWeight": "Medium",
+        "color": "#FFFFFF",
+        "alpha": 0.98
+      }
+    },
+    "statusBar": {
+      "background": "rgba(40,60,120,0.75)",
+      "iconSizeDp": 24,
+      "rowGapDp": 8,
+      "borderColor": "#60FFFFFF",
+      "borderWidthDp": 1,
+
+      "topCornerRadiusDp": 0,
+      "bottomCornerRadiusDp": 24,
+      "timeDateLine": {
+        "alignment": "CENTER",
+        "iconPosition": "LEFT",
+        "iconSpacingDp": 6,
+        "timeTextStyleRef": "timeText",
+        "dateTextStyleRef": "dateText"
+      },
+      "systemLine": {
+        "valueTextStyleRef": "statusValue"
+      },
+      "appLine": {
+        "valueTextStyleRef": "statusValue"
+      }
+    },
+    "launchBar": {
+      "background": "rgba(88,0,136,0.85)",
+      "iconSizeDp": 32,
+      "labelTextStyleRef": "launchBarLabel",
+      "badgeColor": "#FF5252",
+      "cornerRadiusDp": 16,
+      "topCornerRadiusDp": 16,
+      "bottomCornerRadiusDp": 0,
+      "borderColor": "#40FFFFFF",
+      "borderWidthDp": 1
+    },
+    "widgetSectionContainer": {
+      "background": "rgba(0,0,0,0.1)",
+      "cornerRadiusDp": 0,
+      "topCornerRadiusDp": 0,
+      "bottomCornerRadiusDp": 20,
+      "borderColor": "#2080FFFFFF",
+      "borderWidthDp": 0
+    },
+    "widgets": {
+      "cardBackground": "rgba(0,96,100,0.75)",
+      "cornerRadiusDp": 16,
+      "topCornerRadiusDp": 16,
+      "bottomCornerRadiusDp": 16,
+      "titleTextStyleRef": "statusValue",
+      "valueTextStyleRef": "statusValue",
+      "mutedTextStyleRef": "muted",
+      "borderColor": "#2080FFFFFF",
+      "borderWidthDp": 1
+    },
+    "advertising": {
+      "cornerRadiusDp": 0,
+      "topCornerRadiusDp": 16,
+      "bottomCornerRadiusDp": 0,
+      "transition": "FADE",
+      "transitionMs": 400,
+      "borderColor": "#2080FFFFFF",
+      "borderWidthDp": 0,
+      "background": "rgba(0,0,0,0.1)"
+    }
+  }
+}

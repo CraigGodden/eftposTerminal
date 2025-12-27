@@ -1,0 +1,998 @@
+package com.linkly.idlescreen.phone.ui
+
+import android.util.Log
+import android.widget.Toast
+import android.content.Context
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Badge
+import androidx.compose.material3.Text
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import coil.compose.AsyncImage
+import com.linkly.idlescreen.phone.PayApp.PayAppScreen
+import com.linkly.idlescreen.phone.PayApp.plugin.PayAppModuleRegistry
+import com.linkly.idlescreen.phone.idle.*
+import kotlinx.coroutines.delay
+import com.linkly.idlescreen.phone.PayApp.plugin.PluginEntryPoints
+import com.linkly.idlescreen.phone.PayApp.plugin.PluginManager
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+
+private sealed class ActiveApp {
+    object IDLE : ActiveApp()
+    object PAY : ActiveApp()
+    data class MODULE(val appId: String) : ActiveApp()
+}
+
+// New: simple data class representing a launcher entry registered by a module
+data class LauncherEntry(val label: String, val icon: String?)
+
+interface IdleHostCallbacks {
+    fun updateWidget(appId: String, newRender: RenderNode)
+    fun updateBadge(appId: String, badge: Int?)
+    fun updateStatusBarAppLineEntry(key: String, icon: String?, text: String?)
+    /** Remove a badge from the appLine by its name key. */
+    fun removeStatusBarAppLineEntry(key: String)
+
+    // New: mutate systemLine.systemIcons dynamically
+    fun addSystemIcon(name: String, icon: String, text: String?)
+    fun removeSystemIcon(name: String)
+
+    // persistent JSON vars per pluginId, backed by SharedPreferences
+    fun loadPluginVars(pluginId: String): JsonObject?
+    fun storePluginVars(pluginId: String, vars: JsonObject)
+
+    // New: allow plugins to register/unregister themselves as launcher entries
+    fun setLauncherEntryEnabled(pluginId: String, label: String, icon: String?, enabled: Boolean)
+
+    // New: allow plugins to register/unregister themselves as launch bar entries
+    fun setLaunchBarEntryEnabled(id: String, label: String, icon: String, enabled: Boolean)
+
+    // New: allow plugins to register/unregister themselves in the status-bar quickLaunch strip
+    fun setStatusBarQuickLaunchEnabled(id: String, label: String, icon: String, enabled: Boolean)
+}
+
+@Composable
+fun IdleScreen(theme: IdleScreenLayout, payload: IdlePayload) {
+    val ctx = LocalContext.current
+    var isLauncherOpen by remember { mutableStateOf(false) }
+    var activeApp by remember { mutableStateOf<ActiveApp>(ActiveApp.IDLE) }
+
+    // Local mutable copies so they can be updated incrementally
+    var widgetsState by remember { mutableStateOf(payload.widgets) }
+    var launchBarState by remember { mutableStateOf(payload.launchBar) }
+    var statusBarState by remember { mutableStateOf(payload.statusBar) }
+    var launcherEntries by remember { mutableStateOf<Map<String, LauncherEntry>>(emptyMap()) }
+    var launchBarPluginEntries by remember { mutableStateOf<Map<String, LaunchBarItem>>(emptyMap()) }
+    var statusBarQuickLaunchPlugins by remember { mutableStateOf<Map<String, QuickLaunch>>(emptyMap()) }
+
+    val idleHostCallbacks = remember {
+        object : IdleHostCallbacks {
+            override fun updateWidget(appId: String, newRender: RenderNode) {
+                widgetsState = widgetsState.map { widget: WidgetPayload ->
+                    if (widget.appId == appId) widget.copy(render = newRender) else widget
+                }
+            }
+
+            override fun updateBadge(appId: String, badge: Int?) {
+                launchBarState = launchBarState?.let { lb ->
+                    // Try to update existing items first
+                    val updatedItems = lb.items.map { item ->
+                        if (item.appId == appId || item.id == appId) item.copy(badge = badge) else item
+                    }
+
+                    // If no item matched and we have a non-null badge, create a new item.
+                    val hasMatch = lb.items.any { it.appId == appId || it.id == appId }
+                    val finalItems = if (!hasMatch && badge != null) {
+                        val newItem = LaunchBarItem(
+                            id = appId,
+                            appId = appId,
+                            icon = "icons/apps.png", // fallback icon
+                            label = appId,
+                            badge = badge,
+                            onClick = Action(type = ActionType.LAUNCH_APP, appId = appId)
+                        )
+                        updatedItems + newItem
+                    } else {
+                        updatedItems
+                    }
+
+                    lb.copy(items = finalItems)
+                }
+            }
+
+            override fun updateStatusBarAppLineEntry(
+                key: String,
+                icon: String?,
+                text: String?
+            ) {
+                statusBarState = statusBarState?.let { sb ->
+                    val current = sb.appLine
+                    val existingBadges = current?.badges.orEmpty()
+                    val updatedBadges = existingBadges.map { badge ->
+                        if (badge.name == key) {
+                            badge.copy(
+                                icon = icon ?: badge.icon,
+                                text = text ?: badge.text
+                            )
+                        } else badge
+                    }
+
+                    val hasMatch = existingBadges.any { it.name == key }
+                    val finalBadges = if (!hasMatch) {
+                        updatedBadges + AppLineBadge(
+                            name = key,
+                            icon = icon ?: "icons/apps.png",
+                            text = text ?: key
+                        )
+                    } else {
+                        updatedBadges
+                    }
+
+                    sb.copy(
+                        appLine = AppLine(
+                            badges = finalBadges
+                        )
+                    )
+                }
+            }
+
+            override fun removeStatusBarAppLineEntry(key: String) {
+                statusBarState = statusBarState?.let { sb ->
+                    val current = sb.appLine
+                    if (current == null) return@let sb
+
+                    val filteredBadges = current.badges.filterNot { it.name == key }
+                    sb.copy(appLine = AppLine(badges = filteredBadges))
+                }
+            }
+
+            override fun addSystemIcon(name: String, icon: String, text: String?) {
+                statusBarState = statusBarState?.let { sb ->
+                    val sys = sb.systemLine ?: SystemLine()
+                    val icons = sys.systemIcons
+                    val updated = icons.filterNot { it.name == name } + SystemIcon(name = name, icon = icon, text = text)
+                    sb.copy(systemLine = sys.copy(systemIcons = updated))
+                }
+            }
+
+            override fun removeSystemIcon(name: String) {
+                statusBarState = statusBarState?.let { sb ->
+                    val sys = sb.systemLine ?: return@let sb
+                    val updated = sys.systemIcons.filterNot { it.name == name }
+                    sb.copy(systemLine = sys.copy(systemIcons = updated))
+                }
+            }
+
+            // persistent JSON vars backed by SharedPreferences
+            private val prefs = ctx.getSharedPreferences("plugin_vars", Context.MODE_PRIVATE)
+            private val json = Json { ignoreUnknownKeys = true }
+
+            override fun loadPluginVars(pluginId: String): JsonObject? {
+                val raw = prefs.getString(pluginId, null) ?: return null
+                return try {
+                    json.decodeFromString(JsonObject.serializer(), raw)
+                } catch (e: Exception) {
+                    Log.w("IdleHostCallbacks", "Failed to decode plugin vars for $pluginId", e)
+                    null
+                }
+            }
+
+            override fun storePluginVars(pluginId: String, vars: JsonObject) {
+                val raw = try {
+                    json.encodeToString(JsonObject.serializer(), vars)
+                } catch (e: Exception) {
+                    Log.w("IdleHostCallbacks", "Failed to encode plugin vars for $pluginId", e)
+                    return
+                }
+                prefs.edit().putString(pluginId, raw).apply()
+            }
+
+            override fun setLauncherEntryEnabled(pluginId: String, label: String, icon: String?, enabled: Boolean) {
+                launcherEntries = if (enabled) {
+                    launcherEntries + (pluginId to LauncherEntry(label = label, icon = icon))
+                } else {
+                    launcherEntries - pluginId
+                }
+            }
+
+            override fun setLaunchBarEntryEnabled(id: String, label: String, icon: String, enabled: Boolean) {
+                launchBarPluginEntries = if (enabled) {
+                    val item = LaunchBarItem(
+                        id = id,
+                        appId = id,
+                        icon = icon,
+                        label = label,
+                        badge = null,
+                        onClick = Action(type = ActionType.LAUNCH_APP, appId = id)
+                    )
+                    launchBarPluginEntries + (id to item)
+                } else {
+                    launchBarPluginEntries - id
+                }
+            }
+
+            override fun setStatusBarQuickLaunchEnabled(id: String, label: String, icon: String, enabled: Boolean) {
+                statusBarState = statusBarState?.let { sb ->
+                    val baseList = sb.quickLaunch
+                    val pluginEntry = QuickLaunch(
+                        icon = icon,
+                        label = label,
+                        action = Action(type = ActionType.LAUNCH_APP, appId = id)
+                    )
+
+                    val newList = if (enabled) {
+                        // Add or replace this id's entry
+                        val filtered = baseList.filterNot { it.label.equals(label, ignoreCase = true) }
+                        filtered + pluginEntry
+                    } else {
+                        baseList.filterNot { it.label.equals(label, ignoreCase = true) }
+                    }
+
+                    sb.copy(quickLaunch = newList)
+                }
+            }
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        PluginManager.registerIdleHostCallbacks(idleHostCallbacks)
+    }
+
+    // Lazily create PayApp modules once for this payload so we can
+    // dispatch health events to their engine plugins.
+    val modules = remember(payload) {
+        PayAppModuleRegistry.getOrCreateModules(payload)
+    }
+
+    // After the idle host callbacks are registered and modules are created,
+    // fire OnPowerUp so modules can immediately influence the idle UI
+    // (e.g., remove default badges, add their own Int Cards badge, etc.).
+    LaunchedEffect(modules) {
+        PluginManager.onPowerUp()
+    }
+
+    fun asset(rel: String?): String? {
+        if (rel == null) return null
+        val base = payload.assets.basePath.removeSuffix("/")
+        val rel2 = rel.removePrefix("/")
+        return "file:///android_asset/$base/$rel2"
+    }
+
+    val dispatch: (Action?) -> Unit = { action ->
+        when (action?.type) {
+            ActionType.OPEN_APP_LAUNCHER -> {
+                isLauncherOpen = true
+            }
+            ActionType.LAUNCH_APP -> {
+                val targetId = action.appId?.lowercase()
+                when (targetId) {
+                    "pay" -> {
+                        isLauncherOpen = false
+                        activeApp = ActiveApp.PAY
+                    }
+                    else -> {
+                        val launchable = targetId?.let { PluginManager.getLaunchableUi(it) }
+                        if (launchable != null && targetId != null) {
+                            isLauncherOpen = false
+                            activeApp = ActiveApp.MODULE(targetId)
+                        } else {
+                            isLauncherOpen = false
+                            Toast.makeText(ctx, "Launch appId=${action.appId}", Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                }
+            }
+            null -> {}
+        }
+    }
+
+    // Periodically (every 60s) fire the OnHealthMessageBuild entry point for
+    // all modules that register it, aggregate their health JSON keyed by
+    // pluginId, and dump the composed health message to console.
+    LaunchedEffect(Unit) {
+        val json = Json { prettyPrint = false }
+        while (true) {
+
+            val modulesJson = buildJsonObject {
+                modules.forEach { module ->
+                    val engine = module.enginePlugin ?: return@forEach
+                    val manifest = engine.pluginManifest
+                    if (manifest.registeredEntryPoints.contains(PluginEntryPoints.OnHealthMessageBuild)) {
+                        val entry = engine.onHealthMessageBuild()
+                        if (entry != null) {
+                            // Use the entry.key (pluginId) as the field name and
+                            // the returned JsonObject as the value.
+                            put(entry.key, entry.value)
+                        }
+                    }
+                }
+            }
+
+            val healthMessage = buildJsonObject {
+                put("type", "SystemHealthMessage")
+                put("terminalId", payload.terminal.id)
+                put("modules", modulesJson)
+            }
+
+            Log.d("Health", "Sending health message: ${json.encodeToString(JsonObject.serializer(), healthMessage)}")
+
+            // Pretend we got back a Healthresponse and send it to all...
+            val healthResponse = buildJsonObject {
+                put("type", "HealthResponse")
+                put("terminalId", payload.terminal.id)
+                val modulesJson = buildJsonObject {
+                    put("TestModuleImpl", buildJsonObject { put("health", "ok") })
+                }
+                put("modules", modulesJson)
+            }
+
+            modules.forEach {module ->
+                val engine = module.enginePlugin ?: return@forEach
+                val manifest = engine.pluginManifest
+                if (manifest.registeredEntryPoints.contains(PluginEntryPoints.OnHealthMessageResponse)) {
+                    engine.onHealthMessageResponse(healthResponse)
+                }
+            }
+
+            delay(60_000L)
+        }
+    }
+
+    Box(Modifier.fillMaxSize()) {
+        when (val app = activeApp) {
+            is ActiveApp.IDLE -> {
+                Background(theme, ::asset)
+
+                Column(Modifier.fillMaxSize()) {
+                    // Use statusBarState so weather updates are reflected
+                    statusBarState?.let { StatusBar(theme, it, ::asset, dispatch) }
+
+                    // Middle: advertising dynamically fills all remaining
+                    // vertical space between the status bar and the
+                    // bottom widget+launch block. If there is no
+                    // advertising payload, we still insert a weight(1f)
+                    // spacer so the bottom block stays anchored.
+                    if (payload.advertising != null) {
+                        Box(modifier = Modifier.weight(1f)) {
+                            Advertising(theme, payload.advertising, ::asset, dispatch)
+                        }
+                    } else {
+                        Spacer(Modifier.weight(1f))
+                    }
+
+                    // Bottom block: widgets + launch bar. This block is
+                    // only as tall as its content and sits at the bottom
+                    // edge of the Column, so widgets appear directly above
+                    // the launch bar.
+                    Column(modifier = Modifier.wrapContentHeight()) {
+                        // Use widgetsState so updates from modules are reflected
+                        widgetsState.takeIf { it.isNotEmpty() }?.let {
+                            WidgetGrid(theme, it, ::asset, dispatch)
+                        }
+                        launchBarState?.let { baseLaunchBar ->
+                            val pluginItems = launchBarPluginEntries.values.toList()
+                            val merged = if (pluginItems.isNotEmpty()) {
+                                baseLaunchBar.copy(items = pluginItems + baseLaunchBar.items)
+                            } else {
+                                baseLaunchBar
+                            }
+                            LaunchBar(theme, merged, ::asset, dispatch)
+                        }
+                    }
+                }
+
+                if (isLauncherOpen) {
+                    // Prefer dynamic launcherEntries from modules; fall back to launchBarState
+                    val entriesList = launcherEntries.values.toList()
+                    if (entriesList.isNotEmpty()) {
+                        val items = entriesList.map { entry ->
+                            LaunchBarItem(
+                                id = entry.label,
+                                appId = entry.label,
+                                icon = entry.icon ?: "icons/apps.png",
+                                label = entry.label,
+                                badge = null,
+                                onClick = Action(type = ActionType.LAUNCH_APP, appId = entry.label)
+                            )
+                        }
+                        AppLauncher(
+                            launchBar = LaunchBarPayload(
+                                items = items
+                            ),
+                            asset = ::asset,
+                            onDismiss = { isLauncherOpen = false },
+                            onLaunch = { action ->
+                                isLauncherOpen = false
+                                dispatch(action)
+                            }
+                        )
+                    } else {
+                        launchBarState?.let { lb ->
+                            AppLauncher(
+                                launchBar = lb,
+                                asset = ::asset,
+                                onDismiss = { isLauncherOpen = false },
+                                onLaunch = { action ->
+                                    isLauncherOpen = false
+                                    dispatch(action)
+                                }
+                            )
+                        }
+                    }
+                }
+            }
+            is ActiveApp.PAY -> {
+                PayAppScreen(onOk = {
+                    activeApp = ActiveApp.IDLE
+                }, payload = payload)
+            }
+            is ActiveApp.MODULE -> {
+                // Look up the launchable UI and render it if present; otherwise bounce back to idle.
+                val launchable = remember(app.appId) { PluginManager.getLaunchableUi(app.appId) }
+                if (launchable != null) {
+                    launchable.Content(onExit = { activeApp = ActiveApp.IDLE })
+                } else {
+                    activeApp = ActiveApp.IDLE
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Background(theme: IdleScreenLayout, asset: (String?) -> String?) {
+    Box(Modifier.fillMaxSize()) {
+        AsyncImage(model = asset(theme.background.image), contentDescription = null, modifier = Modifier.fillMaxSize())
+        val dim = theme.background.dimOverlay.toFloat().coerceIn(0f, 0.85f)
+        if (dim > 0f) Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = dim)))
+    }
+}
+
+@Composable
+private fun StatusBar(theme: IdleScreenLayout, statusBar: StatusBarPayload, asset: (String?) -> String?, dispatch: (Action?) -> Unit) {
+    val sb = theme.style.statusBar
+    val bg = sb.background.toColor()
+    val iconSize = sb.iconSizeDp.dp
+    val padding = theme.layout.sections.statusBar.paddingDp.dp
+    val rowGap = sb.rowGapDp.dp
+
+    // If per-edge radii are provided, use them; otherwise fall back to uniform cornerRadiusDp
+    val topRadius = (sb.topCornerRadiusDp ?: sb.cornerRadiusDp).dp
+    val bottomRadius = (sb.bottomCornerRadiusDp ?: sb.cornerRadiusDp).dp
+    val shape = RoundedCornerShape(
+        topStart = topRadius,
+        topEnd = topRadius,
+        bottomStart = bottomRadius,
+        bottomEnd = bottomRadius
+    )
+
+    val borderColor = sb.borderColor?.toColor()
+    val borderWidth = sb.borderWidthDp.dp
+
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .let { base ->
+                if (borderColor != null && borderWidth > 0.dp) {
+                    base.border(borderWidth, borderColor, shape)
+                } else base
+            }
+            .background(bg)
+            .padding(padding)
+    ) {
+        statusBar.systemLine?.let { sys ->
+            // --- First line: system icons only ---
+            if (sys.systemIcons.isNotEmpty()) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.Start,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    sys.systemIcons.forEachIndexed { idx, icon ->
+                        IconWithText(
+                            asset(icon.icon),
+                            icon.text,
+                            iconSize
+                        )
+                        if (idx != sys.systemIcons.lastIndex) {
+                            Spacer(Modifier.width(10.dp))
+                        }
+                    }
+                }
+
+                Spacer(Modifier.height(4.dp))
+            }
+
+            // --- Second line: time + menu button on the same row ---
+            val timeAlignment = when (sb.timeDateLine.alignment) {
+                IdleAlignment.START -> Arrangement.Start
+                IdleAlignment.CENTER -> Arrangement.SpaceBetween
+                IdleAlignment.END -> Arrangement.End
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                // Time (left/center/right depending on alignment)
+                Box(
+                    modifier = Modifier.weight(1f),
+                    contentAlignment = when (sb.timeDateLine.alignment) {
+                        IdleAlignment.START -> Alignment.CenterStart
+                        IdleAlignment.CENTER -> Alignment.Center
+                        IdleAlignment.END -> Alignment.CenterEnd
+                    }
+                ) {
+                    sys.time?.takeIf { it.show }?.let { timeCfg ->
+                        // Use themed time text style
+                        val ts = theme.style.textStyles.timeText
+                        var currentTime by remember { mutableStateOf("") }
+
+                        LaunchedEffect(Unit) {
+                            val fmtPattern = timeCfg.format ?: "HH:mm"
+                            val formatter = java.text.SimpleDateFormat(fmtPattern, java.util.Locale.getDefault())
+                            while (true) {
+                                currentTime = formatter.format(java.util.Date())
+                                delay(1000L)
+                            }
+                        }
+
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            timeCfg.icon?.let { iconPath ->
+                                if (sb.timeDateLine.iconPosition == IconPosition.LEFT) {
+                                    SimpleImage(asset(iconPath), iconSize)
+                                    Spacer(Modifier.width(sb.timeDateLine.iconSpacingDp.dp))
+                                }
+                            }
+
+                            Text(
+                                currentTime,
+                                fontSize = ts.fontSizeSp.sp,
+                                fontWeight = ts.fontWeight.toCompose(),
+                                color = ts.color.toColor().copy(alpha = ts.alpha.toFloat())
+                            )
+                        }
+                    }
+                }
+
+                // Menu button on the same line as time
+                sys.menuButton?.let {
+                    Box(
+                        Modifier
+                            .clip(RoundedCornerShape(10.dp))
+                            .clickable { dispatch(it.action) }
+                            .padding(6.dp)
+                    ) {
+                        SimpleImage(asset(it.icon), iconSize)
+                    }
+                }
+            }
+
+            // --- Third line: optional smaller date under the time ---
+            sys.date?.takeIf { it.show }?.let { dateCfg ->
+                // Use themed date text style
+                val ts = theme.style.textStyles.dateText
+
+                val formatter = remember {
+                    java.text.SimpleDateFormat(
+                        dateCfg.format ?: "yyyy-MM-dd",
+                        java.util.Locale.getDefault()
+                    )
+                }
+                val currentDate = remember { formatter.format(java.util.Date()) }
+
+                Spacer(Modifier.height(2.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = when (sb.timeDateLine.alignment) {
+                        IdleAlignment.START -> Arrangement.Start
+                        IdleAlignment.CENTER -> Arrangement.Center
+                        IdleAlignment.END -> Arrangement.End
+                    }
+                ) {
+                    Text(
+                        currentDate,
+                        fontSize = ts.fontSizeSp.sp,
+                        fontWeight = ts.fontWeight.toCompose(),
+                        color = ts.color.toColor().copy(alpha = ts.alpha.toFloat())
+                    )
+                }
+            }
+        }
+
+        Spacer(Modifier.height(rowGap))
+
+        // --- Badges (from appLine) ---
+        statusBar.appLine?.let { app ->
+            FlowingBadgeColumn(app.badges, iconSize, asset)
+        }
+
+        // --- QuickLaunch row now comes from statusBar.quickLaunch ---
+        if (statusBar.quickLaunch.isNotEmpty()) {
+            Spacer(Modifier.height(4.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.Start,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                statusBar.quickLaunch.forEachIndexed { index, ql ->
+                    if (index > 0) Spacer(Modifier.width(12.dp))
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(16.dp))
+                            .clickable { dispatch(ql.action) }
+                            .background(Color.White.copy(alpha = 0.1f))
+                            .padding(horizontal = 12.dp, vertical = 6.dp)
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            val iconPath = asset(ql.icon)
+                            if (iconPath != null) {
+                                SimpleImage(iconPath, iconSize)
+                                Spacer(Modifier.width(8.dp))
+                            }
+                            Text(
+                                ql.label,
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = Color.White
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun FlowingBadgeColumn(badges: List<AppLineBadge>, iconSize: Dp, asset: (String?) -> String?) {
+    // Fixed grid so columns line up across rows; adjust maxPerRow if you
+    // want more/fewer columns.
+    val maxPerRow = 3
+    Column(modifier = Modifier.fillMaxWidth()) {
+        badges.chunked(maxPerRow).forEachIndexed { rowIndex, rowBadges ->
+            if (rowIndex > 0) Spacer(Modifier.height(4.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                // Each badge gets equal horizontal space for alignment.
+                rowBadges.forEach { badge ->
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .wrapContentHeight()
+                    ) {
+                        IconWithText(asset(badge.icon), badge.text, iconSize)
+                    }
+                }
+                // Pad remaining columns so the last row still aligns.
+                val missing = (maxPerRow - rowBadges.size).coerceAtLeast(0)
+                repeat(missing) {
+                    Spacer(Modifier.weight(1f))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun LaunchBar(theme: IdleScreenLayout, launchBar: LaunchBarPayload, asset: (String?) -> String?, dispatch: (Action?) -> Unit) {
+    val lb = theme.style.launchBar
+    val bg = lb.background.toColor()
+    val iconSize = lb.iconSizeDp.dp
+    val height = theme.layout.sections.launchBar.heightDp?.dp ?: 88.dp
+    val padding = theme.layout.sections.launchBar.paddingDp.dp
+
+    val topRadius = (lb.topCornerRadiusDp ?: lb.cornerRadiusDp).dp
+    val bottomRadius = (lb.bottomCornerRadiusDp ?: lb.cornerRadiusDp).dp
+    val shape = RoundedCornerShape(
+        topStart = topRadius,
+        topEnd = topRadius,
+        bottomStart = bottomRadius,
+        bottomEnd = bottomRadius
+    )
+
+    val borderColor = lb.borderColor?.toColor()
+    val borderWidth = lb.borderWidthDp.dp
+
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .height(height)
+            .clip(shape)
+            .let { base ->
+                if (borderColor != null && borderWidth > 0.dp) {
+                    base.border(borderWidth, borderColor, shape)
+                } else base
+            }
+            .background(bg)
+            .padding(padding),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        launchBar.items.forEachIndexed { idx, item ->
+            Column(
+                modifier = Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).clickable { dispatch(item.onClick) }.padding(vertical = 6.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Box {
+                    SimpleImage(asset(item.icon), iconSize)
+                    item.badge?.let { BadgeDot(it.toString()) }
+                }
+                item.label?.let {
+                    val ts = theme.style.textStyles.launchBarLabel
+                    Text(
+                        it,
+                        fontSize = ts.fontSizeSp.sp,
+                        fontWeight = ts.fontWeight.toCompose(),
+                        color = ts.color.toColor().copy(alpha = ts.alpha.toFloat())
+                    )
+                }
+            }
+            if (idx != launchBar.items.lastIndex) Spacer(Modifier.width(6.dp))
+        }
+    }
+}
+
+@Composable
+private fun WidgetGrid(theme: IdleScreenLayout, widgets: List<WidgetPayload>, asset: (String?) -> String?, dispatch: (Action?) -> Unit) {
+    val section = theme.layout.sections.widgetSection
+    val outerPadding = section.paddingDp.dp
+    val gap = section.gapDp.dp
+
+    // Use widget card style from theme so cards stand out
+    val ws = theme.style.widgets
+    val cardBg = ws.cardBackground.toColor()
+    val cardTopRadius = (ws.topCornerRadiusDp ?: ws.cornerRadiusDp).dp
+    val cardBottomRadius = (ws.bottomCornerRadiusDp ?: ws.cornerRadiusDp).dp
+    val cardShape = RoundedCornerShape(
+        topStart = cardTopRadius,
+        topEnd = cardTopRadius,
+        bottomStart = cardBottomRadius,
+        bottomEnd = cardBottomRadius
+    )
+    val cardBorderColor = ws.borderColor?.toColor()
+    val cardBorderWidth = ws.borderWidthDp.dp
+
+    // Use layout hint from theme: default vs wide columns
+    val columns = section.columnsDefault
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = outerPadding)
+    ) {
+        widgets.chunked(columns).forEachIndexed { rowIndex, rowWidgets ->
+            if (rowIndex > 0) Spacer(Modifier.height(gap))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.Top
+            ) {
+                rowWidgets.forEach { widget ->
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(horizontal = gap / 2)
+                            .clip(cardShape)
+                            .let { base ->
+                                if (cardBorderColor != null && cardBorderWidth > 0.dp) {
+                                    base.border(cardBorderWidth, cardBorderColor, cardShape)
+                                } else base
+                            }
+                            .background(cardBg)
+                            .clickable { dispatch(widget.onClick) }
+                            .padding(12.dp)
+                    ) {
+                        RenderNodeView(widget.render, theme, asset)
+                    }
+                }
+                // If the last row isn't full, pad remaining columns so spacing stays even
+                val missing = (columns - rowWidgets.size).coerceAtLeast(0)
+                repeat(missing) {
+                    Spacer(Modifier.weight(1f))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Advertising(
+    theme: IdleScreenLayout,
+    advertising: AdvertisingPayload,
+    asset: (String?) -> String?,
+    dispatch: (Action?) -> Unit
+) {
+    val style = theme.style.advertising
+    val cornerRadius = style.cornerRadiusDp.dp
+    val shape = RoundedCornerShape(cornerRadius)
+    val borderColor = style.borderColor?.toColor()
+    val borderWidth = style.borderWidthDp.dp
+    val bgColor = style.background?.toColor() ?: Color.Transparent
+
+    var index by remember { mutableStateOf(0) }
+
+    LaunchedEffect(advertising.items) {
+        while (advertising.items.isNotEmpty()) {
+            val item = advertising.items[index % advertising.items.size]
+            val duration = (item.durationMs ?: style.transitionMs.toLong()).coerceAtLeast(500L)
+            delay(duration)
+            index = (index + 1) % advertising.items.size
+        }
+    }
+
+    if (advertising.items.isEmpty()) return
+
+    val item = advertising.items[index % advertising.items.size]
+    val filePath = asset(item.file)
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .clip(shape)
+            .let { base ->
+                if (borderColor != null && borderWidth > 0.dp) {
+                    base.border(borderWidth, borderColor, shape)
+                } else base
+            }
+            .background(bgColor)
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .clickable { dispatch(advertising.onClick) }
+        ) {
+            when (item.type) {
+                AdType.IMAGE -> AsyncImage(
+                    model = filePath,
+                    contentDescription = null,
+                    modifier = Modifier.fillMaxSize(),
+                    contentScale = ContentScale.Fit
+                )
+                AdType.VIDEO -> Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(Color.Black.copy(alpha = 0.25f)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        "[VIDEO] ${item.file}",
+                        color = Color.White,
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun SimpleImage(path: String?, size: Dp) {
+    if (path == null) return
+    AsyncImage(
+        model = path,
+        contentDescription = null,
+        modifier = Modifier.size(size),
+        contentScale = ContentScale.Fit
+    )
+}
+
+@Composable
+private fun IconWithText(iconPath: String?, text: String?, iconSize: Dp) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        if (iconPath != null) {
+            SimpleImage(iconPath, iconSize)
+            if (!text.isNullOrBlank()) {
+                Spacer(Modifier.width(4.dp))
+            }
+        }
+        if (!text.isNullOrBlank()) {
+            Text(
+                text,
+                color = Color.White,
+                fontSize = 12.sp
+            )
+        }
+    }
+}
+
+@Composable
+fun BadgeDot(text: String) {
+    Box(
+        modifier = Modifier
+            .size(16.dp)
+            .clip(RoundedCornerShape(8.dp))
+            .background(Color.Red),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text,
+            color = Color.White,
+            fontSize = 10.sp,
+            fontWeight = FontWeight.Bold
+        )
+    }
+}
+
+@Composable
+private fun RenderNodeView(node: RenderNode, theme: IdleScreenLayout, asset: (String?) -> String?) {
+    when (node.type) {
+        RenderType.TEXT -> {
+            Text(
+                node.text.orEmpty(),
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Normal,
+                color = Color.White
+            )
+        }
+        RenderType.IMAGE -> {
+            val path = asset(node.file)
+            if (path != null) {
+                val size = when (node.size) {
+                    "SMALL" -> 32.dp
+                    "MEDIUM" -> 48.dp
+                    "LARGE" -> 72.dp
+                    else -> 48.dp
+                }
+                SimpleImage(path, size)
+            }
+        }
+        RenderType.KV -> {
+            Column {
+                node.kvItems.orEmpty().forEach { kv ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(kv.label, color = Color.White, fontSize = 12.sp)
+                        Text(kv.value, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                    }
+                }
+            }
+        }
+        RenderType.ROW -> {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                node.children.orEmpty().forEachIndexed { index, child ->
+                    if (index > 0) Spacer(Modifier.width(8.dp))
+                    RenderNodeView(child, theme, asset)
+                }
+            }
+        }
+        RenderType.CARD -> {
+            Column {
+                node.header?.let { RenderNodeView(it, theme, asset) }
+                node.rows.orEmpty().forEach { row ->
+                    Spacer(Modifier.height(4.dp))
+                    RenderNodeView(row, theme, asset)
+                }
+                node.footer?.let {
+                    Spacer(Modifier.height(4.dp))
+                    RenderNodeView(it, theme, asset)
+                }
+            }
+        }
+    }
+}
