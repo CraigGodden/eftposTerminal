@@ -92,15 +92,23 @@
 
 
 ## Problems with this demo:
-- IdleScreen drives the onPowerup, but there is no screen for OnPowerUp modules to draw on.
-- The PayApp is started by IdleScreen and the START state has to be a screen for Module to be able to draw on.
+- The PayApp is started by IdleScreen
+   = each event must come from a screen so it can draw on a screen.
 - Adding events is a pain.
-- modules drawing is not how the real system will do it ( I dont think)
+   = multiples place in the PayAppScreen as well as plugin code.
+- modules drawing is not how the real system will do it
+   - launchScreen and FullScreen and popuUI composables are fixed....
+- onHealth events cannot draw on the screen.
+   - they fire from the IdleScreen and not PayApp, so no screen.
+   - if they fire from payApp, there will be screen flicker.
+- onPowerUp events cannot use popups reliably.
+  - bug....
 
 ## Good Points
 - modules are independent of IdleScreen and PayApp.
 - modules can update the IdleScreen on the fly.
 - modules auto handle new config and it defines the IdleScren info automatically.
+- the idleScreen is mostly re-usable.
 
 
 # Real App decisions
@@ -108,7 +116,7 @@
   - transRec.requestedNextState = PayState.RESULT
   - or a different way????
 - do we have an advertising App or let it be configured from tms only?
-- is App launcher alway on the launch bar.
+- is App launcher always on the launch bar.
   - what about integrated? is the menu the apps launcher?
 
 

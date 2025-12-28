@@ -7,6 +7,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -20,12 +21,16 @@ import com.linkly.idlescreen.phone.PayApp.TransRec
 @Composable
 fun StartScreen(
     transRec: TransRec,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    readyToEnd: Boolean = false
 ): Pair<NextStateResult?, PayState?> {
     val fired = remember { mutableStateOf(false) }
     val cancelled = remember { mutableStateOf(false) }
     val amountText = "Amount: $" + "%.2f".format(transRec.tamounts.amount / 100.0)
 
+    LaunchedEffect(readyToEnd) {
+        fired.value = true
+    }
     Column(
         modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally

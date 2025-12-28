@@ -34,9 +34,11 @@ fun PowerUpScreen(
 ): Pair<NextStateResult?, PayState?> {
     val shouldExitState = remember { mutableStateOf(false) }
 
-    // Once isComplete becomes true, wait 3 seconds before signalling END.
+
+    // Pretend delay for the startup screen
     LaunchedEffect(isComplete) {
         if (isComplete) {
+            delay(1000L)
             shouldExitState.value = true
         } else {
             shouldExitState.value = false
@@ -59,15 +61,7 @@ fun PowerUpScreen(
             color = Color.White
         )
         Spacer(Modifier.height(24.dp))
-        if (!isComplete) {
-            CircularProgressIndicator(color = Color.White)
-        } else {
-            Text(
-                text = "Complete",
-                style = MaterialTheme.typography.bodyMedium,
-                color = Color.White
-            )
-        }
+        CircularProgressIndicator(color = Color.White)
     }
 
     return if (shouldExitState.value) {

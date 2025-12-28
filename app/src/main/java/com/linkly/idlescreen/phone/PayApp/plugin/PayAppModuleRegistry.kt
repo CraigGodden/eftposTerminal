@@ -53,16 +53,6 @@ object PayAppModuleRegistry {
         }
 
         Log.d("PayAppModuleRegistry", "Instantiated ${modules.size} static module(s)")
-
-        // Mark each engine plugin as enabled; this now reflects that the
-        // module exists in code, independent of the payload.modules list.
-//        modules.forEach { module ->
-//            val engine = module.enginePlugin
-//            if (engine is BasePlugin) {
-//                engine.moduleEnabled = true
-//            }
-//        }
-
         cachedModules = modules
 
         // Register engine plugins for all modules.

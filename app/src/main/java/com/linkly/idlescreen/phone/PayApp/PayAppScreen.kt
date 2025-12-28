@@ -19,6 +19,7 @@ import com.linkly.idlescreen.phone.PayApp.plugin.PluginManager
 import com.linkly.idlescreen.phone.PayApp.plugin.PluginResult
 import com.linkly.idlescreen.phone.PayApp.screens.*
 import com.linkly.idlescreen.phone.idle.IdlePayload
+import kotlinx.coroutines.delay
 
 @Composable
 fun PayAppScreen(onOk: () -> Unit, payload: IdlePayload? = null, powerUpOnly: Boolean = false, isPowerUpComplete: Boolean = false) {
@@ -71,13 +72,11 @@ fun PayAppScreen(onOk: () -> Unit, payload: IdlePayload? = null, powerUpOnly: Bo
         }
     }
 
-    LaunchedEffect(Unit) {
-        //modules.forEach { it.onSaleCreated(transRec) }
-    }
-
     var currentState by remember { mutableStateOf(if (powerUpOnly) PayState.POWER_UP else PayState.START) }
     var previousState by remember { mutableStateOf<PayState?>(null) }
     var hasDispatchedPowerUp by remember { mutableStateOf(false) }
+    var skipScreen by remember { mutableStateOf(false) }
+
 
     // Ensure the TransRec always reflects the currently active PayState
     LaunchedEffect(currentState) {
@@ -106,10 +105,21 @@ fun PayAppScreen(onOk: () -> Unit, payload: IdlePayload? = null, powerUpOnly: Bo
         }
 
         val remaining = oldQueue.drop(1)
-        fullScreenQueue = remaining
-        currentPluginFullScreenModule = remaining.firstOrNull()
 
-        if (remaining.isEmpty()) {
+        // If this module requested to end or cancel the txn, do not
+        // show any additional plugin UIs for this event. Clear both
+        // queues so we go straight into the RESULT flow.
+        if (result == PluginResult.End || result == PluginResult.EndCancel || result == PluginResult.Error) {
+            fullScreenQueue = emptyList()
+            popupQueue = emptyList()
+            currentPluginFullScreenModule = null
+            currentPluginPopupModule = null
+        } else {
+            fullScreenQueue = remaining
+            currentPluginFullScreenModule = remaining.firstOrNull()
+        }
+
+        if (fullScreenQueue.isEmpty()) {
             // If a plugin has requested an explicit next state via TransRec,
             // honor that first; otherwise fall back to PluginResult mapping.
             val hint = transRec.requestedNextState
@@ -232,14 +242,15 @@ fun PayAppScreen(onOk: () -> Unit, payload: IdlePayload? = null, powerUpOnly: Bo
 
     // Map each PayState to the PluginEntryPoints that should be considered at that state.
     fun entryPointsForState(state: PayState): List<PluginEntryPoints> = when (state) {
-        PayState.POWER_UP          -> emptyList() // POWER_UP uses onPowerUp + UI flags only
+        PayState.POWER_UP          -> listOf(PluginEntryPoints.OnPowerUp)
         PayState.START             -> listOf(PluginEntryPoints.OnTxnStart)
         PayState.GET_CARD          -> listOf(PluginEntryPoints.OnGetCard)
         PayState.AFTER_CARD_READ   -> listOf(PluginEntryPoints.OnCardRead)
         PayState.GET_ACCOUNT       -> listOf(PluginEntryPoints.OnSelectAccount)
         PayState.GET_PIN           -> listOf(PluginEntryPoints.OnPinEntry)
         PayState.PROCESSING        -> listOf(PluginEntryPoints.OnProcessing)
-        PayState.PRINTING          -> emptyList()
+        PayState.PRINTING          -> listOf(PluginEntryPoints.OnPrePrint)
+        PayState.AFTER_PRINT       -> listOf(PluginEntryPoints.OnAfterPrint)
         PayState.RESULT            -> emptyList()
         PayState.END               -> listOf(PluginEntryPoints.OnTxnComplete)
     }
@@ -270,6 +281,7 @@ fun PayAppScreen(onOk: () -> Unit, payload: IdlePayload? = null, powerUpOnly: Bo
             NextStateResult.NEXT -> defaultNext
         }
         if (currentState != oldState) {
+            skipScreen = false;
             resetPluginsRunFor(oldState)
         }
     }
@@ -280,33 +292,6 @@ fun PayAppScreen(onOk: () -> Unit, payload: IdlePayload? = null, powerUpOnly: Bo
             .background(Color(0xFF121212))
     ) {
         Column(Modifier.fillMaxSize()) {
-            // Top bar shown on every Pay screen
-            PayTopBar(
-                canGoBack = previousState != null && !powerUpOnly,
-                onBack = {
-                    if (!powerUpOnly) {
-                        previousState?.let { prev ->
-                            val tmp = currentState
-                            currentState = prev
-                            previousState = if (prev == PayState.START) null else tmp
-                            resetPluginsRunFor(tmp)
-                        }
-                    }
-                },
-                onCancel = {
-                    if (!powerUpOnly) {
-                        transRec.markCancelled()
-                        val oldState = currentState
-                        previousState = currentState
-                        currentState = PayState.RESULT
-                        resetPluginsRunFor(oldState)
-                    } else {
-                        // In power-up-only mode, cancel should just exit back to idle
-                        onOk()
-                    }
-                }
-            )
-
             Box(
                 modifier = Modifier
                     .fillMaxSize(),
@@ -327,6 +312,7 @@ fun PayAppScreen(onOk: () -> Unit, payload: IdlePayload? = null, powerUpOnly: Bo
                                     PayState.GET_PIN         -> markPluginsRunFor(PayState.GET_PIN,         PluginEntryPoints.OnPinEntry)
                                     PayState.PROCESSING      -> markPluginsRunFor(PayState.PROCESSING,      PluginEntryPoints.OnProcessing)
                                     PayState.PRINTING        -> markPluginsRunFor(PayState.PRINTING,        PluginEntryPoints.OnPrePrint)
+                                    PayState.AFTER_PRINT     -> markPluginsRunFor(PayState.AFTER_PRINT,     PluginEntryPoints.OnAfterPrint)
                                     PayState.END             -> markPluginsRunFor(PayState.END,             PluginEntryPoints.OnTxnComplete)
                                     else -> Unit
                                 }
@@ -352,6 +338,8 @@ fun PayAppScreen(onOk: () -> Unit, payload: IdlePayload? = null, powerUpOnly: Bo
                                     PayState.GET_ACCOUNT -> markPluginsRunFor(PayState.GET_ACCOUNT, PluginEntryPoints.OnSelectAccount)
                                     PayState.GET_PIN     -> markPluginsRunFor(PayState.GET_PIN,     PluginEntryPoints.OnPinEntry)
                                     PayState.PROCESSING  -> markPluginsRunFor(PayState.PROCESSING,  PluginEntryPoints.OnProcessing)
+                                    PayState.PRINTING    -> markPluginsRunFor(PayState.PRINTING,    PluginEntryPoints.OnPrePrint)
+                                    PayState.AFTER_PRINT -> markPluginsRunFor(PayState.AFTER_PRINT, PluginEntryPoints.OnAfterPrint)
                                     PayState.END         -> markPluginsRunFor(PayState.END,         PluginEntryPoints.OnTxnComplete)
                                     else -> Unit
                                 }
@@ -364,6 +352,12 @@ fun PayAppScreen(onOk: () -> Unit, payload: IdlePayload? = null, powerUpOnly: Bo
                         // No plugin UI active:
                         // run any state-level plugins (once), then draw normal screens
                         LaunchedEffect(currentState) {
+
+                            // skip render for these stages..
+                            if (currentState == PayState.START || currentState == PayState.AFTER_PRINT)
+                                skipScreen = true;
+
+
                             if (currentState == PayState.POWER_UP) {
                                 // First entry into POWER_UP: call engine onPowerUp once,
                                 // then inspect wantsFullScreenUi/wantsPopupUi and
@@ -375,33 +369,27 @@ fun PayAppScreen(onOk: () -> Unit, payload: IdlePayload? = null, powerUpOnly: Bo
                                     // during onPowerUp register their UI (full-screen or popup).
                                     selectPluginUiForEvent(PluginEntryPoints.OnPowerUp)
                                 }
-                            } else if (!powerUpOnly) {
+                            }
+                            else if (!powerUpOnly)
+                            {
                                 runStatePluginsOnce(currentState)
                             }
                         }
 
                         when (currentState) {
                             PayState.POWER_UP -> {
-                                // If any module requested full-screen/popup UI during
-                                // onPowerUp, it will already be handled by the
-                                // currentPluginFullScreenModule/currentPluginPopupModule
-                                // branches above. When there is no module UI, show the
-                                // generic PowerUpScreen and then exit to END.
-                                if (currentPluginFullScreenModule == null && currentPluginPopupModule == null) {
-                                    val (result, target) = PowerUpScreen(
+                                  val (result, target) = PowerUpScreen(
                                         transRec = transRec,
                                         modifier = Modifier.padding(24.dp),
                                         isComplete = hasDispatchedPowerUp
                                     )
-                                    if (result != null) {
-                                        applyTransition(result, target, PayState.END)
-                                    }
-                                }
+                                    applyTransition(result, target, PayState.END)
                             }
                             PayState.START -> {
                                 val (result, target) = StartScreen(
                                     transRec = transRec,
-                                    modifier = Modifier.padding(24.dp)
+                                    modifier = Modifier.padding(24.dp),
+                                    readyToEnd = skipScreen
                                 )
                                 applyTransition(result, target, PayState.GET_CARD)
                             }
@@ -413,10 +401,6 @@ fun PayAppScreen(onOk: () -> Unit, payload: IdlePayload? = null, powerUpOnly: Bo
                                     modifier = Modifier.padding(24.dp),
                                     extraButtons = extraButtons
                                 )
-
-                                // Whatever cardType was set by GetCardScreen,
-                                // always go through AFTER_CARD_READ so plugins
-                                // see the event via OnCardRead.
                                 applyTransition(result, PayState.AFTER_CARD_READ, PayState.AFTER_CARD_READ)
                             }
 
@@ -465,6 +449,15 @@ fun PayAppScreen(onOk: () -> Unit, payload: IdlePayload? = null, powerUpOnly: Bo
                                     transRec = transRec,
                                     modifier = Modifier.padding(24.dp)
                                 )
+                                applyTransition(result, target, PayState.AFTER_PRINT)
+                            }
+                            PayState.AFTER_PRINT -> {
+                                val (result, target) = BlankScreen(
+                                    transRec = transRec,
+                                    modifier = Modifier.padding(24.dp),
+                                    isComplete = skipScreen,
+                                    title = "After Printing Completed"
+                                )
                                 applyTransition(result, target, PayState.RESULT)
                             }
 
@@ -499,33 +492,6 @@ fun PayAppScreen(onOk: () -> Unit, payload: IdlePayload? = null, powerUpOnly: Bo
                     }
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun PayTopBar(
-    canGoBack: Boolean,
-    onBack: () -> Unit,
-    onCancel: () -> Unit
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(Color(0xFF1E1E1E))
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Button(
-            enabled = canGoBack,
-            onClick = { if (canGoBack) onBack() }
-        ) {
-            Text("Back")
-        }
-
-        Button(onClick = onCancel) {
-            Text("Cancel")
         }
     }
 }

@@ -11,6 +11,7 @@ enum class PayState {
     GET_PIN,
     PROCESSING,
     PRINTING,
+    AFTER_PRINT,
     RESULT,
     END
 }

@@ -45,6 +45,8 @@ fun TestModuleFullScreen(
             "TestModule - State" to "PayState is ${transRec.currentState}"
     }
 
+    val show_cancel = transRec.currentState != com.linkly.idlescreen.phone.PayApp.PayState.POWER_UP
+
     Box(
         modifier = modifier.fillMaxSize().background(Color(0xFF004D40)),
         contentAlignment = Alignment.Center
@@ -66,7 +68,19 @@ fun TestModuleFullScreen(
                 style = MaterialTheme.typography.bodyMedium,
                 color = Color.White
             )
-            Button(onClick = { onFinished(PluginResult.Continue) }) { Text("OK") }
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Button(onClick = { onFinished(PluginResult.Continue) }) {
+                    Text("OK")
+                }
+                if (show_cancel) {
+                    Button(onClick = { onFinished(PluginResult.EndCancel) }) {
+                        Text("Cancel sale")
+                    }
+                }
+            }
         }
     }
 }
