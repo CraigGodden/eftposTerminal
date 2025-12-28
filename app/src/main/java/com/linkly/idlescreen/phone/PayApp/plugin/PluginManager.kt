@@ -59,7 +59,8 @@ object PluginManager {
             // BasePlugin provides onPowerUp(); PluginContract has onAfterPowerUp only.
             if (plugin is BasePlugin) {
                 plugin.onPowerUp()
-            } else {
+            }
+            else {
                 plugin.onAfterPowerUp()
             }
         }
@@ -140,10 +141,6 @@ object PluginManager {
     fun storePluginVars(pluginId: String, vars: JsonObject) {
         idleHostCallbacks?.storePluginVars(pluginId, vars)
     }
-
-//    fun updateWidget(appId: String, newRender: RenderNode) {
-//        idleHostCallbacks?.updateWidget(appId, newRender)
-//    }
 
     fun updateWidget(appId: String, newRender: RenderNode, onClick: Action?) {
         idleHostCallbacks?.updateWidgetWithAction(appId, newRender, onClick)

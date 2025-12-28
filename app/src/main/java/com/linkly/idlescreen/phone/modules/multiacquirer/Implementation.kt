@@ -22,29 +22,35 @@ class MultiAcquirer : PayAppBasePlugin() {
     private var saCount: Int = 0
     private var allowAnz: Boolean = false
 
+
+    private fun setupUI() {
+        if (moduleEnabled) {
+            addToLauncher(false)
+        }
+        else{
+
+        }
+    }
+
     override fun extractVarsFromConfig() {
         val vars: JsonObject? = currentVars
         if (vars != null) {
             saCount = vars["saCount"]?.jsonPrimitive?.intOrNull ?: saCount
             allowAnz = vars["allowAnz"]?.jsonPrimitive?.booleanOrNull ?: allowAnz
         }
+        setupUI()
+
     }
 
     override fun onAfterPowerUp(): PluginResult {
         Log.d("MultiAcquirer", "onAfterPowerUp: saCount=$saCount allowAnz=$allowAnz")
-        addToLauncher(true)
+
         return PluginResult.Continue
     }
 
     override fun onTxnStart(transRec: TransRec): PluginResult {
         Log.d("MultiAcquirer", "onTxnStart: amount=${transRec.tamounts.amount}")
         useFullScreenUi()
-        return PluginResult.Continue
-    }
-
-    override fun onInternationalCardRead(transRec: TransRec): PluginResult {
-        Log.d("MultiAcquirer", "onInternationalCardRead")
-        usePopupUi()
         return PluginResult.Continue
     }
 

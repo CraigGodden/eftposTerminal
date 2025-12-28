@@ -1,5 +1,6 @@
 package com.linkly.idlescreen.phone.modules.weather
 
+import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -108,35 +109,50 @@ class Weather : PayAppBasePlugin() {
         )
     }
     override fun extractVarsFromConfig() {
-        // No custom vars yet for Weather; config flags are handled in base.
+
+        // extract any custom vars for this module form the config.
+
+        // setup our UI
+        setupUI()
+
     }
 
-    override fun onAfterPowerUp(): PluginResult {
-        // Respect config-driven flags (allowLaunch, quick launch, etc.)
-        addToLauncher(allowLaunch)
-
-        // By default, don't put Weather into the status bar quick launch.
+    private fun setupUI()
+    {
+        Log.d("Weather", "Enabled = : $moduleEnabled")
         allowQuickLaunch = false
 
-        updateWeather()
+        if (moduleEnabled) {
+            addToLauncher(allowLaunch)
+            updateWeather();
+        }
+        else {
+            // remove anything we may have created
+            addToLauncher(false)
+            removeWidget("weather")
+            removeWidget("weather2")
+            removeStatusBarBadge(pluginManifest.pluginId)
+        }
+    }
+    override fun onAfterPowerUp(): PluginResult {
 
-        // Request a full-screen UI at power-up so the Weather module
-        // can show its own splash/summary screen.
-        useFullScreenUi()
-//usePopupUi()
+        if (moduleEnabled) {
+            // show a full screen on Power up for no good reason.
+            useFullScreenUi()
+        }
         return PluginResult.Continue
     }
 
+    override fun onAfterNewConfig(config: JsonObject): PluginResult {
+        Log.d("Weather", "onAfterNewConfig: config=$config")
+        return PluginResult.Continue
+    }
     override fun onHealthMessageBuild(): Map.Entry<String, JsonObject>? {
         // Keep the badge up to date whenever health is requested
         updateWeather()
 
         // Build a small JSON payload for this plugin's health info
-        val value = buildJsonObject {
-            put("temp", temp)
-        }
-
-        // Key the entry by this plugin's ID so the host can nest it under modules.<pluginId>
+        val value = buildJsonObject { put("temp", temp) }
         return AbstractMap.SimpleEntry(pluginManifest.pluginId, value)
     }
 

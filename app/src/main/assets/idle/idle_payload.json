@@ -10,56 +10,7 @@
   "launch": {
     "defaultAppId": "sale"
   },
-  "modules": [
-    {
-      "name": "MultiAcquirer",
-      "config": {
-        "allowLaunch": false,
-        "allowWidget": false,
-        "allowBadge": false,
-        "requiresMerchantPassword": false,
-        "onlyLaunchIfStandalone": false,
-        "widgetNodeName": "",
-        "widgetFileName": ""
-      }
-    },
-    {
-      "name": "TestModule",
-      "config": {
-        "allowLaunch": true,
-        "allowWidget": false,
-        "allowBadge": true,
-        "requiresMerchantPassword": false,
-        "onlyLaunchIfStandalone": false,
-        "widgetNodeName": "",
-        "widgetFileName": ""
-      }
-    },
-    {
-      "name": "Settings",
-      "config": {
-        "allowLaunch": true,
-        "allowWidget": false,
-        "allowBadge": false,
-        "requiresMerchantPassword": false,
-        "onlyLaunchIfStandalone": false,
-        "widgetNodeName": "",
-        "widgetFileName": ""
-      }
-    },
-    {
-      "name": "Weather",
-      "config": {
-        "allowLaunch": true,
-        "allowWidget": false,
-        "allowBadge": false,
-        "requiresMerchantPassword": false,
-        "onlyLaunchIfStandalone": false,
-        "widgetNodeName": "",
-        "widgetFileName": ""
-      }
-    }
-  ],
+
   "statusBar": {
     "systemLine": {
       "time": {

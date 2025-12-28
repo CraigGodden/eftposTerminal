@@ -13,6 +13,7 @@ import com.linkly.idlescreen.phone.PayApp.plugin.BasePlugin
 import com.linkly.idlescreen.phone.PayApp.plugin.PayAppModuleRegistry
 import com.linkly.idlescreen.phone.components.JsonObjectEditor
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 
 @Composable
 fun TmsLogonScreen(onExit: () -> Unit) {
@@ -27,7 +28,11 @@ fun TmsLogonScreen(onExit: () -> Unit) {
     val checkedState = remember(modules) {
         mutableStateMapOf<String, Boolean>().apply {
             modules.forEachIndexed { index, module ->
-                put(moduleId(module, index), true)
+                val id = moduleId(module, index)
+                val engine = module.enginePlugin
+                // Start with the moduleEnabled flag when available; fall back to true.
+                val enabled = (engine as? BasePlugin)?.moduleEnabled ?: true
+                put(id, enabled)
             }
         }
     }
@@ -103,14 +108,21 @@ fun TmsLogonScreen(onExit: () -> Unit) {
                 TextButton(onClick = onExit) { Text("Cancel") }
                 Spacer(modifier = Modifier.width(8.dp))
                 Button(onClick = {
-                    // On OK: for each checked module, invoke OnNewConfiguration with its vars
+                    // On OK: for each module, invoke OnNewConfiguration with a copy
+                    // of currentVars, but force the moduleEnabled flag to match
+                    // the checkbox state (true if checked, false if not).
                     modules.forEachIndexed { index, module ->
                         val id = moduleId(module, index)
-                        if (checkedState[id] == true) {
-                            val engine = module.enginePlugin ?: return@forEachIndexed
-                            val vars = engine.currentVars ?: JsonObject(emptyMap())
-                            engine.onNewConfiguration(vars)
+                        val engine = module.enginePlugin ?: return@forEachIndexed
+                        val isChecked = checkedState[id] == true
+
+                        val baseVars = engine.currentVars ?: JsonObject(emptyMap())
+                        val cfg = kotlinx.serialization.json.buildJsonObject {
+                            baseVars.forEach { (k, v) -> put(k, v) }
+                            put("moduleEnabled", JsonPrimitive(isChecked))
                         }
+
+                        engine.onNewConfiguration(cfg)
                     }
                     onExit()
                 }) { Text("OK") }

@@ -19,7 +19,7 @@ interface PluginContract {
 
     // ---- Lifecycle / engine hooks (defaults)
     fun onAfterPowerUp(): PluginResult = PluginResult.Continue
-    fun onAfterNewConfig(): PluginResult = PluginResult.Continue
+    fun onAfterNewConfig(config: JsonObject): PluginResult = PluginResult.Continue
 
     fun onTxnStart(transRec: TransRec): PluginResult = PluginResult.Continue
     fun onInternationalCardRead(transRec: TransRec): PluginResult = PluginResult.Continue

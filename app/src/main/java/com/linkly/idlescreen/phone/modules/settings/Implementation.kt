@@ -10,16 +10,24 @@ class Settings : PayAppBasePlugin() {
 
     override val pluginManifest: PluginManifestInterface = SettingsManifest()
 
+    private fun setupUI() {
+        // Settings is always enabled.
+       moduleEnabled = true
+
+       addToLauncher(allowLaunch)
+       allowQuickLaunch = false
+       addToStatusBarQuickLaunch(allowQuickLaunch);
+
+        saveVars();
+
+    }
     override fun extractVarsFromConfig() {
         // no custom vars yet
+        setupUI()
     }
 
     override fun onAfterPowerUp(): PluginResult {
         addToLauncher(allowLaunch)
-
-        allowQuickLaunch = false
-        addToStatusBarQuickLaunch(allowQuickLaunch);
-
         return PluginResult.Continue
     }
 

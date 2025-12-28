@@ -8,6 +8,7 @@
 - Settings Page
   - simulates a TMS Logon Response
   - UI to add/remove modules
+  - persistent storage of modules
 - custom card buttons on GetCard screen
   - onCardRead event fires when pressed with cardType set to value to indicate the button pressed.
 
@@ -57,12 +58,8 @@
 
 # Notes
 - most of the json payload is not required.
-## Sectons of the Payload
-  ### modules 
- - defines the activeModules for this demo only.
- - simulate what TMS would send
- - remove for real terminal
-  ### assets 
+## Sections of the Payload
+### assets 
 - stores the base only
 ### terminal
 - not used except for demo

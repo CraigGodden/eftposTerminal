@@ -10,6 +10,7 @@ interface PluginState {
     var currentVars: JsonObject?
 
     // IdleScreen / TMS-controlled settings
+    var moduleEnabled: Boolean
     var allowLaunch: Boolean
     var allowWidget: Boolean
     var allowBadge: Boolean

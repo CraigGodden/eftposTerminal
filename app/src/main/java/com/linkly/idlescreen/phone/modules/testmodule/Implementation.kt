@@ -33,7 +33,27 @@ class TestModule : PayAppBasePlugin() {
         val text = "Intl cards: $internationalCardReadCount"
         updateStatusBarBadge(key, icon, text)
     }
+    private fun setupUI() {
+        if (moduleEnabled)
+        {
+            addToLauncher(allowLaunch)
+            addGetCardButton(GetCardButton(label = "WeChat", cardType = "WeChat"))
+            addGetCardButton(GetCardButton(label = "International Card", cardType = "INTERNATIONAL"))
 
+            addToSystemBar(
+                appId = pluginManifest.pluginId,
+                label = "TestModule",
+                icon = "icons/pay.png",
+                hint = "Hello from TestModule"
+            )
+            updateInternationalCardBadge()
+        }
+        else {
+            removeStatusBarBadge("intlCards")
+            removeGetCardButton(cardType = "WeChat")
+            removeGetCardButton(cardType = "INTERNATIONAL")
+        }
+    }
 
     override fun extractVarsFromConfig() {
         val vars: JsonObject? = currentVars
@@ -41,40 +61,17 @@ class TestModule : PayAppBasePlugin() {
             "TestModule",
             "extractVarsFromConfig: instance=${System.identityHashCode(this)} vars=$vars"
         )
-        if (vars != null) {
-            internationalCardReadCount =
-                vars["internationalCardReadCount"]?.toString()?.toIntOrNull() ?: 0
-        }
 
-        updateInternationalCardBadge()
+        setupUI()
     }
 
     override fun onAfterPowerUp(): PluginResult {
         Log.d("TestModule", "onAfterPowerUp: currentVars=$currentVars")
-        // Ensure we are launchable by default for demo
-        addToLauncher(allowLaunch)
-
-        // Clear any old TestModule buttons then register fresh ones
-        removeGetCardButton(cardType = "WeChat")
-        removeGetCardButton(cardType = "INTERNATIONAL")
-        addGetCardButton(GetCardButton(label = "WeChat", cardType = "WeChat"))
-        addGetCardButton(GetCardButton(label = "International Card", cardType = "INTERNATIONAL"))
-
-        addToSystemBar(
-            appId = pluginManifest.pluginId,
-            label = "TestModule",
-            icon = "icons/pay.png",
-            hint = "Hello from TestModule"
-        )
-
-        // display a screen on power up....
-       useFullScreenUi()
-     //   usePopupUi()
-
+        useFullScreenUi()
         return PluginResult.Continue
     }
 
-    override fun onAfterNewConfig(): PluginResult {
+    override fun onAfterNewConfig(config: JsonObject): PluginResult {
         Log.d("TestModule", "onAfterNewConfig: currentVars=$currentVars")
         return PluginResult.Continue
     }
@@ -103,12 +100,10 @@ class TestModule : PayAppBasePlugin() {
         }
         else
            usePopupUi()
-     //  usePopupUi()
         return PluginResult.Continue
     }
 
     override fun onSelectAccount(transRec: TransRec): PluginResult {
-        // ...existing code...
         Log.d("TestModule", "onSelectAccount called")
         useFullScreenUi()
         return PluginResult.Continue

@@ -6,10 +6,6 @@ import com.linkly.idlescreen.phone.idle.ModuleConfig
 
 /**
  * Simple registry/factory for PayApp modules.
- * Each module name from IdlePayload.modules is mapped to a concrete implementation
- * under the com.linkly.idlescreen.phone.modules package.
- *
- * Modules are now always driven directly from the idle_payload `modules` section.
  */
 object PayAppModuleRegistry {
 
@@ -20,29 +16,56 @@ object PayAppModuleRegistry {
     val modules: List<PayAppModule>
         get() = cachedModules
 
+    /**
+     * Build or return a static set of modules defined in code, independent of
+     * the payload's modules list. The payload is used only to provide optional
+     * per-module config (by name) when present.
+     */
     fun getOrCreateModules(payload: IdlePayload): List<PayAppModule> {
-        val configs: List<ModuleConfig> = payload.modules
-        val key = configs.joinToString(separator = "|") { it.name }
-        Log.d("PayAppModuleRegistry", "Requested modules from payload.modules: $key")
+        if (cachedModules.isNotEmpty()) return cachedModules
 
-        // Build modules from the current payload modules list. For each
-        // ModuleConfig, we both instantiate the implementation and allow it
-        // to pull flags from ModuleConfig.config.
-        val modules = configs.mapNotNull { cfg ->
-            val module = createModule(cfg.name)
+        // Define the modules that exist on this terminal in code. These names
+        // should match the concrete implementation class names under
+        // com.linkly.idlescreen.phone.modules.
+        val staticModuleNames = listOf(
+            "com.linkly.idlescreen.phone.modules.testmodule.TestModule",
+            "com.linkly.idlescreen.phone.modules.weather.Weather",
+            "com.linkly.idlescreen.phone.modules.settings.Settings",
+            "com.linkly.idlescreen.phone.modules.multiacquirer.MultiAcquirer"
+        )
+
+        // Optional: build a lookup from payload modules by simple name so we
+        // can still apply per-module config when available, without using the
+        // payload to decide whether the module exists.
+        val configBySimpleName: Map<String, ModuleConfig> = payload.modules.associateBy { cfg ->
+            cfg.name.substringAfterLast('.')
+        }
+
+        val modules = staticModuleNames.mapNotNull { fqcn ->
+            val module = tryInstantiate(fqcn)
             if (module is PayAppModuleWithConfig) {
-                module.applyModuleConfig(cfg.config)
+                val simple = fqcn.substringAfterLast('.')
+                configBySimpleName[simple]?.let { cfg ->
+                    module.applyModuleConfig(cfg.config)
+                }
             }
             module
         }
 
-        Log.d("PayAppModuleRegistry", "Instantiated ${modules.size} module(s) for key=$key")
+        Log.d("PayAppModuleRegistry", "Instantiated ${modules.size} static module(s)")
+
+        // Mark each engine plugin as enabled; this now reflects that the
+        // module exists in code, independent of the payload.modules list.
+//        modules.forEach { module ->
+//            val engine = module.enginePlugin
+//            if (engine is BasePlugin) {
+//                engine.moduleEnabled = true
+//            }
+//        }
 
         cachedModules = modules
 
-        // Register engine plugins for all modules. PluginManager will
-        // manage entry point dispatch (including OnPowerUp) using these
-        // exact instances so currentVars are consistent.
+        // Register engine plugins for all modules.
         modules.forEach { module ->
             module.enginePlugin?.let { engine ->
                 PluginManager.registerPlugin(engine)
@@ -52,23 +75,6 @@ object PayAppModuleRegistry {
         return modules
     }
 
-    private fun createModule(name: String): PayAppModule? {
-        // Try as a fully-qualified name first (in case JSON already provides it).
-        tryInstantiate(name)?.let { return it }
-
-        val simple = name.substringAfterLast('.')
-        val slug = simple.removeSuffix("Impl").lowercase()
-        val conventionalFqcn = "com.linkly.idlescreen.phone.modules.$slug.$simple"
-
-        val instance = tryInstantiate(conventionalFqcn)
-        if (instance == null) {
-            Log.e(
-                "PayAppModuleRegistry",
-                "Unable to resolve module '$name' as either '$name' or '$conventionalFqcn'"
-            )
-        }
-        return instance
-    }
 
     private fun tryInstantiate(fqcn: String): PayAppModule? = try {
         val clazz = Class.forName(fqcn)

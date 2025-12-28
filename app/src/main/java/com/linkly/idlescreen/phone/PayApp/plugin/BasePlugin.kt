@@ -1,5 +1,6 @@
 package com.linkly.idlescreen.phone.PayApp.plugin
 
+import android.util.Log
 import com.linkly.idlescreen.phone.PayApp.TransRec
 import com.linkly.idlescreen.phone.idle.Action
 import com.linkly.idlescreen.phone.idle.ActionType
@@ -11,8 +12,9 @@ import java.util.AbstractMap
 
 abstract class BasePlugin : PluginContract, PluginState {
 
-
     final override var currentVars: JsonObject? = null
+    final override var moduleEnabled: Boolean = false
+
     final override var allowLaunch: Boolean = false
     final override var allowWidget: Boolean = false
     final override var allowBadge: Boolean = false
@@ -44,32 +46,36 @@ abstract class BasePlugin : PluginContract, PluginState {
     // ---- Built-in handlers (kept from your interface)
 
     fun onPowerUp(): PluginResult {
+        Log.d(pluginManifest.pluginId, "onAfterPowerUp enabled = ${moduleEnabled}")
+
         loadVars()
 
         // testing only......
-        var genVars = false
-        if (currentVars != null) {
-            if (currentVars!!.containsKey("allowLaunch")) {
-                genVars = true;
-            }
-        }
-        if (currentVars == null || genVars) {
-            saveVars(buildJsonObject {
-                put("allowLaunch", pluginManifest.isLaunchable)
-                put("allowWidget", pluginManifest.isWidget)
-                put("allowBadge", pluginManifest.isBadge)
-                put("requiresMerchantPassword", pluginManifest.mustHaveMerchantPassword)
-                put("onlyLaunchIfStandalone", false)
-                put("widgetNodeName", "")
-                put("widgetFileName", "")
-            })
-        }
+//        var genVars = false
+//        if (currentVars != null) {
+//            if (currentVars!!.containsKey("allowLaunch")) {
+//                genVars = true;
+//            }
+//        }
+//        if (currentVars == null || genVars) {
+//            saveVars(buildJsonObject {
+//                put("allowLaunch", pluginManifest.isLaunchable)
+//                put("allowWidget", pluginManifest.isWidget)
+//                put("allowBadge", pluginManifest.isBadge)
+//                put("requiresMerchantPassword", pluginManifest.mustHaveMerchantPassword)
+//                put("onlyLaunchIfStandalone", false)
+//                put("widgetNodeName", "")
+//                put("widgetFileName", "")
+//            })
+//        }
+        Log.d(pluginManifest.pluginId, "onPowerUp: currentVars=$currentVars")
+
         return onAfterPowerUp()
     }
 
     fun onNewConfiguration(config: JsonObject): PluginResult {
         updateConfig(config)
-        onAfterNewConfig()
+        onAfterNewConfig(config)
         return PluginResult.Continue
     }
 
@@ -82,6 +88,9 @@ abstract class BasePlugin : PluginContract, PluginState {
             cfg.forEach { (k, v) -> put(k, v) }
         }
         currentVars = merged
+
+        Log.d(pluginManifest.pluginId, "onNewConfig: currentVars=$currentVars")
+
         extractIdleScreenVars()
         saveVars(merged)
     }
@@ -91,6 +100,9 @@ abstract class BasePlugin : PluginContract, PluginState {
      * then apply policy and call extractVarsFromConfig().
      */
     fun extractIdleScreenVars() {
+        // Keep moduleEnabled in sync with persisted vars; default to true if absent
+        moduleEnabled = currentVars?.get("moduleEnabled")?.jsonPrimitive?.booleanOrNull ?: true
+
         allowLaunch = currentVars?.get("allowLaunch")?.jsonPrimitive?.boolean ?: false
         allowWidget = currentVars?.get("allowWidget")?.jsonPrimitive?.boolean ?: false
         allowBadge = currentVars?.get("allowBadge")?.jsonPrimitive?.boolean ?: false
@@ -199,12 +211,19 @@ abstract class BasePlugin : PluginContract, PluginState {
 
     /** Add or remove this plugin from the status-bar quickLaunch strip. */
     fun addToStatusBarQuickLaunch(enabled: Boolean) {
-        if (!pluginManifest.isLaunchable && enabled) return;
+        if (!pluginManifest.isLaunchable && enabled) return
 
         val id = pluginManifest.pluginId
         val label = pluginManifest.launchName
         val icon = pluginManifest.launchIcon.ifBlank { "icons/apps.png" }
         PluginManager.setStatusBarQuickLaunchEnabled(id, label, icon, enabled)
+    }
+
+    /** Convenience helper: explicitly remove this plugin from the status-bar quickLaunch strip. */
+    fun removeFromStatusBarQuickLaunch() {
+        val id = pluginManifest.pluginId
+        // Passing enabled = false removes the quickLaunch entry for this plugin.
+        PluginManager.setStatusBarQuickLaunchEnabled(id, pluginManifest.launchName, pluginManifest.launchIcon.ifBlank { "icons/apps.png" }, false)
     }
 
     /**
