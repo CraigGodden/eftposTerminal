@@ -1,6 +1,18 @@
 package com.linkly.idlescreen.phone.modules.weather
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Button
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+import com.linkly.idlescreen.phone.PayApp.TransRec
 import com.linkly.idlescreen.phone.PayApp.plugin.PayAppBasePlugin
 import com.linkly.idlescreen.phone.PayApp.plugin.PluginManifestInterface
 import com.linkly.idlescreen.phone.PayApp.plugin.PluginResult
@@ -26,38 +38,38 @@ class Weather : PayAppBasePlugin() {
     private fun updateWeather()
     {
         val key = pluginManifest.pluginId
-        temp++;
+        temp++
         if (temp > 40) temp = 24
 
         var icon = "icons/sunny.png"
-        var text = "";
-        var endText = "\u00b0C";
+        var text = ""
+        val endText = "\u00b0C"
         if (temp in 26..<28) {
             icon = "icons/rain.jpeg"
             text = "$temp${endText} Rainy"
-        }
-        else{
+        } else {
             text = "$temp${endText} Sunny"
         }
         updateStatusBarBadge(key, icon, text)
 
-        // Update the idle weather widget card
-        val footerText = null
+        // Build the idle weather widget card
         val widgetRender = RenderNode(
             type = RenderType.CARD,
+            // onClick is not a property of RenderNode; click behavior is
+            // defined on the WidgetPayload via updateWidgetWithClick.
             header = RenderNode(
                 type = RenderType.ROW,
                 children = listOf(
                     RenderNode(
                         type = RenderType.IMAGE,
                         file = "icons/sunny1.png",
-                        size = "LARGE",// "SMALL", "MEDIUM", "LARGE"
-                        shape = "ROUNDED",  // "CIRCLE", "ROUNDED" or empty
-                        contentScale = "FIT" //"FIT", "CROP","FILL_WIDTH","FILL_HEIGHT","FILL_BOUNDS"
+                        size = "SMALL",
+                        shape = "ROUNDED",
+                        contentScale = "FIT"
                     ),
                     RenderNode(
                         type = RenderType.TEXT,
-                        text = "Sydney"
+                        text = "$temp$endText"
                     )
                 )
             ),
@@ -69,35 +81,31 @@ class Weather : PayAppBasePlugin() {
                 RenderNode(
                     type = RenderType.KV,
                     kvItems = listOf(
-                        KvItem(label = "Now",  value = "$temp$endText"),
                         KvItem(label = "High", value = "27$endText")
                     )
-                ),
-                RenderNode(
-                  type = RenderType.METRIC_ROW,
-                    metricIcon = "icons/sunny.png",
-                    metricLabel = "Now",
-                    metricValue = "$temp$endText"
-                ),
-                RenderNode(
-                    type = RenderType.PROGRESS_BAR,
-                    text = "progress_bar",
-                    value = temp.toDouble(),
-                    showRangeLabels = true,
-                    minValue = -10.0,
-                    maxValue = 40.0
                 )
-            ),
-            footer = RenderNode(
-                type = RenderType.TEXT,
-                text = footerText
             )
         )
 
-        // appId must match the widget's appId in idle_payload.json
-        updateWidget("weather", widgetRender)
-
-
+        // Ensure the weather widgets are clickable and launch this module when tapped.
+        // appId must match the widget's appId in idle_payload.json (e.g. "weather").
+        updateWidget(
+            appId = "weather",
+            render = widgetRender,
+            onClick = com.linkly.idlescreen.phone.idle.Action(
+                type = com.linkly.idlescreen.phone.idle.ActionType.LAUNCH_APP,
+                appId = pluginManifest.pluginId
+            )
+        )
+        // If you want the second small widget to behave identically, update it too:
+        updateWidget(
+            appId = "weather2",
+            render = widgetRender,
+            onClick = com.linkly.idlescreen.phone.idle.Action(
+                type = com.linkly.idlescreen.phone.idle.ActionType.LAUNCH_APP,
+                appId = pluginManifest.pluginId
+            )
+        )
     }
     override fun extractVarsFromConfig() {
         // No custom vars yet for Weather; config flags are handled in base.
@@ -110,7 +118,12 @@ class Weather : PayAppBasePlugin() {
         // By default, don't put Weather into the status bar quick launch.
         allowQuickLaunch = false
 
-        updateWeather();
+        updateWeather()
+
+        // Request a full-screen UI at power-up so the Weather module
+        // can show its own splash/summary screen.
+        useFullScreenUi()
+//usePopupUi()
         return PluginResult.Continue
     }
 
@@ -135,4 +148,56 @@ class Weather : PayAppBasePlugin() {
                 WeatherAppUi(onExit = onExit)
             }
         }
+
+    @Composable
+    override fun FullScreenDisplay(
+        transRec: TransRec,
+        modifier: Modifier,
+        onFinished: (PluginResult) -> Unit
+    ) {
+        WeatherPowerUpScreen(
+            modifier = modifier,
+            temp = temp,
+            onOk = {
+                // Done with Weather’s power-up UI, tell PayApp to move on.
+                useNoUi()
+                onFinished(PluginResult.Continue)
+            }
+        )
+    }
+}
+
+// Simple composable used by Weather's FullScreenDisplay for power-up UI.
+@Composable
+fun WeatherPowerUpScreen(
+    modifier: Modifier = Modifier,
+    temp: Int,
+    onOk: () -> Unit
+) {
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .background(Color(0xFF101522)),
+        contentAlignment = Alignment.Center
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(16.dp)
+        ) {
+            Text(
+                text = "Weather",
+                color = Color.White,
+                style = androidx.compose.material3.MaterialTheme.typography.headlineMedium
+            )
+            Text(
+                text = "Current: ${temp}\u00b0C",
+                color = Color.White,
+                style = androidx.compose.material3.MaterialTheme.typography.titleLarge
+            )
+
+            Button(onClick = onOk) {
+                Text("OK")
+            }
+        }
+    }
 }

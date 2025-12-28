@@ -3,6 +3,7 @@ package com.linkly.idlescreen.phone.modules.testmodule
 import android.util.Log
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import com.linkly.idlescreen.phone.PayApp.PayState
 import com.linkly.idlescreen.phone.PayApp.TransRec
 import com.linkly.idlescreen.phone.PayApp.plugin.GetCardButton
 import com.linkly.idlescreen.phone.PayApp.plugin.PayAppBasePlugin
@@ -66,8 +67,9 @@ class TestModule : PayAppBasePlugin() {
             hint = "Hello from TestModule"
         )
 
-        // cant do this in my test harness......
-        useFullScreenUi()
+        // display a screen on power up....
+       useFullScreenUi()
+     //   usePopupUi()
 
         return PluginResult.Continue
     }
@@ -92,9 +94,15 @@ class TestModule : PayAppBasePlugin() {
             Log.d("TestModule", "onCardRead: internationalCardReadCount=$internationalCardReadCount")
             updateStoredVar("internationalCardReadCount", internationalCardReadCount)
             updateInternationalCardBadge()
+            transRec.requestedNextState = PayState.RESULT
+            return PluginResult.Continue
+
         }
-        useNoUi()
-     //   useFullScreenUi()
+        if (transRec.cardType == "WeChat") {
+            useFullScreenUi()
+        }
+        else
+           usePopupUi()
      //  usePopupUi()
         return PluginResult.Continue
     }
@@ -114,6 +122,9 @@ class TestModule : PayAppBasePlugin() {
 
     override fun onProcessing(transRec: TransRec): PluginResult {
         Log.d("TestModule", "onProcessing called")
+        // Example: ask PayApp to go straight to RESULT after processing
+        // instead of whatever the default next state would be.
+
         useFullScreenUi()
         return PluginResult.Continue
     }
@@ -143,6 +154,7 @@ class TestModule : PayAppBasePlugin() {
             transRec = transRec,
             modifier = modifier,
             internationalCardReadCount = internationalCardReadCount,
+            wechat = transRec.cardType == "WeChat",
             onFinished = { result ->
                 // Clear our UI intent so we don't keep grabbing the screen,
                 // then propagate the result back to PayAppScreen. If the

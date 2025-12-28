@@ -7,7 +7,7 @@ import com.linkly.idlescreen.phone.PayApp.plugin.PluginManifestInterface
  * Manifest for the Weather module.
  */
 class WeatherManifest : PluginManifestInterface {
-    override val pluginId: String = "Weather"
+    override val pluginId: String = "weather"
     override val launchIcon: String = "icons/sunny.png"
     override val launchName: String = "Weather"
     override val isLaunchable: Boolean = true

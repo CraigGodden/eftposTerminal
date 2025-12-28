@@ -44,6 +44,8 @@ data class LauncherEntry(val label: String, val icon: String?)
 
 interface IdleHostCallbacks {
     fun updateWidget(appId: String, newRender: RenderNode)
+    // New: update or create a widget and set its onClick Action.
+    fun updateWidgetWithAction(appId: String, newRender: RenderNode, onClick: Action?)
     // New: remove a widget by its appId so modules can hide their widgets entirely
     fun removeWidget(appId: String)
     fun updateBadge(appId: String, badge: Int?)
@@ -74,6 +76,8 @@ fun IdleScreen(theme: IdleScreenLayout, payload: IdlePayload) {
     val ctx = LocalContext.current
     var isLauncherOpen by remember { mutableStateOf(false) }
     var activeApp by remember { mutableStateOf<ActiveApp>(ActiveApp.IDLE) }
+    var hasRunPowerUp by remember { mutableStateOf(false) }
+    var isPowerUpComplete by remember { mutableStateOf(false) }
 
     // Local mutable copies so they can be updated incrementally
     var widgetsState by remember { mutableStateOf(payload.widgets) }
@@ -94,6 +98,17 @@ fun IdleScreen(theme: IdleScreenLayout, payload: IdlePayload) {
                     }
                 } else {
                     widgetsState + WidgetPayload(appId = appId, render = newRender, onClick = null)
+                }
+            }
+
+            override fun updateWidgetWithAction(appId: String, newRender: RenderNode, onClick: Action?) {
+                val hasMatch = widgetsState.any { widget: WidgetPayload -> widget.appId == appId }
+                widgetsState = if (hasMatch) {
+                    widgetsState.map { widget: WidgetPayload ->
+                        if (widget.appId == appId) widget.copy(render = newRender, onClick = onClick ?: widget.onClick) else widget
+                    }
+                } else {
+                    widgetsState + WidgetPayload(appId = appId, render = newRender, onClick = onClick)
                 }
             }
 
@@ -271,17 +286,20 @@ fun IdleScreen(theme: IdleScreenLayout, payload: IdlePayload) {
         PluginManager.registerIdleHostCallbacks(idleHostCallbacks)
     }
 
-    // Lazily create PayApp modules once for this payload so we can
-    // dispatch health events to their engine plugins.
     val modules = remember(payload) {
         PayAppModuleRegistry.getOrCreateModules(payload)
     }
 
-    // After the idle host callbacks are registered and modules are created,
-    // fire OnPowerUp so modules can immediately influence the idle UI
-    // (e.g., remove default badges, add their own Int Cards badge, etc.).
+    // After modules are created, run a one-time PayApp power-up sequence by
+    // entering PAY in power-up-only mode once. PayAppScreen's POWER_UP state
+    // is responsible for calling PluginManager.onPowerUp() and then exiting
+    // back to Idle via its END state.
     LaunchedEffect(modules) {
-        PluginManager.onPowerUp()
+        if (!hasRunPowerUp) {
+            hasRunPowerUp = true
+            isPowerUpComplete = false
+            activeApp = ActiveApp.PAY
+        }
     }
 
     fun asset(rel: String?): String? {
@@ -301,6 +319,9 @@ fun IdleScreen(theme: IdleScreenLayout, payload: IdlePayload) {
                 when (targetId) {
                     "pay" -> {
                         isLauncherOpen = false
+                        // Explicit sale launch: go into PAY with normal
+                        // flow (powerUpOnly = false, isPowerUpComplete = true)
+                        isPowerUpComplete = true
                         activeApp = ActiveApp.PAY
                     }
                     else -> {
@@ -455,9 +476,15 @@ fun IdleScreen(theme: IdleScreenLayout, payload: IdlePayload) {
                 }
             }
             is ActiveApp.PAY -> {
-                PayAppScreen(onOk = {
-                    activeApp = ActiveApp.IDLE
-                }, payload = payload)
+                PayAppScreen(
+                    onOk = {
+                        // After END, always return to idle
+                        activeApp = ActiveApp.IDLE
+                    },
+                    payload = payload,
+                    powerUpOnly = !isPowerUpComplete,
+                    isPowerUpComplete = isPowerUpComplete
+                )
             }
             is ActiveApp.MODULE -> {
                 // Look up the launchable UI and render it if present; otherwise bounce back to idle.
@@ -793,23 +820,46 @@ private fun WidgetGrid(theme: IdleScreenLayout, widgets: List<WidgetPayload>, as
     val cardBorderWidth = ws.borderWidthDp.dp
 
     // Use layout hint from theme: default vs wide columns
-    val columns = section.columnsDefault
+    val columns = section.columnsDefault.coerceAtLeast(1)
+
+    // Build span-aware rows so some widgets can span multiple columns
+    fun buildRows(all: List<WidgetPayload>): List<List<WidgetPayload>> {
+        val rows = mutableListOf<List<WidgetPayload>>()
+        var current = mutableListOf<WidgetPayload>()
+        var used = 0
+        for (w in all) {
+            val span = w.spanColumns.coerceIn(1, columns)
+            if (used + span > columns && current.isNotEmpty()) {
+                rows += current
+                current = mutableListOf()
+                used = 0
+            }
+            current += if (span != w.spanColumns) w.copy(spanColumns = span) else w
+            used += span
+        }
+        if (current.isNotEmpty()) rows += current
+        return rows
+    }
+
+    val rows = buildRows(widgets)
 
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = outerPadding)
     ) {
-        widgets.chunked(columns).forEachIndexed { rowIndex, rowWidgets ->
+        rows.forEachIndexed { rowIndex, rowWidgets ->
             if (rowIndex > 0) Spacer(Modifier.height(gap))
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.Top
             ) {
+                val totalSpan = rowWidgets.sumOf { it.spanColumns.coerceIn(1, columns) }
                 rowWidgets.forEach { widget ->
+                    val span = widget.spanColumns.coerceIn(1, columns)
                     Box(
                         modifier = Modifier
-                            .weight(1f)
+                            .weight(span.toFloat())
                             .padding(horizontal = gap / 2)
                             .clip(cardShape)
                             .let { base ->
@@ -824,9 +874,9 @@ private fun WidgetGrid(theme: IdleScreenLayout, widgets: List<WidgetPayload>, as
                         RenderNodeView(widget.render, theme, asset)
                     }
                 }
-                // If the last row isn't full, pad remaining columns so spacing stays even
-                val missing = (columns - rowWidgets.size).coerceAtLeast(0)
-                repeat(missing) {
+                // If total span is less than columns, pad remaining space for even spacing
+                val remaining = (columns - totalSpan).coerceAtLeast(0)
+                repeat(remaining) {
                     Spacer(Modifier.weight(1f))
                 }
             }

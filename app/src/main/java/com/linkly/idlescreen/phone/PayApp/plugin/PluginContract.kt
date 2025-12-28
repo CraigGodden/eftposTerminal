@@ -49,7 +49,8 @@ interface PluginContract {
 
     // ---- Convenience helpers that do NOT require stored state (just PluginManager)
     fun updateWidget(widgetAppId: String, newRender: RenderNode) {
-        PluginManager.updateWidget(widgetAppId, newRender)
+        // Default helper: only update the render and preserve any existing onClick.
+        PluginManager.updateWidget(widgetAppId, newRender, onClick = null)
     }
 
     fun removeWidget(widgetAppId: String) {

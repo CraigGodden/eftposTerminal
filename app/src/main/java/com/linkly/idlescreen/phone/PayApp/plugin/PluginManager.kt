@@ -2,6 +2,7 @@ package com.linkly.idlescreen.phone.PayApp.plugin
 
 import com.linkly.idlescreen.phone.PayApp.TransRec
 import com.linkly.idlescreen.phone.idle.RenderNode
+import com.linkly.idlescreen.phone.idle.Action
 import com.linkly.idlescreen.phone.ui.IdleHostCallbacks
 import kotlinx.serialization.json.JsonObject
 
@@ -140,8 +141,12 @@ object PluginManager {
         idleHostCallbacks?.storePluginVars(pluginId, vars)
     }
 
-    fun updateWidget(appId: String, newRender: RenderNode) {
-        idleHostCallbacks?.updateWidget(appId, newRender)
+//    fun updateWidget(appId: String, newRender: RenderNode) {
+//        idleHostCallbacks?.updateWidget(appId, newRender)
+//    }
+
+    fun updateWidget(appId: String, newRender: RenderNode, onClick: Action?) {
+        idleHostCallbacks?.updateWidgetWithAction(appId, newRender, onClick)
     }
 
     fun removeWidget(appId: String) {

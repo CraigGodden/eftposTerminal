@@ -4,6 +4,10 @@ public class TransRec {
 
     var currentState: PayState = PayState.START
 
+    // Optional hint from plugins: if non-null after an event, PayAppScreen may
+    // choose to transition to this state instead of the default next state.
+    var requestedNextState: PayState? = null
+
     // New: record which card type was selected on the GetCard screen
     var cardType: String? = null
 

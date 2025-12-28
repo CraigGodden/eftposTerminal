@@ -18,13 +18,14 @@ fun TestModuleFullScreen(
     transRec: TransRec,
     modifier: Modifier,
     internationalCardReadCount: Int,
+    wechat: Boolean,
     onFinished: (PluginResult) -> Unit
 ) {
     val (title, body) = when (transRec.currentState) {
         com.linkly.idlescreen.phone.PayApp.PayState.START ->
             "TestModule - Txn Start" to "Transaction is starting from TestModule."
-        com.linkly.idlescreen.phone.PayApp.PayState.GET_ACCOUNT ->
-            "TestModule - Select Account" to "Custom select-account UI from TestModule."
+        com.linkly.idlescreen.phone.PayApp.PayState.GET_CARD ->
+            "TestModule - GET CARD" to "from TestModule."
         com.linkly.idlescreen.phone.PayApp.PayState.GET_PIN ->
             "TestModule - PIN Entry" to "Custom PIN entry UI from TestModule."
         com.linkly.idlescreen.phone.PayApp.PayState.PROCESSING ->
@@ -32,12 +33,16 @@ fun TestModuleFullScreen(
         com.linkly.idlescreen.phone.PayApp.PayState.RESULT,
         com.linkly.idlescreen.phone.PayApp.PayState.END ->
             "TestModule - Txn Complete" to "Custom completion UI from TestModule."
-        com.linkly.idlescreen.phone.PayApp.PayState.GET_CARD ->
-            "TestModuleImpl" to "International card full-screen UI"
+        com.linkly.idlescreen.phone.PayApp.PayState.AFTER_CARD_READ -> {
+            if (wechat) "TestModule - WeChat Card" to "WeChat card event (TestModule)"
+            else        "TestModuleImpl" to "International card full-screen UI"
+        }
         com.linkly.idlescreen.phone.PayApp.PayState.PRINTING ->
             "TestModule - Printing" to "Printing receipts in TestModule."
+        com.linkly.idlescreen.phone.PayApp.PayState.POWER_UP ->
+            "TestModule - Power Up " to "Power Up in TestModule."
         else ->
-            "TestModule - State" to "Unhandled pay state in TestModuleFullScreen."
+            "TestModule - State" to "PayState is ${transRec.currentState}"
     }
 
     Box(

@@ -15,7 +15,6 @@ enum class PluginEntryPoints {
     /** Called when the system is idle. */
     OnIdle,
 
-    OnInternationalCardRead,
     OnCardRead,
     // --------------- Transaction Entry Points ---------------
     // The terminal has accepted the "transaction" and is processing it.

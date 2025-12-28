@@ -23,6 +23,7 @@ fun StartScreen(
     modifier: Modifier = Modifier
 ): Pair<NextStateResult?, PayState?> {
     val fired = remember { mutableStateOf(false) }
+    val cancelled = remember { mutableStateOf(false) }
     val amountText = "Amount: $" + "%.2f".format(transRec.tamounts.amount / 100.0)
 
     Column(
@@ -50,7 +51,15 @@ fun StartScreen(
         Button(onClick = { fired.value = true }) {
             Text("OK")
         }
+        Spacer(Modifier.height(8.dp))
+        Button(onClick = { cancelled.value = true }) {
+            Text("Cancel")
+        }
     }
 
-    return if (fired.value) NextStateResult.NEXT to null else null to null
+    return when {
+        cancelled.value -> NextStateResult.STATE to PayState.RESULT
+        fired.value     -> NextStateResult.NEXT to null
+        else            -> null to null
+    }
 }

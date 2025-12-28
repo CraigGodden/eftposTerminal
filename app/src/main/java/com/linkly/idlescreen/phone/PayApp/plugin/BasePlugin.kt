@@ -1,6 +1,8 @@
 package com.linkly.idlescreen.phone.PayApp.plugin
 
 import com.linkly.idlescreen.phone.PayApp.TransRec
+import com.linkly.idlescreen.phone.idle.Action
+import com.linkly.idlescreen.phone.idle.ActionType
 import com.linkly.idlescreen.phone.idle.RenderNode
 import kotlinx.serialization.json.*
 import java.util.AbstractMap
@@ -204,4 +206,23 @@ abstract class BasePlugin : PluginContract, PluginState {
         val icon = pluginManifest.launchIcon.ifBlank { "icons/apps.png" }
         PluginManager.setStatusBarQuickLaunchEnabled(id, label, icon, enabled)
     }
+
+    /**
+     * Update or create an idle widget for this plugin and attach an optional
+     * click Action. If onClick is null, the existing onClick (if any) is
+     * preserved.
+     */
+    fun updateWidget(appId: String, render: RenderNode, onClick: Action? = null) {
+        PluginManager.updateWidget(appId, render, onClick)
+    }
+
+    /**
+     * Convenience helper: update this plugin's primary widget so that tapping
+     * it launches this plugin's app UI.
+     */
+//    fun updateSelfWidgetWithLaunch(render: RenderNode) {
+//        val id = pluginManifest.pluginId
+//        val action = Action(type = ActionType.LAUNCH_APP, appId = id)
+//        PluginManager.updateWidgetWithAction(id, render, action)
+//    }
 }

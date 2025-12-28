@@ -112,7 +112,9 @@ data class LaunchBarItem(
 data class WidgetPayload(
     val appId: String,
     val render: RenderNode,
-    val onClick: Action? = null
+    val onClick: Action? = null,
+    // How many columns this widget should span in the grid (1 = normal, 2 = double-width, etc.)
+    val spanColumns: Int = 1
 )
 
 @Serializable

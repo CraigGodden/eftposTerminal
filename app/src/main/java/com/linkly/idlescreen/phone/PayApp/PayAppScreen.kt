@@ -21,7 +21,7 @@ import com.linkly.idlescreen.phone.PayApp.screens.*
 import com.linkly.idlescreen.phone.idle.IdlePayload
 
 @Composable
-fun PayAppScreen(onOk: () -> Unit, payload: IdlePayload? = null) {
+fun PayAppScreen(onOk: () -> Unit, payload: IdlePayload? = null, powerUpOnly: Boolean = false, isPowerUpComplete: Boolean = false) {
     val transRec = remember { TransRec().apply { tamounts.amount = 4120 } }
 
     // Modules are created and registered once via PayAppModuleRegistry in IdleRenderer.
@@ -46,6 +46,10 @@ fun PayAppScreen(onOk: () -> Unit, payload: IdlePayload? = null) {
     var pluginsRunByState by remember {
         mutableStateOf<Map<PayState, Set<PluginEntryPoints>>>(emptyMap())
     }
+    // Track the next state that plugins requested for each PayState via runPlugins.
+    var pluginNextStateByState by remember {
+        mutableStateOf<Map<PayState, PayState>>(emptyMap())
+    }
 
     fun hasRunPluginsFor(state: PayState, entryPoint: PluginEntryPoints): Boolean {
         return pluginsRunByState[state]?.contains(entryPoint) == true
@@ -62,18 +66,27 @@ fun PayAppScreen(onOk: () -> Unit, payload: IdlePayload? = null) {
         if (pluginsRunByState.containsKey(state)) {
             pluginsRunByState = pluginsRunByState - state
         }
+        if (pluginNextStateByState.containsKey(state)) {
+            pluginNextStateByState = pluginNextStateByState - state
+        }
     }
 
     LaunchedEffect(Unit) {
         //modules.forEach { it.onSaleCreated(transRec) }
     }
 
-    var currentState by remember { mutableStateOf(PayState.START) }
+    var currentState by remember { mutableStateOf(if (powerUpOnly) PayState.POWER_UP else PayState.START) }
     var previousState by remember { mutableStateOf<PayState?>(null) }
+    var hasDispatchedPowerUp by remember { mutableStateOf(false) }
 
     // Ensure the TransRec always reflects the currently active PayState
     LaunchedEffect(currentState) {
         transRec.currentState = currentState
+        // When we leave POWER_UP into END during the boot session, treat
+        // that as completion so future PAY launches are normal sales.
+        if (currentState == PayState.END && powerUpOnly) {
+            hasDispatchedPowerUp = true
+        }
     }
 
     fun clearPluginUi() {
@@ -97,17 +110,25 @@ fun PayAppScreen(onOk: () -> Unit, payload: IdlePayload? = null) {
         currentPluginFullScreenModule = remaining.firstOrNull()
 
         if (remaining.isEmpty()) {
-            currentState = when (result) {
-                PluginResult.End -> { transRec.markApproved(); PayState.RESULT }
-                PluginResult.EndCancel -> { transRec.markCancelled(); PayState.RESULT }
-                PluginResult.Error -> { transRec.markDeclined(); PayState.RESULT }
-                PluginResult.Continue ->
-                    when (currentState) {
-                        // Full-screen UI for this event-only state should
-                        // advance to GET_ACCOUNT when it returns Continue.
-                        PayState.AFTER_CARD_READ -> PayState.GET_ACCOUNT
-                        else -> currentState
-                    }
+            // If a plugin has requested an explicit next state via TransRec,
+            // honor that first; otherwise fall back to PluginResult mapping.
+            val hint = transRec.requestedNextState
+            if (hint != null) {
+                transRec.requestedNextState = null
+                currentState = hint
+            } else {
+                currentState = when (result) {
+                    PluginResult.End -> { transRec.markApproved(); PayState.RESULT }
+                    PluginResult.EndCancel -> { transRec.markCancelled(); PayState.RESULT }
+                    PluginResult.Error -> { transRec.markDeclined(); PayState.RESULT }
+                    PluginResult.Continue ->
+                        when (currentState) {
+                            // Full-screen UI for this event-only state should
+                            // advance to GET_ACCOUNT when it returns Continue.
+                            PayState.AFTER_CARD_READ -> PayState.GET_ACCOUNT
+                            else -> currentState
+                        }
+                }
             }
         }
     }
@@ -166,28 +187,17 @@ fun PayAppScreen(onOk: () -> Unit, payload: IdlePayload? = null) {
 
     /**
      * Generic helper: run the given plugin entry point on all engine plugins and
-     * convert the resulting PluginResult into a PayState.
+     * convert the resulting PluginResult into a PayState, allowing plugins to
+     * optionally set transRec.requestedNextState as a hint.
      */
     fun runPlugins(entryPoint: PluginEntryPoints, defaultNext: PayState): PayState {
         var nextState = defaultNext
-
-        // Special debugging for OnCardRead
-        if (entryPoint == PluginEntryPoints.OnCardRead) {
-
-            modules.forEach { module ->
-                val engine = module.enginePlugin
-                if (engine != null) {
-                    val hasCardRead = engine.pluginManifest.registeredEntryPoints.contains(PluginEntryPoints.OnCardRead)
-                }
-            }
-        }
 
         for (module in modules) {
             val engine = module.enginePlugin ?: continue
             val result = when (entryPoint) {
                 // Per-sale entry points we care about in the payment flow
                 PluginEntryPoints.OnTxnStart              -> engine.onTxnStart(transRec)
-                PluginEntryPoints.OnInternationalCardRead -> engine.onInternationalCardRead(transRec)
                 PluginEntryPoints.OnCardRead              -> engine.onCardRead(transRec)
                 PluginEntryPoints.OnSelectAccount         -> engine.onSelectAccount(transRec)
                 PluginEntryPoints.OnPinEntry              -> engine.onPinEntry(transRec)
@@ -199,6 +209,13 @@ fun PayAppScreen(onOk: () -> Unit, payload: IdlePayload? = null) {
                 else -> PluginResult.Continue
             }
 
+            // If a plugin has set an explicit next state, honor that and stop.
+            val hint = transRec.requestedNextState
+            if (hint != null) {
+                transRec.requestedNextState = null
+                nextState = hint
+                break
+            }
 
             nextState = when (result) {
                 PluginResult.End       -> { transRec.markApproved(); PayState.RESULT }
@@ -215,15 +232,16 @@ fun PayAppScreen(onOk: () -> Unit, payload: IdlePayload? = null) {
 
     // Map each PayState to the PluginEntryPoints that should be considered at that state.
     fun entryPointsForState(state: PayState): List<PluginEntryPoints> = when (state) {
-        PayState.START              -> listOf(PluginEntryPoints.OnTxnStart)
-        PayState.GET_CARD           -> listOf(PluginEntryPoints.OnGetCard)
-        PayState.AFTER_CARD_READ    -> listOf(PluginEntryPoints.OnCardRead)
-        PayState.GET_ACCOUNT        -> listOf(PluginEntryPoints.OnSelectAccount)
-        PayState.GET_PIN            -> listOf(PluginEntryPoints.OnPinEntry)
-        PayState.PROCESSING         -> listOf(PluginEntryPoints.OnProcessing)
-        PayState.PRINTING           -> emptyList()
-        PayState.RESULT             -> emptyList()
-        PayState.END                -> listOf(PluginEntryPoints.OnTxnComplete)
+        PayState.POWER_UP          -> emptyList() // POWER_UP uses onPowerUp + UI flags only
+        PayState.START             -> listOf(PluginEntryPoints.OnTxnStart)
+        PayState.GET_CARD          -> listOf(PluginEntryPoints.OnGetCard)
+        PayState.AFTER_CARD_READ   -> listOf(PluginEntryPoints.OnCardRead)
+        PayState.GET_ACCOUNT       -> listOf(PluginEntryPoints.OnSelectAccount)
+        PayState.GET_PIN           -> listOf(PluginEntryPoints.OnPinEntry)
+        PayState.PROCESSING        -> listOf(PluginEntryPoints.OnProcessing)
+        PayState.PRINTING          -> emptyList()
+        PayState.RESULT            -> emptyList()
+        PayState.END               -> listOf(PluginEntryPoints.OnTxnComplete)
     }
 
     // Fire all plugin entry points associated with the current state once per visit,
@@ -231,7 +249,10 @@ fun PayAppScreen(onOk: () -> Unit, payload: IdlePayload? = null) {
     fun runStatePluginsOnce(state: PayState) {
         for (entry in entryPointsForState(state)) {
             if (!hasRunPluginsFor(state, entry)) {
-                runPlugins(entry, state)
+                val nextFromPlugins = runPlugins(entry, state)
+                pluginNextStateByState = pluginNextStateByState.toMutableMap().apply {
+                    this[state] = nextFromPlugins
+                }
                 selectPluginUiForEvent(entry)
                 markPluginsRunFor(state, entry)
             }
@@ -261,21 +282,28 @@ fun PayAppScreen(onOk: () -> Unit, payload: IdlePayload? = null) {
         Column(Modifier.fillMaxSize()) {
             // Top bar shown on every Pay screen
             PayTopBar(
-                canGoBack = previousState != null,
+                canGoBack = previousState != null && !powerUpOnly,
                 onBack = {
-                    previousState?.let { prev ->
-                        val tmp = currentState
-                        currentState = prev
-                        previousState = if (prev == PayState.START) null else tmp
-                        resetPluginsRunFor(tmp)
+                    if (!powerUpOnly) {
+                        previousState?.let { prev ->
+                            val tmp = currentState
+                            currentState = prev
+                            previousState = if (prev == PayState.START) null else tmp
+                            resetPluginsRunFor(tmp)
+                        }
                     }
                 },
                 onCancel = {
-                    transRec.markCancelled()
-                    val oldState = currentState
-                    previousState = currentState
-                    currentState = PayState.RESULT
-                    resetPluginsRunFor(oldState)
+                    if (!powerUpOnly) {
+                        transRec.markCancelled()
+                        val oldState = currentState
+                        previousState = currentState
+                        currentState = PayState.RESULT
+                        resetPluginsRunFor(oldState)
+                    } else {
+                        // In power-up-only mode, cancel should just exit back to idle
+                        onOk()
+                    }
                 }
             )
 
@@ -284,7 +312,6 @@ fun PayAppScreen(onOk: () -> Unit, payload: IdlePayload? = null) {
                     .fillMaxSize(),
                 contentAlignment = Alignment.Center
             ) {
-                // First priority: draw any active plugin UI, regardless of PayState
                 when {
                     currentPluginFullScreenModule != null -> {
                         val module = currentPluginFullScreenModule!!
@@ -316,10 +343,12 @@ fun PayAppScreen(onOk: () -> Unit, payload: IdlePayload? = null) {
                             onDismissed = {
                                 when (currentState) {
                                     // Popup-based UI for this event-only state
-                                    // advances straight to GET_ACCOUNT.
-                                    PayState.AFTER_CARD_READ -> currentState = PayState.GET_ACCOUNT
+                                    // (including POWER_UP and AFTER_CARD_READ) should
+                                    // simply advance through the popup queue; state
+                                    // transitions remain under plugin/state control.
                                     PayState.START       -> markPluginsRunFor(PayState.START,       PluginEntryPoints.OnTxnStart)
                                     PayState.GET_CARD    -> markPluginsRunFor(PayState.GET_CARD,    PluginEntryPoints.OnGetCard)
+                                    PayState.AFTER_CARD_READ -> markPluginsRunFor(PayState.AFTER_CARD_READ, PluginEntryPoints.OnCardRead)
                                     PayState.GET_ACCOUNT -> markPluginsRunFor(PayState.GET_ACCOUNT, PluginEntryPoints.OnSelectAccount)
                                     PayState.GET_PIN     -> markPluginsRunFor(PayState.GET_PIN,     PluginEntryPoints.OnPinEntry)
                                     PayState.PROCESSING  -> markPluginsRunFor(PayState.PROCESSING,  PluginEntryPoints.OnProcessing)
@@ -332,12 +361,43 @@ fun PayAppScreen(onOk: () -> Unit, payload: IdlePayload? = null) {
                     }
 
                     else -> {
-                        // No plugin UI active: run any state-level plugins (once), then draw normal screens
+                        // No plugin UI active:
+                        // run any state-level plugins (once), then draw normal screens
                         LaunchedEffect(currentState) {
-                            runStatePluginsOnce(currentState)
+                            if (currentState == PayState.POWER_UP) {
+                                // First entry into POWER_UP: call engine onPowerUp once,
+                                // then inspect wantsFullScreenUi/wantsPopupUi and
+                                // queue any module UI for this event via selectPluginUiForEvent.
+                                if (!hasDispatchedPowerUp) {
+                                    hasDispatchedPowerUp = true
+                                    PluginManager.onPowerUp()
+                                    // Let modules that set wantsFullScreenUi or wantsPopupUi
+                                    // during onPowerUp register their UI (full-screen or popup).
+                                    selectPluginUiForEvent(PluginEntryPoints.OnPowerUp)
+                                }
+                            } else if (!powerUpOnly) {
+                                runStatePluginsOnce(currentState)
+                            }
                         }
 
                         when (currentState) {
+                            PayState.POWER_UP -> {
+                                // If any module requested full-screen/popup UI during
+                                // onPowerUp, it will already be handled by the
+                                // currentPluginFullScreenModule/currentPluginPopupModule
+                                // branches above. When there is no module UI, show the
+                                // generic PowerUpScreen and then exit to END.
+                                if (currentPluginFullScreenModule == null && currentPluginPopupModule == null) {
+                                    val (result, target) = PowerUpScreen(
+                                        transRec = transRec,
+                                        modifier = Modifier.padding(24.dp),
+                                        isComplete = hasDispatchedPowerUp
+                                    )
+                                    if (result != null) {
+                                        applyTransition(result, target, PayState.END)
+                                    }
+                                }
+                            }
                             PayState.START -> {
                                 val (result, target) = StartScreen(
                                     transRec = transRec,
@@ -361,12 +421,17 @@ fun PayAppScreen(onOk: () -> Unit, payload: IdlePayload? = null) {
                             }
 
                             PayState.AFTER_CARD_READ -> {
-                                // AFTER_CARD_READ is a pure event state. OnCardRead has
+                                // AFTER_CARD_READ is a pure event. OnCardRead has
                                 // been dispatched via runStatePluginsOnce. If no plugin
-                                // requested UI for this state, move on to GET_ACCOUNT.
+                                // requested UI for this state, move on to the state
+                                // chosen by plugins (if different), otherwise GET_ACCOUNT.
                                 val ranCardRead = hasRunPluginsFor(PayState.AFTER_CARD_READ, PluginEntryPoints.OnCardRead)
                                 if (ranCardRead && currentPluginFullScreenModule == null && currentPluginPopupModule == null) {
-                                    currentState = PayState.GET_ACCOUNT
+                                    val pluginNext = pluginNextStateByState[PayState.AFTER_CARD_READ]
+                                    currentState = when {
+                                        pluginNext != null && pluginNext != PayState.AFTER_CARD_READ -> pluginNext
+                                        else -> PayState.GET_ACCOUNT
+                                    }
                                     resetPluginsRunFor(PayState.AFTER_CARD_READ)
                                 }
                             }
@@ -414,16 +479,20 @@ fun PayAppScreen(onOk: () -> Unit, payload: IdlePayload? = null) {
                             }
 
                             PayState.END -> {
-                             //   runPlugins(PluginEntryPoints.OnTxnComplete, PayState.END)
-                              //  modules.forEach { it.onSaleCompleted(transRec) }
-
-                                LaunchedEffect(Unit) { onOk() }
-                                val (result, _) = ResultScreen(
-                                    transRec = transRec,
-                                    modifier = Modifier.padding(24.dp)
-                                )
-                                if (result != null) {
-                                    onOk()
+                                if (powerUpOnly) {
+                                    // In power-up-only mode, don't render ResultScreen or
+                                    // any other PayApp UI; just return immediately to Idle.
+                                    LaunchedEffect(Unit) { onOk() }
+                                } else {
+                                    // Normal transaction END flow
+                                    LaunchedEffect(Unit) { onOk() }
+                                    val (result, _) = ResultScreen(
+                                        transRec = transRec,
+                                        modifier = Modifier.padding(24.dp)
+                                    )
+                                    if (result != null) {
+                                        onOk()
+                                    }
                                 }
                             }
                         }
