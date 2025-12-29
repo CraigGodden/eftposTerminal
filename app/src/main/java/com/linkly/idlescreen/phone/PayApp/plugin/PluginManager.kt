@@ -7,7 +7,6 @@ import com.linkly.idlescreen.phone.ui.IdleHostCallbacks
 import kotlinx.serialization.json.JsonObject
 
 // Controls our plugin management. Only should be ever one.
-// TODO: Change this to a proper class with Template for pluign ui options..
 object PluginManager {
     val entryPointToPluginsMap: MutableMap<PluginEntryPoints, MutableList<PluginContract>> = mutableMapOf()
     // Do we like this?
@@ -17,7 +16,7 @@ object PluginManager {
     // Extra buttons that modules can add to the GetCard screen.
     private val getCardButtons: MutableList<GetCardButton> = mutableListOf()
 
-    // Host callbacks are set once by IdleScreen so plugins zcan request
+    // Host callbacks are set once by IdleScreen so plugins can request
     // updates to idle payload parts such as widgets.
     @Volatile
     private var idleHostCallbacks: IdleHostCallbacks? = null
@@ -56,15 +55,10 @@ object PluginManager {
     @JvmStatic
     fun onPowerUp() {
         runPlugins(PluginEntryPoints.OnPowerUp) { plugin ->
-            // BasePlugin provides onPowerUp(); PluginContract has onAfterPowerUp only.
-            if (plugin is BasePlugin) {
-                plugin.onPowerUp()
-            }
-            else {
-                plugin.onAfterPowerUp()
-            }
+            (plugin as? BasePlugin)?.onPowerUp() ?: plugin.onAfterPowerUp()
         }
     }
+
 
     @JvmStatic
     fun onTxnStart(currentTrans: TransRec): PluginResult {
@@ -243,5 +237,25 @@ object PluginManager {
     @JvmStatic
     fun getGetCardButtons(): List<GetCardButton> = synchronized(getCardButtons) {
         getCardButtons.toList()
+    }
+
+    fun updatePosDialog(
+        line1: String,
+        line2: String = "",
+        okButton: Boolean = false,
+        cancelButton: Boolean = false,
+        noButton: Boolean = false,
+        yesButton: Boolean = false,
+        inputButton: Boolean = false
+    ) {
+        idleHostCallbacks?.updatePosDialog(
+            line1 = line1,
+            line2 = line2,
+            okButton = okButton,
+            cancelButton = cancelButton,
+            noButton = noButton,
+            yesButton = yesButton,
+            inputButton = inputButton
+        )
     }
 }

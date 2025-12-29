@@ -69,6 +69,17 @@ interface IdleHostCallbacks {
 
     // New: allow plugins to register/unregister themselves in the status-bar quickLaunch strip
     fun setStatusBarQuickLaunchEnabled(id: String, label: String, icon: String, enabled: Boolean)
+
+    // New: allow plugins to request a POS dialog update; host decides how to render it.
+    fun updatePosDialog(
+        line1: String,
+        line2: String = "",
+        okButton: Boolean = false,
+        cancelButton: Boolean = false,
+        noButton: Boolean = false,
+        yesButton: Boolean = false,
+        inputButton: Boolean = false
+    )
 }
 
 @Composable
@@ -279,6 +290,19 @@ fun IdleScreen(theme: IdleScreenLayout, payload: IdlePayload) {
                     sb.copy(quickLaunch = newList)
                 }
             }
+
+            override fun updatePosDialog(
+                line1: String,
+                line2: String,
+                okButton: Boolean,
+                cancelButton: Boolean,
+                noButton: Boolean,
+                yesButton: Boolean,
+                inputButton: Boolean
+            ) {
+                // For now just log; later you can wire this into a POS dialog UI.
+                Log.d("IdleHostCallbacks", "updatePosDialog: $line1 | $line2")
+            }
         }
     }
 
@@ -350,13 +374,15 @@ fun IdleScreen(theme: IdleScreenLayout, payload: IdlePayload) {
             val modulesJson = buildJsonObject {
                 modules.forEach { module ->
                     val engine = module.enginePlugin ?: return@forEach
-                    val manifest = engine.pluginManifest
-                    if (manifest.registeredEntryPoints.contains(PluginEntryPoints.OnHealthMessageBuild)) {
-                        val entry = engine.onHealthMessageBuild()
-                        if (entry != null) {
-                            // Use the entry.key (pluginId) as the field name and
-                            // the returned JsonObject as the value.
-                            put(entry.key, entry.value)
+                    if (engine.moduleEnabled) {
+                        val manifest = engine.pluginManifest
+                        if (manifest.registeredEntryPoints.contains(PluginEntryPoints.OnHealthMessageBuild)) {
+                            val entry = engine.onHealthMessageBuild()
+                            if (entry != null) {
+                                // Use the entry.key (pluginId) as the field name and
+                                // the returned JsonObject as the value.
+                                put(entry.key, entry.value)
+                            }
                         }
                     }
                 }
@@ -382,9 +408,11 @@ fun IdleScreen(theme: IdleScreenLayout, payload: IdlePayload) {
 
             modules.forEach {module ->
                 val engine = module.enginePlugin ?: return@forEach
-                val manifest = engine.pluginManifest
-                if (manifest.registeredEntryPoints.contains(PluginEntryPoints.OnHealthMessageResponse)) {
-                    engine.onHealthMessageResponse(healthResponse)
+                if (engine.moduleEnabled) {
+                    val manifest = engine.pluginManifest
+                    if (manifest.registeredEntryPoints.contains(PluginEntryPoints.OnHealthMessageResponse)) {
+                        engine.onHealthMessageResponse(healthResponse)
+                    }
                 }
             }
 

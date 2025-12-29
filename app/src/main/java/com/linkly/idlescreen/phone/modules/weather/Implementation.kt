@@ -143,6 +143,7 @@ class Weather : PayAppBasePlugin() {
         return PluginResult.Continue
     }
 
+
     override fun onAfterNewConfig(config: JsonObject): PluginResult {
         Log.d("Weather", "onAfterNewConfig: config=$config")
         return PluginResult.Continue

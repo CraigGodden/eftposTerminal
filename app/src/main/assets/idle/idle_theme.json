@@ -32,7 +32,7 @@
       },
       "launchBar": {
         "dock": "BOTTOM",
-        "heightDp": 80,
+        "heightDp": 86,
         "paddingDp": 12,
         "zIndex": 10
       }

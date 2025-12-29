@@ -54,6 +54,6 @@ interface PayAppModule {
  * Optional extension for modules that want to receive their ModuleUiConfig
  * directly from the IdlePayload.modules[].config block.
  */
-interface PayAppModuleWithConfig : PayAppModule {
-    fun applyModuleConfig(config: ModuleUiConfig?)
-}
+//interface PayAppModuleWithConfig : PayAppModule {
+//    fun applyModuleConfig(config: ModuleUiConfig?)
+//}

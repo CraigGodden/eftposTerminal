@@ -79,6 +79,10 @@ class TestModule : PayAppBasePlugin() {
     override fun onTxnStart(transRec: TransRec): PluginResult {
 
         Log.d("TestModule", "onTxnStart: instance=${System.identityHashCode(this)} currentVars=$currentVars" )
+
+
+        updatePosDialog("checking Stuff")
+
         useFullScreenUi()
         return PluginResult.Continue
     }

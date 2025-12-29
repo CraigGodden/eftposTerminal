@@ -57,9 +57,9 @@ interface PluginContract {
         PluginManager.removeWidget(widgetAppId)
     }
 
-    fun updateIdleBadge(appId: String, badge: Int?) {
-        PluginManager.updateIdleBadge(appId, badge)
-    }
+//    fun updateIdleBadge(appId: String, badge: Int?) {
+//        PluginManager.updateIdleBadge(appId, badge)
+//    }
 
     fun updateStatusBarBadge(key: String, icon: String?, text: String?) {
         PluginManager.updateStatusBarBadge(key, icon, text)

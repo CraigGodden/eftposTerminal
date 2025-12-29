@@ -24,6 +24,29 @@ abstract class BasePlugin : PluginContract, PluginState {
     final override var widgetNodeName: String = ""
     final override var widgetFileName: String = ""
 
+    fun updatePosDialog(
+        line1: String,
+        line2: String = "",
+        okButton: Boolean = false,
+        cancelButton: Boolean = false,
+        noButton: Boolean = false,
+        yesButton: Boolean = false,
+        inputButton: Boolean = false
+    ) {
+        PluginManager.updatePosDialog(
+            line1 = line1,
+            line2 = line2,
+            okButton = okButton,
+            cancelButton = cancelButton,
+            noButton = noButton,
+            yesButton = yesButton,
+            inputButton = inputButton
+        )
+    }
+
+    //--------- TODO.... Replace with a proper UI system--------------
+    // --- UI vars for the Demo.
+    // - Need to replace with a proper UI system
     final override var wantsFullScreenUi: Boolean = false
     final override var wantsPopupUi: Boolean = false
 
@@ -42,34 +65,11 @@ abstract class BasePlugin : PluginContract, PluginState {
         wantsPopupUi = false
         wantsFullScreenUi = false
     }
-
+//-------------------------------------------------------------------
     // ---- Built-in handlers (kept from your interface)
-
     fun onPowerUp(): PluginResult {
-        Log.d(pluginManifest.pluginId, "onAfterPowerUp enabled = ${moduleEnabled}")
-
         loadVars()
-
-        // testing only......
-//        var genVars = false
-//        if (currentVars != null) {
-//            if (currentVars!!.containsKey("allowLaunch")) {
-//                genVars = true;
-//            }
-//        }
-//        if (currentVars == null || genVars) {
-//            saveVars(buildJsonObject {
-//                put("allowLaunch", pluginManifest.isLaunchable)
-//                put("allowWidget", pluginManifest.isWidget)
-//                put("allowBadge", pluginManifest.isBadge)
-//                put("requiresMerchantPassword", pluginManifest.mustHaveMerchantPassword)
-//                put("onlyLaunchIfStandalone", false)
-//                put("widgetNodeName", "")
-//                put("widgetFileName", "")
-//            })
-//        }
         Log.d(pluginManifest.pluginId, "onPowerUp: currentVars=$currentVars")
-
         return onAfterPowerUp()
     }
 
@@ -102,12 +102,10 @@ abstract class BasePlugin : PluginContract, PluginState {
     fun extractIdleScreenVars() {
         // Keep moduleEnabled in sync with persisted vars; default to true if absent
         moduleEnabled = currentVars?.get("moduleEnabled")?.jsonPrimitive?.booleanOrNull ?: true
-
         allowLaunch = currentVars?.get("allowLaunch")?.jsonPrimitive?.boolean ?: false
         allowWidget = currentVars?.get("allowWidget")?.jsonPrimitive?.boolean ?: false
         allowBadge = currentVars?.get("allowBadge")?.jsonPrimitive?.boolean ?: false
         allowQuickLaunch = currentVars?.get("allowQuickLaunch")?.jsonPrimitive?.boolean ?: false
-
         requiresMerchantPassword = currentVars?.get("requiresMerchantPassword")?.jsonPrimitive?.boolean ?: false
         onlyLaunchIfStandalone = currentVars?.get("onlyLaunchIfStandalone")?.jsonPrimitive?.boolean ?: false
         widgetNodeName = currentVars?.get("widgetNodeName")?.jsonPrimitive?.content ?: ""
@@ -235,13 +233,4 @@ abstract class BasePlugin : PluginContract, PluginState {
         PluginManager.updateWidget(appId, render, onClick)
     }
 
-    /**
-     * Convenience helper: update this plugin's primary widget so that tapping
-     * it launches this plugin's app UI.
-     */
-//    fun updateSelfWidgetWithLaunch(render: RenderNode) {
-//        val id = pluginManifest.pluginId
-//        val action = Action(type = ActionType.LAUNCH_APP, appId = id)
-//        PluginManager.updateWidgetWithAction(id, render, action)
-//    }
 }

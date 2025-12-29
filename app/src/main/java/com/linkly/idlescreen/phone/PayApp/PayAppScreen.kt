@@ -205,6 +205,8 @@ fun PayAppScreen(onOk: () -> Unit, payload: IdlePayload? = null, powerUpOnly: Bo
 
         for (module in modules) {
             val engine = module.enginePlugin ?: continue
+            if (!engine.moduleEnabled) continue;
+
             val result = when (entryPoint) {
                 // Per-sale entry points we care about in the payment flow
                 PluginEntryPoints.OnTxnStart              -> engine.onTxnStart(transRec)

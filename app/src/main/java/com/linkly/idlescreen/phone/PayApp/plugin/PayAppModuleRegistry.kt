@@ -34,21 +34,16 @@ object PayAppModuleRegistry {
             "com.linkly.idlescreen.phone.modules.multiacquirer.MultiAcquirer"
         )
 
-        // Optional: build a lookup from payload modules by simple name so we
-        // can still apply per-module config when available, without using the
-        // payload to decide whether the module exists.
-        val configBySimpleName: Map<String, ModuleConfig> = payload.modules.associateBy { cfg ->
-            cfg.name.substringAfterLast('.')
-        }
+
 
         val modules = staticModuleNames.mapNotNull { fqcn ->
             val module = tryInstantiate(fqcn)
-            if (module is PayAppModuleWithConfig) {
-                val simple = fqcn.substringAfterLast('.')
-                configBySimpleName[simple]?.let { cfg ->
-                    module.applyModuleConfig(cfg.config)
-                }
-            }
+//            if (module is PayAppModuleWithConfig) {
+//                val simple = fqcn.substringAfterLast('.')
+//                configBySimpleName[simple]?.let { cfg ->
+//                    module.applyModuleConfig(cfg.config)
+//                }
+//            }
             module
         }
 

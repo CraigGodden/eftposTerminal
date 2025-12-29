@@ -51,7 +51,16 @@
     
 
 ## TODO:
-- standalone Module that intercepts OxTxnStart
+- standalone Module 
+   - intercepts OxTxnStart and draws Keypad for amount
+   - fills in transRec and continues.
+- Gift Card App 
+  - intercept OnTxStart and never return.
+  - need App helpers...
+    - OrbitTxRx()
+    - OrbitPrint()
+- PayApp States?
+  - 
 - Events to add:
   - ???
 

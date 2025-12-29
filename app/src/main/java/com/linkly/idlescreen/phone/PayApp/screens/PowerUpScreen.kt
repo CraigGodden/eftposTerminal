@@ -38,7 +38,7 @@ fun PowerUpScreen(
     // Pretend delay for the startup screen
     LaunchedEffect(isComplete) {
         if (isComplete) {
-            delay(1000L)
+            delay(300L)
             shouldExitState.value = true
         } else {
             shouldExitState.value = false
