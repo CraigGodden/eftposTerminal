@@ -24,17 +24,17 @@ class MultiAcquirer : PayAppBasePlugin() {
     private var allowAnz: Boolean = false
 
     override fun onModuleEnabled() {
-        // Use BasePlugin helper to safely read values from currentVars
+
+        // get vars sent from TMS for our module.
         saCount = getConfigVar("saCount", saCount)
         allowAnz = getConfigVar("allowAnz", allowAnz)
+
+        setConfigVar("saCount", saCount)
         addToLauncher(false)
-
     }
-
 
     override fun onAfterPowerUp(): PluginResult {
         debug("onAfterPowerUp: saCount=$saCount allowAnz=$allowAnz")
-
         return PluginResult.Continue
     }
 

@@ -1,5 +1,6 @@
 package com.linkly.idlescreen.phone.modules.multiacquirer
 
+import com.linkly.idlescreen.phone.plugin.ModuleVarSpec
 import com.linkly.idlescreen.phone.plugin.PluginEntryPoints
 import com.linkly.idlescreen.phone.plugin.PluginManifestInterface
 
@@ -11,6 +12,8 @@ class MultiAcquirerManifest : PluginManifestInterface {
     override val isWidget: Boolean = false
     override val isBadge: Boolean = true
     override val mustHaveMerchantPassword: Boolean = false
+
+    override var moduleVars: List<ModuleVarSpec> = listOf()
 
     override val registeredEntryPoints: Set<PluginEntryPoints> = setOf(
         PluginEntryPoints.OnPowerUp,

@@ -1,5 +1,6 @@
 package com.linkly.idlescreen.phone.modules.settings
 
+import com.linkly.idlescreen.phone.plugin.ModuleVarSpec
 import com.linkly.idlescreen.phone.plugin.PluginEntryPoints
 import com.linkly.idlescreen.phone.plugin.PluginManifestInterface
 
@@ -17,6 +18,7 @@ class SettingsManifest : PluginManifestInterface {
     override val mustHaveMerchantPassword: Boolean = false
     override val onlyLaunchIfStandalone: Boolean = false
 
+    override var moduleVars: List<ModuleVarSpec> = listOf()
 
     override val registeredEntryPoints: Set<PluginEntryPoints> = setOf(
         PluginEntryPoints.OnPowerUp

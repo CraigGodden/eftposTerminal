@@ -1,5 +1,6 @@
 package com.linkly.idlescreen.phone.modules.testmodule
 
+import com.linkly.idlescreen.phone.plugin.ModuleVarSpec
 import com.linkly.idlescreen.phone.plugin.PluginEntryPoints
 import com.linkly.idlescreen.phone.plugin.PluginManifestInterface
 
@@ -14,6 +15,7 @@ class TestModuleManifest : PluginManifestInterface {
     override val isWidget: Boolean = false
     override val isBadge: Boolean = true
 
+    override var moduleVars: List<ModuleVarSpec> = listOf()
 
     override val registeredEntryPoints: Set<PluginEntryPoints> = setOf(
         PluginEntryPoints.OnPowerUp,

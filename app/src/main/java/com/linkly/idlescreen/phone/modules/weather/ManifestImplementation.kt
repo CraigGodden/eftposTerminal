@@ -1,5 +1,7 @@
 package com.linkly.idlescreen.phone.modules.weather
 
+import com.linkly.idlescreen.phone.plugin.ModuleVarSpec
+import com.linkly.idlescreen.phone.plugin.ModuleVarType
 import com.linkly.idlescreen.phone.plugin.PluginEntryPoints
 import com.linkly.idlescreen.phone.plugin.PluginManifestInterface
 
@@ -15,6 +17,16 @@ class WeatherManifest : PluginManifestInterface {
     override val isBadge: Boolean = false
     override val mustHaveMerchantPassword: Boolean = false
     override val onlyLaunchIfStandalone: Boolean = false
+
+    // Definition of variables that can be set by the merchant
+    override val moduleVars: List<ModuleVarSpec> = listOf(
+        ModuleVarSpec(
+            name = "useCelsius",
+            type = ModuleVarType.BOOLEAN,
+            defaultValue = true,
+            description = "Display temperatures in Celsius when true; Fahrenheit when false"
+        )
+    )
 
     override val registeredEntryPoints: Set<PluginEntryPoints> = setOf(
         PluginEntryPoints.OnPowerUp,
