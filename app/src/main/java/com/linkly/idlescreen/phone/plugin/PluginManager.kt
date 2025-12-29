@@ -1,4 +1,4 @@
-package com.linkly.idlescreen.phone.PayApp.plugin
+package com.linkly.idlescreen.phone.plugin
 
 import com.linkly.idlescreen.phone.PayApp.TransRec
 import com.linkly.idlescreen.phone.idle.RenderNode

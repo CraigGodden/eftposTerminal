@@ -1,7 +1,7 @@
 package com.linkly.idlescreen.phone.modules.testmodule
 
-import com.linkly.idlescreen.phone.PayApp.plugin.PluginEntryPoints
-import com.linkly.idlescreen.phone.PayApp.plugin.PluginManifestInterface
+import com.linkly.idlescreen.phone.plugin.PluginEntryPoints
+import com.linkly.idlescreen.phone.plugin.PluginManifestInterface
 
 /**
  * Minimal manifest for the TestModule so it can be treated like a plugin.

@@ -5,7 +5,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -14,13 +13,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.linkly.idlescreen.phone.PayApp.TransRec
-import com.linkly.idlescreen.phone.PayApp.plugin.PayAppBasePlugin
-import com.linkly.idlescreen.phone.PayApp.plugin.PluginManifestInterface
-import com.linkly.idlescreen.phone.PayApp.plugin.PluginResult
-import com.linkly.idlescreen.phone.PayApp.plugin.PluginUiLaunchable
+import com.linkly.idlescreen.phone.plugin.PayAppBasePlugin
+import com.linkly.idlescreen.phone.plugin.PluginManifestInterface
+import com.linkly.idlescreen.phone.plugin.PluginResult
+import com.linkly.idlescreen.phone.plugin.PluginUiLaunchable
 import com.linkly.idlescreen.phone.idle.KvItem
 import com.linkly.idlescreen.phone.idle.RenderNode
 import com.linkly.idlescreen.phone.idle.RenderType
+import com.linkly.idlescreen.phone.modules.weather.ui.WeatherAppUi
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
@@ -108,32 +108,21 @@ class Weather : PayAppBasePlugin() {
             )
         )
     }
-    override fun extractVarsFromConfig() {
 
-        // extract any custom vars for this module form the config.
-
-        // setup our UI
-        setupUI()
-
-    }
-
-    private fun setupUI()
-    {
-        Log.d("Weather", "Enabled = : $moduleEnabled")
+    override fun onModuleEnabled() {
         allowQuickLaunch = false
-
-        if (moduleEnabled) {
-            addToLauncher(allowLaunch)
-            updateWeather();
-        }
-        else {
-            // remove anything we may have created
-            addToLauncher(false)
-            removeWidget("weather")
-            removeWidget("weather2")
-            removeStatusBarBadge(pluginManifest.pluginId)
-        }
+        addToLauncher(allowLaunch)
+        updateWeather();
     }
+    override fun onModuleDisabled() {
+        // remove anything we may have created
+        addToLauncher(false)
+        removeWidget("weather")
+        removeWidget("weather2")
+        removeStatusBarBadge(pluginManifest.pluginId)
+    }
+
+
     override fun onAfterPowerUp(): PluginResult {
 
         if (moduleEnabled) {

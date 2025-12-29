@@ -5,13 +5,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.linkly.idlescreen.phone.PayApp.PayState
 import com.linkly.idlescreen.phone.PayApp.TransRec
-import com.linkly.idlescreen.phone.PayApp.plugin.GetCardButton
-import com.linkly.idlescreen.phone.PayApp.plugin.PayAppBasePlugin
-import com.linkly.idlescreen.phone.PayApp.plugin.PluginManager.addGetCardButton
-import com.linkly.idlescreen.phone.PayApp.plugin.PluginManager.removeGetCardButton
-import com.linkly.idlescreen.phone.PayApp.plugin.PluginManifestInterface
-import com.linkly.idlescreen.phone.PayApp.plugin.PluginResult
-import com.linkly.idlescreen.phone.PayApp.plugin.PluginUiLaunchable
+import com.linkly.idlescreen.phone.plugin.GetCardButton
+import com.linkly.idlescreen.phone.plugin.PayAppBasePlugin
+import com.linkly.idlescreen.phone.plugin.PluginManager.addGetCardButton
+import com.linkly.idlescreen.phone.plugin.PluginManifestInterface
+import com.linkly.idlescreen.phone.plugin.PluginResult
+import com.linkly.idlescreen.phone.plugin.PluginUiLaunchable
+import com.linkly.idlescreen.phone.modules.testmodule.ui.TestModuleAppUi
+import com.linkly.idlescreen.phone.modules.testmodule.ui.TestModuleFullScreen
+import com.linkly.idlescreen.phone.modules.testmodule.ui.TestModuleGetCardOverlay
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
@@ -33,38 +35,27 @@ class TestModule : PayAppBasePlugin() {
         val text = "Intl cards: $internationalCardReadCount"
         updateStatusBarBadge(key, icon, text)
     }
-    private fun setupUI() {
-        if (moduleEnabled)
-        {
-            addToLauncher(allowLaunch)
-            addGetCardButton(GetCardButton(label = "WeChat", cardType = "WeChat"))
-            addGetCardButton(GetCardButton(label = "International Card", cardType = "INTERNATIONAL"))
 
-            addToSystemBar(
-                appId = pluginManifest.pluginId,
-                label = "TestModule",
-                icon = "icons/pay.png",
-                hint = "Hello from TestModule"
-            )
-            updateInternationalCardBadge()
-        }
-        else {
-            removeStatusBarBadge("intlCards")
-            removeGetCardButton(cardType = "WeChat")
-            removeGetCardButton(cardType = "INTERNATIONAL")
-        }
-    }
+    override fun onModuleEnabled() {
+        internationalCardReadCount = getConfigVar("internationalCardReadCount", 0)
+        addToLauncher(allowLaunch)
+        addGetCardButton(GetCardButton(label = "WeChat", cardType = "WeChat"))
+        addGetCardButton(GetCardButton(label = "International Card", cardType = "INTERNATIONAL"))
 
-    override fun extractVarsFromConfig() {
-        val vars: JsonObject? = currentVars
-        Log.d(
-            "TestModule",
-            "extractVarsFromConfig: instance=${System.identityHashCode(this)} vars=$vars"
+        addToSystemBar(
+            appId = pluginManifest.pluginId,
+            label = "TestModule",
+            icon = "icons/pay.png",
+            hint = "Hello from TestModule"
         )
-
-        setupUI()
+        updateInternationalCardBadge()
     }
 
+    override fun onModuleDisabled() {
+        removeStatusBarBadge("intlCards")
+        removeGetCardButton(cardType = "WeChat")
+        removeGetCardButton(cardType = "INTERNATIONAL")
+    }
     override fun onAfterPowerUp(): PluginResult {
         Log.d("TestModule", "onAfterPowerUp: currentVars=$currentVars")
         useFullScreenUi()
@@ -93,7 +84,7 @@ class TestModule : PayAppBasePlugin() {
         if (transRec.cardType == "INTERNATIONAL") {
             internationalCardReadCount++
             Log.d("TestModule", "onCardRead: internationalCardReadCount=$internationalCardReadCount")
-            updateStoredVar("internationalCardReadCount", internationalCardReadCount)
+            setConfigVar("internationalCardReadCount", internationalCardReadCount)
             updateInternationalCardBadge()
             transRec.requestedNextState = PayState.RESULT
             return PluginResult.Continue

@@ -1,9 +1,7 @@
-package com.linkly.idlescreen.phone.PayApp.plugin
+package com.linkly.idlescreen.phone.plugin
 
 import android.util.Log
-import com.linkly.idlescreen.phone.PayApp.TransRec
 import com.linkly.idlescreen.phone.idle.Action
-import com.linkly.idlescreen.phone.idle.ActionType
 import com.linkly.idlescreen.phone.idle.RenderNode
 import kotlinx.serialization.json.*
 import java.util.AbstractMap
@@ -23,6 +21,29 @@ abstract class BasePlugin : PluginContract, PluginState {
     final override var onlyLaunchIfStandalone: Boolean = false
     final override var widgetNodeName: String = ""
     final override var widgetFileName: String = ""
+
+    /**
+     * Typed helper to read a value from currentVars with a default.
+     * Usage: val foo: Int = getConfigVar("foo", 0)
+     */
+    @Suppress("UNCHECKED_CAST")
+    protected fun <T> getConfigVar(key: String, default: T): T {
+        val vars = currentVars ?: return default
+        val elem = vars[key] ?: return default
+        return try {
+            when (default) {
+                is Int -> elem.jsonPrimitive.intOrNull as T? ?: default
+                is Long -> elem.jsonPrimitive.longOrNull as T? ?: default
+                is Boolean -> elem.jsonPrimitive.booleanOrNull as T? ?: default
+                is Double -> elem.jsonPrimitive.doubleOrNull as T? ?: default
+                is Float -> elem.jsonPrimitive.doubleOrNull?.toFloat() as T? ?: default
+                is String -> elem.jsonPrimitive.contentOrNull as T? ?: default
+                else -> default
+            }
+        } catch (_: Exception) {
+            default
+        }
+    }
 
     fun updatePosDialog(
         line1: String,
@@ -112,7 +133,11 @@ abstract class BasePlugin : PluginContract, PluginState {
         widgetFileName = currentVars?.get("widgetFileName")?.jsonPrimitive?.content ?: ""
 
         updateIdleScreenSettings()
-        extractVarsFromConfig()
+
+        if (moduleEnabled)  onModuleEnabled() else onModuleDisabled()
+
+
+       // extractVarsFromConfig()
     }
 
     /**
@@ -168,7 +193,7 @@ abstract class BasePlugin : PluginContract, PluginState {
         PluginManager.storePluginVars(pluginManifest.pluginId, effective)
     }
 
-    fun updateStoredVar(key: String, value: Any) {
+    fun setConfigVar(key: String, value: Any) {
         val newVars = buildJsonObject {
             currentVars?.forEach { (k, v) -> put(k, v) }
             when (value) {

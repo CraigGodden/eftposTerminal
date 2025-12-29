@@ -1,4 +1,4 @@
-package com.linkly.idlescreen.phone.PayApp.plugin
+package com.linkly.idlescreen.phone.plugin
 
 import com.linkly.idlescreen.phone.PayApp.TransRec
 import com.linkly.idlescreen.phone.idle.RenderNode
@@ -11,18 +11,14 @@ import kotlinx.serialization.json.JsonObject
 interface PluginContract {
     val pluginManifest: PluginManifestInterface
 
-    /**
-     * App implements this to extract its module-specific vars from currentVars,
-     * called after idle-screen vars have been extracted.
-     */
-    fun extractVarsFromConfig()
+    fun onModuleEnabled(){}
+    fun onModuleDisabled(){}
 
     // ---- Lifecycle / engine hooks (defaults)
     fun onAfterPowerUp(): PluginResult = PluginResult.Continue
     fun onAfterNewConfig(config: JsonObject): PluginResult = PluginResult.Continue
 
     fun onTxnStart(transRec: TransRec): PluginResult = PluginResult.Continue
-    fun onInternationalCardRead(transRec: TransRec): PluginResult = PluginResult.Continue
     fun onCardRead(transRec: TransRec): PluginResult = PluginResult.Continue
     fun onSelectAccount(transRec: TransRec): PluginResult = PluginResult.Continue
     fun onPinEntry(transRec: TransRec): PluginResult = PluginResult.Continue

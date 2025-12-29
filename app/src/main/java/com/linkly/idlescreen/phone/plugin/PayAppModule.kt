@@ -1,9 +1,8 @@
-package com.linkly.idlescreen.phone.PayApp.plugin
+package com.linkly.idlescreen.phone.plugin
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.linkly.idlescreen.phone.PayApp.TransRec
-import com.linkly.idlescreen.phone.idle.ModuleUiConfig
 
 /**
  * Base interface for modules that participate in the PayApp transaction flow.

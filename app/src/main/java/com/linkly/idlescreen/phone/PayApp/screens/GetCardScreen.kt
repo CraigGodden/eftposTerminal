@@ -16,7 +16,7 @@ import androidx.compose.ui.unit.dp
 import com.linkly.idlescreen.phone.PayApp.TransRec
 import com.linkly.idlescreen.phone.PayApp.NextStateResult
 import com.linkly.idlescreen.phone.PayApp.PayState
-import com.linkly.idlescreen.phone.PayApp.plugin.GetCardButton
+import com.linkly.idlescreen.phone.plugin.GetCardButton
 
 @Composable
 fun GetCardScreen(

@@ -3,7 +3,7 @@ package com.linkly.payment.plugin
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import com.linkly.idlescreen.phone.PayApp.plugin.PluginUiLaunchable
+import com.linkly.idlescreen.phone.plugin.PluginUiLaunchable
 
 
 data class AppIcon(

@@ -1,4 +1,4 @@
-package com.linkly.idlescreen.phone.modules.weather
+package com.linkly.idlescreen.phone.modules.settings.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -14,16 +14,23 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
 /**
- * Simple standalone launch screen for the Weather module
+ * Simple standalone launch screen for the Settings module
  */
 @Composable
-fun WeatherAppUi(onExit: () -> Unit) {
+fun SettingsAppUi(onExit: () -> Unit) {
     val (currentScreen, setCurrentScreen) = remember { mutableStateOf(1) }
+    val (showTmsScreen, setShowTmsScreen) = remember { mutableStateOf(false) }
+
+    if (showTmsScreen) {
+        // Show full-screen TMS Logon UI
+        TmsLogonScreen(onExit = { setShowTmsScreen(false) })
+        return
+    }
 
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFF263238)),
+            .background(Color(0xFF394B6A)),
         contentAlignment = Alignment.Center
     ) {
         when (currentScreen) {
@@ -33,12 +40,12 @@ fun WeatherAppUi(onExit: () -> Unit) {
                     modifier = Modifier.padding(24.dp)
                 ) {
                     Text(
-                        text = "Weather App",
+                        text = "Settings App",
                         style = MaterialTheme.typography.headlineSmall,
                         color = Color.White
                     )
                     Text(
-                        text = "Demo Weather module screen",
+                        text = "Demo Settings module screen",
                         style = MaterialTheme.typography.bodyMedium,
                         color = Color.White,
                         modifier = Modifier.padding(top = 8.dp, bottom = 16.dp)
@@ -46,6 +53,10 @@ fun WeatherAppUi(onExit: () -> Unit) {
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         Button(onClick = onExit) { Text("OK") }
                         Button(onClick = { setCurrentScreen(2) }) { Text("More") }
+                    }
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Button(onClick = { setShowTmsScreen(true) }) {
+                        Text("TMS Logon")
                     }
                 }
             }
@@ -55,12 +66,12 @@ fun WeatherAppUi(onExit: () -> Unit) {
                     modifier = Modifier.padding(24.dp)
                 ) {
                     Text(
-                        text = "Weather App - Screen 2",
+                        text = "Settings App - Screen 2",
                         style = MaterialTheme.typography.headlineSmall,
                         color = Color.White
                     )
                     Text(
-                        text = "Extra weather info demo screen.",
+                        text = "Extra settings demo screen.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = Color.White,
                         modifier = Modifier.padding(top = 8.dp, bottom = 16.dp)
@@ -69,9 +80,12 @@ fun WeatherAppUi(onExit: () -> Unit) {
                         Button(onClick = { setCurrentScreen(1) }) { Text("Back") }
                         Button(onClick = onExit) { Text("Exit") }
                     }
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Button(onClick = { setShowTmsScreen(true) }) {
+                        Text("TMS Logon")
+                    }
                 }
             }
         }
     }
 }
-

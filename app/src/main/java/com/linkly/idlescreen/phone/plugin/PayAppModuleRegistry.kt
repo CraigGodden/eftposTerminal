@@ -1,8 +1,7 @@
-package com.linkly.idlescreen.phone.PayApp.plugin
+package com.linkly.idlescreen.phone.plugin
 
 import android.util.Log
 import com.linkly.idlescreen.phone.idle.IdlePayload
-import com.linkly.idlescreen.phone.idle.ModuleConfig
 
 /**
  * Simple registry/factory for PayApp modules.

@@ -4,10 +4,11 @@ import android.util.Log
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.linkly.idlescreen.phone.PayApp.TransRec
-import com.linkly.idlescreen.phone.PayApp.plugin.PayAppBasePlugin
-import com.linkly.idlescreen.phone.PayApp.plugin.PluginManifestInterface
-import com.linkly.idlescreen.phone.PayApp.plugin.PluginResult
-import com.linkly.idlescreen.phone.PayApp.plugin.PluginUiLaunchable
+import com.linkly.idlescreen.phone.plugin.PayAppBasePlugin
+import com.linkly.idlescreen.phone.plugin.PluginManifestInterface
+import com.linkly.idlescreen.phone.plugin.PluginResult
+import com.linkly.idlescreen.phone.plugin.PluginUiLaunchable
+import com.linkly.idlescreen.phone.modules.multiacquirer.ui.MultiAcquirerFullScreen
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonObject
@@ -22,25 +23,14 @@ class MultiAcquirer : PayAppBasePlugin() {
     private var saCount: Int = 0
     private var allowAnz: Boolean = false
 
-
-    private fun setupUI() {
-        if (moduleEnabled) {
-            addToLauncher(false)
-        }
-        else{
-
-        }
-    }
-
-    override fun extractVarsFromConfig() {
-        val vars: JsonObject? = currentVars
-        if (vars != null) {
-            saCount = vars["saCount"]?.jsonPrimitive?.intOrNull ?: saCount
-            allowAnz = vars["allowAnz"]?.jsonPrimitive?.booleanOrNull ?: allowAnz
-        }
-        setupUI()
+    override fun onModuleEnabled() {
+        // Use BasePlugin helper to safely read values from currentVars
+        saCount = getConfigVar("saCount", saCount)
+        allowAnz = getConfigVar("allowAnz", allowAnz)
+        addToLauncher(false)
 
     }
+
 
     override fun onAfterPowerUp(): PluginResult {
         Log.d("MultiAcquirer", "onAfterPowerUp: saCount=$saCount allowAnz=$allowAnz")

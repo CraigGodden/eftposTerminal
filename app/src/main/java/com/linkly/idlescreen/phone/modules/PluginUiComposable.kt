@@ -2,7 +2,7 @@ package com.linkly.idlescreen.phone.modules
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import com.linkly.idlescreen.phone.PayApp.plugin.PluginUi
+import com.linkly.idlescreen.phone.plugin.PluginUi
 
 /**
  * Plugin UI interface that supports Jetpack Compose.

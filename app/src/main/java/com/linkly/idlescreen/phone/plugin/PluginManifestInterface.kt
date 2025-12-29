@@ -1,4 +1,4 @@
-package com.linkly.idlescreen.phone.PayApp.plugin
+package com.linkly.idlescreen.phone.plugin
 
 interface PluginManifestInterface {
     val pluginId: String

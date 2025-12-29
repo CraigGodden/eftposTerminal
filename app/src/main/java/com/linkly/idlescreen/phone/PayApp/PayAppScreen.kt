@@ -1,25 +1,20 @@
 package com.linkly.idlescreen.phone.PayApp
 
-import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.material3.Button
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import com.linkly.idlescreen.phone.PayApp.plugin.GetCardButton
-import com.linkly.idlescreen.phone.PayApp.plugin.PayAppModule
-import com.linkly.idlescreen.phone.PayApp.plugin.PayAppModuleRegistry
-import com.linkly.idlescreen.phone.PayApp.plugin.PluginEntryPoints
-import com.linkly.idlescreen.phone.PayApp.plugin.PluginManager
-import com.linkly.idlescreen.phone.PayApp.plugin.PluginResult
+import com.linkly.idlescreen.phone.plugin.GetCardButton
+import com.linkly.idlescreen.phone.plugin.PayAppModule
+import com.linkly.idlescreen.phone.plugin.PayAppModuleRegistry
+import com.linkly.idlescreen.phone.plugin.PluginEntryPoints
+import com.linkly.idlescreen.phone.plugin.PluginManager
+import com.linkly.idlescreen.phone.plugin.PluginResult
 import com.linkly.idlescreen.phone.PayApp.screens.*
 import com.linkly.idlescreen.phone.idle.IdlePayload
-import kotlinx.coroutines.delay
 
 @Composable
 fun PayAppScreen(onOk: () -> Unit, payload: IdlePayload? = null, powerUpOnly: Boolean = false, isPowerUpComplete: Boolean = false) {

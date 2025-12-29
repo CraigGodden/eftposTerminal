@@ -1,4 +1,4 @@
-package com.linkly.idlescreen.phone.modules.testmodule
+package com.linkly.idlescreen.phone.modules.testmodule.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*

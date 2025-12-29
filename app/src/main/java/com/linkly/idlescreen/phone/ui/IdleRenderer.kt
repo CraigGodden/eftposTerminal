@@ -8,7 +8,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Badge
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -23,11 +22,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.linkly.idlescreen.phone.PayApp.PayAppScreen
-import com.linkly.idlescreen.phone.PayApp.plugin.PayAppModuleRegistry
+import com.linkly.idlescreen.phone.plugin.PayAppModuleRegistry
 import com.linkly.idlescreen.phone.idle.*
 import kotlinx.coroutines.delay
-import com.linkly.idlescreen.phone.PayApp.plugin.PluginEntryPoints
-import com.linkly.idlescreen.phone.PayApp.plugin.PluginManager
+import com.linkly.idlescreen.phone.plugin.PluginEntryPoints
+import com.linkly.idlescreen.phone.plugin.PluginManager
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject

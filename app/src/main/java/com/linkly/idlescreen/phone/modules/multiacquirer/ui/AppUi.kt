@@ -1,4 +1,4 @@
-package com.linkly.idlescreen.phone.modules.multiacquirer
+package com.linkly.idlescreen.phone.modules.multiacquirer.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -11,7 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.linkly.idlescreen.phone.PayApp.TransRec
-import com.linkly.idlescreen.phone.PayApp.plugin.PluginResult
+import com.linkly.idlescreen.phone.plugin.PluginResult
 
 @Composable
 fun MultiAcquirerFullScreen(

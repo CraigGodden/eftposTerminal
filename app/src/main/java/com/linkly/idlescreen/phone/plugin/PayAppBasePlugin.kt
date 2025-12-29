@@ -1,4 +1,4 @@
-package com.linkly.idlescreen.phone.PayApp.plugin
+package com.linkly.idlescreen.phone.plugin
 
 /**
  * Convenience base class for PayApp modules that are also engine plugins.

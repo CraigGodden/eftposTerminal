@@ -1,4 +1,4 @@
-package com.linkly.idlescreen.phone.modules.settings
+package com.linkly.idlescreen.phone.modules.multiacquirer.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -14,23 +14,18 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
 /**
- * Simple standalone launch screen for the Settings module
+ * Simple standalone launch screen for the MultiAcquirer module.
+ * Mirrors the behaviour of TestModuleAppUi but with its own title
+ * and text so each module can have an independent app UI.
  */
 @Composable
-fun SettingsAppUi(onExit: () -> Unit) {
+fun MultiAcquirerAppUi(onExit: () -> Unit) {
     val (currentScreen, setCurrentScreen) = remember { mutableStateOf(1) }
-    val (showTmsScreen, setShowTmsScreen) = remember { mutableStateOf(false) }
-
-    if (showTmsScreen) {
-        // Show full-screen TMS Logon UI
-        TmsLogonScreen(onExit = { setShowTmsScreen(false) })
-        return
-    }
 
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFF394B6A)),
+            .background(Color(0xFF2D3F6F)),
         contentAlignment = Alignment.Center
     ) {
         when (currentScreen) {
@@ -40,23 +35,23 @@ fun SettingsAppUi(onExit: () -> Unit) {
                     modifier = Modifier.padding(24.dp)
                 ) {
                     Text(
-                        text = "Settings App",
+                        text = "MultiAcquirer App",
                         style = MaterialTheme.typography.headlineSmall,
                         color = Color.White
                     )
                     Text(
-                        text = "Demo Settings module screen",
+                        text = "Launched from LaunchBar/AppLauncher",
                         style = MaterialTheme.typography.bodyMedium,
                         color = Color.White,
                         modifier = Modifier.padding(top = 8.dp, bottom = 16.dp)
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Button(onClick = onExit) { Text("OK") }
-                        Button(onClick = { setCurrentScreen(2) }) { Text("More") }
-                    }
-                    Spacer(modifier = Modifier.height(16.dp))
-                    Button(onClick = { setShowTmsScreen(true) }) {
-                        Text("TMS Logon")
+                        Button(onClick = onExit) {
+                            Text("OK")
+                        }
+                        Button(onClick = { setCurrentScreen(2) }) {
+                            Text("Screen 2")
+                        }
                     }
                 }
             }
@@ -66,26 +61,27 @@ fun SettingsAppUi(onExit: () -> Unit) {
                     modifier = Modifier.padding(24.dp)
                 ) {
                     Text(
-                        text = "Settings App - Screen 2",
+                        text = "MultiAcquirer App - Screen 2",
                         style = MaterialTheme.typography.headlineSmall,
                         color = Color.White
                     )
                     Text(
-                        text = "Extra settings demo screen.",
+                        text = "You navigated to Screen 2 inside MultiAcquirer.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = Color.White,
                         modifier = Modifier.padding(top = 8.dp, bottom = 16.dp)
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Button(onClick = { setCurrentScreen(1) }) { Text("Back") }
-                        Button(onClick = onExit) { Text("Exit") }
-                    }
-                    Spacer(modifier = Modifier.height(16.dp))
-                    Button(onClick = { setShowTmsScreen(true) }) {
-                        Text("TMS Logon")
+                        Button(onClick = { setCurrentScreen(1) }) {
+                            Text("Back")
+                        }
+                        Button(onClick = onExit) {
+                            Text("Exit")
+                        }
                     }
                 }
             }
         }
     }
 }
+

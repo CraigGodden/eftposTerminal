@@ -1,4 +1,4 @@
-package com.linkly.idlescreen.phone.modules.testmodule
+package com.linkly.idlescreen.phone.modules.testmodule.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -10,8 +10,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import com.linkly.idlescreen.phone.PayApp.PayState
 import com.linkly.idlescreen.phone.PayApp.TransRec
-import com.linkly.idlescreen.phone.PayApp.plugin.PluginResult
+import com.linkly.idlescreen.phone.plugin.PluginResult
 
 @Composable
 fun TestModuleFullScreen(
@@ -22,30 +23,30 @@ fun TestModuleFullScreen(
     onFinished: (PluginResult) -> Unit
 ) {
     val (title, body) = when (transRec.currentState) {
-        com.linkly.idlescreen.phone.PayApp.PayState.START ->
+        PayState.START ->
             "TestModule - Txn Start" to "Transaction is starting from TestModule."
-        com.linkly.idlescreen.phone.PayApp.PayState.GET_CARD ->
+        PayState.GET_CARD ->
             "TestModule - GET CARD" to "from TestModule."
-        com.linkly.idlescreen.phone.PayApp.PayState.GET_PIN ->
+        PayState.GET_PIN ->
             "TestModule - PIN Entry" to "Custom PIN entry UI from TestModule."
-        com.linkly.idlescreen.phone.PayApp.PayState.PROCESSING ->
+        PayState.PROCESSING ->
             "TestModule - Processing" to "Processing transaction in TestModule."
-        com.linkly.idlescreen.phone.PayApp.PayState.RESULT,
-        com.linkly.idlescreen.phone.PayApp.PayState.END ->
+        PayState.RESULT,
+        PayState.END ->
             "TestModule - Txn Complete" to "Custom completion UI from TestModule."
-        com.linkly.idlescreen.phone.PayApp.PayState.AFTER_CARD_READ -> {
+        PayState.AFTER_CARD_READ -> {
             if (wechat) "TestModule - WeChat Card" to "WeChat card event (TestModule)"
             else        "TestModuleImpl" to "International card full-screen UI"
         }
-        com.linkly.idlescreen.phone.PayApp.PayState.PRINTING ->
+        PayState.PRINTING ->
             "TestModule - Printing" to "Printing receipts in TestModule."
-        com.linkly.idlescreen.phone.PayApp.PayState.POWER_UP ->
+        PayState.POWER_UP ->
             "TestModule - Power Up " to "Power Up in TestModule."
         else ->
             "TestModule - State" to "PayState is ${transRec.currentState}"
     }
 
-    val show_cancel = transRec.currentState != com.linkly.idlescreen.phone.PayApp.PayState.POWER_UP
+    val show_cancel = transRec.currentState != PayState.POWER_UP
 
     Box(
         modifier = modifier.fillMaxSize().background(Color(0xFF004D40)),
@@ -93,13 +94,13 @@ fun TestModuleGetCardOverlay(
     onDismissed: () -> Unit
 ) {
     val (title, body) = when (transRec.currentState) {
-        com.linkly.idlescreen.phone.PayApp.PayState.GET_CARD ->
+        PayState.GET_CARD ->
             "TestModule - International Card" to
                     ("International card event (TestModule)\n" +
                             "Seen: $internationalCardReadCount time" +
                             if (internationalCardReadCount == 1) "" else "s")
-        com.linkly.idlescreen.phone.PayApp.PayState.RESULT,
-        com.linkly.idlescreen.phone.PayApp.PayState.END ->
+        PayState.RESULT,
+        PayState.END ->
             "TestModule - Txn Complete" to "Transaction complete popup from TestModule."
         else ->
             "TestModuleImpl" to "TestModule popup UI"

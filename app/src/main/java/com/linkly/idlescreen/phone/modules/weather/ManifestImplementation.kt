@@ -1,7 +1,7 @@
 package com.linkly.idlescreen.phone.modules.weather
 
-import com.linkly.idlescreen.phone.PayApp.plugin.PluginEntryPoints
-import com.linkly.idlescreen.phone.PayApp.plugin.PluginManifestInterface
+import com.linkly.idlescreen.phone.plugin.PluginEntryPoints
+import com.linkly.idlescreen.phone.plugin.PluginManifestInterface
 
 /**
  * Manifest for the Weather module.

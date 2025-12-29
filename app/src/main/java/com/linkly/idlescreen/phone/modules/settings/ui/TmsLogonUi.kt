@@ -1,4 +1,4 @@
-package com.linkly.idlescreen.phone.modules.settings
+package com.linkly.idlescreen.phone.modules.settings.ui
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -9,18 +9,20 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.linkly.idlescreen.phone.PayApp.plugin.BasePlugin
-import com.linkly.idlescreen.phone.PayApp.plugin.PayAppModuleRegistry
+import com.linkly.idlescreen.phone.plugin.BasePlugin
+import com.linkly.idlescreen.phone.plugin.PayAppModule
+import com.linkly.idlescreen.phone.plugin.PayAppModuleRegistry
 import com.linkly.idlescreen.phone.components.JsonObjectEditor
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
 
 @Composable
 fun TmsLogonScreen(onExit: () -> Unit) {
     val modules = PayAppModuleRegistry.modules
 
     // Helper to compute a stable id per module based on its engine plugin manifest when available
-    fun moduleId(module: com.linkly.idlescreen.phone.PayApp.plugin.PayAppModule, index: Int): String {
+    fun moduleId(module: PayAppModule, index: Int): String {
         val engine = module.enginePlugin
         return engine?.pluginManifest?.pluginId ?: "module_$index"
     }
@@ -117,7 +119,7 @@ fun TmsLogonScreen(onExit: () -> Unit) {
                         val isChecked = checkedState[id] == true
 
                         val baseVars = engine.currentVars ?: JsonObject(emptyMap())
-                        val cfg = kotlinx.serialization.json.buildJsonObject {
+                        val cfg = buildJsonObject {
                             baseVars.forEach { (k, v) -> put(k, v) }
                             put("moduleEnabled", JsonPrimitive(isChecked))
                         }

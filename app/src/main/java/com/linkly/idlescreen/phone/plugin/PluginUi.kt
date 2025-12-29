@@ -1,4 +1,4 @@
-package com.linkly.idlescreen.phone.PayApp.plugin
+package com.linkly.idlescreen.phone.plugin
 
 import androidx.compose.runtime.Composable
 
