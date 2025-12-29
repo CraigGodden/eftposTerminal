@@ -20,10 +20,6 @@ import kotlinx.serialization.json.put
 
 class TestModule : PayAppBasePlugin() {
 
-    init {
-        Log.d("TestModule", "constructed instance=${System.identityHashCode(this)}")
-    }
-
     override val pluginManifest: PluginManifestInterface = TestModuleManifest()
 
     // Example of module-specific vars
@@ -57,21 +53,18 @@ class TestModule : PayAppBasePlugin() {
         removeGetCardButton(cardType = "INTERNATIONAL")
     }
     override fun onAfterPowerUp(): PluginResult {
-        Log.d("TestModule", "onAfterPowerUp: currentVars=$currentVars")
+        debug("onAfterPowerUp: currentVars=$currentVars")
         useFullScreenUi()
         return PluginResult.Continue
     }
 
     override fun onAfterNewConfig(config: JsonObject): PluginResult {
-        Log.d("TestModule", "onAfterNewConfig: currentVars=$currentVars")
+        debug("onAfterNewConfig: currentVars=$currentVars")
         return PluginResult.Continue
     }
     
     override fun onTxnStart(transRec: TransRec): PluginResult {
-
-        Log.d("TestModule", "onTxnStart: instance=${System.identityHashCode(this)} currentVars=$currentVars" )
-
-
+        debug("onTxnStart: instance=${System.identityHashCode(this)} currentVars=$currentVars" )
         updatePosDialog("checking Stuff")
 
         useFullScreenUi()
@@ -79,7 +72,7 @@ class TestModule : PayAppBasePlugin() {
     }
 
     override fun onCardRead(transRec: TransRec): PluginResult {
-        Log.d("TestModule", "onCardRead CardType = ${transRec.cardType}")
+        debug("onCardRead CardType = ${transRec.cardType}")
 
         if (transRec.cardType == "INTERNATIONAL") {
             internationalCardReadCount++
@@ -99,19 +92,19 @@ class TestModule : PayAppBasePlugin() {
     }
 
     override fun onSelectAccount(transRec: TransRec): PluginResult {
-        Log.d("TestModule", "onSelectAccount called")
+        debug( "onSelectAccount called")
         useFullScreenUi()
         return PluginResult.Continue
     }
 
     override fun onPinEntry(transRec: TransRec): PluginResult {
-        Log.d("TestModule", "onPinEntry called")
+        debug( "onPinEntry called")
         useFullScreenUi()
         return PluginResult.Continue
     }
 
     override fun onProcessing(transRec: TransRec): PluginResult {
-        Log.d("TestModule", "onProcessing called")
+        debug( "onProcessing called")
         // Example: ask PayApp to go straight to RESULT after processing
         // instead of whatever the default next state would be.
 
@@ -120,7 +113,7 @@ class TestModule : PayAppBasePlugin() {
     }
 
     override fun onTxnComplete(transRec: TransRec): PluginResult {
-        Log.d("TestModule", "onTxnComplete called")
+        debug("onTxnComplete called")
         usePopupUi()
         return PluginResult.Continue
     }

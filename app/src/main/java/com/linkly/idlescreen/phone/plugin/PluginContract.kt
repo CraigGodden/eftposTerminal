@@ -11,13 +11,16 @@ import kotlinx.serialization.json.JsonObject
 interface PluginContract {
     val pluginManifest: PluginManifestInterface
 
+    // ---- Auto events that fire when a module is enabled or disabled via TMS
     fun onModuleEnabled(){}
     fun onModuleDisabled(){}
-
-    // ---- Lifecycle / engine hooks (defaults)
+    // Every module gets this event.
     fun onAfterPowerUp(): PluginResult = PluginResult.Continue
+    // Module that are configured get this event
     fun onAfterNewConfig(config: JsonObject): PluginResult = PluginResult.Continue
 
+
+    // ---- Lifecycle / engine hooks (defaults)
     fun onTxnStart(transRec: TransRec): PluginResult = PluginResult.Continue
     fun onCardRead(transRec: TransRec): PluginResult = PluginResult.Continue
     fun onSelectAccount(transRec: TransRec): PluginResult = PluginResult.Continue
@@ -36,6 +39,7 @@ interface PluginContract {
     fun onHealthMessageBuild(): Map.Entry<String, JsonObject>? = null
     fun onHealthMessageResponse(response: JsonObject): PluginResult = PluginResult.Continue
 
+
     // Optional UI surfaces (unchanged)
     val pluginUi: PluginUi?
         get() = null
@@ -52,10 +56,6 @@ interface PluginContract {
     fun removeWidget(widgetAppId: String) {
         PluginManager.removeWidget(widgetAppId)
     }
-
-//    fun updateIdleBadge(appId: String, badge: Int?) {
-//        PluginManager.updateIdleBadge(appId, badge)
-//    }
 
     fun updateStatusBarBadge(key: String, icon: String?, text: String?) {
         PluginManager.updateStatusBarBadge(key, icon, text)

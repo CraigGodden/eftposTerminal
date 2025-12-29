@@ -134,7 +134,7 @@ class Weather : PayAppBasePlugin() {
 
 
     override fun onAfterNewConfig(config: JsonObject): PluginResult {
-        Log.d("Weather", "onAfterNewConfig: config=$config")
+        debug( "onAfterNewConfig: config=$config")
         return PluginResult.Continue
     }
     override fun onHealthMessageBuild(): Map.Entry<String, JsonObject>? {
@@ -143,7 +143,7 @@ class Weather : PayAppBasePlugin() {
 
         // Build a small JSON payload for this plugin's health info
         val value = buildJsonObject { put("temp", temp) }
-        return AbstractMap.SimpleEntry(pluginManifest.pluginId, value)
+        return buildHealthEntry(value)
     }
 
     // --- Launchable UI from the app launcher or App Launch Bar ---

@@ -45,6 +45,14 @@ abstract class BasePlugin : PluginContract, PluginState {
         }
     }
 
+    fun debug(msg: String) =
+        Log.d(
+            pluginManifest.pluginId.takeIf { it.isNotBlank() }
+                ?: this::class.simpleName
+                ?: "Plugin",
+            msg
+        )
+
     fun updatePosDialog(
         line1: String,
         line2: String = "",

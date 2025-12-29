@@ -33,13 +33,13 @@ class MultiAcquirer : PayAppBasePlugin() {
 
 
     override fun onAfterPowerUp(): PluginResult {
-        Log.d("MultiAcquirer", "onAfterPowerUp: saCount=$saCount allowAnz=$allowAnz")
+        debug("onAfterPowerUp: saCount=$saCount allowAnz=$allowAnz")
 
         return PluginResult.Continue
     }
 
     override fun onTxnStart(transRec: TransRec): PluginResult {
-        Log.d("MultiAcquirer", "onTxnStart: amount=${transRec.tamounts.amount}")
+        debug("onTxnStart: amount=${transRec.tamounts.amount}")
         useFullScreenUi()
         return PluginResult.Continue
     }
