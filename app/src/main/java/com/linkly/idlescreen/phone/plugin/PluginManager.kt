@@ -3,7 +3,7 @@ package com.linkly.idlescreen.phone.plugin
 import com.linkly.idlescreen.phone.PayApp.TransRec
 import com.linkly.idlescreen.phone.idle.RenderNode
 import com.linkly.idlescreen.phone.idle.Action
-import com.linkly.idlescreen.phone.ui.IdleHostCallbacks
+import com.linkly.idlescreen.phone.plugin.ModuleCallbacks
 import kotlinx.serialization.json.JsonObject
 
 // Controls our plugin management. Only should be ever one.
@@ -19,7 +19,7 @@ object PluginManager {
     // Host callbacks are set once by IdleScreen so plugins can request
     // updates to idle payload parts such as widgets.
     @Volatile
-    private var idleHostCallbacks: IdleHostCallbacks? = null
+    private var idleHostCallbacks: ModuleCallbacks? = null
 
     private fun runPlugins(entryPoint: PluginEntryPoints, callback: (PluginContract) -> PluginResult): PluginResult {
         val plugins = entryPointToPluginsMap[entryPoint] ?: return PluginResult.Continue
@@ -125,7 +125,7 @@ object PluginManager {
         }
     }
 
-    fun registerIdleHostCallbacks(callbacks: IdleHostCallbacks) {
+    fun registerIdleHostCallbacks(callbacks: ModuleCallbacks) {
         idleHostCallbacks = callbacks
     }
 

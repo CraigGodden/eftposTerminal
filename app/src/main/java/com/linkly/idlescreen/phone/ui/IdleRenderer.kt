@@ -24,6 +24,7 @@ import coil.compose.AsyncImage
 import com.linkly.idlescreen.phone.PayApp.PayAppScreen
 import com.linkly.idlescreen.phone.plugin.PayAppModuleRegistry
 import com.linkly.idlescreen.phone.idle.*
+import com.linkly.idlescreen.phone.plugin.ModuleCallbacks
 import kotlinx.coroutines.delay
 import com.linkly.idlescreen.phone.plugin.PluginEntryPoints
 import com.linkly.idlescreen.phone.plugin.PluginManager
@@ -41,45 +42,6 @@ private sealed class ActiveApp {
 // New: simple data class representing a launcher entry registered by a module
 data class LauncherEntry(val label: String, val icon: String?)
 
-interface IdleHostCallbacks {
-    fun updateWidget(appId: String, newRender: RenderNode)
-    // New: update or create a widget and set its onClick Action.
-    fun updateWidgetWithAction(appId: String, newRender: RenderNode, onClick: Action?)
-    // New: remove a widget by its appId so modules can hide their widgets entirely
-    fun removeWidget(appId: String)
-    fun updateBadge(appId: String, badge: Int?)
-    // Rename: this is effectively a status bar badge update helper
-    fun updateStatusBarBadge(key: String, icon: String?, text: String?)
-    fun removeStatusBarBadge(key: String)
-
-    // New: mutate systemLine.systemIcons dynamically
-    fun addSystemIcon(name: String, icon: String, text: String?)
-    fun removeSystemIcon(name: String)
-
-    // persistent JSON vars per pluginId, backed by SharedPreferences
-    fun loadPluginVars(pluginId: String): JsonObject?
-    fun storePluginVars(pluginId: String, vars: JsonObject)
-
-    // New: allow plugins to register/unregister themselves as launcher entries
-    fun setLauncherEntryEnabled(pluginId: String, label: String, icon: String?, enabled: Boolean)
-
-    // New: allow plugins to register/unregister themselves as launch bar entries
-    fun setLaunchBarEntryEnabled(id: String, label: String, icon: String, enabled: Boolean)
-
-    // New: allow plugins to register/unregister themselves in the status-bar quickLaunch strip
-    fun setStatusBarQuickLaunchEnabled(id: String, label: String, icon: String, enabled: Boolean)
-
-    // New: allow plugins to request a POS dialog update; host decides how to render it.
-    fun updatePosDialog(
-        line1: String,
-        line2: String = "",
-        okButton: Boolean = false,
-        cancelButton: Boolean = false,
-        noButton: Boolean = false,
-        yesButton: Boolean = false,
-        inputButton: Boolean = false
-    )
-}
 
 @Composable
 fun IdleScreen(theme: IdleScreenLayout, payload: IdlePayload) {
@@ -97,8 +59,8 @@ fun IdleScreen(theme: IdleScreenLayout, payload: IdlePayload) {
     var launchBarPluginEntries by remember { mutableStateOf<Map<String, LaunchBarItem>>(emptyMap()) }
     var statusBarQuickLaunchPlugins by remember { mutableStateOf<Map<String, QuickLaunch>>(emptyMap()) }
 
-    val idleHostCallbacks = remember {
-        object : IdleHostCallbacks {
+    val moduleCallbacks = remember {
+        object : ModuleCallbacks {
             override fun updateWidget(appId: String, newRender: RenderNode) {
                 // If a widget with this appId exists, update it; otherwise, create a new one.
                 val hasMatch = widgetsState.any { widget: WidgetPayload -> widget.appId == appId }
@@ -306,7 +268,7 @@ fun IdleScreen(theme: IdleScreenLayout, payload: IdlePayload) {
     }
 
     LaunchedEffect(Unit) {
-        PluginManager.registerIdleHostCallbacks(idleHostCallbacks)
+        PluginManager.registerIdleHostCallbacks(moduleCallbacks)
     }
 
     val modules = remember(payload) {

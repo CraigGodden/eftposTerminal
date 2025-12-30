@@ -35,8 +35,6 @@ class Weather : PayAppBasePlugin() {
     override val pluginManifest: PluginManifestInterface = WeatherManifest()
 
     private var temp: Int = 23
-
-
     private fun updateWeather()
     {
         val key = pluginManifest.pluginId
@@ -110,6 +108,7 @@ class Weather : PayAppBasePlugin() {
         )
     }
 
+
     override fun onModuleEnabled() {
         allowQuickLaunch = false
         addToLauncher(allowLaunch)
@@ -123,9 +122,7 @@ class Weather : PayAppBasePlugin() {
         removeStatusBarBadge(pluginManifest.pluginId)
     }
 
-
     override fun onAfterPowerUp(): PluginResult {
-
         if (moduleEnabled) {
             // show a full screen on Power up for no good reason.
             return showScreen(fullScreen = true) { tr, modifier, onFinished ->
@@ -142,8 +139,6 @@ class Weather : PayAppBasePlugin() {
         }
         return PluginResult.Continue
     }
-
-
     override fun onAfterNewConfig(config: JsonObject): PluginResult {
         debug( "onAfterNewConfig: config=$config")
         return PluginResult.Continue
@@ -151,11 +146,11 @@ class Weather : PayAppBasePlugin() {
     override fun onHealthMessageBuild(): Map.Entry<String, JsonObject>? {
         // Keep the badge up to date whenever health is requested
         updateWeather()
-
         // Build a small JSON payload for this plugin's health info
         val value = buildJsonObject { put("temp", temp) }
         return buildHealthEntry(value)
     }
+
 
     // --- Launchable UI from the app launcher or App Launch Bar ---
     override val pluginUiLaunchable: PluginUiLaunchable?
