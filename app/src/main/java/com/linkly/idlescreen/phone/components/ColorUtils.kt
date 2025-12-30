@@ -1,4 +1,4 @@
-package com.linkly.idlescreen.phone.ui
+package com.linkly.idlescreen.phone.components
 
 import androidx.compose.ui.graphics.Color
 import com.linkly.idlescreen.phone.idle.FontWeight

@@ -110,7 +110,7 @@
    - if they fire from payApp, there will be screen flicker.
 - onPowerUp events cannot use popups reliably.
   - bug....
-- 
+- requires static list of Modules
 
 ## Good Points
 - modules are independent of IdleScreen and PayApp.

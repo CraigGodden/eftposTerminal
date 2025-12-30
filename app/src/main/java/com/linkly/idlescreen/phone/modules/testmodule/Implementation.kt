@@ -13,8 +13,7 @@ import com.linkly.idlescreen.phone.plugin.PluginResult
 import com.linkly.idlescreen.phone.plugin.PluginUiLaunchable
 import com.linkly.idlescreen.phone.modules.testmodule.ui.TestModuleAppUi
 import com.linkly.idlescreen.phone.modules.testmodule.ui.TestModuleFullScreen
-import com.linkly.idlescreen.phone.modules.testmodule.ui.TestModuleFullScreen2
-import com.linkly.idlescreen.phone.modules.testmodule.ui.TestModuleGetCardOverlay
+import com.linkly.idlescreen.phone.modules.testmodule.ui.TestModulePowerUpScreen
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
@@ -33,7 +32,7 @@ class TestModule : PayAppBasePlugin() {
         updateStatusBarBadge(key, icon, text)
     }
     fun testScreen(wechat: Boolean= false): PluginResult {
-        return showScreen(fullScreen = true) { tr, modifier, onFinished ->
+        return showScreen() { tr, modifier, onFinished ->
             TestModuleFullScreen(
                 transRec = tr,
                 modifier = modifier,
@@ -43,7 +42,6 @@ class TestModule : PayAppBasePlugin() {
             )
         }
     }
-
 
     override fun onModuleEnabled() {
         internationalCardReadCount = getConfigVar("internationalCardReadCount", 0)
@@ -68,12 +66,10 @@ class TestModule : PayAppBasePlugin() {
     override fun onAfterPowerUp(): PluginResult {
         debug("onAfterPowerUp: currentVars=$currentVars")
         // Use composable-based showScreen helper for power-up
-        return showScreen(fullScreen = true) { tr, modifier, onFinished ->
-            TestModuleFullScreen2(
+        return showScreen() { tr, modifier, onFinished ->
+            TestModulePowerUpScreen(
                 transRec = tr,
                 modifier = modifier,
-                internationalCardReadCount = internationalCardReadCount,
-                wechat = false,
                 onFinished = { result -> onFinished(result) }
             )
         }
@@ -88,7 +84,7 @@ class TestModule : PayAppBasePlugin() {
         debug("onTxnStart: instance=${System.identityHashCode(this)} currentVars=$currentVars")
         updatePosDialog("checking Stuff")
         // Use composable-based showScreen helper for txn start
-        return showScreen(fullScreen = true) { tr, modifier, onFinished ->
+        return showScreen() { tr, modifier, onFinished ->
             TestModuleFullScreen(
                 transRec = tr,
                 modifier = modifier,

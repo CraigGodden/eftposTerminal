@@ -121,7 +121,7 @@ class Weather : PayAppBasePlugin() {
     override fun onAfterPowerUp(): PluginResult {
         if (moduleEnabled) {
             // show a full screen on Power up for no good reason.
-            return showScreen(fullScreen = true) { tr, modifier, onFinished ->
+            return showScreen() { tr, modifier, onFinished ->
                 WeatherPowerUpScreen(
                     modifier = modifier,
                     temp = temp,

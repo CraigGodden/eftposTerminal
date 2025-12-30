@@ -109,20 +109,10 @@ abstract class BasePlugin : PluginContract {
 
 
     protected fun showScreen(
-        fullScreen: Boolean = true,
         screen: @Composable (TransRec, Modifier, (PluginResult) -> Unit) -> Unit
     ): PluginResult {
-        if (fullScreen) {
-            pendingFullScreen = screen
-            useFullScreenUi()   // same behaviour as manual flag
-        }
-        else
-        {
-            pendingPopup = { transRec, modifier, onDismissed ->
-                screen(transRec, modifier) { _ -> onDismissed() }
-            }
-            usePopupUi()
-        }
+        pendingFullScreen = screen
+        useFullScreenUi()
         return PluginResult.Continue
     }
 
@@ -224,12 +214,16 @@ abstract class BasePlugin : PluginContract {
             allowBadge = false
         }
 
+        // toasts
+        if (allowToasts && !pluginManifest.isToasts)
+            allowToasts = false
+
     }
 
     // ---- Persistence helpers
 
     fun loadVars(): JsonObject? {
-        val loaded = PluginManager.loadPluginVars(pluginManifest.pluginId)
+        val loaded = PluginManager.loadModuleVars(pluginManifest.pluginId)
         if (loaded != null) {
             // keep in-memory + derived flags in sync
             currentVars = loaded
@@ -247,11 +241,8 @@ abstract class BasePlugin : PluginContract {
             else -> buildJsonObject { }
         }
         currentVars = effective
-        // Do not call extractIdleScreenVars() here; extraction happens on load/updateConfig.
-        PluginManager.storePluginVars(pluginManifest.pluginId, effective)
+        PluginManager.storeModuleVars(pluginManifest.pluginId, effective)
     }
-
-
 
     fun buildHealthEntry(value: JsonObject): Map.Entry<String, JsonObject> =
         AbstractMap.SimpleEntry(pluginManifest.pluginId, value)

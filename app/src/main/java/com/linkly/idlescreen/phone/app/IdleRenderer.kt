@@ -1,4 +1,4 @@
-package com.linkly.idlescreen.phone.ui
+package com.linkly.idlescreen.phone.app
 
 import android.util.Log
 import android.widget.Toast
@@ -22,6 +22,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.linkly.idlescreen.phone.PayApp.PayAppScreen
+import com.linkly.idlescreen.phone.components.AppLauncher
+import com.linkly.idlescreen.phone.components.toColor
+import com.linkly.idlescreen.phone.components.toCompose
 import com.linkly.idlescreen.phone.plugin.PayAppModuleRegistry
 import com.linkly.idlescreen.phone.idle.*
 import com.linkly.idlescreen.phone.plugin.ModuleCallbacks

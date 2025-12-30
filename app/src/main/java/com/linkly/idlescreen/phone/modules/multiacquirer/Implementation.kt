@@ -35,10 +35,8 @@ class MultiAcquirer : PayAppBasePlugin() {
 
     override fun onTxnStart(transRec: TransRec): PluginResult {
         debug("onTxnStart: amount=${'$'}{transRec.tamounts.amount}")
-        // Request a full-screen UI for this event using the helper.
-        // Under the hood this just sets the same flag PayAppScreen already uses,
-        // and our composable is invoked via FullScreenDisplay.
-        return showScreen(fullScreen = true) { tr, modifier, onFinished ->
+
+        return showScreen() { tr, modifier, onFinished ->
             MultiAcquirerFullScreen(
                 transRec = tr,
                 modifier = modifier,
@@ -94,8 +92,5 @@ class MultiAcquirer : PayAppBasePlugin() {
 
     override val pluginUiLaunchable: PluginUiLaunchable?
         get() = null
-
-
-
 
 }

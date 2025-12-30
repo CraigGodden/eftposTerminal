@@ -128,10 +128,10 @@ object PluginManager {
         idleHostCallbacks = callbacks
     }
 
-    fun loadPluginVars(pluginId: String): JsonObject? =
+    fun loadModuleVars(pluginId: String): JsonObject? =
         idleHostCallbacks?.loadPluginVars(pluginId)
 
-    fun storePluginVars(pluginId: String, vars: JsonObject) {
+    fun storeModuleVars(pluginId: String, vars: JsonObject) {
         idleHostCallbacks?.storePluginVars(pluginId, vars)
     }
 

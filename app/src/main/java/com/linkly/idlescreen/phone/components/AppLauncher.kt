@@ -1,4 +1,4 @@
-package com.linkly.idlescreen.phone.ui
+package com.linkly.idlescreen.phone.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -20,7 +20,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.linkly.idlescreen.phone.idle.Action
 import com.linkly.idlescreen.phone.idle.LaunchBarPayload
+import com.linkly.idlescreen.phone.app.BadgeDot
+import com.linkly.idlescreen.phone.app.SimpleImage
 
 /**
  * Standalone App Launcher overlay composable, extracted from IdleRenderer.
@@ -34,7 +37,7 @@ fun AppLauncher(
     launchBar: LaunchBarPayload,
     asset: (String?) -> String?,
     onDismiss: () -> Unit,
-    onLaunch: (com.linkly.idlescreen.phone.idle.Action?) -> Unit
+    onLaunch: (Action?) -> Unit
 ) {
     Box(
         modifier = Modifier

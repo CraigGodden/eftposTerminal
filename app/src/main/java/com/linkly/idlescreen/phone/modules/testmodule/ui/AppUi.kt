@@ -1,5 +1,6 @@
 package com.linkly.idlescreen.phone.modules.testmodule.ui
 
+import android.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.Button
@@ -87,17 +88,13 @@ fun TestModuleFullScreen(
 }
 
 @Composable
-fun TestModuleFullScreen2(
+fun TestModulePowerUpScreen(
     transRec: TransRec,
     modifier: Modifier,
-    internationalCardReadCount: Int,
-    wechat: Boolean,
     onFinished: (PluginResult) -> Unit
 ) {
-    val title = "other screen... shown on power up........."
+    val title = "Test Module Power-up Screen."
     val body = "..."
-
-    val show_cancel = transRec.currentState != PayState.POWER_UP
 
     Box(
         modifier = modifier.fillMaxSize().background(Color(0xFF004D40)),
@@ -110,27 +107,12 @@ fun TestModuleFullScreen2(
         ) {
             Text(title, style = MaterialTheme.typography.headlineSmall, color = Color.White)
             Text(body, style = MaterialTheme.typography.bodyMedium, color = Color.White)
-            Text(
-                text = "Amount: $" + "%.2f".format(transRec.tamounts.amount / 100.0),
-                style = MaterialTheme.typography.bodyMedium,
-                color = Color.White
-            )
-            Text(
-                text = "International cards seen: $internationalCardReadCount",
-                style = MaterialTheme.typography.bodyMedium,
-                color = Color.White
-            )
             Row(
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Button(onClick = { onFinished(PluginResult.Continue) }) {
                     Text("OK")
-                }
-                if (show_cancel) {
-                    Button(onClick = { onFinished(PluginResult.EndCancel) }) {
-                        Text("Cancel sale")
-                    }
                 }
             }
         }

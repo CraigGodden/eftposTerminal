@@ -5,7 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import com.linkly.idlescreen.phone.ui.IdleScreen
+import com.linkly.idlescreen.phone.app.IdleScreen
 import com.linkly.idlescreen.phone.idle.IdlePayload
 import com.linkly.idlescreen.phone.idle.IdleScreenLayout
 import androidx.compose.runtime.LaunchedEffect
@@ -14,10 +14,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.decodeFromString
 import java.io.IOException
 
 class MainActivity : ComponentActivity() {
