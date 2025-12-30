@@ -11,7 +11,7 @@ import java.util.AbstractMap
 
 
 
-abstract class BasePlugin : PluginContract {
+abstract class BaseModule : ModuleContract {
 
     // holds all vars we get from TMS as well as any we create locally that we want to store
     final override var currentVars: JsonObject? = null
@@ -72,7 +72,7 @@ abstract class BasePlugin : PluginContract {
 
     fun debug(msg: String) =
         Log.d(
-            pluginManifest.pluginId.takeIf { it.isNotBlank() }
+            manifest.moduleId.takeIf { it.isNotBlank() }
                 ?: this::class.simpleName
                 ?: "Plugin",
             msg
@@ -104,16 +104,16 @@ abstract class BasePlugin : PluginContract {
     final override var wantsFullScreenUi: Boolean = false
     final override var wantsPopupUi: Boolean = false
 
-    var pendingFullScreen: (@Composable (TransRec, Modifier, (PluginResult) -> Unit) -> Unit)? = null
+    var pendingFullScreen: (@Composable (TransRec, Modifier, (ModuleResult) -> Unit) -> Unit)? = null
     var pendingPopup: (@Composable (TransRec, Modifier, () -> Unit) -> Unit)? = null
 
 
     protected fun showScreen(
-        screen: @Composable (TransRec, Modifier, (PluginResult) -> Unit) -> Unit
-    ): PluginResult {
+        screen: @Composable (TransRec, Modifier, (ModuleResult) -> Unit) -> Unit
+    ): ModuleResult {
         pendingFullScreen = screen
         useFullScreenUi()
-        return PluginResult.Continue
+        return ModuleResult.Continue
     }
 
     // ---- UI intent helpers
@@ -136,16 +136,16 @@ abstract class BasePlugin : PluginContract {
 
 
     // ---- Built-in handlers (kept from your interface)
-    fun onPowerUp(): PluginResult {
+    fun onPowerUp(): ModuleResult {
         loadVars()
-        Log.d(pluginManifest.pluginId, "onPowerUp: currentVars=$currentVars")
+        Log.d(manifest.moduleId, "onPowerUp: currentVars=$currentVars")
         return onAfterPowerUp()
     }
 
-    fun onNewConfiguration(config: JsonObject): PluginResult {
+    fun onNewConfiguration(config: JsonObject): ModuleResult {
         updateConfig(config)
         onAfterNewConfig(config)
-        return PluginResult.Continue
+        return ModuleResult.Continue
     }
 
     /**
@@ -158,7 +158,7 @@ abstract class BasePlugin : PluginContract {
         }
         currentVars = merged
 
-        Log.d(pluginManifest.pluginId, "onNewConfig: currentVars=$currentVars")
+        Log.d(manifest.moduleId, "onNewConfig: currentVars=$currentVars")
 
         extractIdleScreenVars()
         saveVars(merged)
@@ -193,29 +193,29 @@ abstract class BasePlugin : PluginContract {
      */
     fun updateIdleScreenSettings() {
         // App launcher
-        if (allowLaunch && !pluginManifest.supportLaunch) {
+        if (allowLaunch && !manifest.supportLaunch) {
             allowLaunch = false
         }
         addToLauncher(allowLaunch)
 
         // Status-bar quickLaunch
-        if (allowQuickLaunch && !pluginManifest.supportLaunch) {
+        if (allowQuickLaunch && !manifest.supportLaunch) {
             allowQuickLaunch = false
         }
         addToStatusBarQuickLaunch(allowQuickLaunch)
 
         // Widgets
-        if (allowWidget && !pluginManifest.supportWidgets) {
+        if (allowWidget && !manifest.supportWidgets) {
             allowWidget = false
         }
 
         // Badges
-        if (allowBadge && !pluginManifest.supportBadges) {
+        if (allowBadge && !manifest.supportBadges) {
             allowBadge = false
         }
 
         // toasts
-        if (allowToasts && !pluginManifest.supportToasts)
+        if (allowToasts && !manifest.supportToasts)
             allowToasts = false
 
     }
@@ -223,7 +223,7 @@ abstract class BasePlugin : PluginContract {
     // ---- Persistence helpers
 
     fun loadVars(): JsonObject? {
-        val loaded = PluginManager.loadModuleVars(pluginManifest.pluginId)
+        val loaded = PluginManager.loadModuleVars(manifest.moduleId)
         if (loaded != null) {
             // keep in-memory + derived flags in sync
             currentVars = loaded
@@ -241,44 +241,44 @@ abstract class BasePlugin : PluginContract {
             else -> buildJsonObject { }
         }
         currentVars = effective
-        PluginManager.storeModuleVars(pluginManifest.pluginId, effective)
+        PluginManager.storeModuleVars(manifest.moduleId, effective)
     }
 
     fun buildHealthEntry(value: JsonObject): Map.Entry<String, JsonObject> =
-        AbstractMap.SimpleEntry(pluginManifest.pluginId, value)
+        AbstractMap.SimpleEntry(manifest.moduleId, value)
 
     fun addToLaunchBar(enabled: Boolean) {
-        if (!pluginManifest.supportLaunch && enabled) return;
+        if (!manifest.supportLaunch && enabled) return;
 
-        val id = pluginManifest.pluginId
-        val label = pluginManifest.launchName
-        val icon = pluginManifest.launchIcon.ifBlank { "icons/apps.png" }
+        val id = manifest.moduleId
+        val label = manifest.launchName
+        val icon = manifest.launchIcon.ifBlank { "icons/apps.png" }
         PluginManager.setLaunchBarEntryEnabled(id, label, icon, enabled)
     }
 
     fun addToLauncher(enabled: Boolean) {
-        if (!pluginManifest.supportLaunch && enabled) return;
+        if (!manifest.supportLaunch && enabled) return;
 
-        val label = pluginManifest.pluginId
-        val icon = pluginManifest.launchIcon.ifBlank { "icons/apps.png" }
-        PluginManager.setLauncherEntryEnabled(pluginManifest.pluginId, label, icon, enabled)
+        val label = manifest.moduleId
+        val icon = manifest.launchIcon.ifBlank { "icons/apps.png" }
+        PluginManager.setLauncherEntryEnabled(manifest.moduleId, label, icon, enabled)
     }
 
     /** Add or remove this plugin from the status-bar quickLaunch strip. */
     fun addToStatusBarQuickLaunch(enabled: Boolean) {
-        if (!pluginManifest.supportLaunch && enabled) return
+        if (!manifest.supportLaunch && enabled) return
 
-        val id = pluginManifest.pluginId
-        val label = pluginManifest.launchName
-        val icon = pluginManifest.launchIcon.ifBlank { "icons/apps.png" }
+        val id = manifest.moduleId
+        val label = manifest.launchName
+        val icon = manifest.launchIcon.ifBlank { "icons/apps.png" }
         PluginManager.setStatusBarQuickLaunchEnabled(id, label, icon, enabled)
     }
 
     /** Convenience helper: explicitly remove this plugin from the status-bar quickLaunch strip. */
     fun removeFromStatusBarQuickLaunch() {
-        val id = pluginManifest.pluginId
+        val id = manifest.moduleId
         // Passing enabled = false removes the quickLaunch entry for this plugin.
-        PluginManager.setStatusBarQuickLaunchEnabled(id, pluginManifest.launchName, pluginManifest.launchIcon.ifBlank { "icons/apps.png" }, false)
+        PluginManager.setStatusBarQuickLaunchEnabled(id, manifest.launchName, manifest.launchIcon.ifBlank { "icons/apps.png" }, false)
     }
 
     /**

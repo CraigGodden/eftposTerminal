@@ -6,7 +6,7 @@ import androidx.annotation.Keep
  * Enum class representing the various entry points for plugins in the system.
  */
 @Keep
-enum class PluginEntryPoints {
+enum class ModuleEntryPoints {
 
     //------------- Payment app Entry Points --------------
     /** Called after initialisation of the payment app but before going to idle. */

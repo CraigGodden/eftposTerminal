@@ -3,15 +3,15 @@ package com.linkly.idlescreen.phone.modules.settings
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.linkly.idlescreen.phone.PayApp.TransRec
-import com.linkly.idlescreen.phone.plugin.PayAppBasePlugin
-import com.linkly.idlescreen.phone.plugin.PluginManifestInterface
-import com.linkly.idlescreen.phone.plugin.PluginResult
+import com.linkly.idlescreen.phone.plugin.PayAppBaseModule
+import com.linkly.idlescreen.phone.plugin.ModuleManifestInterface
+import com.linkly.idlescreen.phone.plugin.ModuleResult
 import com.linkly.idlescreen.phone.plugin.PluginUiLaunchable
 import com.linkly.idlescreen.phone.modules.settings.ui.SettingsAppUi
 
-class Settings : PayAppBasePlugin() {
+class Settings : PayAppBaseModule() {
 
-    override val pluginManifest: PluginManifestInterface = SettingsManifest()
+    override val manifest: ModuleManifestInterface = SettingsManifest()
 
     override fun onModuleEnabled() {
         moduleEnabled = true
@@ -23,9 +23,9 @@ class Settings : PayAppBasePlugin() {
         saveVars();
     }
 
-    override fun onAfterPowerUp(): PluginResult {
+    override fun onAfterPowerUp(): ModuleResult {
         addToLauncher(allowLaunch)
-        return PluginResult.Continue
+        return ModuleResult.Continue
     }
 
     // --- Launchable UI from the app launcher or App Launch Bar
@@ -42,7 +42,7 @@ class Settings : PayAppBasePlugin() {
     override fun FullScreenDisplay(
         transRec: TransRec,
         modifier: Modifier,
-        onFinished: (PluginResult) -> Unit
+        onFinished: (ModuleResult) -> Unit
     ) {
         val custom = pendingFullScreen
         if (custom != null) {
@@ -53,25 +53,25 @@ class Settings : PayAppBasePlugin() {
                 onFinished(result)
             }
         } else {
-            onFinished(PluginResult.Continue)
+            onFinished(ModuleResult.Continue)
         }
     }
 
-    @Composable
-    override fun GetCardOverlay(
-        transRec: TransRec,
-        modifier: Modifier,
-        onDismissed: () -> Unit
-    ) {
-        val popup = pendingPopup
-        if (popup != null) {
-            pendingPopup = null
-            popup(transRec, modifier) {
-                useNoUi()
-                onDismissed()
-            }
-        } else {
-            onDismissed()
-        }
-    }
+//    @Composable
+//    override fun GetCardOverlay(
+//        transRec: TransRec,
+//        modifier: Modifier,
+//        onDismissed: () -> Unit
+//    ) {
+//        val popup = pendingPopup
+//        if (popup != null) {
+//            pendingPopup = null
+//            popup(transRec, modifier) {
+//                useNoUi()
+//                onDismissed()
+//            }
+//        } else {
+//            onDismissed()
+//        }
+//    }
 }

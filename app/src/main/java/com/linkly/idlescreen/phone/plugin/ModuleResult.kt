@@ -5,7 +5,7 @@ package com.linkly.idlescreen.phone.plugin
  *
  * @param interrupt Whether the plugin chain should be interrupted.
  */
-enum class PluginResult(val interrupt: Boolean = false) {
+enum class ModuleResult(val interrupt: Boolean = false) {
     // --- Interrupting Results ---
     // Will stop further plugins from running
     End(true),

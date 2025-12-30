@@ -3,16 +3,16 @@ package com.linkly.idlescreen.phone.modules.testmodule
 import com.linkly.idlescreen.phone.plugin.ModuleControlType
 import com.linkly.idlescreen.phone.plugin.ModuleVarSpec
 import com.linkly.idlescreen.phone.plugin.ModuleVarType
-import com.linkly.idlescreen.phone.plugin.PluginEntryPoints
-import com.linkly.idlescreen.phone.plugin.PluginManifestInterface
+import com.linkly.idlescreen.phone.plugin.ModuleEntryPoints
+import com.linkly.idlescreen.phone.plugin.ModuleManifestInterface
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
 /**
  * Minimal manifest for the TestModule so it can be treated like a plugin.
  */
-class TestModuleManifest : PluginManifestInterface {
-    override val pluginId: String = "TestModule"
+class TestModuleManifest : ModuleManifestInterface {
+    override val moduleId: String = "TestModule"
     override val launchIcon: String = "icons/pay.png"
     override val launchName: String = "TestModule"
     override val supportLaunch: Boolean = true
@@ -83,15 +83,15 @@ class TestModuleManifest : PluginManifestInterface {
         )
     )
 
-    override val registeredEntryPoints: Set<PluginEntryPoints> = setOf(
-        PluginEntryPoints.OnPowerUp,
-        PluginEntryPoints.OnTxnStart,
-        PluginEntryPoints.OnCardRead,
-        PluginEntryPoints.OnSelectAccount,
-        PluginEntryPoints.OnPinEntry,
-        PluginEntryPoints.OnProcessing,
-        PluginEntryPoints.OnTxnComplete,
-        PluginEntryPoints.OnHealthMessageBuild,
-        PluginEntryPoints.OnHealthMessageResponse
+    override val registeredEntryPoints: Set<ModuleEntryPoints> = setOf(
+        ModuleEntryPoints.OnPowerUp,
+        ModuleEntryPoints.OnTxnStart,
+        ModuleEntryPoints.OnCardRead,
+        ModuleEntryPoints.OnSelectAccount,
+        ModuleEntryPoints.OnPinEntry,
+        ModuleEntryPoints.OnProcessing,
+        ModuleEntryPoints.OnTxnComplete,
+        ModuleEntryPoints.OnHealthMessageBuild,
+        ModuleEntryPoints.OnHealthMessageResponse
     )
 }

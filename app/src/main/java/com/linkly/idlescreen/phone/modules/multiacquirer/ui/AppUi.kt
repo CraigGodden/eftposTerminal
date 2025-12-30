@@ -11,13 +11,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.linkly.idlescreen.phone.PayApp.TransRec
-import com.linkly.idlescreen.phone.plugin.PluginResult
+import com.linkly.idlescreen.phone.plugin.ModuleResult
 
 @Composable
 fun MultiAcquirerFullScreen(
     transRec: TransRec,
     modifier: Modifier,
-    onFinished: (PluginResult) -> Unit
+    onFinished: (ModuleResult) -> Unit
 ) {
     Box(
         modifier = modifier
@@ -57,7 +57,7 @@ fun MultiAcquirerFullScreen(
                 )
             }
 
-            Button(onClick = { onFinished(PluginResult.Continue) }) {
+            Button(onClick = { onFinished(ModuleResult.Continue) }) {
                 Text("OK")
             }
         }

@@ -3,14 +3,14 @@ package com.linkly.idlescreen.phone.modules.weather
 import com.linkly.idlescreen.phone.plugin.ModuleControlType
 import com.linkly.idlescreen.phone.plugin.ModuleVarSpec
 import com.linkly.idlescreen.phone.plugin.ModuleVarType
-import com.linkly.idlescreen.phone.plugin.PluginEntryPoints
-import com.linkly.idlescreen.phone.plugin.PluginManifestInterface
+import com.linkly.idlescreen.phone.plugin.ModuleEntryPoints
+import com.linkly.idlescreen.phone.plugin.ModuleManifestInterface
 
 /**
  * Manifest for the Weather module.
  */
-class WeatherManifest : PluginManifestInterface {
-    override val pluginId: String = "weather"
+class WeatherManifest : ModuleManifestInterface {
+    override val moduleId: String = "weather"
     override val launchIcon: String = "icons/sunny.png"
     override val launchName: String = "Weather"
     override val supportLaunch: Boolean = true
@@ -30,8 +30,8 @@ class WeatherManifest : PluginManifestInterface {
         )
     )
 
-    override val registeredEntryPoints: Set<PluginEntryPoints> = setOf(
-        PluginEntryPoints.OnPowerUp,
-        PluginEntryPoints.OnHealthMessageBuild
+    override val registeredEntryPoints: Set<ModuleEntryPoints> = setOf(
+        ModuleEntryPoints.OnPowerUp,
+        ModuleEntryPoints.OnHealthMessageBuild
     )
 }

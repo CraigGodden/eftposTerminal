@@ -7,7 +7,7 @@ import kotlinx.serialization.json.JsonObject
 
 // Controls our plugin management. Only should be ever one.
 object PluginManager {
-    val entryPointToPluginsMap: MutableMap<PluginEntryPoints, MutableList<PluginContract>> = mutableMapOf()
+    val entryPointToPluginsMap: MutableMap<ModuleEntryPoints, MutableList<ModuleContract>> = mutableMapOf()
     // Do we like this?
     val uiEntries: MutableMap<String, PluginUi> = mutableMapOf()
     // Launchable app UIs keyed by pluginId/appId
@@ -20,62 +20,62 @@ object PluginManager {
     @Volatile
     private var idleHostCallbacks: ModuleCallbacks? = null
 
-    private fun runPlugins(entryPoint: PluginEntryPoints, callback: (PluginContract) -> PluginResult): PluginResult {
-        val plugins = entryPointToPluginsMap[entryPoint] ?: return PluginResult.Continue
+    private fun runPlugins(entryPoint: ModuleEntryPoints, callback: (ModuleContract) -> ModuleResult): ModuleResult {
+        val plugins = entryPointToPluginsMap[entryPoint] ?: return ModuleResult.Continue
         for (plugin in plugins) {
             val result = callback(plugin)
             if (result.interrupt) return result
         }
-        return PluginResult.Continue
+        return ModuleResult.Continue
     }
 
     @JvmStatic
     fun registerPlugin(
-        plugin: PluginContract,
+        plugin: ModuleContract,
     ) {
         // Register the plugin for its entry points
-        for (entryPoint in plugin.pluginManifest.registeredEntryPoints) {
+        for (entryPoint in plugin.manifest.registeredEntryPoints) {
             val pluginsForEntryPoint = entryPointToPluginsMap.getOrPut(entryPoint) { mutableListOf() }
             pluginsForEntryPoint.add(plugin)
         }
 
         // Register any inline UI (If available)
         plugin.pluginUi?.let { ui ->
-            uiEntries[plugin.pluginManifest.pluginId] = ui
+            uiEntries[plugin.manifest.moduleId] = ui
         }
 
         // Register any launchable UI (app-level) if available
         plugin.pluginUiLaunchable?.let { ui ->
-            uiLaunchable[plugin.pluginManifest.pluginId.lowercase()] = ui
+            uiLaunchable[plugin.manifest.moduleId.lowercase()] = ui
         }
     }
 
 
     @JvmStatic
     fun onPowerUp() {
-        runPlugins(PluginEntryPoints.OnPowerUp) { plugin ->
-            (plugin as? BasePlugin)?.onPowerUp() ?: plugin.onAfterPowerUp()
+        runPlugins(ModuleEntryPoints.OnPowerUp) { plugin ->
+            (plugin as? BaseModule)?.onPowerUp() ?: plugin.onAfterPowerUp()
         }
     }
 
 
     @JvmStatic
-    fun onTxnStart(currentTrans: TransRec): PluginResult {
-        return runPlugins(PluginEntryPoints.OnTxnStart) { plugin ->
+    fun onTxnStart(currentTrans: TransRec): ModuleResult {
+        return runPlugins(ModuleEntryPoints.OnTxnStart) { plugin ->
             plugin.onTxnStart(currentTrans)
         }
     }
 
     @JvmStatic
     fun onTmsLogonResponse() {
-        runPlugins(PluginEntryPoints.OnTmsLogonResponse) { plugin ->
+        runPlugins(ModuleEntryPoints.OnTmsLogonResponse) { plugin ->
             plugin.onTmsLogonResponse()
         }
     }
 
     @JvmStatic
     fun onPosMessageRequest(message: Any) {
-        runPlugins(PluginEntryPoints.OnPosMessageRequest) { plugin ->
+        runPlugins(ModuleEntryPoints.OnPosMessageRequest) { plugin ->
             plugin.onPosMessageRequest(message)
         }
     }
@@ -83,43 +83,43 @@ object PluginManager {
 
     @JvmStatic
     fun onPosMessageResponse(message: Any) {
-        runPlugins(PluginEntryPoints.OnPosMessageResponse) { plugin ->
+        runPlugins(ModuleEntryPoints.OnPosMessageResponse) { plugin ->
             plugin.onPosMessageRequest(message)
         }
     }
 
     @JvmStatic
     fun onIdle() {
-        runPlugins(PluginEntryPoints.OnIdle) { plugin ->
+        runPlugins(ModuleEntryPoints.OnIdle) { plugin ->
             plugin.onIdle()
             // Always return no action. On Idle we should not stop other plugins from running.
-            PluginResult.Continue
+            ModuleResult.Continue
         }
     }
 
     @JvmStatic
     fun onHealthMessageBuild(): Map<String, JsonObject>? {
         val healthData = mutableMapOf<String, JsonObject>()
-        runPlugins(PluginEntryPoints.OnHealthMessageBuild) { plugin ->
+        runPlugins(ModuleEntryPoints.OnHealthMessageBuild) { plugin ->
             plugin.onHealthMessageBuild()?.let {
                 healthData[it.key] = it.value
             }
             // Always return no action. We want all plugins to contribute to health data.
-            PluginResult.Continue
+            ModuleResult.Continue
         }
         return healthData.ifEmpty { null }
     }
 
     @JvmStatic
     fun onEftClientDisconnect() {
-        runPlugins(PluginEntryPoints.OnEftClientDisconnect) { plugin ->
+        runPlugins(ModuleEntryPoints.OnEftClientDisconnect) { plugin ->
             plugin.onEftClientDisconnect()
         }
     }
 
     @JvmStatic
     fun onCloudV1Disconnect() {
-        runPlugins(PluginEntryPoints.OnCloudV1Disconnect) { plugin ->
+        runPlugins(ModuleEntryPoints.OnCloudV1Disconnect) { plugin ->
             plugin.onCloudV1Disconnect()
         }
     }

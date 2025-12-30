@@ -9,13 +9,13 @@
     "Widget"
   ],
   "preview": "apps/weather.jpg",
-
-  "canBeLaunched": true,
-  "canBeWidget": true,
-  "canHaveBadges": true,
-  "canRaiseToasts": false,
   "launchIcon": "icon-weather",
   "launchName": "Weather",
+
+  "supportLaunch": true,
+  "supportWidget": true,
+  "supportBadges": true,
+  "supportToasts": false,
   "mustHaveMerchantPassword": false,
   "onlyLaunchIfStandalone": true,
 
@@ -39,22 +39,32 @@
       "description": "Name of the file containing the widget data"
     },
     {
-      "name": "launch",
+      "name": "allowLaunch",
       "type": "BOOLEAN",
       "defaultValue": "false",
+      "controlType": "SWITCH"
       "description": "Module can be launched from the launcher"
     },
     {
-      "name": "widget",
+      "name": "allowWidget",
       "type": "BOOLEAN",
       "defaultValue": "false",
+      "controlType": "SWITCH"
       "description": "Module can be added as a widget"
     },
     {
       "name": "allowBadges",
       "type": "BOOLEAN",
       "defaultValue": "true",
+      "controlType": "SWITCH"
       "description": "Allow badges to be displayed on the Idle Screen"
+    },
+    {
+      "name": "allowToasts",
+      "type": "BOOLEAN",
+      "defaultValue": "false",
+      "controlType": "SWITCH"
+      "description": "Allow this app to raise toasts"
     }
   ],
   "customVars": [

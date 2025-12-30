@@ -8,8 +8,8 @@ import kotlinx.serialization.json.JsonObject
  * Engine-visible contract: what a plugin can do.
  * No state backing fields here.
  */
-interface PluginContract {
-    val pluginManifest: PluginManifestInterface
+interface ModuleContract {
+    val manifest: ModuleManifestInterface
 
     var currentVars: JsonObject?
 
@@ -35,29 +35,29 @@ interface PluginContract {
     fun onModuleEnabled(){}
     fun onModuleDisabled(){}
     // Every module gets this event.
-    fun onAfterPowerUp(): PluginResult = PluginResult.Continue
+    fun onAfterPowerUp(): ModuleResult = ModuleResult.Continue
     // Module that are configured get this event
-    fun onAfterNewConfig(config: JsonObject): PluginResult = PluginResult.Continue
+    fun onAfterNewConfig(config: JsonObject): ModuleResult = ModuleResult.Continue
 
 
     // ---- Lifecycle / engine hooks (defaults)
-    fun onTxnStart(transRec: TransRec): PluginResult = PluginResult.Continue
-    fun onCardRead(transRec: TransRec): PluginResult = PluginResult.Continue
-    fun onSelectAccount(transRec: TransRec): PluginResult = PluginResult.Continue
-    fun onPinEntry(transRec: TransRec): PluginResult = PluginResult.Continue
-    fun onProcessing(transRec: TransRec): PluginResult = PluginResult.Continue
-    fun onTxnComplete(transRec: TransRec): PluginResult = PluginResult.Continue
+    fun onTxnStart(transRec: TransRec): ModuleResult = ModuleResult.Continue
+    fun onCardRead(transRec: TransRec): ModuleResult = ModuleResult.Continue
+    fun onSelectAccount(transRec: TransRec): ModuleResult = ModuleResult.Continue
+    fun onPinEntry(transRec: TransRec): ModuleResult = ModuleResult.Continue
+    fun onProcessing(transRec: TransRec): ModuleResult = ModuleResult.Continue
+    fun onTxnComplete(transRec: TransRec): ModuleResult = ModuleResult.Continue
 
-    fun onTmsLogonResponse(): PluginResult = PluginResult.Continue
-    fun onPosMessageRequest(posMessage: Any): PluginResult = PluginResult.Continue
-    fun onPosMessageResponse(posMessage: Any): PluginResult = PluginResult.Continue
-    fun onIdle(): PluginResult = PluginResult.Continue
+    fun onTmsLogonResponse(): ModuleResult = ModuleResult.Continue
+    fun onPosMessageRequest(posMessage: Any): ModuleResult = ModuleResult.Continue
+    fun onPosMessageResponse(posMessage: Any): ModuleResult = ModuleResult.Continue
+    fun onIdle(): ModuleResult = ModuleResult.Continue
 
-    fun onEftClientDisconnect(): PluginResult = PluginResult.Continue
-    fun onCloudV1Disconnect(): PluginResult = PluginResult.Continue
+    fun onEftClientDisconnect(): ModuleResult = ModuleResult.Continue
+    fun onCloudV1Disconnect(): ModuleResult = ModuleResult.Continue
 
     fun onHealthMessageBuild(): Map.Entry<String, JsonObject>? = null
-    fun onHealthMessageResponse(response: JsonObject): PluginResult = PluginResult.Continue
+    fun onHealthMessageResponse(response: JsonObject): ModuleResult = ModuleResult.Continue
 
 
     // Optional UI surfaces (unchanged)

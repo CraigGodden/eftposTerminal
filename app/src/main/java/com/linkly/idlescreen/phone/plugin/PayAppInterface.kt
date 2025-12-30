@@ -7,10 +7,10 @@ import com.linkly.idlescreen.phone.PayApp.TransRec
 /**
  * Base interface for modules that participate in the PayApp transaction flow.
  */
-interface PayAppModule {
+interface PayAppInterface {
 
     /** Optional engine-level plugin backing this module, if any. */
-    val enginePlugin: BasePlugin?
+    val enginePlugin: BaseModule?
         get() = null
 
 
@@ -28,7 +28,7 @@ interface PayAppModule {
     fun FullScreenDisplay(
         transRec: TransRec,
         modifier: Modifier,
-        onFinished: (PluginResult) -> Unit
+        onFinished: (ModuleResult) -> Unit
     ) {
     }
     /**

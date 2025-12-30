@@ -1,11 +1,11 @@
 package com.linkly.idlescreen.phone.modules.multiacquirer
 
 import com.linkly.idlescreen.phone.plugin.ModuleVarSpec
-import com.linkly.idlescreen.phone.plugin.PluginEntryPoints
-import com.linkly.idlescreen.phone.plugin.PluginManifestInterface
+import com.linkly.idlescreen.phone.plugin.ModuleEntryPoints
+import com.linkly.idlescreen.phone.plugin.ModuleManifestInterface
 
-class MultiAcquirerManifest : PluginManifestInterface {
-    override val pluginId: String = "MultiAcquirer"
+class MultiAcquirerManifest : ModuleManifestInterface {
+    override val moduleId: String = "MultiAcquirer"
     override val launchIcon: String = "icons/pay.png"
     override val launchName: String = "Multi Acquirer"
     override val supportLaunch: Boolean = true
@@ -15,9 +15,9 @@ class MultiAcquirerManifest : PluginManifestInterface {
 
     override var moduleVars: List<ModuleVarSpec> = listOf()
 
-    override val registeredEntryPoints: Set<PluginEntryPoints> = setOf(
-        PluginEntryPoints.OnPowerUp,
-        PluginEntryPoints.OnTxnStart,
-        PluginEntryPoints.OnHealthMessageBuild
+    override val registeredEntryPoints: Set<ModuleEntryPoints> = setOf(
+        ModuleEntryPoints.OnPowerUp,
+        ModuleEntryPoints.OnTxnStart,
+        ModuleEntryPoints.OnHealthMessageBuild
     )
 }

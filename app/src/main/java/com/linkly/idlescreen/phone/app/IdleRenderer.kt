@@ -29,7 +29,7 @@ import com.linkly.idlescreen.phone.plugin.PayAppModuleRegistry
 import com.linkly.idlescreen.phone.idle.*
 import com.linkly.idlescreen.phone.plugin.ModuleCallbacks
 import kotlinx.coroutines.delay
-import com.linkly.idlescreen.phone.plugin.PluginEntryPoints
+import com.linkly.idlescreen.phone.plugin.ModuleEntryPoints
 import com.linkly.idlescreen.phone.plugin.PluginManager
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
@@ -342,8 +342,8 @@ fun IdleScreen(theme: IdleScreenLayout, payload: IdlePayload) {
                 modules.forEach { module ->
                     val engine = module.enginePlugin ?: return@forEach
                     if (engine.moduleEnabled) {
-                        val manifest = engine.pluginManifest
-                        if (manifest.registeredEntryPoints.contains(PluginEntryPoints.OnHealthMessageBuild)) {
+                        val manifest = engine.manifest
+                        if (manifest.registeredEntryPoints.contains(ModuleEntryPoints.OnHealthMessageBuild)) {
                             val entry = engine.onHealthMessageBuild()
                             if (entry != null) {
                                 // Use the entry.key (pluginId) as the field name and
@@ -375,8 +375,8 @@ fun IdleScreen(theme: IdleScreenLayout, payload: IdlePayload) {
             modules.forEach {module ->
                 val engine = module.enginePlugin ?: return@forEach
                 if (engine.moduleEnabled) {
-                    val manifest = engine.pluginManifest
-                    if (manifest.registeredEntryPoints.contains(PluginEntryPoints.OnHealthMessageResponse)) {
+                    val manifest = engine.manifest
+                    if (manifest.registeredEntryPoints.contains(ModuleEntryPoints.OnHealthMessageResponse)) {
                         engine.onHealthMessageResponse(healthResponse)
                     }
                 }

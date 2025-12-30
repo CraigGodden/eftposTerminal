@@ -7,18 +7,18 @@ import com.linkly.idlescreen.phone.PayApp.TransRec
 /**
  * Convenience base class for PayApp modules that are also engine plugins.
  */
-abstract class PayAppBasePlugin : BasePlugin(), PayAppModule {
+abstract class PayAppBaseModule : BaseModule(), PayAppInterface {
 
-    override val enginePlugin: BasePlugin
+    override val enginePlugin: BaseModule
         get() = this
 
     // Separate composable holders used only by PayAppBasePlugin; we do NOT
     // override BasePlugin's pendingFullScreen/pendingPopup so we avoid the
     // "final and cannot be overridden" error.
-//    protected var pendingFullScreenComposable:
-//        (@Composable (TransRec, Modifier, (PluginResult) -> Unit) -> Unit)? = null
-//    protected var pendingPopupComposable:
-//        (@Composable (TransRec, Modifier, () -> Unit) -> Unit)? = null
+    protected var pendingFullScreenComposable:
+        (@Composable (TransRec, Modifier, (ModuleResult) -> Unit) -> Unit)? = null
+    protected var pendingPopupComposable:
+        (@Composable (TransRec, Modifier, () -> Unit) -> Unit)? = null
 
     /**
      * Helper for modules to request UI for the current event.
@@ -30,8 +30,8 @@ abstract class PayAppBasePlugin : BasePlugin(), PayAppModule {
      */
 //    protected fun showScreen(
 //        fullScreen: Boolean = true,
-//        screen: @Composable (TransRec, Modifier, (PluginResult) -> Unit) -> Unit
-//    ): PluginResult {
+//        screen: @Composable (TransRec, Modifier, (ModuleResult) -> Unit) -> Unit
+//    ): ModuleResult {
 //        if (fullScreen) {
 //            pendingFullScreenComposable = screen
 //            wantsFullScreenUi = true
@@ -41,39 +41,39 @@ abstract class PayAppBasePlugin : BasePlugin(), PayAppModule {
 //            }
 //            wantsPopupUi = true
 //        }
-//        return PluginResult.Continue
+//        return ModuleResult.Continue
 //    }
 
 //    /** Convenience helper for flag-only full-screen requests. */
-//    protected fun showScreen(): PluginResult {
+//    protected fun showScreen(): ModuleResult {
 //        wantsFullScreenUi = true
-//        return PluginResult.Continue
+//        return ModuleResult.Continue
 //    }
-//
+
 //    /** Convenience helper for flag-only popup requests. */
-//    protected fun showPopup(): PluginResult {
+//    protected fun showPopup(): ModuleResult {
 //        wantsPopupUi = true
-//        return PluginResult.Continue
+//        return ModuleResult.Continue
 //    }
 
     @Composable
     override fun FullScreenDisplay(
         transRec: TransRec,
         modifier: Modifier,
-        onFinished: (PluginResult) -> Unit
+        onFinished: (ModuleResult) -> Unit
     ) {
-//        val custom = pendingFullScreenComposable
-//        if (custom != null) {
-//            // one-shot: clear before invoking so we don't loop
-//            pendingFullScreenComposable = null
-//            wantsFullScreenUi = false
-//            custom(transRec, modifier) { result ->
-//                useNoUi()
-//                onFinished(result)
-//            }
-//        } else {
-//            onFinished(PluginResult.Continue)
-//        }
+        val custom = pendingFullScreenComposable
+        if (custom != null) {
+            // one-shot: clear before invoking so we don't loop
+            pendingFullScreenComposable = null
+            wantsFullScreenUi = false
+            custom(transRec, modifier) { result ->
+                useNoUi()
+                onFinished(result)
+            }
+        } else {
+            onFinished(ModuleResult.Continue)
+        }
     }
 
     @Composable
@@ -82,16 +82,16 @@ abstract class PayAppBasePlugin : BasePlugin(), PayAppModule {
         modifier: Modifier,
         onDismissed: () -> Unit
     ) {
-//        val popup = pendingPopupComposable
-//        if (popup != null) {
-//            pendingPopupComposable = null
-//            wantsPopupUi = false
-//            popup(transRec, modifier) {
-//                useNoUi()
-//                onDismissed()
-//            }
-//        } else {
-//            onDismissed()
-//        }
+        val popup = pendingPopupComposable
+        if (popup != null) {
+            pendingPopupComposable = null
+            wantsPopupUi = false
+            popup(transRec, modifier) {
+                useNoUi()
+                onDismissed()
+            }
+        } else {
+            onDismissed()
+        }
     }
 }

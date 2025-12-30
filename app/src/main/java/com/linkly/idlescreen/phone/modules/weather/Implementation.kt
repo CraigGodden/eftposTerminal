@@ -3,9 +3,9 @@ package com.linkly.idlescreen.phone.modules.weather
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.linkly.idlescreen.phone.PayApp.TransRec
-import com.linkly.idlescreen.phone.plugin.PayAppBasePlugin
-import com.linkly.idlescreen.phone.plugin.PluginManifestInterface
-import com.linkly.idlescreen.phone.plugin.PluginResult
+import com.linkly.idlescreen.phone.plugin.PayAppBaseModule
+import com.linkly.idlescreen.phone.plugin.ModuleManifestInterface
+import com.linkly.idlescreen.phone.plugin.ModuleResult
 import com.linkly.idlescreen.phone.plugin.PluginUiLaunchable
 import com.linkly.idlescreen.phone.idle.KvItem
 import com.linkly.idlescreen.phone.idle.RenderNode
@@ -16,14 +16,14 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
-class Weather : PayAppBasePlugin() {
+class Weather : PayAppBaseModule() {
 
-    override val pluginManifest: PluginManifestInterface = WeatherManifest()
+    override val manifest: ModuleManifestInterface = WeatherManifest()
 
     private var temp: Int = 23
     private fun updateWeather()
     {
-        val key = pluginManifest.pluginId
+        val key = manifest.moduleId
         temp++
         if (temp > 40) temp = 24
 
@@ -80,7 +80,7 @@ class Weather : PayAppBasePlugin() {
             render = widgetRender,
             onClick = com.linkly.idlescreen.phone.idle.Action(
                 type = com.linkly.idlescreen.phone.idle.ActionType.LAUNCH_APP,
-                appId = pluginManifest.pluginId
+                appId = manifest.moduleId
             )
         )
         // If you want the second small widget to behave identically, update it too:
@@ -89,7 +89,7 @@ class Weather : PayAppBasePlugin() {
             render = widgetRender,
             onClick = com.linkly.idlescreen.phone.idle.Action(
                 type = com.linkly.idlescreen.phone.idle.ActionType.LAUNCH_APP,
-                appId = pluginManifest.pluginId
+                appId = manifest.moduleId
             )
         )
     }
@@ -104,10 +104,10 @@ class Weather : PayAppBasePlugin() {
         addToLauncher(false)
         removeWidget("weather")
         removeWidget("weather2")
-        removeStatusBarBadge(pluginManifest.pluginId)
+        removeStatusBarBadge(manifest.moduleId)
     }
 
-    override fun onAfterPowerUp(): PluginResult {
+    override fun onAfterPowerUp(): ModuleResult {
         if (moduleEnabled) {
             // show a full screen on Power up for no good reason.
             return showScreen() { tr, modifier, onFinished ->
@@ -117,16 +117,16 @@ class Weather : PayAppBasePlugin() {
                     onOk = {
                         // Done with Weather’s power-up UI, tell PayApp to move on.
                         useNoUi()
-                        onFinished(PluginResult.Continue)
+                        onFinished(ModuleResult.Continue)
                     }
                 )
             }
         }
-        return PluginResult.Continue
+        return ModuleResult.Continue
     }
-    override fun onAfterNewConfig(config: JsonObject): PluginResult {
+    override fun onAfterNewConfig(config: JsonObject): ModuleResult {
         debug( "onAfterNewConfig: config=$config")
-        return PluginResult.Continue
+        return ModuleResult.Continue
     }
     override fun onHealthMessageBuild(): Map.Entry<String, JsonObject>? {
         // Keep the badge up to date whenever health is requested
@@ -149,7 +149,7 @@ class Weather : PayAppBasePlugin() {
     override fun FullScreenDisplay(
         transRec: TransRec,
         modifier: Modifier,
-        onFinished: (PluginResult) -> Unit
+        onFinished: (ModuleResult) -> Unit
     ) {
         val custom = pendingFullScreen
         if (custom != null) {
@@ -160,26 +160,10 @@ class Weather : PayAppBasePlugin() {
                 onFinished(result)
             }
         } else {
-            onFinished(PluginResult.Continue)
+            onFinished(ModuleResult.Continue)
         }
     }
 
-    @Composable
-    override fun GetCardOverlay(
-        transRec: TransRec,
-        modifier: Modifier,
-        onDismissed: () -> Unit
-    ) {
-        val popup = pendingPopup
-        if (popup != null) {
-            pendingPopup = null
-            popup(transRec, modifier) {
-                useNoUi()
-                onDismissed()
-            }
-        } else {
-            onDismissed()
-        }
-    }
+
 
 }

@@ -41,14 +41,14 @@ data class ModuleVarSpec(
     val validationMessage: String? = null
 )
 
-interface PluginManifestInterface {
-    val pluginId: String
+interface ModuleManifestInterface {
+    val moduleId: String
 
     //--- All of these define what the module can do.
     val launchIcon: String
         get() = "icons/apps.png"
     val launchName: String
-        get() = pluginId
+        get() = moduleId
     val supportLaunch: Boolean
         get() = false
     val supportWidgets: Boolean
@@ -69,5 +69,5 @@ interface PluginManifestInterface {
         get() = emptyList()
 
     // OnEvents that this Module registers for.
-    val registeredEntryPoints: Set<PluginEntryPoints>
+    val registeredEntryPoints: Set<ModuleEntryPoints>
 }

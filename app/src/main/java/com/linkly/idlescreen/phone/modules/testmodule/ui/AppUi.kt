@@ -1,6 +1,5 @@
 package com.linkly.idlescreen.phone.modules.testmodule.ui
 
-import android.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.Button
@@ -13,7 +12,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.linkly.idlescreen.phone.PayApp.PayState
 import com.linkly.idlescreen.phone.PayApp.TransRec
-import com.linkly.idlescreen.phone.plugin.PluginResult
+import com.linkly.idlescreen.phone.plugin.ModuleResult
 
 @Composable
 fun TestModuleFullScreen(
@@ -21,7 +20,7 @@ fun TestModuleFullScreen(
     modifier: Modifier,
     internationalCardReadCount: Int,
     wechat: Boolean,
-    onFinished: (PluginResult) -> Unit
+    onFinished: (ModuleResult) -> Unit
 ) {
     val (title, body) = when (transRec.currentState) {
         PayState.START ->
@@ -74,11 +73,11 @@ fun TestModuleFullScreen(
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Button(onClick = { onFinished(PluginResult.Continue) }) {
+                Button(onClick = { onFinished(ModuleResult.Continue) }) {
                     Text("OK")
                 }
                 if (show_cancel) {
-                    Button(onClick = { onFinished(PluginResult.EndCancel) }) {
+                    Button(onClick = { onFinished(ModuleResult.EndCancel) }) {
                         Text("Cancel sale")
                     }
                 }
@@ -91,7 +90,7 @@ fun TestModuleFullScreen(
 fun TestModulePowerUpScreen(
     transRec: TransRec,
     modifier: Modifier,
-    onFinished: (PluginResult) -> Unit
+    onFinished: (ModuleResult) -> Unit
 ) {
     val title = "Test Module Power-up Screen."
     val body = "..."
@@ -111,7 +110,7 @@ fun TestModulePowerUpScreen(
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Button(onClick = { onFinished(PluginResult.Continue) }) {
+                Button(onClick = { onFinished(ModuleResult.Continue) }) {
                     Text("OK")
                 }
             }

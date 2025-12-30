@@ -4,16 +4,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.linkly.idlescreen.phone.PayApp.TransRec
 import com.linkly.idlescreen.phone.modules.multiacquirer.ui.MultiAcquirerFullScreen
-import com.linkly.idlescreen.phone.plugin.PayAppBasePlugin
-import com.linkly.idlescreen.phone.plugin.PluginManifestInterface
-import com.linkly.idlescreen.phone.plugin.PluginResult
+import com.linkly.idlescreen.phone.plugin.PayAppBaseModule
+import com.linkly.idlescreen.phone.plugin.ModuleManifestInterface
+import com.linkly.idlescreen.phone.plugin.ModuleResult
 import com.linkly.idlescreen.phone.plugin.PluginUiLaunchable
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
-class MultiAcquirer : PayAppBasePlugin() {
-    override val pluginManifest: PluginManifestInterface = MultiAcquirerManifest()
+class MultiAcquirer : PayAppBaseModule() {
+    override val manifest: ModuleManifestInterface = MultiAcquirerManifest()
 
     private var saCount: Int = 0
     private var allowAnz: Boolean = false
@@ -27,12 +27,12 @@ class MultiAcquirer : PayAppBasePlugin() {
         addToLauncher(false)
     }
 
-    override fun onAfterPowerUp(): PluginResult {
+    override fun onAfterPowerUp(): ModuleResult {
         debug("onAfterPowerUp: saCount=$saCount allowAnz=$allowAnz")
-        return PluginResult.Continue
+        return ModuleResult.Continue
     }
 
-    override fun onTxnStart(transRec: TransRec): PluginResult {
+    override fun onTxnStart(transRec: TransRec): ModuleResult {
         debug("onTxnStart: amount=${'$'}{transRec.tamounts.amount}")
 
         return showScreen() { tr, modifier, onFinished ->
@@ -59,7 +59,7 @@ class MultiAcquirer : PayAppBasePlugin() {
     override fun FullScreenDisplay(
         transRec: TransRec,
         modifier: Modifier,
-        onFinished: (PluginResult) -> Unit
+        onFinished: (ModuleResult) -> Unit
     ) {
         MultiAcquirerFullScreen(
             transRec = transRec,

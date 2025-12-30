@@ -10,10 +10,10 @@ import com.linkly.idlescreen.phone.modules.staticModuleNames
 object PayAppModuleRegistry {
 
     @Volatile
-    private var cachedModules: List<PayAppModule> = emptyList()
+    private var cachedModules: List<PayAppInterface> = emptyList()
 
     /** Return the most recently constructed module list. */
-    val modules: List<PayAppModule>
+    val modules: List<PayAppInterface>
         get() = cachedModules
 
     /**
@@ -21,7 +21,7 @@ object PayAppModuleRegistry {
      * the payload's modules list. The payload is used only to provide optional
      * per-module config (by name) when present.
      */
-    fun getOrCreateModules(payload: IdlePayload): List<PayAppModule> {
+    fun getOrCreateModules(payload: IdlePayload): List<PayAppInterface> {
         if (cachedModules.isNotEmpty()) return cachedModules
 
         // Define the modules that exist on this terminal in code. These names
@@ -55,11 +55,11 @@ object PayAppModuleRegistry {
     }
 
 
-    private fun tryInstantiate(fqcn: String): PayAppModule? = try {
+    private fun tryInstantiate(fqcn: String): PayAppInterface? = try {
         val clazz = Class.forName(fqcn)
         val instance = clazz.getDeclaredConstructor().newInstance()
         Log.d("PayAppModuleRegistry", "Created module instance of $fqcn")
-        instance as? PayAppModule
+        instance as? PayAppInterface
     } catch (_: Throwable) {
         null
     }

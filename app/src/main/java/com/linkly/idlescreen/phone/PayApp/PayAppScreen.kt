@@ -8,11 +8,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.linkly.idlescreen.phone.plugin.GetCardButton
-import com.linkly.idlescreen.phone.plugin.PayAppModule
+import com.linkly.idlescreen.phone.plugin.PayAppInterface
 import com.linkly.idlescreen.phone.plugin.PayAppModuleRegistry
-import com.linkly.idlescreen.phone.plugin.PluginEntryPoints
+import com.linkly.idlescreen.phone.plugin.ModuleEntryPoints
 import com.linkly.idlescreen.phone.plugin.PluginManager
-import com.linkly.idlescreen.phone.plugin.PluginResult
+import com.linkly.idlescreen.phone.plugin.ModuleResult
 import com.linkly.idlescreen.phone.PayApp.screens.*
 import com.linkly.idlescreen.phone.idle.IdlePayload
 
@@ -23,35 +23,35 @@ fun PayAppScreen(onOk: () -> Unit, payload: IdlePayload? = null, powerUpOnly: Bo
     // Modules are created and registered once via PayAppModuleRegistry in IdleRenderer.
     // Here, just reference the already-created list from the registry to avoid
     // constructing new module instances on each PayAppScreen usage.
-    val modules: List<PayAppModule> = remember {
+    val modules: List<PayAppInterface> = remember {
         val modulesList = PayAppModuleRegistry.modules
         modulesList
     }
 
     // Global plugin UI state: one fullscreen or one popup displayed at a time
-    var currentPluginFullScreenModule by remember { mutableStateOf<PayAppModule?>(null) }
-    var currentPluginPopupModule by remember { mutableStateOf<PayAppModule?>(null) }
+    var currentPluginFullScreenModule by remember { mutableStateOf<PayAppInterface?>(null) }
+    var currentPluginPopupModule by remember { mutableStateOf<PayAppInterface?>(null) }
 
     // Instead of a single active full-screen module, maintain a queue so
     // multiple modules can show consecutive screens for the same event.
-    var fullScreenQueue by remember { mutableStateOf<List<PayAppModule>>(emptyList()) }
-    var popupQueue by remember { mutableStateOf<List<PayAppModule>>(emptyList()) }
+    var fullScreenQueue by remember { mutableStateOf<List<PayAppInterface>>(emptyList()) }
+    var popupQueue by remember { mutableStateOf<List<PayAppInterface>>(emptyList()) }
 
     // Track which plugin entry points have already run for a given PayState in this visit.
     // This avoids ad-hoc per-state flags like selectAccountPluginsRun/pinEntryPluginsRun.
     var pluginsRunByState by remember {
-        mutableStateOf<Map<PayState, Set<PluginEntryPoints>>>(emptyMap())
+        mutableStateOf<Map<PayState, Set<ModuleEntryPoints>>>(emptyMap())
     }
     // Track the next state that plugins requested for each PayState via runPlugins.
     var pluginNextStateByState by remember {
         mutableStateOf<Map<PayState, PayState>>(emptyMap())
     }
 
-    fun hasRunPluginsFor(state: PayState, entryPoint: PluginEntryPoints): Boolean {
+    fun hasRunPluginsFor(state: PayState, entryPoint: ModuleEntryPoints): Boolean {
         return pluginsRunByState[state]?.contains(entryPoint) == true
     }
 
-    fun markPluginsRunFor(state: PayState, entryPoint: PluginEntryPoints) {
+    fun markPluginsRunFor(state: PayState, entryPoint: ModuleEntryPoints) {
         val existing = pluginsRunByState[state] ?: emptySet()
         pluginsRunByState = pluginsRunByState.toMutableMap().apply {
             this[state] = existing + entryPoint
@@ -90,7 +90,7 @@ fun PayAppScreen(onOk: () -> Unit, payload: IdlePayload? = null, powerUpOnly: Bo
         currentPluginPopupModule = null
     }
 
-    fun advanceFullScreenQueue(result: PluginResult) {
+    fun advanceFullScreenQueue(result: ModuleResult) {
         val oldQueue = fullScreenQueue
         val currentModule = oldQueue.firstOrNull()
         // Reset this module's UI intent so it doesn't keep grabbing screens
@@ -104,7 +104,7 @@ fun PayAppScreen(onOk: () -> Unit, payload: IdlePayload? = null, powerUpOnly: Bo
         // If this module requested to end or cancel the txn, do not
         // show any additional plugin UIs for this event. Clear both
         // queues so we go straight into the RESULT flow.
-        if (result == PluginResult.End || result == PluginResult.EndCancel || result == PluginResult.Error) {
+        if (result == ModuleResult.End || result == ModuleResult.EndCancel || result == ModuleResult.Error) {
             fullScreenQueue = emptyList()
             popupQueue = emptyList()
             currentPluginFullScreenModule = null
@@ -123,10 +123,10 @@ fun PayAppScreen(onOk: () -> Unit, payload: IdlePayload? = null, powerUpOnly: Bo
                 currentState = hint
             } else {
                 currentState = when (result) {
-                    PluginResult.End -> { transRec.markApproved(); PayState.RESULT }
-                    PluginResult.EndCancel -> { transRec.markCancelled(); PayState.RESULT }
-                    PluginResult.Error -> { transRec.markDeclined(); PayState.RESULT }
-                    PluginResult.Continue ->
+                    ModuleResult.End -> { transRec.markApproved(); PayState.RESULT }
+                    ModuleResult.EndCancel -> { transRec.markCancelled(); PayState.RESULT }
+                    ModuleResult.Error -> { transRec.markDeclined(); PayState.RESULT }
+                    ModuleResult.Continue ->
                         when (currentState) {
                             // Full-screen UI for this event-only state should
                             // advance to GET_ACCOUNT when it returns Continue.
@@ -155,23 +155,23 @@ fun PayAppScreen(onOk: () -> Unit, payload: IdlePayload? = null, powerUpOnly: Bo
 
     // Helper that modules can use in any event: set wantsFullScreenUi/wantsPopupUi inside
     // their engine hook, then call this entry-based helper to choose what to display.
-    fun selectPluginUiForEvent(entryPoint: PluginEntryPoints) {
+    fun selectPluginUiForEvent(entryPoint: ModuleEntryPoints) {
         fullScreenQueue = emptyList()
         popupQueue = emptyList()
         currentPluginFullScreenModule = null
         currentPluginPopupModule = null
 
-        val fullCandidates = mutableListOf<PayAppModule>()
-        val popupCandidates = mutableListOf<PayAppModule>()
+        val fullCandidates = mutableListOf<PayAppInterface>()
+        val popupCandidates = mutableListOf<PayAppInterface>()
 
         for (module in modules) {
             val hasFull = module::class.java.declaredMethods.any { method ->
                 method.name == "FullScreenDisplay" &&
-                        method.declaringClass != PayAppModule::class.java
+                        method.declaringClass != PayAppInterface::class.java
             }
             val hasPopup = module::class.java.declaredMethods.any { method ->
                 method.name == "GetCardOverlay" &&
-                        method.declaringClass != PayAppModule::class.java
+                        method.declaringClass != PayAppInterface::class.java
             }
 
             if (hasFull && module.shouldShowFullScreen(transRec)) {
@@ -195,7 +195,7 @@ fun PayAppScreen(onOk: () -> Unit, payload: IdlePayload? = null, powerUpOnly: Bo
      * convert the resulting PluginResult into a PayState, allowing plugins to
      * optionally set transRec.requestedNextState as a hint.
      */
-    fun runPlugins(entryPoint: PluginEntryPoints, defaultNext: PayState): PayState {
+    fun runPlugins(entryPoint: ModuleEntryPoints, defaultNext: PayState): PayState {
         var nextState = defaultNext
 
         for (module in modules) {
@@ -204,16 +204,16 @@ fun PayAppScreen(onOk: () -> Unit, payload: IdlePayload? = null, powerUpOnly: Bo
 
             val result = when (entryPoint) {
                 // Per-sale entry points we care about in the payment flow
-                PluginEntryPoints.OnTxnStart              -> engine.onTxnStart(transRec)
-                PluginEntryPoints.OnCardRead              -> engine.onCardRead(transRec)
-                PluginEntryPoints.OnSelectAccount         -> engine.onSelectAccount(transRec)
-                PluginEntryPoints.OnPinEntry              -> engine.onPinEntry(transRec)
-                PluginEntryPoints.OnProcessing            -> engine.onProcessing(transRec)
-                PluginEntryPoints.OnTxnComplete           -> engine.onTxnComplete(transRec)
+                ModuleEntryPoints.OnTxnStart              -> engine.onTxnStart(transRec)
+                ModuleEntryPoints.OnCardRead              -> engine.onCardRead(transRec)
+                ModuleEntryPoints.OnSelectAccount         -> engine.onSelectAccount(transRec)
+                ModuleEntryPoints.OnPinEntry              -> engine.onPinEntry(transRec)
+                ModuleEntryPoints.OnProcessing            -> engine.onProcessing(transRec)
+                ModuleEntryPoints.OnTxnComplete           -> engine.onTxnComplete(transRec)
 
                 // All other entry points are dispatched from the engine/idle host
                 // via PluginManager and do not need PayAppScreen involvement.
-                else -> PluginResult.Continue
+                else -> ModuleResult.Continue
             }
 
             // If a plugin has set an explicit next state, honor that and stop.
@@ -225,10 +225,10 @@ fun PayAppScreen(onOk: () -> Unit, payload: IdlePayload? = null, powerUpOnly: Bo
             }
 
             nextState = when (result) {
-                PluginResult.End       -> { transRec.markApproved(); PayState.RESULT }
-                PluginResult.EndCancel -> { transRec.markCancelled(); PayState.RESULT }
-                PluginResult.Error     -> { transRec.markDeclined(); PayState.RESULT }
-                PluginResult.Continue  -> defaultNext
+                ModuleResult.End       -> { transRec.markApproved(); PayState.RESULT }
+                ModuleResult.EndCancel -> { transRec.markCancelled(); PayState.RESULT }
+                ModuleResult.Error     -> { transRec.markDeclined(); PayState.RESULT }
+                ModuleResult.Continue  -> defaultNext
             }
 
             if (nextState != defaultNext) break
@@ -238,18 +238,18 @@ fun PayAppScreen(onOk: () -> Unit, payload: IdlePayload? = null, powerUpOnly: Bo
     }
 
     // Map each PayState to the PluginEntryPoints that should be considered at that state.
-    fun entryPointsForState(state: PayState): List<PluginEntryPoints> = when (state) {
-        PayState.POWER_UP          -> listOf(PluginEntryPoints.OnPowerUp)
-        PayState.START             -> listOf(PluginEntryPoints.OnTxnStart)
-        PayState.GET_CARD          -> listOf(PluginEntryPoints.OnGetCard)
-        PayState.AFTER_CARD_READ   -> listOf(PluginEntryPoints.OnCardRead)
-        PayState.GET_ACCOUNT       -> listOf(PluginEntryPoints.OnSelectAccount)
-        PayState.GET_PIN           -> listOf(PluginEntryPoints.OnPinEntry)
-        PayState.PROCESSING        -> listOf(PluginEntryPoints.OnProcessing)
-        PayState.PRINTING          -> listOf(PluginEntryPoints.OnPrePrint)
-        PayState.AFTER_PRINT       -> listOf(PluginEntryPoints.OnAfterPrint)
+    fun entryPointsForState(state: PayState): List<ModuleEntryPoints> = when (state) {
+        PayState.POWER_UP          -> listOf(ModuleEntryPoints.OnPowerUp)
+        PayState.START             -> listOf(ModuleEntryPoints.OnTxnStart)
+        PayState.GET_CARD          -> listOf(ModuleEntryPoints.OnGetCard)
+        PayState.AFTER_CARD_READ   -> listOf(ModuleEntryPoints.OnCardRead)
+        PayState.GET_ACCOUNT       -> listOf(ModuleEntryPoints.OnSelectAccount)
+        PayState.GET_PIN           -> listOf(ModuleEntryPoints.OnPinEntry)
+        PayState.PROCESSING        -> listOf(ModuleEntryPoints.OnProcessing)
+        PayState.PRINTING          -> listOf(ModuleEntryPoints.OnPrePrint)
+        PayState.AFTER_PRINT       -> listOf(ModuleEntryPoints.OnAfterPrint)
         PayState.RESULT            -> emptyList()
-        PayState.END               -> listOf(PluginEntryPoints.OnTxnComplete)
+        PayState.END               -> listOf(ModuleEntryPoints.OnTxnComplete)
     }
 
     // Fire all plugin entry points associated with the current state once per visit,
@@ -302,15 +302,15 @@ fun PayAppScreen(onOk: () -> Unit, payload: IdlePayload? = null, powerUpOnly: Bo
                             modifier = Modifier.fillMaxSize(),
                             onFinished = { result ->
                                 when (currentState) {
-                                    PayState.START           -> markPluginsRunFor(PayState.START,           PluginEntryPoints.OnTxnStart)
-                                    PayState.GET_CARD        -> markPluginsRunFor(PayState.GET_CARD,        PluginEntryPoints.OnGetCard)
-                                    PayState.AFTER_CARD_READ -> markPluginsRunFor(PayState.AFTER_CARD_READ, PluginEntryPoints.OnCardRead)
-                                    PayState.GET_ACCOUNT     -> markPluginsRunFor(PayState.GET_ACCOUNT,     PluginEntryPoints.OnSelectAccount)
-                                    PayState.GET_PIN         -> markPluginsRunFor(PayState.GET_PIN,         PluginEntryPoints.OnPinEntry)
-                                    PayState.PROCESSING      -> markPluginsRunFor(PayState.PROCESSING,      PluginEntryPoints.OnProcessing)
-                                    PayState.PRINTING        -> markPluginsRunFor(PayState.PRINTING,        PluginEntryPoints.OnPrePrint)
-                                    PayState.AFTER_PRINT     -> markPluginsRunFor(PayState.AFTER_PRINT,     PluginEntryPoints.OnAfterPrint)
-                                    PayState.END             -> markPluginsRunFor(PayState.END,             PluginEntryPoints.OnTxnComplete)
+                                    PayState.START           -> markPluginsRunFor(PayState.START,           ModuleEntryPoints.OnTxnStart)
+                                    PayState.GET_CARD        -> markPluginsRunFor(PayState.GET_CARD,        ModuleEntryPoints.OnGetCard)
+                                    PayState.AFTER_CARD_READ -> markPluginsRunFor(PayState.AFTER_CARD_READ, ModuleEntryPoints.OnCardRead)
+                                    PayState.GET_ACCOUNT     -> markPluginsRunFor(PayState.GET_ACCOUNT,     ModuleEntryPoints.OnSelectAccount)
+                                    PayState.GET_PIN         -> markPluginsRunFor(PayState.GET_PIN,         ModuleEntryPoints.OnPinEntry)
+                                    PayState.PROCESSING      -> markPluginsRunFor(PayState.PROCESSING,      ModuleEntryPoints.OnProcessing)
+                                    PayState.PRINTING        -> markPluginsRunFor(PayState.PRINTING,        ModuleEntryPoints.OnPrePrint)
+                                    PayState.AFTER_PRINT     -> markPluginsRunFor(PayState.AFTER_PRINT,     ModuleEntryPoints.OnAfterPrint)
+                                    PayState.END             -> markPluginsRunFor(PayState.END,             ModuleEntryPoints.OnTxnComplete)
                                     else -> Unit
                                 }
                                 advanceFullScreenQueue(result)
@@ -329,15 +329,15 @@ fun PayAppScreen(onOk: () -> Unit, payload: IdlePayload? = null, powerUpOnly: Bo
                                     // (including POWER_UP and AFTER_CARD_READ) should
                                     // simply advance through the popup queue; state
                                     // transitions remain under plugin/state control.
-                                    PayState.START       -> markPluginsRunFor(PayState.START,       PluginEntryPoints.OnTxnStart)
-                                    PayState.GET_CARD    -> markPluginsRunFor(PayState.GET_CARD,    PluginEntryPoints.OnGetCard)
-                                    PayState.AFTER_CARD_READ -> markPluginsRunFor(PayState.AFTER_CARD_READ, PluginEntryPoints.OnCardRead)
-                                    PayState.GET_ACCOUNT -> markPluginsRunFor(PayState.GET_ACCOUNT, PluginEntryPoints.OnSelectAccount)
-                                    PayState.GET_PIN     -> markPluginsRunFor(PayState.GET_PIN,     PluginEntryPoints.OnPinEntry)
-                                    PayState.PROCESSING  -> markPluginsRunFor(PayState.PROCESSING,  PluginEntryPoints.OnProcessing)
-                                    PayState.PRINTING    -> markPluginsRunFor(PayState.PRINTING,    PluginEntryPoints.OnPrePrint)
-                                    PayState.AFTER_PRINT -> markPluginsRunFor(PayState.AFTER_PRINT, PluginEntryPoints.OnAfterPrint)
-                                    PayState.END         -> markPluginsRunFor(PayState.END,         PluginEntryPoints.OnTxnComplete)
+                                    PayState.START       -> markPluginsRunFor(PayState.START,       ModuleEntryPoints.OnTxnStart)
+                                    PayState.GET_CARD    -> markPluginsRunFor(PayState.GET_CARD,    ModuleEntryPoints.OnGetCard)
+                                    PayState.AFTER_CARD_READ -> markPluginsRunFor(PayState.AFTER_CARD_READ, ModuleEntryPoints.OnCardRead)
+                                    PayState.GET_ACCOUNT -> markPluginsRunFor(PayState.GET_ACCOUNT, ModuleEntryPoints.OnSelectAccount)
+                                    PayState.GET_PIN     -> markPluginsRunFor(PayState.GET_PIN,     ModuleEntryPoints.OnPinEntry)
+                                    PayState.PROCESSING  -> markPluginsRunFor(PayState.PROCESSING,  ModuleEntryPoints.OnProcessing)
+                                    PayState.PRINTING    -> markPluginsRunFor(PayState.PRINTING,    ModuleEntryPoints.OnPrePrint)
+                                    PayState.AFTER_PRINT -> markPluginsRunFor(PayState.AFTER_PRINT, ModuleEntryPoints.OnAfterPrint)
+                                    PayState.END         -> markPluginsRunFor(PayState.END,         ModuleEntryPoints.OnTxnComplete)
                                     else -> Unit
                                 }
                                 advancePopupQueue()
@@ -364,7 +364,7 @@ fun PayAppScreen(onOk: () -> Unit, payload: IdlePayload? = null, powerUpOnly: Bo
                                     PluginManager.onPowerUp()
                                     // Let modules that set wantsFullScreenUi or wantsPopupUi
                                     // during onPowerUp register their UI (full-screen or popup).
-                                    selectPluginUiForEvent(PluginEntryPoints.OnPowerUp)
+                                    selectPluginUiForEvent(ModuleEntryPoints.OnPowerUp)
                                 }
                             }
                             else if (!powerUpOnly)
@@ -406,7 +406,7 @@ fun PayAppScreen(onOk: () -> Unit, payload: IdlePayload? = null, powerUpOnly: Bo
                                 // been dispatched via runStatePluginsOnce. If no plugin
                                 // requested UI for this state, move on to the state
                                 // chosen by plugins (if different), otherwise GET_ACCOUNT.
-                                val ranCardRead = hasRunPluginsFor(PayState.AFTER_CARD_READ, PluginEntryPoints.OnCardRead)
+                                val ranCardRead = hasRunPluginsFor(PayState.AFTER_CARD_READ, ModuleEntryPoints.OnCardRead)
                                 if (ranCardRead && currentPluginFullScreenModule == null && currentPluginPopupModule == null) {
                                     val pluginNext = pluginNextStateByState[PayState.AFTER_CARD_READ]
                                     currentState = when {

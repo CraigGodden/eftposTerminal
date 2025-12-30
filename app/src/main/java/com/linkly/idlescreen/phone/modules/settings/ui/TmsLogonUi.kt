@@ -9,8 +9,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.linkly.idlescreen.phone.plugin.BasePlugin
-import com.linkly.idlescreen.phone.plugin.PayAppModule
+import com.linkly.idlescreen.phone.plugin.BaseModule
+import com.linkly.idlescreen.phone.plugin.PayAppInterface
 import com.linkly.idlescreen.phone.plugin.PayAppModuleRegistry
 import com.linkly.idlescreen.phone.components.JsonObjectEditor
 import kotlinx.serialization.json.JsonObject
@@ -22,9 +22,9 @@ fun TmsLogonScreen(onExit: () -> Unit) {
     val modules = PayAppModuleRegistry.modules
 
     // Helper to compute a stable id per module based on its engine plugin manifest when available
-    fun moduleId(module: PayAppModule, index: Int): String {
+    fun moduleId(module: PayAppInterface, index: Int): String {
         val engine = module.enginePlugin
-        return engine?.pluginManifest?.pluginId ?: "module_$index"
+        return engine?.manifest?.moduleId ?: "module_$index"
     }
 
     val checkedState = remember(modules) {
@@ -33,13 +33,13 @@ fun TmsLogonScreen(onExit: () -> Unit) {
                 val id = moduleId(module, index)
                 val engine = module.enginePlugin
                 // Start with the moduleEnabled flag when available; fall back to true.
-                val enabled = (engine as? BasePlugin)?.moduleEnabled ?: true
+                val enabled = (engine as? BaseModule)?.moduleEnabled ?: true
                 put(id, enabled)
             }
         }
     }
 
-    var editingModule by remember { mutableStateOf<BasePlugin?>(null) }
+    var editingModule by remember { mutableStateOf<BaseModule?>(null) }
 
     Surface(
         color = MaterialTheme.colorScheme.background,
@@ -135,7 +135,7 @@ fun TmsLogonScreen(onExit: () -> Unit) {
         if (moduleBeingEdited != null) {
             AlertDialog(
                 onDismissRequest = { editingModule = null },
-                title = { Text("Edit vars: ${moduleBeingEdited.pluginManifest.pluginId}") },
+                title = { Text("Edit vars: ${moduleBeingEdited.manifest.moduleId}") },
                 text = {
                     JsonObjectEditor(
                         original = moduleBeingEdited.currentVars,

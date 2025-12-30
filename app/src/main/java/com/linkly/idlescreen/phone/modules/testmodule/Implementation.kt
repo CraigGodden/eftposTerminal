@@ -6,10 +6,10 @@ import androidx.compose.ui.Modifier
 import com.linkly.idlescreen.phone.PayApp.PayState
 import com.linkly.idlescreen.phone.PayApp.TransRec
 import com.linkly.idlescreen.phone.plugin.GetCardButton
-import com.linkly.idlescreen.phone.plugin.PayAppBasePlugin
+import com.linkly.idlescreen.phone.plugin.PayAppBaseModule
 import com.linkly.idlescreen.phone.plugin.PluginManager.addGetCardButton
-import com.linkly.idlescreen.phone.plugin.PluginManifestInterface
-import com.linkly.idlescreen.phone.plugin.PluginResult
+import com.linkly.idlescreen.phone.plugin.ModuleManifestInterface
+import com.linkly.idlescreen.phone.plugin.ModuleResult
 import com.linkly.idlescreen.phone.plugin.PluginUiLaunchable
 import com.linkly.idlescreen.phone.modules.testmodule.ui.TestModuleAppUi
 import com.linkly.idlescreen.phone.modules.testmodule.ui.TestModuleFullScreen
@@ -18,9 +18,9 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
-class TestModule : PayAppBasePlugin() {
+class TestModule : PayAppBaseModule() {
 
-    override val pluginManifest: PluginManifestInterface = TestModuleManifest()
+    override val manifest: ModuleManifestInterface = TestModuleManifest()
 
     // Example of module-specific vars
     private var internationalCardReadCount: Int = 0
@@ -31,7 +31,7 @@ class TestModule : PayAppBasePlugin() {
         val text = "Intl cards: $internationalCardReadCount"
         updateStatusBarBadge(key, icon, text)
     }
-    fun testScreen(wechat: Boolean= false): PluginResult {
+    fun testScreen(wechat: Boolean= false): ModuleResult {
         return showScreen() { tr, modifier, onFinished ->
             TestModuleFullScreen(
                 transRec = tr,
@@ -50,7 +50,7 @@ class TestModule : PayAppBasePlugin() {
         addGetCardButton(GetCardButton(label = "International Card", cardType = "INTERNATIONAL"))
 
         addToSystemBar(
-            appId = pluginManifest.pluginId,
+            appId = manifest.moduleId,
             label = "TestModule",
             icon = "icons/pay.png",
             hint = "Hello from TestModule"
@@ -63,7 +63,7 @@ class TestModule : PayAppBasePlugin() {
         removeGetCardButton(cardType = "WeChat")
         removeGetCardButton(cardType = "INTERNATIONAL")
     }
-    override fun onAfterPowerUp(): PluginResult {
+    override fun onAfterPowerUp(): ModuleResult {
         debug("onAfterPowerUp: currentVars=$currentVars")
         // Use composable-based showScreen helper for power-up
         return showScreen() { tr, modifier, onFinished ->
@@ -75,12 +75,12 @@ class TestModule : PayAppBasePlugin() {
         }
     }
 
-    override fun onAfterNewConfig(config: JsonObject): PluginResult {
+    override fun onAfterNewConfig(config: JsonObject): ModuleResult {
         debug("onAfterNewConfig: currentVars=$currentVars")
-        return PluginResult.Continue
+        return ModuleResult.Continue
     }
 
-    override fun onTxnStart(transRec: TransRec): PluginResult {
+    override fun onTxnStart(transRec: TransRec): ModuleResult {
         debug("onTxnStart: instance=${System.identityHashCode(this)} currentVars=$currentVars")
         updatePosDialog("checking Stuff")
         // Use composable-based showScreen helper for txn start
@@ -95,7 +95,7 @@ class TestModule : PayAppBasePlugin() {
         }
     }
 
-    override fun onCardRead(transRec: TransRec): PluginResult {
+    override fun onCardRead(transRec: TransRec): ModuleResult {
         debug("onCardRead CardType = ${transRec.cardType}")
 
         if (transRec.cardType == "INTERNATIONAL") {
@@ -104,7 +104,7 @@ class TestModule : PayAppBasePlugin() {
             setConfigVar("internationalCardReadCount", internationalCardReadCount)
             updateInternationalCardBadge()
             transRec.requestedNextState = PayState.RESULT
-            return PluginResult.Continue
+            return ModuleResult.Continue
 
         }
         if (transRec.cardType == "WeChat") {
@@ -115,22 +115,22 @@ class TestModule : PayAppBasePlugin() {
         }
     }
 
-    override fun onSelectAccount(transRec: TransRec): PluginResult {
+    override fun onSelectAccount(transRec: TransRec): ModuleResult {
         debug( "onSelectAccount called")
         return testScreen()
     }
 
-    override fun onPinEntry(transRec: TransRec): PluginResult {
+    override fun onPinEntry(transRec: TransRec): ModuleResult {
         debug( "onPinEntry called")
         return testScreen()
     }
 
-    override fun onProcessing(transRec: TransRec): PluginResult {
+    override fun onProcessing(transRec: TransRec): ModuleResult {
         debug( "onProcessing called")
         return testScreen()
     }
 
-    override fun onTxnComplete(transRec: TransRec): PluginResult {
+    override fun onTxnComplete(transRec: TransRec): ModuleResult {
         debug("onTxnComplete called")
         return testScreen()
     }
@@ -150,7 +150,7 @@ class TestModule : PayAppBasePlugin() {
     override fun FullScreenDisplay(
         transRec: TransRec,
         modifier: Modifier,
-        onFinished: (PluginResult) -> Unit
+        onFinished: (ModuleResult) -> Unit
     ) {
         val custom = pendingFullScreen
         if (custom != null) {
@@ -161,27 +161,27 @@ class TestModule : PayAppBasePlugin() {
                 onFinished(result)
             }
         } else {
-            onFinished(PluginResult.Continue)
+            onFinished(ModuleResult.Continue)
         }
     }
 
-    @Composable
-    override fun GetCardOverlay(
-        transRec: TransRec,
-        modifier: Modifier,
-        onDismissed: () -> Unit
-    ) {
-        val popup = pendingPopup
-        if (popup != null) {
-            pendingPopup = null
-            popup(transRec, modifier) {
-                useNoUi()
-                onDismissed()
-            }
-        } else {
-            onDismissed()
-        }
-    }
+//    @Composable
+//    override fun GetCardOverlay(
+//        transRec: TransRec,
+//        modifier: Modifier,
+//        onDismissed: () -> Unit
+//    ) {
+//        val popup = pendingPopup
+//        if (popup != null) {
+//            pendingPopup = null
+//            popup(transRec, modifier) {
+//                useNoUi()
+//                onDismissed()
+//            }
+//        } else {
+//            onDismissed()
+//        }
+//    }
 
     // Launchable UI from AppLauncher/LaunchBar
     override val pluginUiLaunchable: PluginUiLaunchable?
