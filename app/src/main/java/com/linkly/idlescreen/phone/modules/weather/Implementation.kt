@@ -21,6 +21,7 @@ import com.linkly.idlescreen.phone.idle.KvItem
 import com.linkly.idlescreen.phone.idle.RenderNode
 import com.linkly.idlescreen.phone.idle.RenderType
 import com.linkly.idlescreen.phone.modules.weather.ui.WeatherAppUi
+import com.linkly.idlescreen.phone.modules.weather.ui.WeatherPowerUpScreen
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
@@ -127,7 +128,17 @@ class Weather : PayAppBasePlugin() {
 
         if (moduleEnabled) {
             // show a full screen on Power up for no good reason.
-            useFullScreenUi()
+            return showScreen(fullScreen = true) { tr, modifier, onFinished ->
+                WeatherPowerUpScreen(
+                    modifier = modifier,
+                    temp = temp,
+                    onOk = {
+                        // Done with Weather’s power-up UI, tell PayApp to move on.
+                        useNoUi()
+                        onFinished(PluginResult.Continue)
+                    }
+                )
+            }
         }
         return PluginResult.Continue
     }
@@ -161,49 +172,35 @@ class Weather : PayAppBasePlugin() {
         modifier: Modifier,
         onFinished: (PluginResult) -> Unit
     ) {
-        WeatherPowerUpScreen(
-            modifier = modifier,
-            temp = temp,
-            onOk = {
-                // Done with Weather’s power-up UI, tell PayApp to move on.
+        val custom = pendingFullScreen
+        if (custom != null) {
+            // one-shot: clear before invoking so we don't loop
+            pendingFullScreen = null
+            custom(transRec, modifier) { result ->
                 useNoUi()
-                onFinished(PluginResult.Continue)
+                onFinished(result)
             }
-        )
-    }
-}
-
-// Simple composable used by Weather's FullScreenDisplay for power-up UI.
-@Composable
-fun WeatherPowerUpScreen(
-    modifier: Modifier = Modifier,
-    temp: Int,
-    onOk: () -> Unit
-) {
-    Box(
-        modifier = modifier
-            .fillMaxSize()
-            .background(Color(0xFF101522)),
-        contentAlignment = Alignment.Center
-    ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(16.dp)
-        ) {
-            Text(
-                text = "Weather",
-                color = Color.White,
-                style = androidx.compose.material3.MaterialTheme.typography.headlineMedium
-            )
-            Text(
-                text = "Current: ${temp}\u00b0C",
-                color = Color.White,
-                style = androidx.compose.material3.MaterialTheme.typography.titleLarge
-            )
-
-            Button(onClick = onOk) {
-                Text("OK")
-            }
+        } else {
+            onFinished(PluginResult.Continue)
         }
     }
+
+    @Composable
+    override fun GetCardOverlay(
+        transRec: TransRec,
+        modifier: Modifier,
+        onDismissed: () -> Unit
+    ) {
+        val popup = pendingPopup
+        if (popup != null) {
+            pendingPopup = null
+            popup(transRec, modifier) {
+                useNoUi()
+                onDismissed()
+            }
+        } else {
+            onDismissed()
+        }
+    }
+
 }

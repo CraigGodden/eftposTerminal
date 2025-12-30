@@ -13,6 +13,7 @@ import com.linkly.idlescreen.phone.plugin.PluginResult
 import com.linkly.idlescreen.phone.plugin.PluginUiLaunchable
 import com.linkly.idlescreen.phone.modules.testmodule.ui.TestModuleAppUi
 import com.linkly.idlescreen.phone.modules.testmodule.ui.TestModuleFullScreen
+import com.linkly.idlescreen.phone.modules.testmodule.ui.TestModuleFullScreen2
 import com.linkly.idlescreen.phone.modules.testmodule.ui.TestModuleGetCardOverlay
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
@@ -31,6 +32,18 @@ class TestModule : PayAppBasePlugin() {
         val text = "Intl cards: $internationalCardReadCount"
         updateStatusBarBadge(key, icon, text)
     }
+    fun testScreen(wechat: Boolean= false): PluginResult {
+        return showScreen(fullScreen = true) { tr, modifier, onFinished ->
+            TestModuleFullScreen(
+                transRec = tr,
+                modifier = modifier,
+                internationalCardReadCount = internationalCardReadCount,
+                wechat = wechat,
+                onFinished = { result -> onFinished(result) }
+            )
+        }
+    }
+
 
     override fun onModuleEnabled() {
         internationalCardReadCount = getConfigVar("internationalCardReadCount", 0)
@@ -54,21 +67,36 @@ class TestModule : PayAppBasePlugin() {
     }
     override fun onAfterPowerUp(): PluginResult {
         debug("onAfterPowerUp: currentVars=$currentVars")
-        useFullScreenUi()
-        return PluginResult.Continue
+        // Use composable-based showScreen helper for power-up
+        return showScreen(fullScreen = true) { tr, modifier, onFinished ->
+            TestModuleFullScreen2(
+                transRec = tr,
+                modifier = modifier,
+                internationalCardReadCount = internationalCardReadCount,
+                wechat = false,
+                onFinished = { result -> onFinished(result) }
+            )
+        }
     }
 
     override fun onAfterNewConfig(config: JsonObject): PluginResult {
         debug("onAfterNewConfig: currentVars=$currentVars")
         return PluginResult.Continue
     }
-    
-    override fun onTxnStart(transRec: TransRec): PluginResult {
-        debug("onTxnStart: instance=${System.identityHashCode(this)} currentVars=$currentVars" )
-        updatePosDialog("checking Stuff")
 
-        useFullScreenUi()
-        return PluginResult.Continue
+    override fun onTxnStart(transRec: TransRec): PluginResult {
+        debug("onTxnStart: instance=${System.identityHashCode(this)} currentVars=$currentVars")
+        updatePosDialog("checking Stuff")
+        // Use composable-based showScreen helper for txn start
+        return showScreen(fullScreen = true) { tr, modifier, onFinished ->
+            TestModuleFullScreen(
+                transRec = tr,
+                modifier = modifier,
+                internationalCardReadCount = internationalCardReadCount,
+                wechat = false,
+                onFinished = { result -> onFinished(result) }
+            )
+        }
     }
 
     override fun onCardRead(transRec: TransRec): PluginResult {
@@ -84,38 +112,31 @@ class TestModule : PayAppBasePlugin() {
 
         }
         if (transRec.cardType == "WeChat") {
-            useFullScreenUi()
+            return testScreen(true);
+        } else {
+            return testScreen(false);
+
         }
-        else
-           usePopupUi()
-        return PluginResult.Continue
     }
 
     override fun onSelectAccount(transRec: TransRec): PluginResult {
         debug( "onSelectAccount called")
-        useFullScreenUi()
-        return PluginResult.Continue
+        return testScreen()
     }
 
     override fun onPinEntry(transRec: TransRec): PluginResult {
         debug( "onPinEntry called")
-        useFullScreenUi()
-        return PluginResult.Continue
+        return testScreen()
     }
 
     override fun onProcessing(transRec: TransRec): PluginResult {
         debug( "onProcessing called")
-        // Example: ask PayApp to go straight to RESULT after processing
-        // instead of whatever the default next state would be.
-
-        useFullScreenUi()
-        return PluginResult.Continue
+        return testScreen()
     }
 
     override fun onTxnComplete(transRec: TransRec): PluginResult {
         debug("onTxnComplete called")
-        usePopupUi()
-        return PluginResult.Continue
+        return testScreen()
     }
 
     override fun onHealthMessageBuild(): Map.Entry<String, JsonObject>? {
@@ -126,26 +147,26 @@ class TestModule : PayAppBasePlugin() {
         return buildHealthEntry(json)
     }
 
-    // --- UI hooks for PayApp events
+
+
+    // ---- Without these, it won't show in the demo system.......
     @Composable
     override fun FullScreenDisplay(
         transRec: TransRec,
         modifier: Modifier,
         onFinished: (PluginResult) -> Unit
     ) {
-        TestModuleFullScreen(
-            transRec = transRec,
-            modifier = modifier,
-            internationalCardReadCount = internationalCardReadCount,
-            wechat = transRec.cardType == "WeChat",
-            onFinished = { result ->
-                // Clear our UI intent so we don't keep grabbing the screen,
-                // then propagate the result back to PayAppScreen. If the
-                // result is Continue, PayAppScreen will advance off GET_CARD.
+        val custom = pendingFullScreen
+        if (custom != null) {
+            // one-shot: clear before invoking so we don't loop
+            pendingFullScreen = null
+            custom(transRec, modifier) { result ->
                 useNoUi()
                 onFinished(result)
             }
-        )
+        } else {
+            onFinished(PluginResult.Continue)
+        }
     }
 
     @Composable
@@ -154,15 +175,16 @@ class TestModule : PayAppBasePlugin() {
         modifier: Modifier,
         onDismissed: () -> Unit
     ) {
-        TestModuleGetCardOverlay(
-            transRec = transRec,
-            modifier = modifier,
-            internationalCardReadCount = internationalCardReadCount,
-            onDismissed = {
+        val popup = pendingPopup
+        if (popup != null) {
+            pendingPopup = null
+            popup(transRec, modifier) {
                 useNoUi()
                 onDismissed()
             }
-        )
+        } else {
+            onDismissed()
+        }
     }
 
     // Launchable UI from AppLauncher/LaunchBar

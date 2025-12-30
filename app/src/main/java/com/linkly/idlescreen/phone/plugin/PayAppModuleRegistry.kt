@@ -37,12 +37,6 @@ object PayAppModuleRegistry {
 
         val modules = staticModuleNames.mapNotNull { fqcn ->
             val module = tryInstantiate(fqcn)
-//            if (module is PayAppModuleWithConfig) {
-//                val simple = fqcn.substringAfterLast('.')
-//                configBySimpleName[simple]?.let { cfg ->
-//                    module.applyModuleConfig(cfg.config)
-//                }
-//            }
             module
         }
 

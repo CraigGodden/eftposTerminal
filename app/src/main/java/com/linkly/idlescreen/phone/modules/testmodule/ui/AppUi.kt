@@ -87,6 +87,59 @@ fun TestModuleFullScreen(
 }
 
 @Composable
+fun TestModuleFullScreen2(
+    transRec: TransRec,
+    modifier: Modifier,
+    internationalCardReadCount: Int,
+    wechat: Boolean,
+    onFinished: (PluginResult) -> Unit
+) {
+    val title = "other screen... shown on power up........."
+    val body = "..."
+
+    val show_cancel = transRec.currentState != PayState.POWER_UP
+
+    Box(
+        modifier = modifier.fillMaxSize().background(Color(0xFF004D40)),
+        contentAlignment = Alignment.Center
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.padding(24.dp)
+        ) {
+            Text(title, style = MaterialTheme.typography.headlineSmall, color = Color.White)
+            Text(body, style = MaterialTheme.typography.bodyMedium, color = Color.White)
+            Text(
+                text = "Amount: $" + "%.2f".format(transRec.tamounts.amount / 100.0),
+                style = MaterialTheme.typography.bodyMedium,
+                color = Color.White
+            )
+            Text(
+                text = "International cards seen: $internationalCardReadCount",
+                style = MaterialTheme.typography.bodyMedium,
+                color = Color.White
+            )
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Button(onClick = { onFinished(PluginResult.Continue) }) {
+                    Text("OK")
+                }
+                if (show_cancel) {
+                    Button(onClick = { onFinished(PluginResult.EndCancel) }) {
+                        Text("Cancel sale")
+                    }
+                }
+            }
+        }
+    }
+}
+
+
+
+@Composable
 fun TestModuleGetCardOverlay(
     transRec: TransRec,
     modifier: Modifier,

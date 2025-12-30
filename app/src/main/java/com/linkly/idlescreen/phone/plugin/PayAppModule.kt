@@ -13,6 +13,7 @@ interface PayAppModule {
     val enginePlugin: BasePlugin?
         get() = null
 
+
     /**
      * Default UI decision: defer to the engine plugin's UI intent flags.
      */
@@ -22,19 +23,14 @@ interface PayAppModule {
     fun shouldShowGetCardOverlay(transRec: TransRec): Boolean =
         enginePlugin?.wantsPopupUi == true
 
-    /**
-     * Optional full-screen UI this module wants to show during TxnStart
-     * or any other event. Default is no-op.
-     */
+
     @Composable
     fun FullScreenDisplay(
         transRec: TransRec,
         modifier: Modifier,
         onFinished: (PluginResult) -> Unit
     ) {
-        // default: no custom screen
     }
-
     /**
      * Optional overlay UI that can be shown on the Get Card screen.
      * Default implementation does nothing.
@@ -49,10 +45,3 @@ interface PayAppModule {
     }
 }
 
-/**
- * Optional extension for modules that want to receive their ModuleUiConfig
- * directly from the IdlePayload.modules[].config block.
- */
-//interface PayAppModuleWithConfig : PayAppModule {
-//    fun applyModuleConfig(config: ModuleUiConfig?)
-//}

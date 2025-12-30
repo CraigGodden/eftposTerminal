@@ -1,6 +1,9 @@
 package com.linkly.idlescreen.phone.plugin
 
 import android.util.Log
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import com.linkly.idlescreen.phone.PayApp.TransRec
 import com.linkly.idlescreen.phone.idle.Action
 import com.linkly.idlescreen.phone.idle.RenderNode
 import kotlinx.serialization.json.*
@@ -45,6 +48,25 @@ abstract class BasePlugin : PluginContract, PluginState {
         }
     }
 
+    fun setConfigVar(key: String, value: Any) {
+        val newVars = buildJsonObject {
+            currentVars?.forEach { (k, v) -> put(k, v) }
+            when (value) {
+                is String -> put(key, value)
+                is Boolean -> put(key, value)
+                is Int -> put(key, value)
+                is Long -> put(key, value)
+                is Float -> put(key, value)
+                is Double -> put(key, value)
+                is JsonObject -> put(key, value)
+                is JsonPrimitive -> put(key, value)
+                else -> put(key, value.toString())
+            }
+        }
+        // saveVars will persist and update currentVars without re-extracting
+        saveVars(newVars)
+    }
+
     fun debug(msg: String) =
         Log.d(
             pluginManifest.pluginId.takeIf { it.isNotBlank() }
@@ -79,6 +101,28 @@ abstract class BasePlugin : PluginContract, PluginState {
     final override var wantsFullScreenUi: Boolean = false
     final override var wantsPopupUi: Boolean = false
 
+    var pendingFullScreen: (@Composable (TransRec, Modifier, (PluginResult) -> Unit) -> Unit)? = null
+    var pendingPopup: (@Composable (TransRec, Modifier, () -> Unit) -> Unit)? = null
+
+
+    protected fun showScreen(
+        fullScreen: Boolean = true,
+        screen: @Composable (TransRec, Modifier, (PluginResult) -> Unit) -> Unit
+    ): PluginResult {
+        if (fullScreen) {
+            pendingFullScreen = screen
+            useFullScreenUi()   // same behaviour as manual flag
+        }
+        else
+        {
+            pendingPopup = { transRec, modifier, onDismissed ->
+                screen(transRec, modifier) { _ -> onDismissed() }
+            }
+            usePopupUi()
+        }
+        return PluginResult.Continue
+    }
+
     // ---- UI intent helpers
     fun useFullScreenUi() {
         wantsPopupUi = false
@@ -95,6 +139,9 @@ abstract class BasePlugin : PluginContract, PluginState {
         wantsFullScreenUi = false
     }
 //-------------------------------------------------------------------
+
+
+
     // ---- Built-in handlers (kept from your interface)
     fun onPowerUp(): PluginResult {
         loadVars()
@@ -201,24 +248,7 @@ abstract class BasePlugin : PluginContract, PluginState {
         PluginManager.storePluginVars(pluginManifest.pluginId, effective)
     }
 
-    fun setConfigVar(key: String, value: Any) {
-        val newVars = buildJsonObject {
-            currentVars?.forEach { (k, v) -> put(k, v) }
-            when (value) {
-                is String -> put(key, value)
-                is Boolean -> put(key, value)
-                is Int -> put(key, value)
-                is Long -> put(key, value)
-                is Float -> put(key, value)
-                is Double -> put(key, value)
-                is JsonObject -> put(key, value)
-                is JsonPrimitive -> put(key, value)
-                else -> put(key, value.toString())
-            }
-        }
-        // saveVars will persist and update currentVars without re-extracting
-        saveVars(newVars)
-    }
+
 
     fun buildHealthEntry(value: JsonObject): Map.Entry<String, JsonObject> =
         AbstractMap.SimpleEntry(pluginManifest.pluginId, value)
