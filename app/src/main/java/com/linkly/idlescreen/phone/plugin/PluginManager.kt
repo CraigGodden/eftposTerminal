@@ -3,7 +3,6 @@ package com.linkly.idlescreen.phone.plugin
 import com.linkly.idlescreen.phone.PayApp.TransRec
 import com.linkly.idlescreen.phone.idle.RenderNode
 import com.linkly.idlescreen.phone.idle.Action
-import com.linkly.idlescreen.phone.plugin.ModuleCallbacks
 import kotlinx.serialization.json.JsonObject
 
 // Controls our plugin management. Only should be ever one.

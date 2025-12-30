@@ -2,6 +2,7 @@ package com.linkly.idlescreen.phone.plugin
 
 import android.util.Log
 import com.linkly.idlescreen.phone.idle.IdlePayload
+import com.linkly.idlescreen.phone.modules.staticModuleNames
 
 /**
  * Simple registry/factory for PayApp modules.
@@ -26,12 +27,12 @@ object PayAppModuleRegistry {
         // Define the modules that exist on this terminal in code. These names
         // should match the concrete implementation class names under
         // com.linkly.idlescreen.phone.modules.
-        val staticModuleNames = listOf(
-            "com.linkly.idlescreen.phone.modules.testmodule.TestModule",
-            "com.linkly.idlescreen.phone.modules.weather.Weather",
-            "com.linkly.idlescreen.phone.modules.settings.Settings",
-            "com.linkly.idlescreen.phone.modules.multiacquirer.MultiAcquirer"
-        )
+//        val staticModuleNames = listOf(
+//            "com.linkly.idlescreen.phone.modules.testmodule.TestModule",
+//            "com.linkly.idlescreen.phone.modules.weather.Weather",
+//            "com.linkly.idlescreen.phone.modules.settings.Settings",
+//            "com.linkly.idlescreen.phone.modules.multiacquirer.MultiAcquirer"
+//        )
 
 
 

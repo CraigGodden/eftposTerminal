@@ -52,6 +52,7 @@ sealed class Section {
         override val above: String? = null
     ) : Section()
 
+    @SuppressLint("UnsafeOptInUsageError")
     @Serializable
     data class WidgetSection(
         override val dock: Dock,
@@ -68,6 +69,7 @@ sealed class Section {
     }
 }
 
+@SuppressLint("UnsafeOptInUsageError")
 @Serializable
 data class Style(
     val textStyles: TextStyles,
@@ -78,6 +80,7 @@ data class Style(
     val widgetSectionContainer: WidgetSectionContainerStyle = WidgetSectionContainerStyle()
 )
 
+@SuppressLint("UnsafeOptInUsageError")
 @Serializable
 data class TextStyles(
     val timeText: TextStyle,
@@ -87,6 +90,7 @@ data class TextStyles(
     val launchBarLabel: TextStyle
 )
 
+@SuppressLint("UnsafeOptInUsageError")
 @Serializable
 data class TextStyle(
     val fontFamily: String,
@@ -97,6 +101,7 @@ data class TextStyle(
     val letterSpacingSp: Double? = null
 )
 
+@SuppressLint("UnsafeOptInUsageError")
 @Serializable
 data class SectionStyle(
     val cornerRadiusDp: Int = 0,
@@ -104,6 +109,7 @@ data class SectionStyle(
     val borderWidthDp: Int = 0
 )
 
+@SuppressLint("UnsafeOptInUsageError")
 @Serializable
 data class StatusBarStyle(
     val background: String,
@@ -121,6 +127,7 @@ data class StatusBarStyle(
     val menuButton: MenuButtonStyle? = null,
 )
 
+@SuppressLint("UnsafeOptInUsageError")
 @Serializable
 data class MenuButtonStyle(
     val iconSizeDp: Int = 24,
@@ -128,6 +135,7 @@ data class MenuButtonStyle(
     val cornerRadiusDp: Int = 10,
 )
 
+@SuppressLint("UnsafeOptInUsageError")
 @Serializable
 data class TimeDateLineStyle(
     val alignment: IdleAlignment,
@@ -137,9 +145,12 @@ data class TimeDateLineStyle(
     val dateTextStyleRef: String
 )
 
+@SuppressLint("UnsafeOptInUsageError")
 @Serializable data class SystemLineStyle(val valueTextStyleRef: String)
+@SuppressLint("UnsafeOptInUsageError")
 @Serializable data class AppLineStyle(val valueTextStyleRef: String)
 
+@SuppressLint("UnsafeOptInUsageError")
 @Serializable
 data class LaunchBarStyle(
     val background: String,
@@ -153,6 +164,7 @@ data class LaunchBarStyle(
     val bottomCornerRadiusDp: Int? = null
 )
 
+@SuppressLint("UnsafeOptInUsageError")
 @Serializable
 data class WidgetsStyle(
     val cardBackground: String,
@@ -168,6 +180,7 @@ data class WidgetsStyle(
     val borderWidthDp: Int = 0
 )
 
+@SuppressLint("UnsafeOptInUsageError")
 @Serializable
 data class AdvertisingStyle(
     val cornerRadiusDp: Int,
@@ -180,6 +193,7 @@ data class AdvertisingStyle(
     val background: String? = null,
 )
 
+@SuppressLint("UnsafeOptInUsageError")
 @Serializable
 data class WidgetSectionContainerStyle(
     val background: String = "#26000000",

@@ -60,7 +60,7 @@
     - OrbitTxRx()
     - OrbitPrint()
 - PayApp States?
-  - 
+  - todo
 - Events to add:
   - ???
 
@@ -105,19 +105,21 @@
    = each event must come from a screen so it can draw on a screen.
 - Adding events is a pain.
    = multiples place in the PayAppScreen as well as plugin code.
-- modules drawing is not how the real system will do it
-   - launchScreen and FullScreen and popuUI composables are fixed....
 - onHealth events cannot draw on the screen.
    - they fire from the IdleScreen and not PayApp, so no screen.
    - if they fire from payApp, there will be screen flicker.
 - onPowerUp events cannot use popups reliably.
   - bug....
+- 
 
 ## Good Points
 - modules are independent of IdleScreen and PayApp.
+  - events in module are correct
+  - UI in a module is close to how it should be.
 - modules can update the IdleScreen on the fly.
 - modules auto handle new config and it defines the IdleScren info automatically.
 - the idleScreen is mostly re-usable.
+
 
 
 # Real App decisions

@@ -11,15 +11,19 @@ import java.util.AbstractMap
 
 
 
-abstract class BasePlugin : PluginContract, PluginState {
+abstract class BasePlugin : PluginContract {
 
+    // holds all vars we get from TMS as well as any we create locally that we want to store
     final override var currentVars: JsonObject? = null
-    final override var moduleEnabled: Boolean = false
 
+
+    // These are extracted form currentVars into these.
+    final override var moduleEnabled: Boolean = false
     final override var allowLaunch: Boolean = false
     final override var allowWidget: Boolean = false
     final override var allowBadge: Boolean = false
     final override var allowQuickLaunch: Boolean = false
+    final override var allowToasts: Boolean = false
     final override var requiresMerchantPassword: Boolean = false
     final override var onlyLaunchIfStandalone: Boolean = false
     final override var widgetNodeName: String = ""
@@ -47,7 +51,6 @@ abstract class BasePlugin : PluginContract, PluginState {
             default
         }
     }
-
     fun setConfigVar(key: String, value: Any) {
         val newVars = buildJsonObject {
             currentVars?.forEach { (k, v) -> put(k, v) }

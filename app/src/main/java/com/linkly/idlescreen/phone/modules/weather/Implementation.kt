@@ -27,9 +27,6 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import java.util.AbstractMap
 
-/**
- * Weather module implementation, cloned from Settings and adjusted.
- */
 class Weather : PayAppBasePlugin() {
 
     override val pluginManifest: PluginManifestInterface = WeatherManifest()
@@ -108,7 +105,6 @@ class Weather : PayAppBasePlugin() {
         )
     }
 
-
     override fun onModuleEnabled() {
         allowQuickLaunch = false
         addToLauncher(allowLaunch)
@@ -150,7 +146,6 @@ class Weather : PayAppBasePlugin() {
         val value = buildJsonObject { put("temp", temp) }
         return buildHealthEntry(value)
     }
-
 
     // --- Launchable UI from the app launcher or App Launch Bar ---
     override val pluginUiLaunchable: PluginUiLaunchable?

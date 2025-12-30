@@ -11,6 +11,26 @@ import kotlinx.serialization.json.JsonObject
 interface PluginContract {
     val pluginManifest: PluginManifestInterface
 
+    var currentVars: JsonObject?
+
+    // IdleScreen / TMS-controlled settings
+    var moduleEnabled: Boolean
+    var allowLaunch: Boolean
+    var allowWidget: Boolean
+    var allowBadge: Boolean
+    var allowQuickLaunch: Boolean
+    var allowToasts: Boolean
+    var requiresMerchantPassword: Boolean
+    var onlyLaunchIfStandalone: Boolean
+    var widgetNodeName: String
+    var widgetFileName: String
+
+    // UI intent flags (demo/phone)
+    var wantsFullScreenUi: Boolean
+    var wantsPopupUi: Boolean
+
+
+
     // ---- Auto events that fire when a module is enabled or disabled via TMS
     fun onModuleEnabled(){}
     fun onModuleDisabled(){}

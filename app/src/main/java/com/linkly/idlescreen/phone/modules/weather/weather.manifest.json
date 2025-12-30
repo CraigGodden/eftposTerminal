@@ -1,0 +1,74 @@
+{
+  "id": "weather",
+  "name": "Weather",
+  "version": "1.0.0",
+  "category": "Utilities",
+  "description": "Local weather widget",
+  "tags": [
+    "Weather",
+    "Widget"
+  ],
+  "preview": "apps/weather.jpg",
+
+  "canBeLaunched": true,
+  "canBeWidget": true,
+  "canHaveBadges": true,
+  "canRaiseToasts": false,
+  "launchIcon": "icon-weather",
+  "launchName": "Weather",
+  "mustHaveMerchantPassword": false,
+  "onlyLaunchIfStandalone": true,
+
+  "settingsVars": [
+    {
+      "name": "requiresMerchantPassword",
+      "type": "BOOLEAN",
+      "defaultValue": false,
+      "description": "Module requests Password to execute"
+    },
+    {
+      "name": "widgetNode",
+      "type": "STRING",
+      "defaultValue": "weather",
+      "description": "Name of the widget node in the weather.json file"
+    },
+    {
+      "name": "widgetDataFile",
+      "type": "STRING",
+      "defaultValue": "weather.json",
+      "description": "Name of the file containing the widget data"
+    },
+    {
+      "name": "launch",
+      "type": "BOOLEAN",
+      "defaultValue": "false",
+      "description": "Module can be launched from the launcher"
+    },
+    {
+      "name": "widget",
+      "type": "BOOLEAN",
+      "defaultValue": "false",
+      "description": "Module can be added as a widget"
+    },
+    {
+      "name": "allowBadges",
+      "type": "BOOLEAN",
+      "defaultValue": "true",
+      "description": "Allow badges to be displayed on the Idle Screen"
+    }
+  ],
+  "customVars": [
+    {
+      "name": "useCelsius",
+      "type": "BOOLEAN",
+      "defaultValue": true,
+      "description": "Display temperatures in Celsius when true; Fahrenheit when false"
+    },
+    {
+      "name": "checkInterval",
+      "type": "INT",
+      "defaultValue": 60000,
+      "description": "Milliseconds between Checking for an update"
+    }
+  ]
+}

@@ -28,6 +28,9 @@ interface PluginManifestInterface {
         get() = false
     val isBadge: Boolean
         get() = false
+    val isToasts: Boolean
+        get() = false
+
     val mustHaveMerchantPassword: Boolean
         get() = false
     val onlyLaunchIfStandalone: Boolean

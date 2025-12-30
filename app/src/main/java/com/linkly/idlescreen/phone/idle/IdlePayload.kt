@@ -1,8 +1,10 @@
 package com.linkly.idlescreen.phone.idle
 
+import android.annotation.SuppressLint
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
+@SuppressLint("UnsafeOptInUsageError")
 @Serializable
 data class IdlePayload(
     val schemaVersion: String,
@@ -18,10 +20,14 @@ data class IdlePayload(
     val advertising: AdvertisingPayload? = null
 )
 
+@SuppressLint("UnsafeOptInUsageError")
 @Serializable data class Assets(val basePath: String)
+@SuppressLint("UnsafeOptInUsageError")
 @Serializable data class Terminal(val id: String, val model: String)
+@SuppressLint("UnsafeOptInUsageError")
 @Serializable data class Launch(val defaultAppId: String)
 
+@SuppressLint("UnsafeOptInUsageError")
 @Serializable
 data class ModuleConfig(
     val name: String,
@@ -32,6 +38,7 @@ data class ModuleConfig(
     val config: ModuleUiConfig? = null
 )
 
+@SuppressLint("UnsafeOptInUsageError")
 @Serializable
 data class ModuleUiConfig(
     val allowLaunch: Boolean = false,
@@ -43,6 +50,7 @@ data class ModuleUiConfig(
     val widgetFileName: String = ""
 )
 
+@SuppressLint("UnsafeOptInUsageError")
 @Serializable
 data class StatusBarPayload(
     val systemLine: SystemLine? = null,
@@ -51,6 +59,7 @@ data class StatusBarPayload(
     val appLine: AppLine? = null
 )
 
+@SuppressLint("UnsafeOptInUsageError")
 @Serializable
 data class SystemLine(
     val time: TimeConfig? = null,
@@ -59,6 +68,7 @@ data class SystemLine(
     val menuButton: MenuButton? = null
 )
 
+@SuppressLint("UnsafeOptInUsageError")
 @Serializable
 data class TimeConfig(
     val show: Boolean = true,
@@ -66,6 +76,7 @@ data class TimeConfig(
     val icon: String? = null
 )
 
+@SuppressLint("UnsafeOptInUsageError")
 @Serializable
 data class DateConfig(
     val show: Boolean = false,
@@ -73,6 +84,7 @@ data class DateConfig(
     val icon: String? = null
 )
 
+@SuppressLint("UnsafeOptInUsageError")
 @Serializable
 data class SystemIcon(
     val name: String,
@@ -80,11 +92,13 @@ data class SystemIcon(
     val text: String? = null
 )
 
+@SuppressLint("UnsafeOptInUsageError")
 @Serializable
 data class AppLine(
     val badges: List<AppLineBadge> = emptyList()
 )
 
+@SuppressLint("UnsafeOptInUsageError")
 @Serializable
 data class AppLineBadge(
     val name: String,
@@ -92,12 +106,18 @@ data class AppLineBadge(
     val text: String
 )
 
+@SuppressLint("UnsafeOptInUsageError")
 @Serializable data class IconValue(val icon: String, val value: String)
+@SuppressLint("UnsafeOptInUsageError")
 @Serializable data class IconText(val icon: String, val text: String)
+@SuppressLint("UnsafeOptInUsageError")
 @Serializable data class MenuButton(val icon: String, val action: Action)
+@SuppressLint("UnsafeOptInUsageError")
 @Serializable data class QuickLaunch(val icon: String, val label: String, val action: Action)
 
+@SuppressLint("UnsafeOptInUsageError")
 @Serializable data class LaunchBarPayload(val items: List<LaunchBarItem>)
+@SuppressLint("UnsafeOptInUsageError")
 @Serializable
 data class LaunchBarItem(
     val id: String,
@@ -108,6 +128,7 @@ data class LaunchBarItem(
     val onClick: Action? = null
 )
 
+@SuppressLint("UnsafeOptInUsageError")
 @Serializable
 data class WidgetPayload(
     val appId: String,
@@ -117,12 +138,14 @@ data class WidgetPayload(
     val spanColumns: Int = 1
 )
 
+@SuppressLint("UnsafeOptInUsageError")
 @Serializable
 data class AdvertisingPayload(
     val onClick: Action? = null,
     val items: List<AdItem>
 )
 
+@SuppressLint("UnsafeOptInUsageError")
 @Serializable
 data class AdItem(
     val type: AdType,
@@ -133,6 +156,7 @@ data class AdItem(
 
 @Serializable enum class AdType { IMAGE, VIDEO }
 
+@SuppressLint("UnsafeOptInUsageError")
 @Serializable
 data class Action(
     val type: ActionType,
@@ -143,6 +167,7 @@ data class Action(
 
 @Serializable enum class RenderType { CARD, TEXT, KV, ROW, IMAGE, PROGRESS_BAR, METRIC_ROW, SECTION_HEADER }
 
+@SuppressLint("UnsafeOptInUsageError")
 @Serializable
 data class RenderNode(
     val type: RenderType,
@@ -174,4 +199,5 @@ data class RenderNode(
     val size: String? = null
 )
 
+@SuppressLint("UnsafeOptInUsageError")
 @Serializable data class KvItem(val label: String, val value: String)
