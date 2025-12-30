@@ -1,5 +1,6 @@
 package com.linkly.idlescreen.phone.modules.testmodule
 
+import com.linkly.idlescreen.phone.plugin.ModuleControlType
 import com.linkly.idlescreen.phone.plugin.ModuleVarSpec
 import com.linkly.idlescreen.phone.plugin.ModuleVarType
 import com.linkly.idlescreen.phone.plugin.PluginEntryPoints
@@ -14,15 +15,16 @@ class TestModuleManifest : PluginManifestInterface {
     override val pluginId: String = "TestModule"
     override val launchIcon: String = "icons/pay.png"
     override val launchName: String = "TestModule"
-    override val isLaunchable: Boolean = true
-    override val isWidget: Boolean = false
-    override val isBadge: Boolean = true
+    override val supportLaunch: Boolean = true
+    override val supportWidgets: Boolean = false
+    override val supportBadges: Boolean = true
+    override val supportToasts: Boolean = false
     override val mustHaveMerchantPassword: Boolean = false
     override val onlyLaunchIfStandalone: Boolean = false
-    override val isToasts: Boolean = true
 
 
     // --- Variables that the TMS will give us and their format.
+    // - defined here so that we have a source of truth for the var definitions
     override var moduleVars: List<ModuleVarSpec> = listOf(
         ModuleVarSpec(
             name = "testBoolean",
@@ -30,24 +32,35 @@ class TestModuleManifest : PluginManifestInterface {
             defaultValue = true,
             description = "Boolean test variable"
         ),
+        // STRING constrained to a fixed set of options
         ModuleVarSpec(
             name = "testString",
             type = ModuleVarType.STRING,
-            defaultValue = "Test String",
-            description = "String test variable"
+            defaultValue = "OptionA",
+            description = "String from a fixed set of options",
+            allowedValues = listOf("OptionA", "OptionB", "OptionC"),
+            controlType = ModuleControlType.SELECT
         ),
+        // INT with min/max bounds
         ModuleVarSpec(
-            name = "testSInteger",
+            name = "testInteger",
             type = ModuleVarType.INT,
-            defaultValue = "Test String",
-            description = "Integer test variable"
+            defaultValue = 5,
+            description = "Integer between 0 and 10",
+            minInt = 0,
+            maxInt = 10,
+            controlType = ModuleControlType.SLIDER
         ),
+        // DOUBLE with min/max bounds
         ModuleVarSpec(
             name = "testDouble",
             type = ModuleVarType.DOUBLE,
             defaultValue = 1.23,
-            description = "Double test variable"
+            description = "Double between 0.0 and 10.0",
+            minDouble = 0.0,
+            maxDouble = 10.0
         ),
+        // JSON example remains the same
         ModuleVarSpec(
             name = "testJson",
             type = ModuleVarType.JSON,
@@ -56,6 +69,17 @@ class TestModuleManifest : PluginManifestInterface {
                 put("age", 123)
             },
             description = "JSON test variable"
+        ),
+        // STRING with regex, placeholder and validationMessage example
+        ModuleVarSpec(
+            name = "testEmail",
+            type = ModuleVarType.STRING,
+            defaultValue = "",
+            description = "Contact email",
+            regex = "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$",
+            controlType = ModuleControlType.TEXT,
+            placeholder = "user@example.com",
+            validationMessage = "Please enter a valid email address (e.g. user@example.com)."
         )
     )
 

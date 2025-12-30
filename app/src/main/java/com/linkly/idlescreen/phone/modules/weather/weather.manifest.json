@@ -62,13 +62,35 @@
       "name": "useCelsius",
       "type": "BOOLEAN",
       "defaultValue": true,
-      "description": "Display temperatures in Celsius when true; Fahrenheit when false"
+      "description": "Display temperatures in Celsius when true; Fahrenheit when false",
+      "controlType": "SWITCH"
     },
     {
       "name": "checkInterval",
       "type": "INT",
       "defaultValue": 60000,
-      "description": "Milliseconds between Checking for an update"
+      "min": 0,
+      "max": 86400000,
+      "description": "Milliseconds between Checking for an update",
+      "controlType": "numberInput"
+    },
+    {
+      "name": "city",
+      "type": "STRING",
+      "defaultValue": "Sydney",
+      "allowedValues": ["OptionA", "OptionB", "OptionC"],
+      "description": "City to display weather for",
+      "controlType": "select"
+    },
+    {
+      "name": "weatherWebSite",
+      "type": "STRING",
+      "defaultValue": "",
+      "description": "Weather site to go to from launch page ",
+      "regex": "^(https?:\\/\\/)?([\\w-]+\\.)+[A-Za-z]{2,}(\\/[^\\s]*)?$",
+      "controlType": "text",
+      "placeholder": "https://example.com/weather",
+      "validationMessage": "Please enter a valid URL (e.g. https://example.com/weather)."
     }
   ]
 }

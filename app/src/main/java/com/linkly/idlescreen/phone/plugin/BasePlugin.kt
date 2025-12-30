@@ -193,29 +193,29 @@ abstract class BasePlugin : PluginContract {
      */
     fun updateIdleScreenSettings() {
         // App launcher
-        if (allowLaunch && !pluginManifest.isLaunchable) {
+        if (allowLaunch && !pluginManifest.supportLaunch) {
             allowLaunch = false
         }
         addToLauncher(allowLaunch)
 
         // Status-bar quickLaunch
-        if (allowQuickLaunch && !pluginManifest.isLaunchable) {
+        if (allowQuickLaunch && !pluginManifest.supportLaunch) {
             allowQuickLaunch = false
         }
         addToStatusBarQuickLaunch(allowQuickLaunch)
 
         // Widgets
-        if (allowWidget && !pluginManifest.isWidget) {
+        if (allowWidget && !pluginManifest.supportWidgets) {
             allowWidget = false
         }
 
         // Badges
-        if (allowBadge && !pluginManifest.isBadge) {
+        if (allowBadge && !pluginManifest.supportBadges) {
             allowBadge = false
         }
 
         // toasts
-        if (allowToasts && !pluginManifest.isToasts)
+        if (allowToasts && !pluginManifest.supportToasts)
             allowToasts = false
 
     }
@@ -248,7 +248,7 @@ abstract class BasePlugin : PluginContract {
         AbstractMap.SimpleEntry(pluginManifest.pluginId, value)
 
     fun addToLaunchBar(enabled: Boolean) {
-        if (!pluginManifest.isLaunchable && enabled) return;
+        if (!pluginManifest.supportLaunch && enabled) return;
 
         val id = pluginManifest.pluginId
         val label = pluginManifest.launchName
@@ -257,7 +257,7 @@ abstract class BasePlugin : PluginContract {
     }
 
     fun addToLauncher(enabled: Boolean) {
-        if (!pluginManifest.isLaunchable && enabled) return;
+        if (!pluginManifest.supportLaunch && enabled) return;
 
         val label = pluginManifest.pluginId
         val icon = pluginManifest.launchIcon.ifBlank { "icons/apps.png" }
@@ -266,7 +266,7 @@ abstract class BasePlugin : PluginContract {
 
     /** Add or remove this plugin from the status-bar quickLaunch strip. */
     fun addToStatusBarQuickLaunch(enabled: Boolean) {
-        if (!pluginManifest.isLaunchable && enabled) return
+        if (!pluginManifest.supportLaunch && enabled) return
 
         val id = pluginManifest.pluginId
         val label = pluginManifest.launchName

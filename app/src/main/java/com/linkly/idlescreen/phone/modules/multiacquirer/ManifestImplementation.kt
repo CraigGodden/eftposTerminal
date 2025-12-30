@@ -8,9 +8,9 @@ class MultiAcquirerManifest : PluginManifestInterface {
     override val pluginId: String = "MultiAcquirer"
     override val launchIcon: String = "icons/pay.png"
     override val launchName: String = "Multi Acquirer"
-    override val isLaunchable: Boolean = true
-    override val isWidget: Boolean = false
-    override val isBadge: Boolean = true
+    override val supportLaunch: Boolean = true
+    override val supportWidgets: Boolean = false
+    override val supportBadges: Boolean = true
     override val mustHaveMerchantPassword: Boolean = false
 
     override var moduleVars: List<ModuleVarSpec> = listOf()

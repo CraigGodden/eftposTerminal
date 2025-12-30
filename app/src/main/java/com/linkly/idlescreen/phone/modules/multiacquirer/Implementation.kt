@@ -1,6 +1,5 @@
 package com.linkly.idlescreen.phone.modules.multiacquirer
 
-import android.util.Log
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.linkly.idlescreen.phone.PayApp.TransRec
@@ -40,11 +39,11 @@ class MultiAcquirer : PayAppBasePlugin() {
             MultiAcquirerFullScreen(
                 transRec = tr,
                 modifier = modifier,
-            ) { result ->
-                onFinished(result)
-            }
+                onFinished = { result -> onFinished(result) }
+            )
         }
     }
+
 
     override fun onHealthMessageBuild(): Map.Entry<String, JsonObject>? {
         val json = buildJsonObject {
@@ -53,41 +52,33 @@ class MultiAcquirer : PayAppBasePlugin() {
         }
         return buildHealthEntry(json)
     }
+
+    // Full-screen UI hook used by PayAppScreen when this module has
+    // requested full-screen via showScreen()/useFullScreenUi().
     @Composable
     override fun FullScreenDisplay(
         transRec: TransRec,
         modifier: Modifier,
         onFinished: (PluginResult) -> Unit
     ) {
-        val custom = pendingFullScreen
-        if (custom != null) {
-            // one-shot: clear before invoking so we don't loop
-            pendingFullScreen = null
-            custom(transRec, modifier) { result ->
-                useNoUi()
-                onFinished(result)
-            }
-        } else {
-            onFinished(PluginResult.Continue)
+        MultiAcquirerFullScreen(
+            transRec = transRec,
+            modifier = modifier,
+        ) { result ->
+            useNoUi()
+            onFinished(result)
         }
     }
 
+    // No custom overlay for MultiAcquirer at the moment; just invoke the
+    // continuation immediately.
     @Composable
     override fun GetCardOverlay(
         transRec: TransRec,
         modifier: Modifier,
         onDismissed: () -> Unit
     ) {
-        val popup = pendingPopup
-        if (popup != null) {
-            pendingPopup = null
-            popup(transRec, modifier) {
-                useNoUi()
-                onDismissed()
-            }
-        } else {
-            onDismissed()
-        }
+        onDismissed()
     }
 
     override val pluginUiLaunchable: PluginUiLaunchable?

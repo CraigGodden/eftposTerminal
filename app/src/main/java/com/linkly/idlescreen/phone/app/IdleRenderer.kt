@@ -62,6 +62,7 @@ fun IdleScreen(theme: IdleScreenLayout, payload: IdlePayload) {
     var launchBarPluginEntries by remember { mutableStateOf<Map<String, LaunchBarItem>>(emptyMap()) }
     var statusBarQuickLaunchPlugins by remember { mutableStateOf<Map<String, QuickLaunch>>(emptyMap()) }
 
+    // Implement how the modules will get stuff to us to put on the IdleScreen
     val moduleCallbacks = remember {
         object : ModuleCallbacks {
             override fun updateWidget(appId: String, newRender: RenderNode) {
@@ -274,6 +275,7 @@ fun IdleScreen(theme: IdleScreenLayout, payload: IdlePayload) {
         PluginManager.registerIdleHostCallbacks(moduleCallbacks)
     }
 
+    // Create all of the Modules the app has defined.
     val modules = remember(payload) {
         PayAppModuleRegistry.getOrCreateModules(payload)
     }
@@ -335,6 +337,7 @@ fun IdleScreen(theme: IdleScreenLayout, payload: IdlePayload) {
         val json = Json { prettyPrint = false }
         while (true) {
 
+            delay(60_000L)
             val modulesJson = buildJsonObject {
                 modules.forEach { module ->
                     val engine = module.enginePlugin ?: return@forEach
@@ -360,7 +363,7 @@ fun IdleScreen(theme: IdleScreenLayout, payload: IdlePayload) {
 
             Log.d("Health", "Sending health message: ${json.encodeToString(JsonObject.serializer(), healthMessage)}")
 
-            // Pretend we got back a Healthresponse and send it to all...
+            // Pretend we got back a HealthResponse and send it to all...
             val healthResponse = buildJsonObject {
                 put("type", "HealthResponse")
                 put("terminalId", payload.terminal.id)
@@ -369,7 +372,6 @@ fun IdleScreen(theme: IdleScreenLayout, payload: IdlePayload) {
                 }
                 put("modules", modulesJson)
             }
-
             modules.forEach {module ->
                 val engine = module.enginePlugin ?: return@forEach
                 if (engine.moduleEnabled) {
@@ -380,7 +382,6 @@ fun IdleScreen(theme: IdleScreenLayout, payload: IdlePayload) {
                 }
             }
 
-            delay(60_000L)
         }
     }
 
