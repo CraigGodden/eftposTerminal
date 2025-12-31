@@ -2,6 +2,7 @@ package com.linkly.idlescreen.phone.modules.multiacquirer
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import com.linkly.idlescreen.phone.PayApp.HostExtensionData
 import com.linkly.idlescreen.phone.PayApp.PayState
 import com.linkly.idlescreen.phone.PayApp.ReceiptContent
 import com.linkly.idlescreen.phone.PayApp.ReceiptFontSize
@@ -44,17 +45,21 @@ class MultiAcquirer : PayAppBaseModule() {
         transRec.receiptPatch.removeFooter()
         val newFooter = listOf(
             blankReceiptLink(),
-            ReceiptLine(
-                ReceiptContent.Text("CUSTOM FOOTER LINE1"),
-                fontSize = ReceiptFontSize.SMALL
-            ),
-            ReceiptLine(
-                ReceiptContent.Text("CUSTOM FOOTER LINE2"),
-                fontSize = ReceiptFontSize.SMALL
-            )
+            ReceiptLine(ReceiptContent.Text("CUSTOM FOOTER LINE1"), fontSize = ReceiptFontSize.SMALL),
+            ReceiptLine(ReceiptContent.Text("CUSTOM FOOTER LINE2"), fontSize = ReceiptFontSize.SMALL)
         )
         transRec.receiptPatch.addAfterFooter(newFooter)
 
+        // Example of setting host extension data to pass info to the host
+        val multiNode = buildJsonObject {
+            put("enabled", true)
+            put("saCount", saCount)
+            put("allowAnz", allowAnz)
+            put("route", "PRIMARY")
+            put("engine", "MultiAcquirerV1")
+        }
+        transRec.hostExtensionData.put("multiAcquirer", multiNode)
+        transRec.hostExtensionData.put("random", 43)
 
         return showScreen() { tr, modifier, onFinished ->
             MultiAcquirerFullScreen(

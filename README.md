@@ -11,6 +11,8 @@
   - persistent storage of modules
 - custom card buttons on GetCard screen
   - onCardRead event fires when pressed with cardType set to value to indicate the button pressed.
+- Receipt Patching system to allow modules to add or remove sections from a receipt that will be built by the payApp.
+- HostLink Custom Data - modules can add Json data to the message that will be sent to the HostLink
 
 ## widgets
   - add or remove from within module at any time

@@ -1,5 +1,45 @@
 package com.linkly.idlescreen.phone.PayApp
 
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
+
+class HostExtensionData(
+    private var backing: JsonObject = buildJsonObject { }
+) {
+    fun asJson(): JsonObject = backing
+
+    fun put(key: String, value: String) = apply {
+        backing = buildJsonObject {
+            backing.forEach { (k, v) -> put(k, v) }
+            put(key, JsonPrimitive(value))
+        }
+    }
+
+    fun put(key: String, value: Number) = apply {
+        backing = buildJsonObject {
+            backing.forEach { (k, v) -> put(k, v) }
+            put(key, JsonPrimitive(value.toString()))
+        }
+    }
+
+    fun put(key: String, value: Boolean) = apply {
+        backing = buildJsonObject {
+            backing.forEach { (k, v) -> put(k, v) }
+            put(key, JsonPrimitive(value))
+        }
+    }
+
+    fun put(key: String, value: JsonElement) = apply {
+        backing = buildJsonObject {
+            backing.forEach { (k, v) -> put(k, v) }
+            put(key, value)
+        }
+    }
+}
+
+
 public class TransRec {
 
     var currentState: PayState = PayState.START
@@ -27,6 +67,9 @@ public class TransRec {
 
     var receiptPatch: ReceiptPatch = ReceiptPatch()
 
+    // Arbitrary payload to be sent to the host with this transaction.
+    // Modules or core code can stuff additional metadata here via helper methods.
+    val hostExtensionData: HostExtensionData = HostExtensionData()
 
     // Basic sale fields (can be extended later as needed)
 
