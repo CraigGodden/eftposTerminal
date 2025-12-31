@@ -63,7 +63,7 @@
       "name": "allowToasts",
       "type": "BOOLEAN",
       "defaultValue": "false",
-      "controlType": "SWITCH"
+      "controlType": "SWITCH",
       "description": "Allow this app to raise toasts"
     }
   ],

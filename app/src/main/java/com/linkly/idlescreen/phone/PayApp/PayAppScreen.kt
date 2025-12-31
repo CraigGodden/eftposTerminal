@@ -442,7 +442,7 @@ fun PayAppScreen(onOk: () -> Unit, payload: IdlePayload? = null, powerUpOnly: Bo
                             }
 
                             PayState.PRINTING -> {
-                                val (result, target) = PrintingScreen(
+                                val (result, target) = printingScreen(
                                     transRec = transRec,
                                     modifier = Modifier.padding(24.dp)
                                 )

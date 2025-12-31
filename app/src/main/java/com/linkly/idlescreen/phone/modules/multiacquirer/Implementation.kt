@@ -2,7 +2,12 @@ package com.linkly.idlescreen.phone.modules.multiacquirer
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import com.linkly.idlescreen.phone.PayApp.PayState
+import com.linkly.idlescreen.phone.PayApp.ReceiptContent
+import com.linkly.idlescreen.phone.PayApp.ReceiptFontSize
+import com.linkly.idlescreen.phone.PayApp.ReceiptLine
 import com.linkly.idlescreen.phone.PayApp.TransRec
+import com.linkly.idlescreen.phone.PayApp.blankReceiptLink
 import com.linkly.idlescreen.phone.modules.multiacquirer.ui.MultiAcquirerFullScreen
 import com.linkly.idlescreen.phone.plugin.PayAppBaseModule
 import com.linkly.idlescreen.phone.plugin.ModuleManifestInterface
@@ -34,6 +39,22 @@ class MultiAcquirer : PayAppBaseModule() {
 
     override fun onTxnStart(transRec: TransRec): ModuleResult {
         debug("onTxnStart: amount=${'$'}{transRec.tamounts.amount}")
+
+        // Remove the existing footer and append our custom footer lines.
+        transRec.receiptPatch.removeFooter()
+        val newFooter = listOf(
+            blankReceiptLink(),
+            ReceiptLine(
+                ReceiptContent.Text("CUSTOM FOOTER LINE1"),
+                fontSize = ReceiptFontSize.SMALL
+            ),
+            ReceiptLine(
+                ReceiptContent.Text("CUSTOM FOOTER LINE2"),
+                fontSize = ReceiptFontSize.SMALL
+            )
+        )
+        transRec.receiptPatch.addAfterFooter(newFooter)
+
 
         return showScreen() { tr, modifier, onFinished ->
             MultiAcquirerFullScreen(

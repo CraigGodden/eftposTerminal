@@ -25,6 +25,8 @@ public class TransRec {
     var currentEngine: String = ""
     val posOriginator = ""
 
+    var receiptPatch: ReceiptPatch = ReceiptPatch()
+
 
     // Basic sale fields (can be extended later as needed)
 
