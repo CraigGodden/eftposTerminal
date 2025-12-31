@@ -505,6 +505,15 @@ fun IdleScreen(theme: IdleScreenLayout, payload: IdlePayload) {
                         }
                     }
                 }
+
+                // NEW: wandering sprite over idle screen, hidden when PAY or MODULE is active
+                IdleSpriteLayer(
+                    asset = ::asset,
+                    isActive = !isLauncherOpen,
+                    spriteAssetPath = "icons/ant.gif",
+                    spriteSizeDp = 48f,
+                    delay = 30L
+                )
             }
             is ActiveApp.PAY -> {
                 PayAppScreen(
