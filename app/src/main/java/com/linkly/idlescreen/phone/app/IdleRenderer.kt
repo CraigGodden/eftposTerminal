@@ -61,6 +61,7 @@ fun IdleScreen(theme: IdleScreenLayout, payload: IdlePayload) {
     var launcherEntries by remember { mutableStateOf<Map<String, LauncherEntry>>(emptyMap()) }
     var launchBarPluginEntries by remember { mutableStateOf<Map<String, LaunchBarItem>>(emptyMap()) }
     var statusBarQuickLaunchPlugins by remember { mutableStateOf<Map<String, QuickLaunch>>(emptyMap()) }
+    var advertisingState by remember { mutableStateOf(payload.advertising) }
 
     // Implement how the modules will get stuff to us to put on the IdleScreen
     val moduleCallbacks = remember {
@@ -268,6 +269,43 @@ fun IdleScreen(theme: IdleScreenLayout, payload: IdlePayload) {
                 // For now just log; later you can wire this into a POS dialog UI.
                 Log.d("IdleHostCallbacks", "updatePosDialog: $line1 | $line2")
             }
+
+            override fun updateAdvertisingItems(newItems: List<AdItem>) {
+                advertisingState = advertisingState?.copy(items = newItems)
+                    ?: AdvertisingPayload(onClick = payload.advertising?.onClick, items = newItems)
+            }
+
+            override fun appendAdvertisingItems(extraItems: List<AdItem>) {
+                advertisingState = advertisingState?.let { adv ->
+                    adv.copy(items = adv.items + extraItems)
+                } ?: AdvertisingPayload(onClick = payload.advertising?.onClick, items = extraItems)
+            }
+
+            override fun setAdvertisingImage(file: String, durationMs: Long?) {
+                val item = AdItem(
+                    type = AdType.IMAGE,
+                    file = file,
+                    durationMs = durationMs
+                )
+                advertisingState = AdvertisingPayload(
+                    onClick = payload.advertising?.onClick,
+                    items = listOf(item)
+                )
+            }
+
+            override fun setOrAppendAdvertisingImage(file: String, durationMs: Long?) {
+                val item = AdItem(
+                    type = AdType.IMAGE,
+                    file = file,
+                    durationMs = durationMs
+                )
+                advertisingState = advertisingState?.let { adv ->
+                    adv.copy(items = adv.items + item)
+                } ?: AdvertisingPayload(
+                    onClick = payload.advertising?.onClick,
+                    items = listOf(item)
+                )
+            }
         }
     }
 
@@ -399,9 +437,9 @@ fun IdleScreen(theme: IdleScreenLayout, payload: IdlePayload) {
                     // bottom widget+launch block. If there is no
                     // advertising payload, we still insert a weight(1f)
                     // spacer so the bottom block stays anchored.
-                    if (payload.advertising != null) {
+                    if (advertisingState != null) {
                         Box(modifier = Modifier.weight(1f)) {
-                            Advertising(theme, payload.advertising, ::asset, dispatch)
+                            Advertising(theme, advertisingState!!, ::asset, dispatch)
                         }
                     } else {
                         Spacer(Modifier.weight(1f))

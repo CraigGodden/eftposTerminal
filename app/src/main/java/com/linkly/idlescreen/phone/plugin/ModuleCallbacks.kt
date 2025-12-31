@@ -1,6 +1,7 @@
 package com.linkly.idlescreen.phone.plugin
 
 import com.linkly.idlescreen.phone.idle.Action
+import com.linkly.idlescreen.phone.idle.AdItem
 import com.linkly.idlescreen.phone.idle.RenderNode
 import kotlinx.serialization.json.JsonObject
 
@@ -36,4 +37,11 @@ interface ModuleCallbacks {
         yesButton: Boolean = false,
         inputButton: Boolean = false
     )
+
+    fun updateAdvertisingItems(newItems: List<AdItem>)
+    fun appendAdvertisingItems(extraItems: List<AdItem>)
+
+    // Convenience helpers for a single image ad
+    fun setAdvertisingImage(file: String, durationMs: Long? = null)
+    fun setOrAppendAdvertisingImage(file: String, durationMs: Long? = null)
 }
