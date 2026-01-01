@@ -126,6 +126,12 @@ fun TmsLogonScreen(onExit: () -> Unit) {
 
                         engine.onNewConfiguration(cfg)
                     }
+                    modules.forEachIndexed { index, module ->
+                        val id = moduleId(module, index)
+                        val engine = module.enginePlugin ?: return@forEachIndexed
+                        engine.onSystemReady()
+                    }
+
                     onExit()
                 }) { Text("OK") }
             }

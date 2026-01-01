@@ -50,7 +50,7 @@ class TestModule : PayAppBaseModule() {
         addGetCardButton(GetCardButton(label = "International Card", cardType = "INTERNATIONAL"))
 
         addToSystemBar(
-            appId = manifest.moduleId,
+            id = "PosStatus",
             label = "TestModule",
             icon = "icons/pay.png",
             hint = "Hello from TestModule"
@@ -75,11 +75,24 @@ class TestModule : PayAppBaseModule() {
         }
     }
 
-    override fun onAfterNewConfig(config: JsonObject): ModuleResult {
+    override fun onAfterNewConfiguration(config: JsonObject): ModuleResult {
         debug("onAfterNewConfig: currentVars=$currentVars")
         return ModuleResult.Continue
     }
 
+    override fun onSystemReady(): ModuleResult {
+        debug("onSystemReady: currentVars=$currentVars")
+        return ModuleResult.Continue
+    }
+
+    override fun onClientDisconnect(): ModuleResult {
+        removeFromSystemBar(id = "PosStatus" )
+        return ModuleResult.Continue
+    }
+    override fun onClientConnect(): ModuleResult {
+        addToSystemBar(id = "PosStatus", icon = "icons/pay.png" )
+        return ModuleResult.Continue
+    }
     override fun onTxnStart(transRec: TransRec): ModuleResult {
         debug("onTxnStart: instance=${System.identityHashCode(this)} currentVars=$currentVars")
         updatePosDialog("checking Stuff")
@@ -117,22 +130,22 @@ class TestModule : PayAppBaseModule() {
 
     override fun onSelectAccount(transRec: TransRec): ModuleResult {
         debug( "onSelectAccount called")
-        return testScreen()
+        return ModuleResult.Continue
     }
 
     override fun onPinEntry(transRec: TransRec): ModuleResult {
         debug( "onPinEntry called")
-        return testScreen()
+        return ModuleResult.Continue
     }
 
     override fun onProcessing(transRec: TransRec): ModuleResult {
         debug( "onProcessing called")
-        return testScreen()
+        return ModuleResult.Continue
     }
 
     override fun onTxnComplete(transRec: TransRec): ModuleResult {
         debug("onTxnComplete called")
-        return testScreen()
+        return ModuleResult.Continue
     }
 
     override fun onHealthMessageBuild(): Map.Entry<String, JsonObject>? {
@@ -165,23 +178,6 @@ class TestModule : PayAppBaseModule() {
         }
     }
 
-//    @Composable
-//    override fun GetCardOverlay(
-//        transRec: TransRec,
-//        modifier: Modifier,
-//        onDismissed: () -> Unit
-//    ) {
-//        val popup = pendingPopup
-//        if (popup != null) {
-//            pendingPopup = null
-//            popup(transRec, modifier) {
-//                useNoUi()
-//                onDismissed()
-//            }
-//        } else {
-//            onDismissed()
-//        }
-//    }
 
     // Launchable UI from AppLauncher/LaunchBar
     override val pluginUiLaunchable: PluginUiLaunchable?

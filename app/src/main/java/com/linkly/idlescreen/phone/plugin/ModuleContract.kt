@@ -37,7 +37,14 @@ interface ModuleContract {
     // Every module gets this event.
     fun onAfterPowerUp(): ModuleResult = ModuleResult.Continue
     // Module that are configured get this event
-    fun onAfterNewConfig(config: JsonObject): ModuleResult = ModuleResult.Continue
+    fun onAfterNewConfiguration(config: JsonObject): ModuleResult = ModuleResult.Continue
+
+    // called after every module has been initialised.
+    fun onSystemReady(): ModuleResult = ModuleResult.Continue
+
+    fun onHealthMessageBuild(): Map.Entry<String, JsonObject>? = null
+    fun onHealthMessageResponse(response: JsonObject): ModuleResult = ModuleResult.Continue
+
 
 
     // ---- Lifecycle / engine hooks (defaults)
@@ -48,16 +55,15 @@ interface ModuleContract {
     fun onProcessing(transRec: TransRec): ModuleResult = ModuleResult.Continue
     fun onTxnComplete(transRec: TransRec): ModuleResult = ModuleResult.Continue
 
-    fun onTmsLogonResponse(): ModuleResult = ModuleResult.Continue
+
     fun onPosMessageRequest(posMessage: Any): ModuleResult = ModuleResult.Continue
     fun onPosMessageResponse(posMessage: Any): ModuleResult = ModuleResult.Continue
-    fun onIdle(): ModuleResult = ModuleResult.Continue
 
-    fun onEftClientDisconnect(): ModuleResult = ModuleResult.Continue
-    fun onCloudV1Disconnect(): ModuleResult = ModuleResult.Continue
 
-    fun onHealthMessageBuild(): Map.Entry<String, JsonObject>? = null
-    fun onHealthMessageResponse(response: JsonObject): ModuleResult = ModuleResult.Continue
+    // ----- Comms Events
+    fun onClientConnect(): ModuleResult = ModuleResult.Continue
+    fun onClientDisconnect(): ModuleResult = ModuleResult.Continue
+
 
 
     // Optional UI surfaces (unchanged)
@@ -90,15 +96,15 @@ interface ModuleContract {
      * Add or update a system-line icon identified by appId, shown on the
      * status bar's top row (systemLine.systemIcons).
      */
-    fun addToSystemBar(appId: String, label: String, icon: String? = null, hint: String? = null) {
-        PluginManager.addSystemBarEntry(appId, label, icon, hint)
+    fun addToSystemBar(id: String, label: String?=null, icon: String? = null, hint: String? = null) {
+        PluginManager.addSystemBarEntry(id, label, icon, hint)
     }
 
     /**
      * Remove a previously added system-line icon by appId.
      */
-    fun removeFromSystemBar(appId: String) {
-        PluginManager.removeSystemBarEntry(appId)
+    fun removeFromSystemBar(id: String) {
+        PluginManager.removeSystemBarEntry(id)
     }
 
     // --- New: helper for adding buttons to the GetCard screen ---

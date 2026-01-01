@@ -20,41 +20,6 @@ abstract class PayAppBaseModule : BaseModule(), PayAppInterface {
     protected var pendingPopupComposable:
         (@Composable (TransRec, Modifier, () -> Unit) -> Unit)? = null
 
-    /**
-     * Helper for modules to request UI for the current event.
-     *
-     * Example usage from a module:
-     *   return showScreen { tr, modifier, onFinished ->
-     *       MyFullScreen(tr, modifier) { result -> onFinished(result) }
-     *   }
-     */
-//    protected fun showScreen(
-//        fullScreen: Boolean = true,
-//        screen: @Composable (TransRec, Modifier, (ModuleResult) -> Unit) -> Unit
-//    ): ModuleResult {
-//        if (fullScreen) {
-//            pendingFullScreenComposable = screen
-//            wantsFullScreenUi = true
-//        } else {
-//            pendingPopupComposable = { transRec, modifier, onDismissed ->
-//                screen(transRec, modifier) { _ -> onDismissed() }
-//            }
-//            wantsPopupUi = true
-//        }
-//        return ModuleResult.Continue
-//    }
-
-//    /** Convenience helper for flag-only full-screen requests. */
-//    protected fun showScreen(): ModuleResult {
-//        wantsFullScreenUi = true
-//        return ModuleResult.Continue
-//    }
-
-//    /** Convenience helper for flag-only popup requests. */
-//    protected fun showPopup(): ModuleResult {
-//        wantsPopupUi = true
-//        return ModuleResult.Continue
-//    }
 
     @Composable
     override fun FullScreenDisplay(

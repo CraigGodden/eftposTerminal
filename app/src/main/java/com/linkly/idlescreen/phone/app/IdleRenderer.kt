@@ -330,6 +330,7 @@ fun IdleScreen(theme: IdleScreenLayout, payload: IdlePayload) {
         }
     }
 
+
     fun asset(rel: String?): String? {
         if (rel == null) return null
         val base = payload.assets.basePath.removeSuffix("/")

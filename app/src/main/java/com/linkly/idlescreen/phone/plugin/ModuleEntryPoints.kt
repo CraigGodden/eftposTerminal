@@ -11,9 +11,14 @@ enum class ModuleEntryPoints {
     //------------- Payment app Entry Points --------------
     /** Called after initialisation of the payment app but before going to idle. */
     OnPowerUp,
+    OnAfterPowerUp,
+
     OnNewConfiguration,  /* every module gets this when new config from TMS  */
+    OnAfterNewConfiguration,
+
+
     /** Called when the system is idle. */
-    OnIdle,
+  //  OnIdle,
 
     OnCardRead,
     // --------------- Transaction Entry Points ---------------
@@ -22,10 +27,6 @@ enum class ModuleEntryPoints {
     OnTxn,
     /** Called at the start of a transaction after initial initialisation/prechecks. */
     OnTxnStart,
-    /** Called before the transaction is send to external payment */
-    OnTxnResponse,
-    /** Called when a transaction is completed but before going to idle. (Still displaying screen) */
-    OnTxnComplete,
 
     OnGetCard,
     OnSelectAccount,
@@ -33,12 +34,15 @@ enum class ModuleEntryPoints {
     OnProcessing,
     OnPrePrint,
     OnAfterPrint,
-    // --------------- TMS Entry Points ---------------
-    // Apart of the "acquirer level" irrelevant of the current transaction state.
-    /** Called when TMS logon completes. */
-    OnTmsLogonResponse,
+    /** Called before the transaction is send to external payment */
+    OnTxnResponse,
+    /** Called when a transaction is completed but before going to idle. (Still displaying screen) */
 
+    OnTxnComplete,
 
+    //-------------- Comms Events
+    onClientConnect,
+    onClientDisconnect,
 
 
     // --------------- POS Comms Entry Points ---------------

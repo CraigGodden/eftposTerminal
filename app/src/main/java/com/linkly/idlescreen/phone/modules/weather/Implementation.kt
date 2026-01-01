@@ -124,9 +124,19 @@ class Weather : PayAppBaseModule() {
         }
         return ModuleResult.Continue
     }
-    override fun onAfterNewConfig(config: JsonObject): ModuleResult {
+    override fun onAfterNewConfiguration(config: JsonObject): ModuleResult {
         debug( "onAfterNewConfig: config=$config")
         return ModuleResult.Continue
+    }
+
+    override fun onClientDisconnect(): ModuleResult {
+        debug("onClientDisconnect")
+        return super.onClientDisconnect()
+    }
+
+    override fun onClientConnect(): ModuleResult {
+        debug("onClientConnect")
+        return super.onClientConnect()
     }
     override fun onHealthMessageBuild(): Map.Entry<String, JsonObject>? {
         // Keep the badge up to date whenever health is requested

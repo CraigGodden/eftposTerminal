@@ -57,21 +57,4 @@ class Settings : PayAppBaseModule() {
         }
     }
 
-//    @Composable
-//    override fun GetCardOverlay(
-//        transRec: TransRec,
-//        modifier: Modifier,
-//        onDismissed: () -> Unit
-//    ) {
-//        val popup = pendingPopup
-//        if (popup != null) {
-//            pendingPopup = null
-//            popup(transRec, modifier) {
-//                useNoUi()
-//                onDismissed()
-//            }
-//        } else {
-//            onDismissed()
-//        }
-//    }
 }

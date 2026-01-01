@@ -66,12 +66,7 @@ object PluginManager {
         }
     }
 
-    @JvmStatic
-    fun onTmsLogonResponse() {
-        runPlugins(ModuleEntryPoints.OnTmsLogonResponse) { plugin ->
-            plugin.onTmsLogonResponse()
-        }
-    }
+
 
     @JvmStatic
     fun onPosMessageRequest(message: Any) {
@@ -89,15 +84,6 @@ object PluginManager {
     }
 
     @JvmStatic
-    fun onIdle() {
-        runPlugins(ModuleEntryPoints.OnIdle) { plugin ->
-            plugin.onIdle()
-            // Always return no action. On Idle we should not stop other plugins from running.
-            ModuleResult.Continue
-        }
-    }
-
-    @JvmStatic
     fun onHealthMessageBuild(): Map<String, JsonObject>? {
         val healthData = mutableMapOf<String, JsonObject>()
         runPlugins(ModuleEntryPoints.OnHealthMessageBuild) { plugin ->
@@ -110,19 +96,6 @@ object PluginManager {
         return healthData.ifEmpty { null }
     }
 
-    @JvmStatic
-    fun onEftClientDisconnect() {
-        runPlugins(ModuleEntryPoints.OnEftClientDisconnect) { plugin ->
-            plugin.onEftClientDisconnect()
-        }
-    }
-
-    @JvmStatic
-    fun onCloudV1Disconnect() {
-        runPlugins(ModuleEntryPoints.OnCloudV1Disconnect) { plugin ->
-            plugin.onCloudV1Disconnect()
-        }
-    }
 
     fun registerIdleHostCallbacks(callbacks: ModuleCallbacks) {
         idleHostCallbacks = callbacks
@@ -190,32 +163,32 @@ object PluginManager {
     /**
      * Add or update a system-line icon (systemLine.systemIcons) for this appId.
      */
-    fun addSystemIcon(appId: String, icon: String, text: String?) {
-        idleHostCallbacks?.addSystemIcon(appId, icon, text)
+    fun addSystemIcon(id: String, icon: String, text: String?) {
+        idleHostCallbacks?.addSystemIcon(id, icon, text)
     }
 
     /**
      * Remove a system-line icon previously added for this appId.
      */
-    fun removeSystemIcon(appId: String) {
-        idleHostCallbacks?.removeSystemIcon(appId)
+    fun removeSystemIcon(id: String) {
+        idleHostCallbacks?.removeSystemIcon(id)
     }
 
     /**
      * Convenience wrapper used by PluginContract.addToSystemBar: builds the
      * display text from label+hint and forwards to addSystemIcon.
      */
-    fun addSystemBarEntry(appId: String, label: String, icon: String?, hint: String?) {
+    fun addSystemBarEntry(id: String, label: String?, icon: String?, hint: String?) {
         val text = if (!hint.isNullOrBlank()) "$label — $hint" else label
         val iconPath = icon ?: "icons/apps.png"
-        addSystemIcon(appId, iconPath, text)
+        addSystemIcon(id, iconPath, text)
     }
 
     /**
      * Convenience wrapper used by PluginContract.removeFromSystemBar.
      */
-    fun removeSystemBarEntry(appId: String) {
-        removeSystemIcon(appId)
+    fun removeSystemBarEntry(id: String) {
+        removeSystemIcon(id)
     }
 
     /** Allow plugins to register extra buttons for the Get Card screen. */

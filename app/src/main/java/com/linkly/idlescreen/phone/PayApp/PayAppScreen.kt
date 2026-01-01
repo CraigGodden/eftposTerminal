@@ -79,6 +79,13 @@ fun PayAppScreen(onOk: () -> Unit, payload: IdlePayload? = null, powerUpOnly: Bo
         // When we leave POWER_UP into END during the boot session, treat
         // that as completion so future PAY launches are normal sales.
         if (currentState == PayState.END && powerUpOnly) {
+
+            // Issue the system Ready Event to all modules
+            for (module in modules) {
+                val engine = module.enginePlugin ?: continue
+             //  if (!engine.moduleEnabled) continue;
+                engine.onSystemReady();
+            }
             hasDispatchedPowerUp = true
         }
     }

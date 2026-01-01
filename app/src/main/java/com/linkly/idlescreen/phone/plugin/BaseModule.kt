@@ -17,7 +17,7 @@ abstract class BaseModule : ModuleContract {
     final override var currentVars: JsonObject? = null
 
 
-    // These are extracted form currentVars into these.
+    // These are extracted from currentVars into these.
     final override var moduleEnabled: Boolean = false
     final override var allowLaunch: Boolean = false
     final override var allowWidget: Boolean = false
@@ -144,7 +144,7 @@ abstract class BaseModule : ModuleContract {
 
     fun onNewConfiguration(config: JsonObject): ModuleResult {
         updateConfig(config)
-        onAfterNewConfig(config)
+        onAfterNewConfiguration(config)
         return ModuleResult.Continue
     }
 

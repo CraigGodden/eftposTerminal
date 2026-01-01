@@ -12,6 +12,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import com.linkly.idlescreen.phone.plugin.PayAppModuleRegistry
 
 /**
  * Simple standalone launch screen for the Settings module
@@ -20,6 +21,9 @@ import androidx.compose.ui.unit.dp
 fun SettingsAppUi(onExit: () -> Unit) {
     val (currentScreen, setCurrentScreen) = remember { mutableStateOf(1) }
     val (showTmsScreen, setShowTmsScreen) = remember { mutableStateOf(false) }
+
+
+    val modules = PayAppModuleRegistry.modules
 
     if (showTmsScreen) {
         // Show full-screen TMS Logon UI
@@ -83,6 +87,24 @@ fun SettingsAppUi(onExit: () -> Unit) {
                     Spacer(modifier = Modifier.height(16.dp))
                     Button(onClick = { setShowTmsScreen(true) }) {
                         Text("TMS Logon")
+                    }
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Button(onClick = {
+                        modules.forEachIndexed { index, module ->
+                            val engine = module.enginePlugin ?: return@forEachIndexed
+                            engine.onClientConnect();
+                        }
+                    }) {
+                        Text("Toggle Pos Connected")
+                    }
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Button(onClick = {
+                        modules.forEach { module ->
+                            val engine = module.enginePlugin
+                            engine?.onClientDisconnect();
+                        }
+                    }) {
+                        Text("Toggle Pos DisConnected")
                     }
                 }
             }
