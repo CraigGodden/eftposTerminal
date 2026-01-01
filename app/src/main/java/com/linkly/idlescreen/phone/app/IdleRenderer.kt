@@ -57,6 +57,9 @@ fun IdleScreen(theme: IdleScreenLayout, payload: IdlePayload) {
     var hasRunPowerUp by remember { mutableStateOf(false) }
     var isPowerUpComplete by remember { mutableStateOf(false) }
 
+    // Reusable transaction record for PayApp; Idle owns it and can reuse it
+    val sharedTransRec = remember { TransRec() }
+
     // Local mutable copies so they can be updated incrementally
     var widgetsState by remember { mutableStateOf(payload.widgets) }
     var launchBarState by remember { mutableStateOf(payload.launchBar) }
@@ -276,14 +279,21 @@ fun IdleScreen(theme: IdleScreenLayout, payload: IdlePayload) {
                     if (txnType != null && txnType.equals("Purchase", ignoreCase = true)) {
                         val amountCents = obj["amountCents"]?.jsonPrimitive?.longOrNull ?: 0L
 
-                        // For now, just log and switch into PAY; wiring the
-                        // amount into a TransRec can be added via PluginManager
-                        // once the appropriate API exists.
-                        Log.d("IdleHostCallbacks", "Starting Purchase txn from MPOS2, amountCents=$amountCents")
+                        // Translate MPOS2 request into the shared TransRec and
+                        // flip into PAY. PayAppScreen will then render from the
+                        // ActiveApp.PAY branch below.
+                        Log.d(
+                            "IdleHostCallbacks",
+                            "MPOS2 -> TransRec: type=$txnType amountCents=$amountCents"
+                        )
+
+                        sharedTransRec.reset()
+                        sharedTransRec.tamounts.amount = amountCents
 
                         isLauncherOpen = false
-                        isPowerUpComplete = true
+                        isPowerUpComplete = true   // ensure normal sale, not POWER_UP
                         activeApp = ActiveApp.PAY
+                        Log.d("IdleHostCallbacks", "Switched activeApp=PAY from MPOS2")
                     }
                 } catch (e: Exception) {
                     Log.w("IdleHostCallbacks", "Failed to parse MPOS2 request: $mpos2Request", e)
@@ -550,6 +560,12 @@ fun IdleScreen(theme: IdleScreenLayout, payload: IdlePayload) {
                 )
             }
             is ActiveApp.PAY -> {
+                // Use the sharedTransRec as-is; it may have been populated
+                // from MPOS2 or other callers.
+                Log.d(
+                    "IdleRenderer",
+                    "Rendering PayAppScreen: amount=${sharedTransRec.tamounts.amount}, powerUpOnly=${!isPowerUpComplete}"
+                )
                 PayAppScreen(
                     onOk = {
                         // After END, always return to idle
@@ -557,7 +573,8 @@ fun IdleScreen(theme: IdleScreenLayout, payload: IdlePayload) {
                     },
                     payload = payload,
                     powerUpOnly = !isPowerUpComplete,
-                    isPowerUpComplete = isPowerUpComplete
+                    isPowerUpComplete = isPowerUpComplete,
+                    transRecParam = sharedTransRec
                 )
             }
             is ActiveApp.MODULE -> {

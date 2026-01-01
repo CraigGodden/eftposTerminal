@@ -8,7 +8,7 @@
     "model": "Android Phone"
   },
   "launch": {
-    "defaultAppId": "sale"
+    "defaultAppId": "purchase"
   },
 
   "statusBar": {
@@ -126,7 +126,7 @@
   "advertising": {
     "onClick": {
       "type": "LAUNCH_APP",
-      "appId": "pay"
+      "appId": "purchase"
     },
     "items": [
       {

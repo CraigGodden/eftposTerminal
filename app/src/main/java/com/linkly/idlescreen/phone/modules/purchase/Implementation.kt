@@ -16,17 +16,10 @@ class Purchase : PayAppBaseModule() {
     override val manifest: ModuleManifestInterface = PurchaseManifest()
 
     override fun onModuleEnabled() {
-        // No-op for now; could read config or set up badges later.
+        // No-op for now; could set up badges later.
     }
 
     override fun onModuleDisabled() {
-        // No-op.
-    }
-
-    // For now, do not intercept the PayApp transaction flow; this module is
-    // used primarily as a standalone launchable keypad.
-    override fun onTxnStart(transRec: TransRec): ModuleResult {
-        return ModuleResult.Continue
     }
 
     /**
@@ -48,10 +41,14 @@ class Purchase : PayAppBaseModule() {
                                     put("amountCents", amountCents)
                                 }
 
-                                doMpos2Request(mpos2);
+                                // Hand the request off to Idle/PayApp. Do NOT immediately
+                                // call onExit() here; let PayApp take over the UI.
+                                doMpos2Request(mpos2)
 
-                                // Treat Continue as "valid amount entered".
                                 debug("Launchable Purchase completed: amountCents=$amountCents")
+
+                                // Early-return so we do not fall through to onExit().
+                                return@PurchaseAmountScreen
                             }
                             ModuleResult.EndCancel -> {
                                 debug("Launchable Purchase cancelled by user")
@@ -60,6 +57,8 @@ class Purchase : PayAppBaseModule() {
                                 debug("Launchable Purchase finished with result=$result amountCents=$amountCents")
                             }
                         }
+                        // Only exit the launchable UI when the transaction was not
+                        // handed off to PayApp (e.g. cancelled or error).
                         onExit()
                     }
                 )

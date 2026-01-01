@@ -18,8 +18,25 @@ import com.linkly.idlescreen.phone.PayApp.screens.*
 import com.linkly.idlescreen.phone.idle.IdlePayload
 
 @Composable
-fun PayAppScreen(onOk: () -> Unit, payload: IdlePayload? = null, powerUpOnly: Boolean = false, isPowerUpComplete: Boolean = false) {
-    val transRec = remember { TransRec().apply { tamounts.amount = 4120 } }
+fun PayAppScreen(
+    onOk: () -> Unit,
+    payload: IdlePayload? = null,
+    powerUpOnly: Boolean = false,
+    isPowerUpComplete: Boolean = false,
+    transRecParam: TransRec? = null
+) {
+    val transRec = remember {
+        // If the caller supplies a TransRec, reuse it; otherwise create a
+        // fresh one with the default demo amount.
+        transRecParam ?: TransRec().apply { tamounts.amount = 4120 }
+    }
+
+    LaunchedEffect(Unit) {
+        Log.d(
+            "PayAppScreen",
+            "Created PayAppScreen: powerUpOnly=$powerUpOnly isPowerUpComplete=$isPowerUpComplete amount=${transRec.tamounts.amount}"
+        )
+    }
 
     // Modules are created and registered once via PayAppModuleRegistry in IdleRenderer.
     // Here, just reference the already-created list from the registry to avoid

@@ -95,4 +95,13 @@ public class TransRec {
         declined = true
     }
 
+    fun reset(){
+        approved = false
+        cancelled = false
+        declined = false
+        requestedNextState = null
+        currentState = PayState.START
+        tamounts.amount = 0;
+    }
+
 }
