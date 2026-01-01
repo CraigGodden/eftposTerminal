@@ -29,8 +29,6 @@ interface ModuleContract {
     var wantsFullScreenUi: Boolean
     var wantsPopupUi: Boolean
 
-
-
     // ---- Auto events that fire when a module is enabled or disabled via TMS
     fun onModuleEnabled(){}
     fun onModuleDisabled(){}
@@ -41,11 +39,9 @@ interface ModuleContract {
 
     // called after every module has been initialised.
     fun onSystemReady(): ModuleResult = ModuleResult.Continue
-
+    //---- THS Events
     fun onHealthMessage(): Map.Entry<String, JsonObject>? = null
     fun onHealthMessageResponse(response: JsonObject): ModuleResult = ModuleResult.Continue
-
-
     // ---- Lifecycle / engine hooks (defaults)
     fun onTxn(mpos2Request: Any): ModuleResult = ModuleResult.Continue
     fun onTxnStart(transRec: TransRec): ModuleResult = ModuleResult.Continue
@@ -55,27 +51,32 @@ interface ModuleContract {
     fun onAccountSelected(transRec: TransRec): ModuleResult = ModuleResult.Continue
     fun onPinEntry(transRec: TransRec): ModuleResult = ModuleResult.Continue
     fun onPinEntered(transRec: TransRec): ModuleResult = ModuleResult.Continue
+    fun onPosResponse(transRec: TransRec): ModuleResult = ModuleResult.Continue
+    fun onTxnComplete(transRec: TransRec): ModuleResult = ModuleResult.Continue
 
-  //  fun onProcessing(transRec: TransRec): ModuleResult = ModuleResult.Continue
-
+    //---- Host Events
     fun onHostMessageSend(transRec: TransRec): ModuleResult = ModuleResult.Continue
     fun onHostMessageResponse(transRec: TransRec): ModuleResult = ModuleResult.Continue
 
-
+    // --- Print Events
     fun onPrint(transRec: TransRec): ModuleResult = ModuleResult.Continue
     fun onPrinted(transRec: TransRec): ModuleResult = ModuleResult.Continue
 
-    fun onPosResponse(transRec: TransRec): ModuleResult = ModuleResult.Continue
-    fun onTxnComplete(transRec: TransRec): ModuleResult = ModuleResult.Continue
+    // ----- Client Comms Events
+    fun onClientConnect(): ModuleResult = ModuleResult.Continue
+    fun onClientDisconnect(): ModuleResult = ModuleResult.Continue
 
 
     fun onPosMessageRequest(posMessage: Any): ModuleResult = ModuleResult.Continue
     fun onPosMessageResponse(posMessage: Any): ModuleResult = ModuleResult.Continue
 
 
-    // ----- Comms Events
-    fun onClientConnect(): ModuleResult = ModuleResult.Continue
-    fun onClientDisconnect(): ModuleResult = ModuleResult.Continue
+    // PayApp Interface
+    fun doMpos2Request(mpos2Request: Any){
+        PluginManager.doMpos2Request(mpos2Request);
+    }
+
+
 
 
 

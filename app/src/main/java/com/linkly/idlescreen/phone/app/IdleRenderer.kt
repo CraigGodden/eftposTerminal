@@ -35,6 +35,9 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.longOrNull
+import com.linkly.idlescreen.phone.PayApp.TransRec
 
 private sealed class ActiveApp {
     object IDLE : ActiveApp()
@@ -254,6 +257,36 @@ fun IdleScreen(theme: IdleScreenLayout, payload: IdlePayload) {
                     }
 
                     sb.copy(quickLaunch = newList)
+                }
+            }
+
+            override fun doMpos2Request(mpos2Request: Any) {
+                // Expect a JSON-like request; for now handle a simple Purchase
+                // shape: { "txnType": "Purchase", "amountCents": 1234 }
+                Log.d("IdleHostCallbacks", "doMpos2Request: $mpos2Request")
+
+                try {
+                    val obj: JsonObject = when (mpos2Request) {
+                        is JsonObject -> mpos2Request
+                        is String -> Json.decodeFromString(JsonObject.serializer(), mpos2Request)
+                        else -> return
+                    }
+
+                    val txnType = obj["txnType"]?.jsonPrimitive?.content
+                    if (txnType != null && txnType.equals("Purchase", ignoreCase = true)) {
+                        val amountCents = obj["amountCents"]?.jsonPrimitive?.longOrNull ?: 0L
+
+                        // For now, just log and switch into PAY; wiring the
+                        // amount into a TransRec can be added via PluginManager
+                        // once the appropriate API exists.
+                        Log.d("IdleHostCallbacks", "Starting Purchase txn from MPOS2, amountCents=$amountCents")
+
+                        isLauncherOpen = false
+                        isPowerUpComplete = true
+                        activeApp = ActiveApp.PAY
+                    }
+                } catch (e: Exception) {
+                    Log.w("IdleHostCallbacks", "Failed to parse MPOS2 request: $mpos2Request", e)
                 }
             }
 

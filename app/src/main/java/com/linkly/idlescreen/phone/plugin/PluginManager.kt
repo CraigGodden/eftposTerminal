@@ -87,6 +87,10 @@ object PluginManager {
         idleHostCallbacks = callbacks
     }
 
+    fun doMpos2Request(mpos2Request: Any) {
+        idleHostCallbacks?.doMpos2Request(mpos2Request)
+    }
+
     fun loadModuleVars(pluginId: String): JsonObject? =
         idleHostCallbacks?.loadPluginVars(pluginId)
 

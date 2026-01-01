@@ -1,0 +1,68 @@
+package com.linkly.idlescreen.phone.modules.purchase
+
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import com.linkly.idlescreen.phone.PayApp.TransRec
+import com.linkly.idlescreen.phone.plugin.ModuleManifestInterface
+import com.linkly.idlescreen.phone.plugin.ModuleResult
+import com.linkly.idlescreen.phone.plugin.PayAppBaseModule
+import com.linkly.idlescreen.phone.modules.purchase.ui.PurchaseAmountScreen
+import com.linkly.idlescreen.phone.plugin.PluginUiLaunchable
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+
+class Purchase : PayAppBaseModule() {
+
+    override val manifest: ModuleManifestInterface = PurchaseManifest()
+
+    override fun onModuleEnabled() {
+        // No-op for now; could read config or set up badges later.
+    }
+
+    override fun onModuleDisabled() {
+        // No-op.
+    }
+
+    // For now, do not intercept the PayApp transaction flow; this module is
+    // used primarily as a standalone launchable keypad.
+    override fun onTxnStart(transRec: TransRec): ModuleResult {
+        return ModuleResult.Continue
+    }
+
+    /**
+     * Launchable UI: a simple keypad that starts at 0 and returns either a
+     * valid amount or a cancelled result to the caller.
+     */
+    override val pluginUiLaunchable: PluginUiLaunchable?
+        get() = object : PluginUiLaunchable {
+            @Composable
+            override fun Content(onExit: () -> Unit) {
+                PurchaseAmountScreen(
+                    modifier = Modifier,
+                    onFinished = { result, amountCents ->
+                        when (result) {
+                            ModuleResult.Continue -> {
+
+                                val mpos2 = buildJsonObject {
+                                    put("txnType", "Purchase")
+                                    put("amountCents", amountCents)
+                                }
+
+                                doMpos2Request(mpos2);
+
+                                // Treat Continue as "valid amount entered".
+                                debug("Launchable Purchase completed: amountCents=$amountCents")
+                            }
+                            ModuleResult.EndCancel -> {
+                                debug("Launchable Purchase cancelled by user")
+                            }
+                            else -> {
+                                debug("Launchable Purchase finished with result=$result amountCents=$amountCents")
+                            }
+                        }
+                        onExit()
+                    }
+                )
+            }
+        }
+}

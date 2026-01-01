@@ -28,6 +28,8 @@ interface ModuleCallbacks {
     fun setLaunchBarEntryEnabled(id: String, label: String, icon: String, enabled: Boolean)
     fun setStatusBarQuickLaunchEnabled(id: String, label: String, icon: String, enabled: Boolean)
 
+    fun doMpos2Request(mpos2Request: Any)
+
     fun updatePosDialog(
         line1: String,
         line2: String = "",

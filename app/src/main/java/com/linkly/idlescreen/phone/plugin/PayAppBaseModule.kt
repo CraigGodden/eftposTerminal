@@ -20,7 +20,6 @@ abstract class PayAppBaseModule : BaseModule(), PayAppInterface {
     protected var pendingPopupComposable:
         (@Composable (TransRec, Modifier, () -> Unit) -> Unit)? = null
 
-
     @Composable
     override fun FullScreenDisplay(
         transRec: TransRec,
