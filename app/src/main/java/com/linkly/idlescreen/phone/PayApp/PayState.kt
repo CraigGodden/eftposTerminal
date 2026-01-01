@@ -12,7 +12,8 @@ enum class PayState {
     PROCESSING,
     PRINTING,
     AFTER_PRINT,
-    RESULT,
+    POS_RESPONSE,
+    CANCELLED,
     END
 }
 

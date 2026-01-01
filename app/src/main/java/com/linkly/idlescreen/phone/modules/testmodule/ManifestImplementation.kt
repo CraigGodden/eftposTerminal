@@ -92,9 +92,11 @@ class TestModuleManifest : ModuleManifestInterface {
         ModuleEntryPoints.OnAccountSelect,
         ModuleEntryPoints.OnPinEntry,
         ModuleEntryPoints.OnPinEntered,
-        ModuleEntryPoints.OnProcessing,
+        ModuleEntryPoints.OnHostMessageSend,
+        ModuleEntryPoints.OnHostMessageResponse,
         ModuleEntryPoints.OnPrint,
         ModuleEntryPoints.OnPrinted,
+        ModuleEntryPoints.OnPosResponse,
         ModuleEntryPoints.OnTxnComplete,
         ModuleEntryPoints.OnHealthMessageBuild,
         ModuleEntryPoints.OnHealthMessageResponse

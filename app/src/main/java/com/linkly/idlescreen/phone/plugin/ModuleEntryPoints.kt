@@ -35,29 +35,32 @@ enum class ModuleEntryPoints {
     OnAccountSelected,
     OnPinEntry,
     OnPinEntered,
+    OnHostMessageSend,
+    OnHostMessageResponse,
     OnProcessing,
     OnPrint,
     OnPrinted,
     /** Called before the transaction is send to external payment */
-    OnTxnResponse,
+    //OnTxnResponse,
     /** Called when a transaction is completed but before going to idle. (Still displaying screen) */
 
+
+    OnPosResponse,
+
+    OnCancelled,
     OnTxnComplete,
 
     //-------------- Comms Events
-    onClientConnect,
-    onClientDisconnect,
+    OnClientConnect,
+    OnClientDisconnect,
 
 
     // --------------- POS Comms Entry Points ---------------
     // The terminal COULD be busy or not.
     /** Called when a POS message is received inbound. */
-    OnPosMessageRequest,
-    /** Called when a POS message is sent outbound. */
-    OnPosMessageResponse,
+   // OnPosMessageRequest,
 
-    OnCloudV1Disconnect,
-    OnEftClientDisconnect,
+
 
     // --------------- Health Server Points ---------------
     OnHealthMessageBuild,

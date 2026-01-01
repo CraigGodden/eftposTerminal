@@ -7,6 +7,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -16,11 +17,13 @@ import androidx.compose.ui.unit.dp
 import com.linkly.idlescreen.phone.PayApp.NextStateResult
 import com.linkly.idlescreen.phone.PayApp.PayState
 import com.linkly.idlescreen.phone.PayApp.TransRec
+import kotlinx.coroutines.delay
 
 @Composable
 fun ResultScreen(
     transRec: TransRec,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onExit: () -> Unit = {}
 ): Pair<NextStateResult?, PayState?> {
     val fired = remember { mutableStateOf(false) }
     val amountText = "Amount: $" + "%.2f".format(transRec.tamounts.amount / 100.0)
@@ -29,7 +32,13 @@ fun ResultScreen(
         transRec.approved -> "Approved"
         transRec.cancelled -> "Cancelled"
         transRec.declined -> "Declined"
-        else -> "Result Unknown"
+        else -> "Cancelled"
+    }
+
+    LaunchedEffect(Unit) {
+        delay(3000L)
+        fired.value = true
+        onExit()
     }
 
     Column(
@@ -54,7 +63,10 @@ fun ResultScreen(
             color = Color.White
         )
         Spacer(Modifier.height(16.dp))
-        Button(onClick = { fired.value = true }) { Text("OK") }
+        Button(onClick = {
+            onExit()
+            fired.value = true
+        }) { Text("OK") }
     }
 
     return if (fired.value) NextStateResult.NEXT to null else null to null

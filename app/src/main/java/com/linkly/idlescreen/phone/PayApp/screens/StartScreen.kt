@@ -8,7 +8,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -79,7 +78,7 @@ fun StartScreen(
     }
 
     return when {
-        cancelled.value -> NextStateResult.STATE to PayState.RESULT
+        cancelled.value -> NextStateResult.STATE to PayState.CANCELLED
         fired.value     -> NextStateResult.NEXT to PayState.GET_CARD
         else            -> null to null
     }

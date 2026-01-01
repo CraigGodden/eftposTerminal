@@ -31,7 +31,7 @@ fun TestModuleFullScreen(
             "TestModule - PIN Entry" to "Custom PIN entry UI from TestModule."
         PayState.PROCESSING ->
             "TestModule - Processing" to "Processing transaction in TestModule."
-        PayState.RESULT,
+        PayState.CANCELLED,
         PayState.END ->
             "TestModule - Txn Complete" to "Custom completion UI from TestModule."
         PayState.AFTER_CARD_READ -> {
@@ -133,7 +133,7 @@ fun TestModuleGetCardOverlay(
                     ("International card event (TestModule)\n" +
                             "Seen: $internationalCardReadCount time" +
                             if (internationalCardReadCount == 1) "" else "s")
-        PayState.RESULT,
+        PayState.CANCELLED,
         PayState.END ->
             "TestModule - Txn Complete" to "Transaction complete popup from TestModule."
         else ->

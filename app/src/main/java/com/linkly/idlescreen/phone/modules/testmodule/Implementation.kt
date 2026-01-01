@@ -125,7 +125,7 @@ class TestModule : PayAppBaseModule() {
             Log.d("TestModule", "onCardRead: internationalCardReadCount=$internationalCardReadCount")
             setConfigVar("internationalCardReadCount", internationalCardReadCount)
             updateInternationalCardBadge()
-            transRec.requestedNextState = PayState.RESULT
+            transRec.requestedNextState = PayState.CANCELLED
             return ModuleResult.Continue
 
         }
@@ -151,8 +151,19 @@ class TestModule : PayAppBaseModule() {
      return ModuleResult.Continue
  }
 
-    override fun onProcessing(transRec: TransRec): ModuleResult {
-        debug( "onProcessing called")
+    override fun onHostMessageSend(transRec: TransRec): ModuleResult {
+        debug( "onHostMessageSend called")
+        return ModuleResult.Continue
+    }
+
+    override fun onHostMessageResponse(transRec: TransRec): ModuleResult {
+        debug( "onHostMessageResponse called")
+        return ModuleResult.Continue
+    }
+
+    override fun onPosResponse(transRec: TransRec): ModuleResult
+    {
+        debug( "onPosResponse called")
         return ModuleResult.Continue
     }
 

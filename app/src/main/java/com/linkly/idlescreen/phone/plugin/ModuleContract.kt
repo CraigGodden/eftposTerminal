@@ -55,11 +55,17 @@ interface ModuleContract {
     fun onAccountSelected(transRec: TransRec): ModuleResult = ModuleResult.Continue
     fun onPinEntry(transRec: TransRec): ModuleResult = ModuleResult.Continue
     fun onPinEntered(transRec: TransRec): ModuleResult = ModuleResult.Continue
-    fun onProcessing(transRec: TransRec): ModuleResult = ModuleResult.Continue
+
+  //  fun onProcessing(transRec: TransRec): ModuleResult = ModuleResult.Continue
+
+    fun onHostMessageSend(transRec: TransRec): ModuleResult = ModuleResult.Continue
+    fun onHostMessageResponse(transRec: TransRec): ModuleResult = ModuleResult.Continue
+
 
     fun onPrint(transRec: TransRec): ModuleResult = ModuleResult.Continue
     fun onPrinted(transRec: TransRec): ModuleResult = ModuleResult.Continue
 
+    fun onPosResponse(transRec: TransRec): ModuleResult = ModuleResult.Continue
     fun onTxnComplete(transRec: TransRec): ModuleResult = ModuleResult.Continue
 
 

@@ -50,7 +50,7 @@ fun printingScreen(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
-            text = "Printing",
+            text = "Approved or Declined",
             style = MaterialTheme.typography.headlineSmall,
             color = Color.White
         )
