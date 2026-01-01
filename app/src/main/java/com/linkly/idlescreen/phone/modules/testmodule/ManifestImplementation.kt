@@ -85,11 +85,16 @@ class TestModuleManifest : ModuleManifestInterface {
 
     override val registeredEntryPoints: Set<ModuleEntryPoints> = setOf(
         ModuleEntryPoints.OnPowerUp,
+        ModuleEntryPoints.OnTxn,
         ModuleEntryPoints.OnTxnStart,
+        ModuleEntryPoints.OnGetCard,
         ModuleEntryPoints.OnCardRead,
-        ModuleEntryPoints.OnSelectAccount,
+        ModuleEntryPoints.OnAccountSelect,
         ModuleEntryPoints.OnPinEntry,
+        ModuleEntryPoints.OnPinEntered,
         ModuleEntryPoints.OnProcessing,
+        ModuleEntryPoints.OnPrint,
+        ModuleEntryPoints.OnPrinted,
         ModuleEntryPoints.OnTxnComplete,
         ModuleEntryPoints.OnHealthMessageBuild,
         ModuleEntryPoints.OnHealthMessageResponse

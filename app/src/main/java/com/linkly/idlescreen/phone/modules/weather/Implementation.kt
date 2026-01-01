@@ -107,7 +107,7 @@ class Weather : PayAppBaseModule() {
         removeStatusBarBadge(manifest.moduleId)
     }
 
-    override fun onAfterPowerUp(): ModuleResult {
+    override fun onPowerUp(): ModuleResult {
         if (moduleEnabled) {
             // show a full screen on Power up for no good reason.
             return showScreen() { tr, modifier, onFinished ->
@@ -124,8 +124,8 @@ class Weather : PayAppBaseModule() {
         }
         return ModuleResult.Continue
     }
-    override fun onAfterNewConfiguration(config: JsonObject): ModuleResult {
-        debug( "onAfterNewConfig: config=$config")
+    override fun onNewConfiguration(config: JsonObject): ModuleResult {
+        debug( "onNewConfig: config=$config")
         return ModuleResult.Continue
     }
 
@@ -138,7 +138,7 @@ class Weather : PayAppBaseModule() {
         debug("onClientConnect")
         return super.onClientConnect()
     }
-    override fun onHealthMessageBuild(): Map.Entry<String, JsonObject>? {
+    override fun onHealthMessage(): Map.Entry<String, JsonObject>? {
         // Keep the badge up to date whenever health is requested
         updateWeather()
         // Build a small JSON payload for this plugin's health info

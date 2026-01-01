@@ -63,7 +63,7 @@ class TestModule : PayAppBaseModule() {
         removeGetCardButton(cardType = "WeChat")
         removeGetCardButton(cardType = "INTERNATIONAL")
     }
-    override fun onAfterPowerUp(): ModuleResult {
+    override fun onPowerUp(): ModuleResult {
         debug("onAfterPowerUp: currentVars=$currentVars")
         // Use composable-based showScreen helper for power-up
         return showScreen() { tr, modifier, onFinished ->
@@ -75,8 +75,8 @@ class TestModule : PayAppBaseModule() {
         }
     }
 
-    override fun onAfterNewConfiguration(config: JsonObject): ModuleResult {
-        debug("onAfterNewConfig: currentVars=$currentVars")
+    override fun onNewConfiguration(config: JsonObject): ModuleResult {
+        debug("onNewConfig: currentVars=$currentVars")
         return ModuleResult.Continue
     }
 
@@ -91,6 +91,11 @@ class TestModule : PayAppBaseModule() {
     }
     override fun onClientConnect(): ModuleResult {
         addToSystemBar(id = "PosStatus", icon = "icons/pay.png" )
+        return ModuleResult.Continue
+    }
+
+    override fun onTxn(mpos2Request: Any): ModuleResult {
+        debug("onTxn: instance=${System.identityHashCode(this)} currentVars=$currentVars")
         return ModuleResult.Continue
     }
     override fun onTxnStart(transRec: TransRec): ModuleResult {
@@ -108,6 +113,10 @@ class TestModule : PayAppBaseModule() {
         }
     }
 
+    override fun onGetCard(transRec: TransRec): ModuleResult {
+        debug("onGetCard: instance=${System.identityHashCode(this)} currentVars=$currentVars")
+        return ModuleResult.Continue;
+    }
     override fun onCardRead(transRec: TransRec): ModuleResult {
         debug("onCardRead CardType = ${transRec.cardType}")
 
@@ -128,7 +137,7 @@ class TestModule : PayAppBaseModule() {
         }
     }
 
-    override fun onSelectAccount(transRec: TransRec): ModuleResult {
+    override fun onAccountSelect(transRec: TransRec): ModuleResult {
         debug( "onSelectAccount called")
         return ModuleResult.Continue
     }
@@ -137,9 +146,22 @@ class TestModule : PayAppBaseModule() {
         debug( "onPinEntry called")
         return ModuleResult.Continue
     }
+ override fun onPinEntered(transRec: TransRec): ModuleResult {
+     debug( "onPinEntered called")
+     return ModuleResult.Continue
+ }
 
     override fun onProcessing(transRec: TransRec): ModuleResult {
         debug( "onProcessing called")
+        return ModuleResult.Continue
+    }
+
+    override fun onPrint(transRec: TransRec): ModuleResult {
+        debug( "onPrint called")
+        return ModuleResult.Continue
+    }
+    override fun onPrinted(transRec: TransRec): ModuleResult {
+        debug( "onPrinted called")
         return ModuleResult.Continue
     }
 
@@ -148,7 +170,7 @@ class TestModule : PayAppBaseModule() {
         return ModuleResult.Continue
     }
 
-    override fun onHealthMessageBuild(): Map.Entry<String, JsonObject>? {
+    override fun onHealthMessage(): Map.Entry<String, JsonObject>? {
         val json = buildJsonObject {
             put("someCounter", internationalCardReadCount)
             put("address", "43 Great St")

@@ -1,5 +1,6 @@
 package com.linkly.idlescreen.phone.PayApp
 
+import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
@@ -76,6 +77,18 @@ fun PayAppScreen(onOk: () -> Unit, payload: IdlePayload? = null, powerUpOnly: Bo
     // Ensure the TransRec always reflects the currently active PayState
     LaunchedEffect(currentState) {
         transRec.currentState = currentState
+
+        if (!powerUpOnly && currentState == PayState.START)
+        {
+            Log.d("PayAppScreen", "PayAppScreen START");
+
+            // Tell every module thats enabled that we have a OnTxn
+            for (module in modules) {
+                val engine = module.enginePlugin ?: continue
+                if (!engine.moduleEnabled) continue;
+                   engine.onTxn(transRec);  // should send Mpo2, but we dont have it.
+            }
+        }
         // When we leave POWER_UP into END during the boot session, treat
         // that as completion so future PAY launches are normal sales.
         if (currentState == PayState.END && powerUpOnly) {
@@ -207,16 +220,20 @@ fun PayAppScreen(onOk: () -> Unit, payload: IdlePayload? = null, powerUpOnly: Bo
 
         for (module in modules) {
             val engine = module.enginePlugin ?: continue
-            if (!engine.moduleEnabled) continue;
+            if (!engine.moduleEnabled) continue
 
             val result = when (entryPoint) {
                 // Per-sale entry points we care about in the payment flow
-                ModuleEntryPoints.OnTxnStart              -> engine.onTxnStart(transRec)
-                ModuleEntryPoints.OnCardRead              -> engine.onCardRead(transRec)
-                ModuleEntryPoints.OnSelectAccount         -> engine.onSelectAccount(transRec)
-                ModuleEntryPoints.OnPinEntry              -> engine.onPinEntry(transRec)
-                ModuleEntryPoints.OnProcessing            -> engine.onProcessing(transRec)
-                ModuleEntryPoints.OnTxnComplete           -> engine.onTxnComplete(transRec)
+                ModuleEntryPoints.OnTxnStart      -> engine.onTxnStart(transRec)
+                ModuleEntryPoints.OnGetCard       -> engine.onGetCard(transRec)
+                ModuleEntryPoints.OnCardRead      -> engine.onCardRead(transRec)
+                ModuleEntryPoints.OnAccountSelect -> engine.onAccountSelect(transRec)
+                ModuleEntryPoints.OnPinEntry      -> engine.onPinEntry(transRec)
+                ModuleEntryPoints.OnPinEntered    -> engine.onPinEntered(transRec)
+                ModuleEntryPoints.OnProcessing    -> engine.onProcessing(transRec)
+                ModuleEntryPoints.OnPrint         -> engine.onPrint(transRec)
+                ModuleEntryPoints.OnPrinted       -> engine.onPrinted(transRec)
+                ModuleEntryPoints.OnTxnComplete   -> engine.onTxnComplete(transRec)
 
                 // All other entry points are dispatched from the engine/idle host
                 // via PluginManager and do not need PayAppScreen involvement.
@@ -237,26 +254,24 @@ fun PayAppScreen(onOk: () -> Unit, payload: IdlePayload? = null, powerUpOnly: Bo
                 ModuleResult.Error     -> { transRec.markDeclined(); PayState.RESULT }
                 ModuleResult.Continue  -> defaultNext
             }
-
             if (nextState != defaultNext) break
         }
-
         return nextState
     }
 
     // Map each PayState to the PluginEntryPoints that should be considered at that state.
     fun entryPointsForState(state: PayState): List<ModuleEntryPoints> = when (state) {
-        PayState.POWER_UP          -> listOf(ModuleEntryPoints.OnPowerUp)
-        PayState.START             -> listOf(ModuleEntryPoints.OnTxnStart)
-        PayState.GET_CARD          -> listOf(ModuleEntryPoints.OnGetCard)
-        PayState.AFTER_CARD_READ   -> listOf(ModuleEntryPoints.OnCardRead)
-        PayState.GET_ACCOUNT       -> listOf(ModuleEntryPoints.OnSelectAccount)
-        PayState.GET_PIN           -> listOf(ModuleEntryPoints.OnPinEntry)
-        PayState.PROCESSING        -> listOf(ModuleEntryPoints.OnProcessing)
-        PayState.PRINTING          -> listOf(ModuleEntryPoints.OnPrePrint)
-        PayState.AFTER_PRINT       -> listOf(ModuleEntryPoints.OnAfterPrint)
-        PayState.RESULT            -> emptyList()
-        PayState.END               -> listOf(ModuleEntryPoints.OnTxnComplete)
+        PayState.POWER_UP        -> listOf(ModuleEntryPoints.OnPowerUp)
+        PayState.START           -> listOf(ModuleEntryPoints.OnTxnStart)
+        PayState.GET_CARD        -> listOf(ModuleEntryPoints.OnGetCard)
+        PayState.AFTER_CARD_READ -> listOf(ModuleEntryPoints.OnCardRead)
+        PayState.GET_ACCOUNT     -> listOf(ModuleEntryPoints.OnAccountSelect)
+        PayState.GET_PIN         -> listOf(ModuleEntryPoints.OnPinEntry)
+        PayState.PROCESSING      -> listOf(ModuleEntryPoints.OnProcessing)
+        PayState.PRINTING        -> listOf(ModuleEntryPoints.OnPrint)
+        PayState.AFTER_PRINT     -> listOf(ModuleEntryPoints.OnPrinted)
+        PayState.RESULT          -> emptyList()
+        PayState.END             -> listOf(ModuleEntryPoints.OnTxnComplete)
     }
 
     // Fire all plugin entry points associated with the current state once per visit,
@@ -278,6 +293,10 @@ fun PayAppScreen(onOk: () -> Unit, payload: IdlePayload? = null, powerUpOnly: Bo
     // Helper to apply a transition from a page
     fun applyTransition(result: NextStateResult?, target: PayState?, defaultNext: PayState) {
         if (result == null) return
+
+   //     Log.d("PayAppScreen", "Applying transition from $currentState to $target with result $result")
+
+
         val oldState = currentState
         previousState = currentState
         currentState = when (result) {
@@ -312,11 +331,11 @@ fun PayAppScreen(onOk: () -> Unit, payload: IdlePayload? = null, powerUpOnly: Bo
                                     PayState.START           -> markPluginsRunFor(PayState.START,           ModuleEntryPoints.OnTxnStart)
                                     PayState.GET_CARD        -> markPluginsRunFor(PayState.GET_CARD,        ModuleEntryPoints.OnGetCard)
                                     PayState.AFTER_CARD_READ -> markPluginsRunFor(PayState.AFTER_CARD_READ, ModuleEntryPoints.OnCardRead)
-                                    PayState.GET_ACCOUNT     -> markPluginsRunFor(PayState.GET_ACCOUNT,     ModuleEntryPoints.OnSelectAccount)
+                                    PayState.GET_ACCOUNT     -> markPluginsRunFor(PayState.GET_ACCOUNT,     ModuleEntryPoints.OnAccountSelect)
                                     PayState.GET_PIN         -> markPluginsRunFor(PayState.GET_PIN,         ModuleEntryPoints.OnPinEntry)
                                     PayState.PROCESSING      -> markPluginsRunFor(PayState.PROCESSING,      ModuleEntryPoints.OnProcessing)
-                                    PayState.PRINTING        -> markPluginsRunFor(PayState.PRINTING,        ModuleEntryPoints.OnPrePrint)
-                                    PayState.AFTER_PRINT     -> markPluginsRunFor(PayState.AFTER_PRINT,     ModuleEntryPoints.OnAfterPrint)
+                                    PayState.PRINTING        -> markPluginsRunFor(PayState.PRINTING,        ModuleEntryPoints.OnPrint)
+                                    PayState.AFTER_PRINT     -> markPluginsRunFor(PayState.AFTER_PRINT,     ModuleEntryPoints.OnPrinted)
                                     PayState.END             -> markPluginsRunFor(PayState.END,             ModuleEntryPoints.OnTxnComplete)
                                     else -> Unit
                                 }
@@ -339,11 +358,11 @@ fun PayAppScreen(onOk: () -> Unit, payload: IdlePayload? = null, powerUpOnly: Bo
                                     PayState.START       -> markPluginsRunFor(PayState.START,       ModuleEntryPoints.OnTxnStart)
                                     PayState.GET_CARD    -> markPluginsRunFor(PayState.GET_CARD,    ModuleEntryPoints.OnGetCard)
                                     PayState.AFTER_CARD_READ -> markPluginsRunFor(PayState.AFTER_CARD_READ, ModuleEntryPoints.OnCardRead)
-                                    PayState.GET_ACCOUNT -> markPluginsRunFor(PayState.GET_ACCOUNT, ModuleEntryPoints.OnSelectAccount)
+                                    PayState.GET_ACCOUNT -> markPluginsRunFor(PayState.GET_ACCOUNT, ModuleEntryPoints.OnAccountSelect)
                                     PayState.GET_PIN     -> markPluginsRunFor(PayState.GET_PIN,     ModuleEntryPoints.OnPinEntry)
                                     PayState.PROCESSING  -> markPluginsRunFor(PayState.PROCESSING,  ModuleEntryPoints.OnProcessing)
-                                    PayState.PRINTING    -> markPluginsRunFor(PayState.PRINTING,    ModuleEntryPoints.OnPrePrint)
-                                    PayState.AFTER_PRINT -> markPluginsRunFor(PayState.AFTER_PRINT, ModuleEntryPoints.OnAfterPrint)
+                                    PayState.PRINTING    -> markPluginsRunFor(PayState.PRINTING,    ModuleEntryPoints.OnPrint)
+                                    PayState.AFTER_PRINT -> markPluginsRunFor(PayState.AFTER_PRINT, ModuleEntryPoints.OnPrinted)
                                     PayState.END         -> markPluginsRunFor(PayState.END,         ModuleEntryPoints.OnTxnComplete)
                                     else -> Unit
                                 }
@@ -358,8 +377,11 @@ fun PayAppScreen(onOk: () -> Unit, payload: IdlePayload? = null, powerUpOnly: Bo
                         LaunchedEffect(currentState) {
 
                             // skip render for these stages..
-                            if (currentState == PayState.START || currentState == PayState.AFTER_PRINT)
-                                skipScreen = true;
+                            if (currentState == PayState.START || currentState == PayState.AFTER_PRINT) {
+
+                                if (fullScreenQueue.isEmpty())
+                                    skipScreen = true;
+                            }
 
 
                             if (currentState == PayState.POWER_UP) {
@@ -368,7 +390,7 @@ fun PayAppScreen(onOk: () -> Unit, payload: IdlePayload? = null, powerUpOnly: Bo
                                 // queue any module UI for this event via selectPluginUiForEvent.
                                 if (!hasDispatchedPowerUp) {
                                     hasDispatchedPowerUp = true
-                                    PluginManager.onPowerUp()
+                                    PluginManager.sendPowerUpToModules()
                                     // Let modules that set wantsFullScreenUi or wantsPopupUi
                                     // during onPowerUp register their UI (full-screen or popup).
                                     selectPluginUiForEvent(ModuleEntryPoints.OnPowerUp)
@@ -378,6 +400,7 @@ fun PayAppScreen(onOk: () -> Unit, payload: IdlePayload? = null, powerUpOnly: Bo
                             {
                                 runStatePluginsOnce(currentState)
                             }
+
                         }
 
                         when (currentState) {
@@ -393,7 +416,7 @@ fun PayAppScreen(onOk: () -> Unit, payload: IdlePayload? = null, powerUpOnly: Bo
                                 val (result, target) = StartScreen(
                                     transRec = transRec,
                                     modifier = Modifier.padding(24.dp),
-                                    readyToEnd = skipScreen
+                                    readyToEnd = skipScreen,
                                 )
                                 applyTransition(result, target, PayState.GET_CARD)
                             }
@@ -427,6 +450,7 @@ fun PayAppScreen(onOk: () -> Unit, payload: IdlePayload? = null, powerUpOnly: Bo
                             PayState.GET_ACCOUNT -> {
                                 val (result, target) = GetAccountScreen(
                                     transRec = transRec,
+                                    modules = modules,
                                     modifier = Modifier.padding(24.dp)
                                 )
                                 applyTransition(result, target, PayState.GET_PIN)
@@ -435,6 +459,7 @@ fun PayAppScreen(onOk: () -> Unit, payload: IdlePayload? = null, powerUpOnly: Bo
                             PayState.GET_PIN -> {
                                 val (result, target) = GetPinScreen(
                                     transRec = transRec,
+                                    modules = modules,
                                     modifier = Modifier.padding(24.dp)
                                 )
                                 applyTransition(result, target, PayState.PROCESSING)

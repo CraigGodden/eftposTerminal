@@ -35,24 +35,31 @@ interface ModuleContract {
     fun onModuleEnabled(){}
     fun onModuleDisabled(){}
     // Every module gets this event.
-    fun onAfterPowerUp(): ModuleResult = ModuleResult.Continue
+    fun onPowerUp(): ModuleResult = ModuleResult.Continue
     // Module that are configured get this event
-    fun onAfterNewConfiguration(config: JsonObject): ModuleResult = ModuleResult.Continue
+    fun onNewConfiguration(config: JsonObject): ModuleResult = ModuleResult.Continue
 
     // called after every module has been initialised.
     fun onSystemReady(): ModuleResult = ModuleResult.Continue
 
-    fun onHealthMessageBuild(): Map.Entry<String, JsonObject>? = null
+    fun onHealthMessage(): Map.Entry<String, JsonObject>? = null
     fun onHealthMessageResponse(response: JsonObject): ModuleResult = ModuleResult.Continue
 
 
-
     // ---- Lifecycle / engine hooks (defaults)
+    fun onTxn(mpos2Request: Any): ModuleResult = ModuleResult.Continue
     fun onTxnStart(transRec: TransRec): ModuleResult = ModuleResult.Continue
+    fun onGetCard(transRec: TransRec): ModuleResult = ModuleResult.Continue
     fun onCardRead(transRec: TransRec): ModuleResult = ModuleResult.Continue
-    fun onSelectAccount(transRec: TransRec): ModuleResult = ModuleResult.Continue
+    fun onAccountSelect(transRec: TransRec): ModuleResult = ModuleResult.Continue
+    fun onAccountSelected(transRec: TransRec): ModuleResult = ModuleResult.Continue
     fun onPinEntry(transRec: TransRec): ModuleResult = ModuleResult.Continue
+    fun onPinEntered(transRec: TransRec): ModuleResult = ModuleResult.Continue
     fun onProcessing(transRec: TransRec): ModuleResult = ModuleResult.Continue
+
+    fun onPrint(transRec: TransRec): ModuleResult = ModuleResult.Continue
+    fun onPrinted(transRec: TransRec): ModuleResult = ModuleResult.Continue
+
     fun onTxnComplete(transRec: TransRec): ModuleResult = ModuleResult.Continue
 
 

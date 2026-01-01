@@ -52,50 +52,36 @@ object PluginManager {
 
 
     @JvmStatic
-    fun onPowerUp() {
+    fun sendPowerUpToModules() {
         runPlugins(ModuleEntryPoints.OnPowerUp) { plugin ->
-            (plugin as? BaseModule)?.onPowerUp() ?: plugin.onAfterPowerUp()
+            (plugin as? BaseModule)?.PowerUpEvent() ?: plugin.onPowerUp()
         }
     }
 
 
-    @JvmStatic
-    fun onTxnStart(currentTrans: TransRec): ModuleResult {
-        return runPlugins(ModuleEntryPoints.OnTxnStart) { plugin ->
-            plugin.onTxnStart(currentTrans)
-        }
-    }
-
-
-
-    @JvmStatic
-    fun onPosMessageRequest(message: Any) {
-        runPlugins(ModuleEntryPoints.OnPosMessageRequest) { plugin ->
-            plugin.onPosMessageRequest(message)
-        }
-    }
-
-
-    @JvmStatic
-    fun onPosMessageResponse(message: Any) {
-        runPlugins(ModuleEntryPoints.OnPosMessageResponse) { plugin ->
-            plugin.onPosMessageRequest(message)
-        }
-    }
-
-    @JvmStatic
-    fun onHealthMessageBuild(): Map<String, JsonObject>? {
-        val healthData = mutableMapOf<String, JsonObject>()
-        runPlugins(ModuleEntryPoints.OnHealthMessageBuild) { plugin ->
-            plugin.onHealthMessageBuild()?.let {
-                healthData[it.key] = it.value
-            }
-            // Always return no action. We want all plugins to contribute to health data.
-            ModuleResult.Continue
-        }
-        return healthData.ifEmpty { null }
-    }
-
+//    @JvmStatic
+//    fun onTxnStart(currentTrans: TransRec): ModuleResult {
+//        return runPlugins(ModuleEntryPoints.OnTxnStart) { plugin ->
+//            plugin.onTxnStart(currentTrans)
+//        }
+//    }
+//
+//
+//
+//    @JvmStatic
+//    fun onPosMessageRequest(message: Any) {
+//        runPlugins(ModuleEntryPoints.OnPosMessageRequest) { plugin ->
+//            plugin.onPosMessageRequest(message)
+//        }
+//    }
+//
+//
+//    @JvmStatic
+//    fun onPosMessageResponse(message: Any) {
+//        runPlugins(ModuleEntryPoints.OnPosMessageResponse) { plugin ->
+//            plugin.onPosMessageRequest(message)
+//        }
+//    }
 
     fun registerIdleHostCallbacks(callbacks: ModuleCallbacks) {
         idleHostCallbacks = callbacks

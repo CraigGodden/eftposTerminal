@@ -7,8 +7,10 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -16,13 +18,15 @@ import androidx.compose.ui.unit.dp
 import com.linkly.idlescreen.phone.PayApp.TransRec
 import com.linkly.idlescreen.phone.PayApp.NextStateResult
 import com.linkly.idlescreen.phone.PayApp.PayState
+import com.linkly.idlescreen.phone.plugin.PayAppInterface
 
 @Composable
 fun GetPinScreen(
     transRec: TransRec,
+    modules: List<PayAppInterface>,
     modifier: Modifier = Modifier
 ): Pair<NextStateResult?, PayState?> {
-    val fired = remember { mutableStateOf(false) }
+    var fired by remember { mutableStateOf(false) }
     val amountText = "Amount: $" + "%.2f".format(transRec.tamounts.amount / 100.0)
 
     Column(
@@ -47,8 +51,23 @@ fun GetPinScreen(
             color = Color.White
         )
         Spacer(Modifier.height(16.dp))
-        Button(onClick = { fired.value = true }) { Text("OK") }
+        Button(
+            onClick = {
+                // Before leaving the PIN screen, notify all modules that
+                // the PIN has been entered.
+                modules.forEach { module ->
+                    val engine = module.enginePlugin ?: return@forEach
+                    if (!engine.moduleEnabled) return@forEach
+                    engine.onPinEntered(transRec)
+                }
+                fired = true
+            }
+        ) {
+            Text("OK")
+        }
     }
 
-    return if (fired.value) NextStateResult.NEXT to null else null to null
+    // When OK is pressed, we signal NEXT so the PayApp flow advances
+    // to the PROCESSING state.
+    return if (fired) NextStateResult.NEXT to null else null to null
 }

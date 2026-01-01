@@ -33,7 +33,7 @@ class MultiAcquirer : PayAppBaseModule() {
         addToLauncher(false)
     }
 
-    override fun onAfterPowerUp(): ModuleResult {
+    override fun onPowerUp(): ModuleResult {
         debug("onAfterPowerUp: saCount=$saCount allowAnz=$allowAnz")
         return ModuleResult.Continue
     }
@@ -71,7 +71,7 @@ class MultiAcquirer : PayAppBaseModule() {
     }
 
 
-    override fun onHealthMessageBuild(): Map.Entry<String, JsonObject>? {
+    override fun onHealthMessage(): Map.Entry<String, JsonObject>? {
         val json = buildJsonObject {
             put("saCount", saCount)
             put("allowAnz", allowAnz)

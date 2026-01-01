@@ -383,7 +383,7 @@ fun IdleScreen(theme: IdleScreenLayout, payload: IdlePayload) {
                     if (engine.moduleEnabled) {
                         val manifest = engine.manifest
                         if (manifest.registeredEntryPoints.contains(ModuleEntryPoints.OnHealthMessageBuild)) {
-                            val entry = engine.onHealthMessageBuild()
+                            val entry = engine.onHealthMessage()
                             if (entry != null) {
                                 // Use the entry.key (pluginId) as the field name and
                                 // the returned JsonObject as the value.

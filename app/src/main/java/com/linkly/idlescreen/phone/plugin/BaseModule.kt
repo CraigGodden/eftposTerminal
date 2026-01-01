@@ -136,15 +136,15 @@ abstract class BaseModule : ModuleContract {
 
 
     // ---- Built-in handlers (kept from your interface)
-    fun onPowerUp(): ModuleResult {
+    fun PowerUpEvent(): ModuleResult {
         loadVars()
         Log.d(manifest.moduleId, "onPowerUp: currentVars=$currentVars")
-        return onAfterPowerUp()
+        return onPowerUp()
     }
 
-    fun onNewConfiguration(config: JsonObject): ModuleResult {
+    fun NewConfiguration(config: JsonObject): ModuleResult {
         updateConfig(config)
-        onAfterNewConfiguration(config)
+        onNewConfiguration(config)
         return ModuleResult.Continue
     }
 

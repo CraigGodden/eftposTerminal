@@ -1,5 +1,6 @@
 package com.linkly.idlescreen.phone.PayApp.screens
 
+import android.util.Log
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -7,6 +8,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -28,8 +30,22 @@ fun StartScreen(
     val cancelled = remember { mutableStateOf(false) }
     val amountText = "Amount: $" + "%.2f".format(transRec.tamounts.amount / 100.0)
 
+    val screenInstanceId = remember { System.identityHashCode(Any()) }
+
+//    LaunchedEffect(Unit) {
+//        Log.d("StartScreen", "ENTER screenInstance=$screenInstanceId transHash=${System.identityHashCode(transRec)}")
+//    }
+//    DisposableEffect(Unit) {
+//        onDispose {
+//            Log.d("StartScreen", "DISPOSE screenInstance=$screenInstanceId")
+//        }
+//    }
+
     LaunchedEffect(readyToEnd) {
-        fired.value = true
+        if (fired.value == false) {
+            fired.value = true
+            Log.d("StartScreen", "Firing Kill StartScreen for transaction:")
+        }
     }
     Column(
         modifier = modifier,
@@ -64,7 +80,7 @@ fun StartScreen(
 
     return when {
         cancelled.value -> NextStateResult.STATE to PayState.RESULT
-        fired.value     -> NextStateResult.NEXT to null
+        fired.value     -> NextStateResult.NEXT to PayState.GET_CARD
         else            -> null to null
     }
 }

@@ -23,7 +23,7 @@ class Settings : PayAppBaseModule() {
         saveVars();
     }
 
-    override fun onAfterPowerUp(): ModuleResult {
+    override fun onPowerUp(): ModuleResult {
         addToLauncher(allowLaunch)
         return ModuleResult.Continue
     }

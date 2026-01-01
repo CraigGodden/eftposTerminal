@@ -124,7 +124,7 @@ fun TmsLogonScreen(onExit: () -> Unit) {
                             put("moduleEnabled", JsonPrimitive(isChecked))
                         }
 
-                        engine.onNewConfiguration(cfg)
+                        engine.NewConfiguration(cfg)
                     }
                     modules.forEachIndexed { index, module ->
                         val id = moduleId(module, index)
