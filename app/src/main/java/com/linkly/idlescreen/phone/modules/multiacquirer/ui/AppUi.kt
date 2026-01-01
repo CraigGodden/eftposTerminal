@@ -43,12 +43,6 @@ fun MultiAcquirerFullScreen(
                 color = Color.White.copy(alpha = 0.9f)
             )
 
-            Text(
-                text = "Waiting for OK…",
-                style = MaterialTheme.typography.bodyMedium,
-                color = Color.White.copy(alpha = 0.85f)
-            )
-
             transRec.tamounts.amount.let { cents ->
                 Text(
                     text = "Amount: $" + "%.2f".format(cents / 100.0),
@@ -57,8 +51,32 @@ fun MultiAcquirerFullScreen(
                 )
             }
 
-            Button(onClick = { onFinished(ModuleResult.Continue) }) {
-                Text("OK")
+            Spacer(Modifier.height(8.dp))
+
+            Text(
+                text = "Select acquirer:",
+                style = MaterialTheme.typography.bodyMedium,
+                color = Color.White.copy(alpha = 0.85f)
+            )
+
+            Spacer(Modifier.height(12.dp))
+
+            // Button for Acquirer 1
+            Button(onClick = {
+                // Store the chosen engine/acquirer name on the transaction.
+                // Adjust the property name to match your TransRec definition.
+                transRec.currentEngine = "Acquirer1"
+                onFinished(ModuleResult.Continue)
+            }) {
+                Text("Use Acquirer 1")
+            }
+
+            // Button for Acquirer 2
+            Button(onClick = {
+                transRec.currentEngine = "Acquirer2"
+                onFinished(ModuleResult.Continue)
+            }) {
+                Text("Use Acquirer 2")
             }
         }
     }

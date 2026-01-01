@@ -47,8 +47,7 @@ public class TransRec {
     // Optional hint from plugins: if non-null after an event, PayAppScreen may
     // choose to transition to this state instead of the default next state.
     var requestedNextState: PayState? = null
-
-    // New: record which card type was selected on the GetCard screen
+    var currentEngine = "default"
     var cardType: String? = null
 
     var approved: Boolean = false
@@ -62,7 +61,7 @@ public class TransRec {
     // TAmounts.amount is the single source of truth for the base sale amount.
     val tamounts: TAmounts = TAmounts()
 
-    var currentEngine: String = ""
+ //   var currentEngine: String = ""
     val posOriginator = ""
 
     var receiptPatch: ReceiptPatch = ReceiptPatch()
