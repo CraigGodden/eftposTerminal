@@ -45,7 +45,7 @@ class TestModule : PayAppBaseModule() {
 
     override fun onModuleEnabled() {
         internationalCardReadCount = getConfigVar("internationalCardReadCount", 0)
-        addToLauncher(allowLaunch)
+        addToLauncher(true)
         addGetCardButton(GetCardButton(label = "WeChat", cardType = "WeChat"))
         addGetCardButton(GetCardButton(label = "International Card", cardType = "INTERNATIONAL"))
 

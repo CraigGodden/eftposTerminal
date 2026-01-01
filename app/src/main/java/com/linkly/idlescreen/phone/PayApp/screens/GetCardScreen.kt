@@ -1,8 +1,10 @@
 package com.linkly.idlescreen.phone.PayApp.screens
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -25,6 +27,7 @@ fun GetCardScreen(
     extraButtons: List<GetCardButton> = emptyList(),
 ): Pair<NextStateResult?, PayState?> {
     val fired = remember { mutableStateOf(false) }
+    val cancelled = remember { mutableStateOf(false) }
     val amountText = "Amount: $" + "%.2f".format(transRec.tamounts.amount / 100.0)
 
     Column(
@@ -60,18 +63,19 @@ fun GetCardScreen(
             color = Color.White
         )
         Spacer(Modifier.height(16.dp))
-        Button(onClick = { fired.value = true }) { Text("OK") }
-//        Spacer(Modifier.height(12.dp))
-//        Button(onClick = {
-//            // Mark this as an international card selection and
-//            // allow the plugin to react, then advance the flow.
-//            transRec.cardType = "INTERNATIONAL"
-//            fired.value = true
-//        }) {
-//            Text("Read International Card")
-//        }
 
-        // New card-type shortcut buttons under International Card
+        // OK and Cancel on the same row
+        Row(modifier = Modifier.padding(horizontal = 8.dp)) {
+            Button(onClick = { fired.value = true }, modifier = Modifier.weight(1f)) {
+                Text("OK")
+            }
+            Spacer(Modifier.height(0.dp))
+            Button(onClick = { cancelled.value = true }, modifier = Modifier.weight(1f)) {
+                Text("Cancel")
+            }
+        }
+
+        // Card-type shortcut buttons under the main controls
         Spacer(Modifier.height(12.dp))
         Button(onClick = {
             transRec.cardType = "VISA"
@@ -97,5 +101,9 @@ fun GetCardScreen(
         }) { Text("Eftpos") }
     }
 
-    return if (fired.value) NextStateResult.NEXT to null else null to null
+    return when {
+        cancelled.value -> NextStateResult.STATE to PayState.CANCELLED
+        fired.value     -> NextStateResult.NEXT to null
+        else            -> null to null
+    }
 }

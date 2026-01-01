@@ -273,7 +273,7 @@ fun PayAppScreen(onOk: () -> Unit, payload: IdlePayload? = null, powerUpOnly: Bo
         PayState.PRINTING        -> listOf(ModuleEntryPoints.OnPrint)
         PayState.AFTER_PRINT     -> listOf(ModuleEntryPoints.OnPrinted)
         PayState.POS_RESPONSE     -> listOf(ModuleEntryPoints.OnPosResponse)
-        PayState.CANCELLED          -> emptyList()
+        PayState.CANCELLED        -> emptyList()
         PayState.END             -> listOf(ModuleEntryPoints.OnTxnComplete)
     }
 
@@ -430,12 +430,15 @@ fun PayAppScreen(onOk: () -> Unit, payload: IdlePayload? = null, powerUpOnly: Bo
 
                             PayState.GET_CARD -> {
                                 val extraButtons: List<GetCardButton> = PluginManager.getGetCardButtons()
-                                val (result, _) = GetCardScreen(
+                                val (result, target) = GetCardScreen(
                                     transRec = transRec,
                                     modifier = Modifier.padding(24.dp),
                                     extraButtons = extraButtons
                                 )
-                                applyTransition(result, PayState.AFTER_CARD_READ, PayState.AFTER_CARD_READ)
+                                // Default path after a normal card read is AFTER_CARD_READ,
+                                // but if the screen explicitly returns a STATE (e.g. CANCELLED),
+                                // applyTransition will honor that target state.
+                                applyTransition(result, target, PayState.AFTER_CARD_READ)
                             }
 
                             PayState.AFTER_CARD_READ -> {
