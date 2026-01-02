@@ -2,32 +2,32 @@ package com.linkly.idlescreen.phone.modules.dcc
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import com.linkly.idlescreen.phone.PayApp.ReceiptContent
+import com.linkly.idlescreen.phone.PayApp.ReceiptFontSize
+import com.linkly.idlescreen.phone.PayApp.ReceiptLine
 import com.linkly.idlescreen.phone.PayApp.TransRec
 import com.linkly.idlescreen.phone.modules.dcc.ui.DccScreen
 import com.linkly.idlescreen.phone.plugin.ModuleManifestInterface
 import com.linkly.idlescreen.phone.plugin.ModuleResult
 import com.linkly.idlescreen.phone.plugin.PayAppBaseModule
+import java.text.NumberFormat
+import java.util.Locale
 
-/**
- * DCC module: intercepts OnCardRead and shows a simple rates screen.
- */
+
 class DccModule : PayAppBaseModule() {
 
     override val manifest: ModuleManifestInterface = DccManifest()
 
     var dccWasUsed: Boolean = false
+    var dccAmount: Double = 0.0
 
     override fun onModuleEnabled() {
         debug("DCC module enabled")
     }
-
     override fun onModuleDisabled() {
         debug("DCC module disabled")
     }
 
-    /**
-     * Intercept OnCardRead: request a full-screen UI to offer DCC choice.
-     */
     override fun onCardRead(transRec: TransRec): ModuleResult {
 
         debug("DCC onCardRead: cardType=${transRec.cardType} amount=${transRec.tamounts.amount}")
@@ -44,6 +44,7 @@ class DccModule : PayAppBaseModule() {
 
                     if (useUsd) {
                         dccWasUsed = true;
+                        dccAmount = transRec.tamounts.amount * 0.65 // mock conversion rate
                     }
                     // Persist the choice so the engine/host can see it.
                     tr.hostExtensionData.put("dccCurrency", if (useUsd) "USD" else "AUD")
@@ -63,14 +64,27 @@ class DccModule : PayAppBaseModule() {
         debug("DCC onPrint: receipt printing for txnType=${transRec.txnType}")
 
         // Change the receipt if the sale is using the DCC currency.
-        if (dccWasUsed)
-        {
-            debug("DCC printing receipt in DCC currency")
+        if (dccWasUsed) {
+            // Format the DCC amount as a USD currency string.
+            val usdFormatter = NumberFormat.getCurrencyInstance(Locale.US)
+            val usdText = usdFormatter.format(dccAmount / 100.0)
+
+            transRec.receiptPatch.replaceAmounts(
+                listOf(
+                    // build a USD amount line using the actual dccAmount value
+                    ReceiptLine(
+                        ReceiptContent.Text("DCC Amount: $usdText"),
+                        fontSize = ReceiptFontSize.LARGE
+                    )
+                )
+            )
+            debug("DCC printing receipt in DCC currency: $usdText")
         }
         return ModuleResult.Continue
     }
 
 
+    // Without this, screens won't draw. No idea why!!!!
     @Composable
     override fun FullScreenDisplay(
         transRec: TransRec,

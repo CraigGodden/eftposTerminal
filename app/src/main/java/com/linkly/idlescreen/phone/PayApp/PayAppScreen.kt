@@ -88,6 +88,17 @@ fun PayAppScreen(
     LaunchedEffect(currentState) {
         transRec.currentState = currentState
 
+        //-- Hack to allow modules to change the receipt before the print screen takes control
+        if (currentState== PayState.PROCESSING)
+        {
+            //about to go to the printing state...
+            for (module in modules) {
+                val engine = module.enginePlugin ?: continue
+                if (!engine.moduleEnabled) continue;
+                engine.onPrint(transRec);  // should send Mpo2, but we dont have it.
+            }
+
+        }
         if (!powerUpOnly && currentState == PayState.START)
         {
             Log.d("PayAppScreen", "PayAppScreen START");
@@ -251,7 +262,7 @@ fun PayAppScreen(
                 ModuleEntryPoints.OnPinEntered    -> engine.onPinEntered(transRec)
                 ModuleEntryPoints.OnHostMessageSend    -> engine.onHostMessageSend(transRec)
                 ModuleEntryPoints.OnHostMessageResponse    -> engine.onHostMessageResponse(transRec)
-                ModuleEntryPoints.OnPrint         -> engine.onPrint(transRec)
+             //   ModuleEntryPoints.OnPrint         -> engine.onPrint(transRec)
                 ModuleEntryPoints.OnPrinted       -> engine.onPrinted(transRec)
                 ModuleEntryPoints.OnPosResponse   -> engine.onPosResponse(transRec)
                 ModuleEntryPoints.OnTxnComplete   -> engine.onTxnComplete(transRec)
@@ -280,6 +291,15 @@ fun PayAppScreen(
         return nextState
     }
 
+    /*
+    ------------------------------------------------------------
+    these all run after the screen is drawn.....
+    - which is normally fine except for printing which will mean the receipt is already built
+    - fixed by printing on the transition to printing.
+
+    I really need a better PayApp loop!!!!
+
+     */
     // Map each PayState to the PluginEntryPoints that should be considered at that state.
     fun entryPointsForState(state: PayState): List<ModuleEntryPoints> = when (state) {
         PayState.POWER_UP        -> listOf(ModuleEntryPoints.OnPowerUp)
@@ -289,7 +309,7 @@ fun PayAppScreen(
         PayState.GET_ACCOUNT     -> listOf(ModuleEntryPoints.OnAccountSelect)
         PayState.GET_PIN         -> listOf(ModuleEntryPoints.OnPinEntry)
         PayState.PROCESSING      -> listOf(ModuleEntryPoints.OnHostMessageSend)
-        PayState.PRINTING        -> listOf(ModuleEntryPoints.OnPrint)
+        PayState.PRINTING        -> emptyList()  //listOf(ModuleEntryPoints.OnPrint)
         PayState.AFTER_PRINT     -> listOf(ModuleEntryPoints.OnPrinted)
         PayState.POS_RESPONSE     -> listOf(ModuleEntryPoints.OnPosResponse)
         PayState.CANCELLED        -> emptyList()
@@ -504,7 +524,6 @@ fun PayAppScreen(
                                     transRec = transRec,
                                     modifier = Modifier.padding(24.dp),
                                     onExit = {
-
                                         for (module in modules) {
                                             val engine = module.enginePlugin ?: continue
                                             if (engine.moduleEnabled)

@@ -34,12 +34,12 @@ import com.linkly.idlescreen.phone.PayApp.ReceiptFontSize
 import com.linkly.idlescreen.phone.PayApp.ReceiptLine
 import com.linkly.idlescreen.phone.PayApp.TransRec
 import com.linkly.idlescreen.phone.PayApp.ReceiptPatch
+import com.linkly.idlescreen.phone.plugin.PayAppInterface
 
 @Composable
 fun printingScreen(
     transRec: TransRec,
     modifier: Modifier = Modifier,
-    // For now we just take a flat list of lines; in future you could pass the real patch/body
     receiptLines: List<ReceiptLine> = defaultReceiptLines(transRec)
 ): Pair<NextStateResult?, PayState?> {
     val fired = remember { mutableStateOf(false) }
