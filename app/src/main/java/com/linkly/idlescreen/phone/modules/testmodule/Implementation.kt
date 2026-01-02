@@ -125,16 +125,13 @@ class TestModule : PayAppBaseModule() {
             Log.d("TestModule", "onCardRead: internationalCardReadCount=$internationalCardReadCount")
             setConfigVar("internationalCardReadCount", internationalCardReadCount)
             updateInternationalCardBadge()
-            transRec.requestedNextState = PayState.CANCELLED
+         //   transRec.requestedNextState = PayState.CANCELLED
             return ModuleResult.Continue
 
         }
-        if (transRec.cardType == "WeChat") {
+        if (transRec.cardType == "WeChat")
             return testScreen(true);
-        } else {
-            return testScreen(false);
-
-        }
+        return ModuleResult.Continue;
     }
 
     override fun onAccountSelect(transRec: TransRec): ModuleResult {

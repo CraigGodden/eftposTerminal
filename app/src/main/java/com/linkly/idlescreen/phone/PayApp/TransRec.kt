@@ -66,7 +66,6 @@ public class TransRec {
 
     var txnType: String = "";
 
-
     var receiptPatch: ReceiptPatch = ReceiptPatch()
 
     // Arbitrary payload to be sent to the host with this transaction.

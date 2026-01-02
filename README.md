@@ -53,17 +53,19 @@
     
 
 ## TODO:
-- standalone Module 
-   - intercepts OxTxnStart and draws Keypad for amount
-   - fills in transRec and continues.
 - Gift Card App 
-  - intercept OnTxStart and never return.
-  - need App helpers...
-    - OrbitTxRx()
-    - OrbitPrint()
-- PayApp States?
-  - todo
-- Events to add:
+  - intercept OnTxStart 
+    - do entire sale in here
+    - go to End State to return to POS?
+  - Or...
+  - intercept OnCardRead
+    - change Engine.
+    - intercept OnPrint
+      - modify receipt
+    - intercept OnMpos2Response
+      - setup the POS response?
+    - 
+  Events to add:
   - ???
 
 
