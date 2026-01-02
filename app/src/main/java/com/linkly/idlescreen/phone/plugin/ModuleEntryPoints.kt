@@ -45,7 +45,11 @@ enum class ModuleEntryPoints {
     /** Called when a transaction is completed but before going to idle. (Still displaying screen) */
 
 
+    // Modules get the request in TransRec format
     OnPosResponse,
+
+    // Modules get the final Mpos2 format
+    OnMpos2Response,
 
     OnCancelled,
     OnTxnComplete,

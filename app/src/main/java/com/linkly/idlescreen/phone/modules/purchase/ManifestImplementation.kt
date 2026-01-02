@@ -29,6 +29,7 @@ class PurchaseManifest : ModuleManifestInterface {
     )
 
     override val registeredEntryPoints: Set<ModuleEntryPoints> = setOf(
-        ModuleEntryPoints.OnPowerUp
+        ModuleEntryPoints.OnPowerUp,
+        ModuleEntryPoints.OnMpos2Response
     )
 }

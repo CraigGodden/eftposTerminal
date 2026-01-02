@@ -16,10 +16,12 @@ import com.linkly.idlescreen.phone.plugin.ModuleResult
 @Composable
 fun PurchaseAmountScreen(
     modifier: Modifier = Modifier,
-    onFinished: (ModuleResult, amountCents: Long) -> Unit
+    onFinished: (ModuleResult, amountCents: Long, txnType: String) -> Unit
 ) {
     // Always start from 0 for the launchable purchase keypad.
     val input = remember { mutableStateOf("") }
+    // Track current transaction type: "PURCHASE" or "REFUND".
+    val txnTypeState = remember { mutableStateOf("PURCHASE") }
 
     fun appendDigit(d: String) {
         if (input.value.length < 7) {
@@ -52,8 +54,9 @@ fun PurchaseAmountScreen(
             modifier = Modifier.fillMaxWidth(0.8f),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
+            val title = if (txnTypeState.value == "REFUND") "Enter Refund Amount" else "Enter Purchase Amount"
             Text(
-                text = "Enter Purchase Amount",
+                text = title,
                 style = MaterialTheme.typography.headlineSmall
             )
             Spacer(Modifier.height(8.dp))
@@ -62,6 +65,34 @@ fun PurchaseAmountScreen(
                 style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.Bold
             )
+
+            // NEW: txn type toggle between amount and keypad
+            Spacer(Modifier.height(16.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally)
+            ) {
+                val current = txnTypeState.value
+                Button(
+                    onClick = { txnTypeState.value = "PURCHASE" },
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(40.dp),
+                    enabled = current != "PURCHASE"
+                ) {
+                    Text("Purchase")
+                }
+                Button(
+                    onClick = { txnTypeState.value = "REFUND" },
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(40.dp),
+                    enabled = current != "REFUND"
+                ) {
+                    Text("Refund")
+                }
+            }
+
             Spacer(Modifier.height(24.dp))
 
             val rows = listOf(
@@ -106,7 +137,7 @@ fun PurchaseAmountScreen(
                 Button(
                     onClick = {
                         // Explicit cancel result; caller can treat this as "no amount".
-                        onFinished(ModuleResult.EndCancel, 0L)
+                        onFinished(ModuleResult.EndCancel, 0L, txnTypeState.value)
                     },
                     modifier = Modifier
                         .weight(1f)
@@ -118,9 +149,9 @@ fun PurchaseAmountScreen(
                     onClick = {
                         // Only treat as valid if > 0; otherwise, also cancel.
                         if (amountCents > 0) {
-                            onFinished(ModuleResult.Continue, amountCents)
+                            onFinished(ModuleResult.Continue, amountCents, txnTypeState.value)
                         } else {
-                            onFinished(ModuleResult.EndCancel, 0L)
+                            onFinished(ModuleResult.EndCancel, 0L, txnTypeState.value)
                         }
                     },
                     modifier = Modifier

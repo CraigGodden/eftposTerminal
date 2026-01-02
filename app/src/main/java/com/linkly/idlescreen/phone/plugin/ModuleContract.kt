@@ -52,7 +52,9 @@ interface ModuleContract {
     fun onPinEntry(transRec: TransRec): ModuleResult = ModuleResult.Continue
     fun onPinEntered(transRec: TransRec): ModuleResult = ModuleResult.Continue
     fun onPosResponse(transRec: TransRec): ModuleResult = ModuleResult.Continue
+
     fun onTxnComplete(transRec: TransRec): ModuleResult = ModuleResult.Continue
+
 
     //---- Host Events
     fun onHostMessageSend(transRec: TransRec): ModuleResult = ModuleResult.Continue
@@ -71,14 +73,14 @@ interface ModuleContract {
     fun onPosMessageResponse(posMessage: Any): ModuleResult = ModuleResult.Continue
 
 
+    fun onMpos2Response(mpos2: Any): ModuleResult = ModuleResult.Continue
+
+
+
     // PayApp Interface
-    fun doMpos2Request(mpos2Request: Any){
+    fun doMPOS2Request(mpos2Request: Any){
         PluginManager.doMpos2Request(mpos2Request);
     }
-
-
-
-
 
     // Optional UI surfaces (unchanged)
     val pluginUi: PluginUi?

@@ -31,13 +31,6 @@ fun PayAppScreen(
         transRecParam ?: TransRec().apply { tamounts.amount = 4120 }
     }
 
-    LaunchedEffect(Unit) {
-        Log.d(
-            "PayAppScreen",
-            "Created PayAppScreen: powerUpOnly=$powerUpOnly isPowerUpComplete=$isPowerUpComplete amount=${transRec.tamounts.amount}"
-        )
-    }
-
     // Modules are created and registered once via PayAppModuleRegistry in IdleRenderer.
     // Here, just reference the already-created list from the registry to avoid
     // constructing new module instances on each PayAppScreen usage.
@@ -127,6 +120,15 @@ fun PayAppScreen(
         currentPluginPopupModule = null
     }
 
+    fun sendMpos2ResponseToModules()
+    {
+        val mpos2resp = TransRecToMpos2.toJsonObject(transRec)
+        for (module in modules) {
+            val engine = module.enginePlugin ?: continue
+            if (engine.moduleEnabled)
+                engine.onMpos2Response(mpos2resp);
+        }
+    }
     fun advanceFullScreenQueue(result: ModuleResult) {
         val oldQueue = fullScreenQueue
         val currentModule = oldQueue.firstOrNull()
@@ -423,6 +425,11 @@ fun PayAppScreen(
                             else if (!powerUpOnly)
                             {
                                 runStatePluginsOnce(currentState)
+
+                                if (currentState == PayState.POS_RESPONSE) {
+                                    sendMpos2ResponseToModules()
+                                }
+
                             }
 
                         }
@@ -544,6 +551,8 @@ fun PayAppScreen(
                                             if (engine.moduleEnabled)
                                                 engine.onPosResponse(transRec);
                                         }
+                                        sendMpos2ResponseToModules();
+
                                     }
                                 )
                                 if (result != null) {

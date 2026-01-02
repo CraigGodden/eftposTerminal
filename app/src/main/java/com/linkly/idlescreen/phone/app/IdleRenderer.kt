@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
+import com.linkly.idlescreen.phone.PayApp.Mpos2ToTransRec
 import com.linkly.idlescreen.phone.PayApp.PayAppScreen
 import com.linkly.idlescreen.phone.components.AppLauncher
 import com.linkly.idlescreen.phone.components.toColor
@@ -264,40 +265,24 @@ fun IdleScreen(theme: IdleScreenLayout, payload: IdlePayload) {
             }
 
             override fun doMpos2Request(mpos2Request: Any) {
-                // Expect a JSON-like request; for now handle a simple Purchase
-                // shape: { "txnType": "Purchase", "amountCents": 1234 }
                 Log.d("IdleHostCallbacks", "doMpos2Request: $mpos2Request")
 
-                try {
-                    val obj: JsonObject = when (mpos2Request) {
-                        is JsonObject -> mpos2Request
-                        is String -> Json.decodeFromString(JsonObject.serializer(), mpos2Request)
-                        else -> return
-                    }
-
-                    val txnType = obj["txnType"]?.jsonPrimitive?.content
-                    if (txnType != null && txnType.equals("Purchase", ignoreCase = true)) {
-                        val amountCents = obj["amountCents"]?.jsonPrimitive?.longOrNull ?: 0L
-
-                        // Translate MPOS2 request into the shared TransRec and
-                        // flip into PAY. PayAppScreen will then render from the
-                        // ActiveApp.PAY branch below.
-                        Log.d(
-                            "IdleHostCallbacks",
-                            "MPOS2 -> TransRec: type=$txnType amountCents=$amountCents"
-                        )
-
-                        sharedTransRec.reset()
-                        sharedTransRec.tamounts.amount = amountCents
-
-                        isLauncherOpen = false
-                        isPowerUpComplete = true   // ensure normal sale, not POWER_UP
-                        activeApp = ActiveApp.PAY
-                        Log.d("IdleHostCallbacks", "Switched activeApp=PAY from MPOS2")
-                    }
-                } catch (e: Exception) {
-                    Log.w("IdleHostCallbacks", "Failed to parse MPOS2 request: $mpos2Request", e)
+                // Delegate MPOS2 -> TransRec translation to the shared mapper.
+                val ok = Mpos2ToTransRec.applyToTransRec(mpos2Request, sharedTransRec)
+                if (!ok) {
+                    Log.w("IdleHostCallbacks", "Unsupported or invalid MPOS2 request: $mpos2Request")
+                    return
                 }
+
+                // Now that sharedTransRec has been populated, switch the UI
+                // into PAY so the PayApp state machine can run the sale.
+                isLauncherOpen = false
+                isPowerUpComplete = true   // ensure normal sale, not POWER_UP
+                activeApp = ActiveApp.PAY
+                Log.d(
+                    "IdleHostCallbacks",
+                    "MPOS2 translated, entering PAY: amount=${sharedTransRec.tamounts.amount}"
+                )
             }
 
             override fun updatePosDialog(
