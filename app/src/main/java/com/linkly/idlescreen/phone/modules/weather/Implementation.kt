@@ -3,6 +3,8 @@ package com.linkly.idlescreen.phone.modules.weather
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.linkly.idlescreen.phone.PayApp.TransRec
+import com.linkly.idlescreen.phone.idle.Action
+import com.linkly.idlescreen.phone.idle.ActionType
 import com.linkly.idlescreen.phone.plugin.PayAppBaseModule
 import com.linkly.idlescreen.phone.plugin.ModuleManifestInterface
 import com.linkly.idlescreen.phone.plugin.ModuleResult
@@ -131,16 +133,31 @@ class Weather : PayAppBaseModule() {
 
     override fun onClientDisconnect(): ModuleResult {
         debug("onClientDisconnect")
+        addToast(
+            icon = "icons/network_wifi_online.png",
+            text = "Host offline, retrying...",
+            onClick = Action(type = ActionType.LAUNCH_APP, appId = manifest.moduleId),
+            timeoutMs = 0
+        )
         return super.onClientDisconnect()
     }
 
     override fun onClientConnect(): ModuleResult {
         debug("onClientConnect")
+        addToast(
+            icon = "icons/network_wifi_online.png",
+            text = "Host online,yeahhh...",
+            onClick = Action(type = ActionType.LAUNCH_APP, appId = manifest.moduleId),
+            timeoutMs = 5000L
+        )
         return super.onClientConnect()
     }
     override fun onHealthMessage(): Map.Entry<String, JsonObject>? {
         // Keep the badge up to date whenever health is requested
         updateWeather()
+
+        debug("toast count ${getMyToastCount()}")
+
         // Build a small JSON payload for this plugin's health info
         val value = buildJsonObject { put("temp", temp) }
         return buildHealthEntry(value)

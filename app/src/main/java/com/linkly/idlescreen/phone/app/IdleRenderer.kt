@@ -9,10 +9,14 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -23,22 +27,17 @@ import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.linkly.idlescreen.phone.PayApp.Mpos2ToTransRec
 import com.linkly.idlescreen.phone.PayApp.PayAppScreen
+import com.linkly.idlescreen.phone.PayApp.TransRec
 import com.linkly.idlescreen.phone.components.AppLauncher
 import com.linkly.idlescreen.phone.components.toColor
 import com.linkly.idlescreen.phone.components.toCompose
-import com.linkly.idlescreen.phone.plugin.PayAppModuleRegistry
 import com.linkly.idlescreen.phone.idle.*
-import com.linkly.idlescreen.phone.plugin.ModuleCallbacks
+import com.linkly.idlescreen.phone.plugin.*
 import kotlinx.coroutines.delay
-import com.linkly.idlescreen.phone.plugin.ModuleEntryPoints
-import com.linkly.idlescreen.phone.plugin.PluginManager
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
-import kotlinx.serialization.json.jsonPrimitive
-import kotlinx.serialization.json.longOrNull
-import com.linkly.idlescreen.phone.PayApp.TransRec
 
 private sealed class ActiveApp {
     object IDLE : ActiveApp()
@@ -69,6 +68,9 @@ fun IdleScreen(theme: IdleScreenLayout, payload: IdlePayload) {
     var launchBarPluginEntries by remember { mutableStateOf<Map<String, LaunchBarItem>>(emptyMap()) }
     var statusBarQuickLaunchPlugins by remember { mutableStateOf<Map<String, QuickLaunch>>(emptyMap()) }
     var advertisingState by remember { mutableStateOf(payload.advertising) }
+
+    // New: list of active toasts from modules
+    var toastsState by remember { mutableStateOf<List<IdleToast>>(emptyList()) }
 
     // Implement how the modules will get stuff to us to put on the IdleScreen
     val moduleCallbacks = remember {
@@ -297,6 +299,23 @@ fun IdleScreen(theme: IdleScreenLayout, payload: IdlePayload) {
             ) {
                 // For now just log; later you can wire this into a POS dialog UI.
                 Log.d("IdleHostCallbacks", "updatePosDialog: $line1 | $line2")
+            }
+
+            // --- Toast callbacks from PluginManager ---
+            override fun addToast(toast: IdleToast) {
+                toastsState = toastsState + toast
+            }
+
+            override fun removeToast(id: String) {
+                toastsState = toastsState.filterNot { it.id == id }
+            }
+
+            override fun removeToastsByOwner(ownerModuleId: String) {
+                toastsState = toastsState.filterNot { it.ownerModuleId == ownerModuleId }
+            }
+
+            override fun getToastCountForOwner(ownerModuleId: String): Int {
+                return toastsState.count { it.ownerModuleId == ownerModuleId }
             }
 
             override fun updateAdvertisingItems(newItems: List<AdItem>) {
@@ -571,6 +590,48 @@ fun IdleScreen(theme: IdleScreenLayout, payload: IdlePayload) {
                     launchable.Content(onExit = { activeApp = ActiveApp.IDLE })
                 } else {
                     activeApp = ActiveApp.IDLE
+                }
+            }
+        }
+
+        // Toast overlay at top (theme-based placement can be added later)
+        if (toastsState.isNotEmpty()) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 8.dp, start = 8.dp, end = 8.dp)
+                    .align(Alignment.TopCenter),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                toastsState.forEach { toast ->
+                    key(toast.id) {
+                        ToastCard(toast, asset = ::asset) { clickedId ->
+                            // If the toast has an onClick action, handle it; otherwise just dismiss.
+                            toast.onClick?.let { action ->
+                                when (action.type) {
+                                    ActionType.LAUNCH_APP -> {
+                                        val targetId = action.appId?.lowercase()
+                                        if (targetId == "pay") {
+                                            isLauncherOpen = false
+                                            isPowerUpComplete = true
+                                            activeApp = ActiveApp.PAY
+                                        } else if (targetId != null) {
+                                            val launchable = PluginManager.getLaunchableUi(targetId)
+                                            if (launchable != null) {
+                                                isLauncherOpen = false
+                                                activeApp = ActiveApp.MODULE(targetId)
+                                            }
+                                        }
+                                    }
+                                    ActionType.OPEN_APP_LAUNCHER -> {
+                                        isLauncherOpen = true
+                                    }
+                                }
+                            }
+                            // Always clear the toast on click, regardless of whether an action ran.
+                            toastsState = toastsState.filterNot { it.id == clickedId }
+                        }
+                    }
                 }
             }
         }
@@ -1284,6 +1345,52 @@ private fun RenderNodeView(node: RenderNode, theme: IdleScreenLayout, asset: (St
                 color = ts.color.toColor().copy(alpha = ts.alpha.toFloat())
             )
             Spacer(Modifier.height(4.dp))
+        }
+    }
+}
+
+@Composable
+private fun ToastCard(
+    toast: IdleToast,
+    asset: (String?) -> String?,
+    onClicked: (String) -> Unit
+) {
+    val id = toast.id
+
+    // Auto-dismiss after timeoutMs if > 0
+    LaunchedEffect(id, toast.timeoutMs) {
+        if (toast.timeoutMs > 0) {
+            delay(toast.timeoutMs)
+            onClicked(id)
+        }
+    }
+
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .shadow(6.dp, RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(12.dp))
+            .clickable { onClicked(id) },
+        colors = CardDefaults.cardColors(containerColor = Color(0xEE222222))
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            // Optional icon on the left
+            toast.icon?.let { iconPath ->
+                SimpleImage(
+                    path = asset(iconPath),
+                    size = 20.dp
+                )
+                Spacer(Modifier.width(8.dp))
+            }
+
+            Text(
+                text = toast.text,
+                style = MaterialTheme.typography.bodySmall,
+                color = Color.White
+            )
         }
     }
 }

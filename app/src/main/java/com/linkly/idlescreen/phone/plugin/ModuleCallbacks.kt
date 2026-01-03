@@ -41,6 +41,12 @@ interface ModuleCallbacks {
         inputButton: Boolean = false
     )
 
+    // New: toast callbacks for idle host
+    fun addToast(toast: IdleToast)
+    fun removeToast(id: String)
+    fun removeToastsByOwner(ownerModuleId: String)
+    fun getToastCountForOwner(ownerModuleId: String): Int
+
     fun updateAdvertisingItems(newItems: List<AdItem>)
     fun appendAdvertisingItems(extraItems: List<AdItem>)
 

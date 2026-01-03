@@ -149,6 +149,38 @@ interface ModuleContract {
             (cardType == null || btn.cardType == cardType)
         }
     }
+
+    // --- Toast helpers ---
+    /**
+     * Request a toast on the idle screen. If timeoutMs is 0, the toast will
+     * persist until the user taps it.
+     */
+    fun addToast(icon: String? = null, text: String, onClick: com.linkly.idlescreen.phone.idle.Action? = null, timeoutMs: Long = 3000L): String {
+        val toast = IdleToast(
+            ownerModuleId = manifest.moduleId,
+            icon = icon,
+            text = text,
+            onClick = onClick,
+            timeoutMs = timeoutMs
+        )
+        PluginManager.addToast(toast)
+        return toast.id
+    }
+
+    /** Remove a toast previously added via addToast by id. */
+    fun removeToast(toastId: String) {
+        PluginManager.removeToast(toastId)
+    }
+
+    /** Remove all toasts that were created by this module. */
+    fun removeAllMyToasts() {
+        PluginManager.removeAllToastsForModule(manifest.moduleId)
+    }
+
+    /** Get the current number of active toasts created by this module. */
+    fun getMyToastCount(): Int {
+        return PluginManager.getToastCountForModule(manifest.moduleId)
+    }
 }
 
 /** Simple description of a plugin-added button on the GetCard screen. */

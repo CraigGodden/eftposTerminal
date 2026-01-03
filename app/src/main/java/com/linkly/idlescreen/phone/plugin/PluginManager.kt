@@ -3,6 +3,18 @@ package com.linkly.idlescreen.phone.plugin
 import com.linkly.idlescreen.phone.idle.RenderNode
 import com.linkly.idlescreen.phone.idle.Action
 import kotlinx.serialization.json.JsonObject
+import java.util.UUID
+
+// Simple toast model usable by modules
+data class IdleToast(
+    val id: String = UUID.randomUUID().toString(),
+    val ownerModuleId: String? = null,
+    val icon: String? = null,
+    val text: String,
+    val onClick: Action? = null,
+    /** Timeout in ms; 0 means persist until clicked */
+    val timeoutMs: Long = 3000L
+)
 
 // Controls our plugin management. Only should be ever one.
 object PluginManager {
@@ -85,6 +97,24 @@ object PluginManager {
     fun registerIdleHostCallbacks(callbacks: ModuleCallbacks) {
         idleHostCallbacks = callbacks
     }
+
+    // --- Toast helpers forwarded to idle host ---
+    fun addToast(toast: IdleToast) {
+        idleHostCallbacks?.addToast(toast)
+    }
+
+    fun removeToast(id: String) {
+        idleHostCallbacks?.removeToast(id)
+    }
+
+    /** Remove all toasts that belong to a given moduleId. */
+    fun removeAllToastsForModule(moduleId: String) {
+        idleHostCallbacks?.removeToastsByOwner(moduleId)
+    }
+
+    /** Get the current number of active toasts for a given moduleId. */
+    fun getToastCountForModule(moduleId: String): Int =
+        idleHostCallbacks?.getToastCountForOwner(moduleId) ?: 0
 
     fun doMpos2Request(mpos2Request: Any) {
         idleHostCallbacks?.doMpos2Request(mpos2Request)
