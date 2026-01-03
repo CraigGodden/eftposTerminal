@@ -255,4 +255,84 @@ object PluginManager {
             inputButton = inputButton
         )
     }
+
+    // ---- Simple in-memory timer scheduler (10s resolution) ----
+    data class ScheduledTimer(
+        val timerId: String,
+        val ownerModuleId: String,
+        val logicalId: String,
+        val intervalMs: Long?,      // non-null = repeating
+        val atEpochMillis: Long?,   // non-null = one-shot
+        var nextFireAt: Long
+    )
+
+    private val timers = mutableListOf<ScheduledTimer>()
+
+    private fun removeExistingTimer(ownerModuleId: String, logicalId: String) {
+        timers.removeAll { it.ownerModuleId == ownerModuleId && it.logicalId == logicalId }
+    }
+
+    fun scheduleIntervalTimer(ownerModuleId: String, id: String, intervalMs: Long): String {
+        val now = System.currentTimeMillis()
+        // Ensure uniqueness per module+logicalId by removing any existing timer with same id
+        removeExistingTimer(ownerModuleId, id)
+        val timerId = java.util.UUID.randomUUID().toString()
+        timers += ScheduledTimer(
+            timerId = timerId,
+            ownerModuleId = ownerModuleId,
+            logicalId = id,
+            intervalMs = intervalMs,
+            atEpochMillis = null,
+            nextFireAt = now + intervalMs
+        )
+        return timerId
+    }
+
+    fun scheduleOneShotTimer(ownerModuleId: String, id: String, atEpochMillis: Long): String {
+        // Ensure uniqueness per module+logicalId by removing any existing timer with same id
+        removeExistingTimer(ownerModuleId, id)
+        val timerId = java.util.UUID.randomUUID().toString()
+        timers += ScheduledTimer(
+            timerId = timerId,
+            ownerModuleId = ownerModuleId,
+            logicalId = id,
+            intervalMs = null,
+            atEpochMillis = atEpochMillis,
+            nextFireAt = atEpochMillis
+        )
+        return timerId
+    }
+
+    fun cancelTimer(timerId: String) {
+        timers.removeAll { it.timerId == timerId }
+    }
+
+    fun cancelTimersForModule(ownerModuleId: String) {
+        timers.removeAll { it.ownerModuleId == ownerModuleId }
+    }
+
+    /**
+     * Return timers due at or before [now] and update their nextFireAt/removal.
+     *
+     * Semantics:
+     * - Interval timers (intervalMs != null): will fire once per poll cycle after
+     *   their scheduled nextFireAt has passed; nextFireAt is advanced by
+     *   intervalMs and they remain scheduled.
+     * - One-shot timers (intervalMs == null): will fire once after their
+     *   atEpochMillis/nextFireAt has passed and are then removed. If a module
+     *   wants another firing, it must re-schedule explicitly.
+     */
+    fun pollDueTimers(now: Long): List<ScheduledTimer> {
+        val due = timers.filter { it.nextFireAt <= now }
+        due.forEach { timer ->
+            if (timer.intervalMs != null) {
+                // Repeating: schedule the next occurrence.
+                timer.nextFireAt += timer.intervalMs
+            } else {
+                // One-shot: remove after first firing.
+                timers.remove(timer)
+            }
+        }
+        return due
+    }
 }

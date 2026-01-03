@@ -102,6 +102,7 @@ class Cloud2 : PayAppBaseModule() {
             return mpos2 to false
         }
 
+
         if (tokenList.isEmpty()) {
             tokenList = buildJsonArray { add("123456") }
         }

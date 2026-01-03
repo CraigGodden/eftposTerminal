@@ -82,9 +82,39 @@ class TestModule : PayAppBaseModule() {
 
     override fun onSystemReady(): ModuleResult {
         debug("onSystemReady: currentVars=$currentVars")
+
+        val at = System.currentTimeMillis() + 1 * 20_000L
+        scheduleOneShotTimer(
+            id = "example-one-shot",
+            atEpochMillis = at
+        )
+        debug("Scheduled one-shot timer 'example-one-shot' at $at")
+
+        scheduleIntervalTimer(
+            id = "example-heartbeat",
+            intervalMs = 40_000L
+        )
+        debug("Scheduled interval timer 'example-heartbeat' every 40s")
+
         return ModuleResult.Continue
     }
 
+    override fun onTimedEvent(id: String): ModuleResult {
+        return when (id) {
+            "example-heartbeat" -> {
+                debug("example-heartbeat fired")
+                ModuleResult.Continue
+            }
+            "example-one-shot" -> {
+                debug("example-one-shot fired")
+                // Re-schedule example-one-shot 20s later if desired
+                val next = System.currentTimeMillis() + 1 * 20_000L
+                scheduleOneShotTimer("example-one-shot", next)
+                ModuleResult.Continue
+            }
+            else -> ModuleResult.Continue
+        }
+    }
     override fun onClientDisconnect(): ModuleResult {
         removeFromSystemBar(id = "PosStatus" )
         return ModuleResult.Continue

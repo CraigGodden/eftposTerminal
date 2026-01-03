@@ -298,4 +298,53 @@ abstract class BaseModule : ModuleContract {
         PluginManager.updateWidget(appId, render, onClick)
     }
 
+    // ---- Timer scheduling helpers for modules ----
+    fun scheduleIntervalTimer(id: String, intervalMs: Long): String {
+        return PluginManager.scheduleIntervalTimer(
+            ownerModuleId = manifest.moduleId,
+            id = id,
+            intervalMs = intervalMs
+        )
+    }
+
+    fun scheduleOneShotTimer(id: String, atEpochMillis: Long): String {
+        return PluginManager.scheduleOneShotTimer(
+            ownerModuleId = manifest.moduleId,
+            id = id,
+            atEpochMillis = atEpochMillis
+        )
+    }
+
+    /**
+     * Schedule a one-shot timer at the next occurrence of the given 24-hour time
+     * ("HH:mm"), in the device's local time zone. If the time is already past
+     * for today, it will schedule for tomorrow at that time.
+     */
+    fun scheduleTimerAt(id: String, time24h: String): String {
+        // Parse "HH:mm" safely
+        val parts = time24h.split(":")
+        require(parts.size == 2) { "time24h must be in HH:mm format" }
+        val hour = parts[0].toIntOrNull() ?: error("Invalid hour in time24h: $time24h")
+        val minute = parts[1].toIntOrNull() ?: error("Invalid minute in time24h: $time24h")
+        require(hour in 0..23) { "Hour must be 0-23 in time24h: $time24h" }
+        require(minute in 0..59) { "Minute must be 0-59 in time24h: $time24h" }
+
+        val zone = java.time.ZoneId.systemDefault()
+        val now = java.time.ZonedDateTime.now(zone)
+        var target = now.withHour(hour).withMinute(minute).withSecond(0).withNano(0)
+        if (target.isBefore(now) || target.isEqual(now)) {
+            target = target.plusDays(1)
+        }
+        val atEpochMillis = target.toInstant().toEpochMilli()
+        return scheduleOneShotTimer(id, atEpochMillis)
+    }
+
+    fun cancelTimer(timerId: String) {
+        PluginManager.cancelTimer(timerId)
+    }
+
+    fun cancelAllMyTimers() {
+        PluginManager.cancelTimersForModule(manifest.moduleId)
+    }
+
 }

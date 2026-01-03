@@ -366,6 +366,26 @@ fun IdleScreen(theme: IdleScreenLayout, payload: IdlePayload) {
         PayAppModuleRegistry.getOrCreateModules(payload)
     }
 
+    // 10-second resolution timer dispatcher for modules
+    LaunchedEffect(modules) {
+        while (true) {
+            val now = System.currentTimeMillis()
+            val due = PluginManager.pollDueTimers(now)
+            if (due.isNotEmpty()) {
+                due.forEach { timer ->
+                    val module = PayAppModuleRegistry.getModuleById(timer.ownerModuleId)?.enginePlugin
+                        ?: return@forEach
+                    if (!module.moduleEnabled) return@forEach
+
+                    // Unified callback: module figures out which timer by id
+                    module.onTimedEvent(timer.logicalId)
+                }
+            }
+            // 10 second resolution
+            delay(10_000L)
+        }
+    }
+
     // After modules are created, run a one-time PayApp power-up sequence by
     // entering PAY in power-up-only mode once. PayAppScreen's POWER_UP state
     // is responsible for calling PluginManager.onPowerUp() and then exiting
@@ -1395,6 +1415,5 @@ private fun ToastCard(
         }
     }
 }
-
 
 

@@ -87,7 +87,12 @@ interface ModuleContract {
         return mpos2 to false
     }
 
-
+    // ----- Timer / scheduler events -----
+    /**
+     * Called when a scheduled timer for this module fires (interval or one-shot).
+     * The module can use [id] to distinguish different timers.
+     */
+    fun onTimedEvent(id: String): ModuleResult = ModuleResult.Continue
 
     // PayApp Interface
     fun doMPOS2Request(mpos2Request: Any){
