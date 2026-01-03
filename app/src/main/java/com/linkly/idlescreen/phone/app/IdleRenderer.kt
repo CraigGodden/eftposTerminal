@@ -561,7 +561,8 @@ fun IdleScreen(theme: IdleScreenLayout, payload: IdlePayload) {
                     isActive = !isLauncherOpen,
                     spriteAssetPath = "icons/ant.gif",
                     spriteSizeDp = 48f,
-                    delay = 30L
+                    delay = 30L,
+                    spriteCount = 9
                 )
             }
             is ActiveApp.PAY -> {
@@ -1394,3 +1395,6 @@ private fun ToastCard(
         }
     }
 }
+
+
+

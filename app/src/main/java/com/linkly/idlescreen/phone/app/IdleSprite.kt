@@ -1,102 +1,103 @@
 package com.linkly.idlescreen.phone.app
 
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
-import coil.compose.AsyncImage
 import kotlinx.coroutines.delay
+import java.util.Random
+import kotlin.math.sqrt
 
-/**
- * Minimal idle sprite that wanders around the idle screen.
- * It is intentionally self-contained and only needs an asset resolver.
- */
+// Single wandering sprite implementation; used by IdleSpriteLayer
+@Composable
+private fun IdleSprite(
+    spritePath: String,
+    spriteSizeDp: Float,
+    delayMs: Long,
+    seed: Int
+) {
+    val rand = remember(seed) { Random(seed.toLong()) }
+
+    var x by remember(seed) { mutableStateOf(rand.nextFloat()) }
+    var y by remember(seed) { mutableStateOf(rand.nextFloat()) }
+
+    var targetX by remember(seed) { mutableStateOf(rand.nextFloat()) }
+    var targetY by remember(seed) { mutableStateOf(rand.nextFloat()) }
+
+    val speed = remember(seed) { 0.003f + rand.nextFloat() * 0.004f }
+
+    LaunchedEffect(seed) {
+        while (true) {
+            val dx = targetX - x
+            val dy = targetY - y
+            val dist = sqrt(dx * dx + dy * dy)
+
+            if (dist < 0.005f) {
+                targetX = rand.nextFloat()
+                targetY = rand.nextFloat()
+            } else {
+                val step = speed.coerceAtMost(dist)
+                x += (dx / dist) * step
+                y += (dy / dist) * step
+            }
+
+            delay(delayMs.coerceAtLeast(16L))
+        }
+    }
+
+    // Let sprites roam the full screen: normalised [0,1] -> full width/height
+    val clampedX = x.coerceIn(0f, 1f)
+    val clampedY = y.coerceIn(0f, 1f)
+
+    Box(modifier = Modifier.fillMaxSize()) {
+        Box(
+            modifier = Modifier
+                .align(Alignment.TopStart)
+                .offset(
+                    x = (clampedX * 360f).dp,
+                    y = (clampedY * 640f).dp
+                )
+        ) {
+            SimpleImage(
+                path = spritePath,
+                size = spriteSizeDp.dp
+            )
+        }
+    }
+}
+
 @Composable
 fun IdleSpriteLayer(
     asset: (String?) -> String?,
     isActive: Boolean,
-    spriteAssetPath: String = "icons/ant.gif",
-    spriteSizeDp: Float = 48f,
-    delay: Long = 30L
+    spriteAssetPath: String,
+    spriteSizeDp: Float,
+    delay: Long,
+    spriteCount: Int = 1
 ) {
-    if (!isActive) return
+    if (!isActive || spriteCount <= 0) return
 
-    BoxWithConstraints(Modifier.fillMaxSize()) {
-        val density = LocalDensity.current
-        val maxWidthPx = with(density) { maxWidth.toPx() }
-        val maxHeightPx = with(density) { maxHeight.toPx() }
+    val spritePath = asset(spriteAssetPath) ?: return
 
-        // Sprite state: position (px) and simple velocity (px per tick)
-        var x by remember { mutableStateOf(maxWidthPx / 3f) }
-        var y by remember { mutableStateOf(maxHeightPx / 3f) }
-        var dx by remember { mutableStateOf(3f) }
-        var dy by remember { mutableStateOf(2f) }
-
-        val spriteSizePx = with(density) { spriteSizeDp.dp.toPx() }
-
-        LaunchedEffect(maxWidthPx, maxHeightPx, spriteSizePx) {
-            while (true) {
-                delay(delay)
-
-                var newX = x + dx
-                var newY = y + dy
-                var newDx = dx
-                var newDy = dy
-
-                // Bounce on horizontal edges
-                if (newX < 0f || newX + spriteSizePx > maxWidthPx) {
-                    newDx = -newDx
-                    newX = newX.coerceIn(0f, maxWidthPx - spriteSizePx)
-                }
-
-                // Bounce on vertical edges
-                if (newY < 0f || newY + spriteSizePx > maxHeightPx) {
-                    newDy = -newDy
-                    newY = newY.coerceIn(0f, maxHeightPx - spriteSizePx)
-                }
-
-                // Occasionally perturb direction slightly to avoid a perfect loop
-                if ((0..1000).random() < 5) {
-                    newDx += listOf(-1f, 0f, 1f).random()
-                    newDy += listOf(-1f, 0f, 1f).random()
-                }
-
-                x = newX
-                y = newY
-                dx = newDx
-                dy = newDy
-            }
-        }
-
-        val imgPath = asset(spriteAssetPath)
-
-        if (imgPath != null) {
-            val xDp = with(density) { x.toDp() }
-            val yDp = with(density) { y.toDp() }
-            val sizeDpVal = spriteSizeDp.dp
-
-            Box(modifier = Modifier.fillMaxSize()) {
-                AsyncImage(
-                    model = imgPath,
-                    contentDescription = "Idle sprite",
-                    modifier = Modifier
-                        .offset(x = xDp, y = yDp)
-                        .size(sizeDpVal),
-                    contentScale = ContentScale.Fit
+    Box(Modifier.fillMaxSize()) {
+        repeat(spriteCount) { index ->
+            key("sprite_$index") {
+                IdleSprite(
+                    spritePath = spritePath,
+                    spriteSizeDp = spriteSizeDp,
+                    delayMs = delay,
+                    seed = index + 1
                 )
             }
         }
     }
 }
-
