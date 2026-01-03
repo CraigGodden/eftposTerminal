@@ -75,10 +75,17 @@ interface ModuleContract {
 
 
     fun onPosMessageRequest(posMessage: Any): ModuleResult = ModuleResult.Continue
-    fun onPosMessageResponse(posMessage: Any): ModuleResult = ModuleResult.Continue
 
 
-    fun onMpos2Response(mpos2: Any): ModuleResult = ModuleResult.Continue
+    /**
+     * Allow a module to inspect and optionally modify the outgoing MPOS2 JSON
+     * response. The returned pair is (possiblyModifiedJson, wasModified).
+     * If wasModified is false, the engine should ignore the JsonObject and
+     * keep the original; if true, it should use the returned JsonObject.
+     */
+    fun onMpos2Response(mpos2: kotlinx.serialization.json.JsonObject): Pair<kotlinx.serialization.json.JsonObject, Boolean> {
+        return mpos2 to false
+    }
 
 
 

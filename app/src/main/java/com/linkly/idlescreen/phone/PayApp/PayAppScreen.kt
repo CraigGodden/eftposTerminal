@@ -133,12 +133,19 @@ fun PayAppScreen(
 
     fun sendMpos2ResponseToModules()
     {
-        val mpos2resp = TransRecToMpos2.toJsonObject(transRec)
+        var mpos2resp = TransRecToMpos2.toJsonObject(transRec)
+
+        // Let modules inspect/modify the MPOS2 response JSON.
         for (module in modules) {
             val engine = module.enginePlugin ?: continue
-            if (engine.moduleEnabled)
-                engine.onMpos2Response(mpos2resp);
+            if (engine.moduleEnabled) {
+                val (modified, changed) = engine.onMpos2Response(mpos2resp)
+                if (changed) {
+                    mpos2resp = modified
+                }
+            }
         }
+        Log.d("PayAppScreen", "MPOS2 response ${mpos2resp} ")
     }
     fun advanceFullScreenQueue(result: ModuleResult) {
         val oldQueue = fullScreenQueue

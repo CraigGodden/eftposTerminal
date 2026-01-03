@@ -7,8 +7,11 @@ import com.linkly.idlescreen.phone.plugin.ModuleResult
 import com.linkly.idlescreen.phone.plugin.PayAppBaseModule
 import com.linkly.idlescreen.phone.modules.purchase.ui.PurchaseAmountScreen
 import com.linkly.idlescreen.phone.plugin.PluginUiLaunchable
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.intOrNull
 
 class Purchase : PayAppBaseModule() {
 
@@ -21,9 +24,21 @@ class Purchase : PayAppBaseModule() {
     override fun onModuleDisabled() {
     }
 
-    override fun onMpos2Response(mpos2: Any): ModuleResult {
-        debug("onMpos2Response: $mpos2")
-        return ModuleResult.Continue
+    /**
+     * Inspect the outgoing MPOS2 JSON. If we decide to tweak it, return a new
+     * JsonObject and set changed=true; otherwise, return the original and
+     * changed=false so the engine can ignore it.
+     */
+    override fun onMpos2Response(mpos2: JsonObject): Pair<JsonObject, Boolean> {
+        debug("Purchase.onMpos2Response: $mpos2")
+
+        val amountFromMpos = mpos2["amountCents"]?.jsonPrimitive?.intOrNull
+        if (amountFromMpos != null) {
+            debug("Purchase module saw Mpos2 amountCents=$amountFromMpos")
+        }
+
+        // For now we just observe; no modification.
+        return mpos2 to false
     }
 
     /**

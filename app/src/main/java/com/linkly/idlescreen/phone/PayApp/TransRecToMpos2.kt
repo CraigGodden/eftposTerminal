@@ -1,6 +1,8 @@
 package com.linkly.idlescreen.phone.PayApp
 
 import android.util.Log
+import com.linkly.idlescreen.phone.plugin.ModuleEntryPoints
+import com.linkly.idlescreen.phone.plugin.PluginManager
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
@@ -45,5 +47,26 @@ object TransRecToMpos2 {
         val obj = toJsonObject(transRec)
         return json.encodeToString(JsonObject.serializer(), obj)
     }
-}
 
+    /**
+     * Builds the MPOS2 response JSON object, allowing modules to modify it.
+     */
+//    @JvmStatic
+//    fun buildMpos2ResponseJson(transRec: TransRec): JsonObject {
+//        // Existing logic to build the base MPOS2 JSON from TransRec
+//        val base = buildJsonObject {
+//            // ...existing puts from transRec...
+//        }
+//
+//        // Give all interested modules a chance to inspect/modify.
+//        var current = base
+//        PluginManager.runPlugins(ModuleEntryPoints.OnMpos2Response) { module ->
+//            val (modified, changed) = module.onMpos2Response(current)
+//            if (changed) {
+//                current = modified
+//            }
+//        }
+//
+//        return current
+//    }
+}

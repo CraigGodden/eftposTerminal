@@ -31,7 +31,9 @@ abstract class BaseModule : ModuleContract {
 
     /**
      * Typed helper to read a value from currentVars with a default.
-     * Usage: val foo: Int = getConfigVar("foo", 0)
+     * Usage:
+     *   val n: Int = getConfigVar("n", 0)
+     *   val obj: JsonObject = getConfigVar("cfg", buildJsonObject { })
      */
     @Suppress("UNCHECKED_CAST")
     protected fun <T> getConfigVar(key: String, default: T): T {
@@ -45,6 +47,12 @@ abstract class BaseModule : ModuleContract {
                 is Double -> elem.jsonPrimitive.doubleOrNull as T? ?: default
                 is Float -> elem.jsonPrimitive.doubleOrNull?.toFloat() as T? ?: default
                 is String -> elem.jsonPrimitive.contentOrNull as T? ?: default
+
+                // JSON types: return the element directly if it matches
+                is JsonObject -> (elem as? JsonObject ?: default) as T
+                is JsonArray -> (elem as? JsonArray ?: default) as T
+                is JsonElement -> elem as T
+
                 else -> default
             }
         } catch (_: Exception) {
