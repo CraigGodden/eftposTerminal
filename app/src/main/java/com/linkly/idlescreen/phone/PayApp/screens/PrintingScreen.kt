@@ -168,7 +168,11 @@ private fun defaultReceiptLines(transRec: TransRec): List<ReceiptLine> {
             ReceiptContent.Text("ABN: 12 345 678 901"),
             fontSize = ReceiptFontSize.SMALL,
             align = ReceiptAlign.CENTER
-        ),
+        )
+    )
+
+    // New LID / merchant IDs section (after merchant header)
+    val lidSection = listOf(
         ReceiptLine(ReceiptContent.Text("")),
         ReceiptLine(ReceiptContent.Text("MID: 12345678"), fontSize = ReceiptFontSize.SMALL),
         ReceiptLine(ReceiptContent.Text("TID: 87654321"), fontSize = ReceiptFontSize.SMALL),
@@ -242,17 +246,46 @@ private fun defaultReceiptLines(transRec: TransRec): List<ReceiptLine> {
         }
     }
 
+    // LID section: before / remove / after LID block
+    val effectiveLidSection: List<ReceiptLine> = buildList {
+        if (patch != null) {
+            addAll(patch.beforeLidSection())
+            if (!patch.shouldRemoveLidSection()) {
+                addAll(lidSection)
+            }
+            addAll(patch.afterLidSection())
+        } else {
+            addAll(lidSection)
+        }
+    }
+
     // Body: either fully replaced or composed from individual replace* sections.
     val effectiveBody: List<ReceiptLine> = if (patch?.shouldHideBody() == true) {
         emptyList()
     } else {
         patch?.replaceBodyOrNull() ?: buildList {
-            // card data group
-            addAll(patch?.replaceCardDataOrNull() ?: (stanSection + cardSection))
+            // insert STAN immediately after LID, before card-specific content
+            addAll(stanSection)
+
+            // card data group (card-only) with before/after hooks
+            val effectiveCardData = buildList {
+                addAll(patch?.beforeCardSection() ?: emptyList())
+                addAll(patch?.replaceCardDataOrNull() ?: cardSection)
+                addAll(patch?.afterCardSection() ?: emptyList())
+            }
+            addAll(effectiveCardData)
+
             // amounts group
             addAll(patch?.replaceAmountsOrNull() ?: amountSection)
-            // result group
-            addAll(patch?.replaceResultOrNull() ?: (resultSection + dateTimeSection))
+
+            // result group (result + date/time) with before/after hooks
+            val resultAndDate = resultSection + dateTimeSection
+            val effectiveResult = buildList {
+                addAll(patch?.beforeResultSection() ?: emptyList())
+                addAll(patch?.replaceResultOrNull() ?: resultAndDate)
+                addAll(patch?.afterResultSection() ?: emptyList())
+            }
+            addAll(effectiveResult)
         }
     }
 
@@ -282,6 +315,6 @@ private fun defaultReceiptLines(transRec: TransRec): List<ReceiptLine> {
         }
     }
 
-    // Final: border + header + body + footer + border
-    return receiptBorder + effectiveHeaderMerchant + effectiveBody + effectiveFooter + receiptBorder
+    // Final: border + header + lid + body + footer + border
+    return receiptBorder + effectiveHeaderMerchant + effectiveLidSection + effectiveBody + effectiveFooter + receiptBorder
 }

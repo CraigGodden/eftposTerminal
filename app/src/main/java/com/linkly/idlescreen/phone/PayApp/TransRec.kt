@@ -49,6 +49,8 @@ public class TransRec {
     var requestedNextState: PayState? = null
     var currentEngine = "default"
     var cardType: String? = null
+    var standardCard: Boolean = true
+    var cardEntryMode: String = "Contactless" // Contactless, Contact, Magstripe, QR
 
     var approved: Boolean = false
         private set

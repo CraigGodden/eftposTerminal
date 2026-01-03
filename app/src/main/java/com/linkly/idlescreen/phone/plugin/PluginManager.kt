@@ -1,6 +1,5 @@
 package com.linkly.idlescreen.phone.plugin
 
-import com.linkly.idlescreen.phone.PayApp.TransRec
 import com.linkly.idlescreen.phone.idle.RenderNode
 import com.linkly.idlescreen.phone.idle.Action
 import kotlinx.serialization.json.JsonObject
@@ -92,23 +91,23 @@ object PluginManager {
     }
 
     fun loadModuleVars(pluginId: String): JsonObject? =
-        idleHostCallbacks?.loadPluginVars(pluginId)
+        idleHostCallbacks?.loadModuleVars(pluginId)
 
     fun storeModuleVars(pluginId: String, vars: JsonObject) {
-        idleHostCallbacks?.storePluginVars(pluginId, vars)
+        idleHostCallbacks?.storeModuleVars(pluginId, vars)
     }
 
     fun updateWidget(appId: String, newRender: RenderNode, onClick: Action?) {
-        idleHostCallbacks?.updateWidgetWithAction(appId, newRender, onClick)
+        idleHostCallbacks?.updateWidget(appId, newRender, onClick)
     }
 
     fun removeWidget(appId: String) {
         idleHostCallbacks?.removeWidget(appId)
     }
 
-    fun updateIdleBadge(appId: String, badge: Int?) {
-        idleHostCallbacks?.updateBadge(appId, badge)
-    }
+//    fun updateIdleBadge(appId: String, badge: Int?) {
+//        idleHostCallbacks?.updateBadge(appId, badge)
+//    }
 
     /**
      * Generic appLine update: key is the appLine entry name (e.g. "weather",
@@ -184,7 +183,13 @@ object PluginManager {
     /** Allow plugins to register extra buttons for the Get Card screen. */
     fun addGetCardButton(button: GetCardButton) {
         synchronized(getCardButtons) {
-            getCardButtons += button
+            // Avoid duplicates: same label & cardType means it's already registered.
+            val exists = getCardButtons.any {
+                it.label == button.label && it.cardType == button.cardType
+            }
+            if (!exists) {
+                getCardButtons += button
+            }
         }
     }
 

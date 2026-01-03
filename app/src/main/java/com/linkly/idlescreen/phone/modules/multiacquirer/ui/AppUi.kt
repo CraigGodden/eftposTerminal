@@ -2,23 +2,31 @@ package com.linkly.idlescreen.phone.modules.multiacquirer.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.linkly.idlescreen.phone.PayApp.TransRec
 import com.linkly.idlescreen.phone.plugin.ModuleResult
+import kotlinx.coroutines.delay
 
 @Composable
 fun MultiAcquirerFullScreen(
     transRec: TransRec,
     modifier: Modifier,
-    onFinished: (ModuleResult) -> Unit
+    onFinished: (ModuleResult, name: String?) -> Unit
 ) {
+    // Automatically finish after 2 seconds, returning "acquirer2"
+    LaunchedEffect(Unit) {
+        delay(2000L)
+        onFinished(ModuleResult.Continue, "acquirer2")
+    }
+
     Box(
         modifier = modifier
             .fillMaxSize()
@@ -36,48 +44,28 @@ fun MultiAcquirerFullScreen(
                 color = Color.White
             )
 
-            // Show which PayState this screen is currently handling
+            // Optional: show amount for context
+            val cents = transRec.tamounts.amount
             Text(
-                text = "State: ${transRec.currentState}",
-                style = MaterialTheme.typography.bodySmall,
+                text = "Amount: $" + "%.2f".format(cents / 100.0),
+                style = MaterialTheme.typography.bodyLarge,
+                color = Color.White
+            )
+
+            Spacer(Modifier.height(16.dp))
+
+            // Spinning dialog indicator
+            CircularProgressIndicator(
+                modifier = Modifier.size(40.dp),
+                color = Color.White
+            )
+
+            // Status text
+            Text(
+                text = "Clearing Reversal",
+                style = MaterialTheme.typography.bodyMedium,
                 color = Color.White.copy(alpha = 0.9f)
             )
-
-            transRec.tamounts.amount.let { cents ->
-                Text(
-                    text = "Amount: $" + "%.2f".format(cents / 100.0),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = Color.White
-                )
-            }
-
-            Spacer(Modifier.height(8.dp))
-
-            Text(
-                text = "Select acquirer:",
-                style = MaterialTheme.typography.bodyMedium,
-                color = Color.White.copy(alpha = 0.85f)
-            )
-
-            Spacer(Modifier.height(12.dp))
-
-            // Button for Acquirer 1
-            Button(onClick = {
-                // Store the chosen engine/acquirer name on the transaction.
-                // Adjust the property name to match your TransRec definition.
-                transRec.currentEngine = "Acquirer1"
-                onFinished(ModuleResult.Continue)
-            }) {
-                Text("Use Acquirer 1")
-            }
-
-            // Button for Acquirer 2
-            Button(onClick = {
-                transRec.currentEngine = "Acquirer2"
-                onFinished(ModuleResult.Continue)
-            }) {
-                Text("Use Acquirer 2")
-            }
         }
     }
 }
@@ -122,7 +110,7 @@ fun MultiAcquirerGetCardOverlay(
                 color = Color.White.copy(alpha = 0.9f)
             )
 
-            Button(onClick = { onDismissed() }) {
+            androidx.compose.material3.Button(onClick = { onDismissed() }) {
                 Text("OK")
             }
         }

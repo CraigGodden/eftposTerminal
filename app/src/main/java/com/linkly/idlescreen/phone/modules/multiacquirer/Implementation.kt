@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.linkly.idlescreen.phone.PayApp.HostExtensionData
 import com.linkly.idlescreen.phone.PayApp.PayState
+import com.linkly.idlescreen.phone.PayApp.ReceiptAlign
 import com.linkly.idlescreen.phone.PayApp.ReceiptContent
 import com.linkly.idlescreen.phone.PayApp.ReceiptFontSize
 import com.linkly.idlescreen.phone.PayApp.ReceiptLine
@@ -38,38 +39,53 @@ class MultiAcquirer : PayAppBaseModule() {
         return ModuleResult.Continue
     }
 
-    override fun onTxnStart(transRec: TransRec): ModuleResult {
-        debug("onTxnStart: amount=${'$'}{transRec.tamounts.amount}")
+    override fun onHostMessageSend(transRec: TransRec): ModuleResult {
 
-        // Remove the existing footer and append our custom footer lines.
-        transRec.receiptPatch.removeFooter()
-        val newFooter = listOf(
-            blankReceiptLink(),
-            ReceiptLine(ReceiptContent.Text("CUSTOM FOOTER LINE1"), fontSize = ReceiptFontSize.SMALL),
-            ReceiptLine(ReceiptContent.Text("CUSTOM FOOTER LINE2"), fontSize = ReceiptFontSize.SMALL)
-        )
-        transRec.receiptPatch.addAfterFooter(newFooter)
-
-        // Example of setting host extension data to pass info to the host
-        val multiNode = buildJsonObject {
-            put("enabled", true)
-            put("saCount", saCount)
-            put("allowAnz", allowAnz)
-            put("route", "PRIMARY")
-            put("engine", "MultiAcquirerV1")
+        // Not a standard card, so dont try for New engine.
+        if (!transRec.standardCard) {
+            return ModuleResult.Continue
         }
-        transRec.hostExtensionData.put("multiAcquirer", multiNode)
-        transRec.hostExtensionData.put("random", 43)
 
-        return showScreen() { tr, modifier, onFinished ->
-            MultiAcquirerFullScreen(
-                transRec = tr,
-                modifier = modifier,
-                onFinished = { result -> onFinished(result) }
+        // Is the Primary Acquirer down???
+        val primaryDown: Boolean = kotlin.random.Random.nextFloat() < 0.3f
+
+        if (primaryDown) {
+            // Remove the existing footer and append our custom footer lines.
+            transRec.receiptPatch.removeFooter()
+            val newFooter = listOf(
+                blankReceiptLink(),
+                ReceiptLine(ReceiptContent.Text("FOOTER FROM MACQ"), fontSize = ReceiptFontSize.SMALL),
+                ReceiptLine(ReceiptContent.Text("CUSTOM FOOTER LINE2"), fontSize = ReceiptFontSize.SMALL)
             )
-        }
-    }
+            transRec.receiptPatch.addAfterFooter(newFooter)
 
+            // Example of setting host extension data to pass info to the host
+            val multiNode = buildJsonObject {
+                put("enabled", true)
+                put("saCount", saCount)
+                put("allowAnz", allowAnz)
+                put("route", "PRIMARY")
+                put("engine", "MultiAcquirerV1")
+            }
+            transRec.hostExtensionData.put("multiAcquirer", multiNode)
+            transRec.hostExtensionData.put("random", 43)
+
+            return showScreen() { tr, modifier, onFinished ->
+                MultiAcquirerFullScreen(
+                    transRec = tr,
+                    modifier = modifier,
+                    onFinished = { result, selectedName ->
+                        // Add the Acquirer Name before Card
+                        val aline =
+                            ReceiptLine(ReceiptContent.Text(selectedName ?: ""), fontSize = ReceiptFontSize.MEDIUM)
+                        transRec.receiptPatch.addBeforeCardSection(aline)
+                        onFinished(result)
+                    }
+                )
+            }
+        }
+        return ModuleResult.Continue
+    }
 
     override fun onHealthMessage(): Map.Entry<String, JsonObject>? {
         val json = buildJsonObject {
@@ -79,33 +95,24 @@ class MultiAcquirer : PayAppBaseModule() {
         return buildHealthEntry(json)
     }
 
-    // Full-screen UI hook used by PayAppScreen when this module has
-    // requested full-screen via showScreen()/useFullScreenUi().
     @Composable
     override fun FullScreenDisplay(
         transRec: TransRec,
         modifier: Modifier,
         onFinished: (ModuleResult) -> Unit
     ) {
-        MultiAcquirerFullScreen(
-            transRec = transRec,
-            modifier = modifier,
-        ) { result ->
-            useNoUi()
-            onFinished(result)
+        val custom = pendingFullScreen
+        if (custom != null) {
+            pendingFullScreen = null
+            custom(transRec, modifier) { result ->
+                useNoUi()
+                onFinished(result)
+            }
+        } else {
+            onFinished(ModuleResult.Continue)
         }
     }
 
-    // No custom overlay for MultiAcquirer at the moment; just invoke the
-    // continuation immediately.
-    @Composable
-    override fun GetCardOverlay(
-        transRec: TransRec,
-        modifier: Modifier,
-        onDismissed: () -> Unit
-    ) {
-        onDismissed()
-    }
 
     override val pluginUiLaunchable: PluginUiLaunchable?
         get() = null

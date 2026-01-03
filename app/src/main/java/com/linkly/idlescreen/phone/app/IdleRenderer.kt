@@ -73,19 +73,8 @@ fun IdleScreen(theme: IdleScreenLayout, payload: IdlePayload) {
     // Implement how the modules will get stuff to us to put on the IdleScreen
     val moduleCallbacks = remember {
         object : ModuleCallbacks {
-            override fun updateWidget(appId: String, newRender: RenderNode) {
-                // If a widget with this appId exists, update it; otherwise, create a new one.
-                val hasMatch = widgetsState.any { widget: WidgetPayload -> widget.appId == appId }
-                widgetsState = if (hasMatch) {
-                    widgetsState.map { widget: WidgetPayload ->
-                        if (widget.appId == appId) widget.copy(render = newRender) else widget
-                    }
-                } else {
-                    widgetsState + WidgetPayload(appId = appId, render = newRender, onClick = null)
-                }
-            }
 
-            override fun updateWidgetWithAction(appId: String, newRender: RenderNode, onClick: Action?) {
+            override fun updateWidget(appId: String, newRender: RenderNode, onClick: Action?) {
                 val hasMatch = widgetsState.any { widget: WidgetPayload -> widget.appId == appId }
                 widgetsState = if (hasMatch) {
                     widgetsState.map { widget: WidgetPayload ->
@@ -95,38 +84,9 @@ fun IdleScreen(theme: IdleScreenLayout, payload: IdlePayload) {
                     widgetsState + WidgetPayload(appId = appId, render = newRender, onClick = onClick)
                 }
             }
-
             override fun removeWidget(appId: String) {
                 widgetsState = widgetsState.filterNot { widget: WidgetPayload -> widget.appId == appId }
             }
-
-            override fun updateBadge(appId: String, badge: Int?) {
-                launchBarState = launchBarState?.let { lb ->
-                    // Try to update existing items first
-                    val updatedItems = lb.items.map { item ->
-                        if (item.appId == appId || item.id == appId) item.copy(badge = badge) else item
-                    }
-
-                    // If no item matched and we have a non-null badge, create a new item.
-                    val hasMatch = lb.items.any { it.appId == appId || it.id == appId }
-                    val finalItems = if (!hasMatch && badge != null) {
-                        val newItem = LaunchBarItem(
-                            id = appId,
-                            appId = appId,
-                            icon = "icons/apps.png", // fallback icon
-                            label = appId,
-                            badge = badge,
-                            onClick = Action(type = ActionType.LAUNCH_APP, appId = appId)
-                        )
-                        updatedItems + newItem
-                    } else {
-                        updatedItems
-                    }
-
-                    lb.copy(items = finalItems)
-                }
-            }
-
             override fun updateStatusBarBadge(
                 key: String,
                 icon: String?,
@@ -186,7 +146,6 @@ fun IdleScreen(theme: IdleScreenLayout, payload: IdlePayload) {
                     sb.copy(systemLine = sys.copy(systemIcons = updated))
                 }
             }
-
             override fun removeSystemIcon(name: String) {
                 statusBarState = statusBarState?.let { sb ->
                     val sys = sb.systemLine ?: return@let sb
@@ -199,17 +158,62 @@ fun IdleScreen(theme: IdleScreenLayout, payload: IdlePayload) {
             private val prefs = ctx.getSharedPreferences("plugin_vars", Context.MODE_PRIVATE)
             private val json = Json { ignoreUnknownKeys = true }
 
-            override fun loadPluginVars(pluginId: String): JsonObject? {
+            override fun loadModuleVars(pluginId: String): JsonObject? {
                 val raw = prefs.getString(pluginId, null) ?: return null
-                return try {
+                val base = try {
                     json.decodeFromString(JsonObject.serializer(), raw)
                 } catch (e: Exception) {
                     Log.w("IdleHostCallbacks", "Failed to decode plugin vars for $pluginId", e)
-                    null
+                    return null
+                }
+
+                // Fix the Vars so that we have the vars we should have got form TMS if they are not there.
+
+                if (!base.containsKey("firstTimeRun")) {
+                    val module = PayAppModuleRegistry.getModuleById(pluginId)
+                    return buildJsonObject {
+                        put("firstTimeRun", false)
+                     //   put("mustHaveMerchantPassword",  module?.enginePlugin?.manifest?.mustHaveMerchantPassword ?: false)
+                        put("requiresMerchantPassword",  module?.enginePlugin?.manifest?.mustHaveMerchantPassword ?: false)
+                        put("onlyLaunchIfStandalone",  module?.enginePlugin?.manifest?.onlyLaunchIfStandalone ?: false)
+                        put("widgetNodeName",  "")
+                        put("widgetFileName",  "")
+
+                        put("allowLaunch", module?.enginePlugin?.manifest?.supportLaunch ?: false)
+                        put("launchName", module?.enginePlugin?.manifest?.launchName ?: "")
+                        put("allowWidget", module?.enginePlugin?.manifest?.supportWidgets ?: false)
+                        put("allowBadge", module?.enginePlugin?.manifest?.supportBadges ?: false)
+                        put("allowToasts", module?.enginePlugin?.manifest?.supportToasts ?: false)
+                        put("moduleEnabled", true)
+
+                    }
+
+
+                }
+
+
+                // If mustHaveMerchantPassword already present, just return as-is.
+                if (base.containsKey("mustHaveMerchantPassword")) {
+                    return base
+                }
+
+                // Otherwise, look up the module manifest and default the flag from there.
+                val manifestFlag = try {
+                    val module = PayAppModuleRegistry.getModuleById(pluginId)
+                    module?.enginePlugin?.manifest?.mustHaveMerchantPassword ?: false
+
+
+                } catch (e: Exception) {
+                    Log.w("IdleHostCallbacks", "Failed to resolve manifest for $pluginId", e)
+                    false
+                }
+
+                return buildJsonObject {
+                    base.forEach { (k, v) -> put(k, v) }
+                    put("mustHaveMerchantPassword", manifestFlag)
                 }
             }
-
-            override fun storePluginVars(pluginId: String, vars: JsonObject) {
+            override fun storeModuleVars(pluginId: String, vars: JsonObject) {
                 val raw = try {
                     json.encodeToString(JsonObject.serializer(), vars)
                 } catch (e: Exception) {
@@ -226,7 +230,6 @@ fun IdleScreen(theme: IdleScreenLayout, payload: IdlePayload) {
                     launcherEntries - pluginId
                 }
             }
-
             override fun setLaunchBarEntryEnabled(id: String, label: String, icon: String, enabled: Boolean) {
                 launchBarPluginEntries = if (enabled) {
                     val item = LaunchBarItem(
@@ -242,7 +245,6 @@ fun IdleScreen(theme: IdleScreenLayout, payload: IdlePayload) {
                     launchBarPluginEntries - id
                 }
             }
-
             override fun setStatusBarQuickLaunchEnabled(id: String, label: String, icon: String, enabled: Boolean) {
                 statusBarState = statusBarState?.let { sb ->
                     val baseList = sb.quickLaunch
@@ -284,7 +286,6 @@ fun IdleScreen(theme: IdleScreenLayout, payload: IdlePayload) {
                     "MPOS2 translated, entering PAY: amount=${sharedTransRec.tamounts.amount}"
                 )
             }
-
             override fun updatePosDialog(
                 line1: String,
                 line2: String,
@@ -551,6 +552,7 @@ fun IdleScreen(theme: IdleScreenLayout, payload: IdlePayload) {
                     "IdleRenderer",
                     "Rendering PayAppScreen: amount=${sharedTransRec.tamounts.amount}, powerUpOnly=${!isPowerUpComplete}"
                 )
+                sharedTransRec.receiptPatch.reset();
                 PayAppScreen(
                     onOk = {
                         // After END, always return to idle

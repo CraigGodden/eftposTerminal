@@ -9,10 +9,13 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import com.linkly.idlescreen.phone.plugin.ModuleResult
+import kotlinx.coroutines.delay
 
 // Simple composable used by Weather's FullScreenDisplay for power-up UI.
 @Composable
@@ -21,6 +24,12 @@ fun WeatherPowerUpScreen(
     temp: Int,
     onOk: () -> Unit
 ) {
+
+    LaunchedEffect(Unit)
+    {
+        delay(1000L)
+        onOk()
+    }
     Box(
         modifier = modifier
             .fillMaxSize()

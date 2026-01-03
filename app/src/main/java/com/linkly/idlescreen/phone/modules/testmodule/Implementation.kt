@@ -46,7 +46,7 @@ class TestModule : PayAppBaseModule() {
     override fun onModuleEnabled() {
         internationalCardReadCount = getConfigVar("internationalCardReadCount", 0)
         addToLauncher(true)
-        addGetCardButton(GetCardButton(label = "WeChat", cardType = "WeChat"))
+    //    addGetCardButton(GetCardButton(label = "WeChat", cardType = "WeChat"))
         addGetCardButton(GetCardButton(label = "International Card", cardType = "INTERNATIONAL"))
 
         addToSystemBar(
@@ -60,7 +60,7 @@ class TestModule : PayAppBaseModule() {
 
     override fun onModuleDisabled() {
         removeStatusBarBadge("intlCards")
-        removeGetCardButton(cardType = "WeChat")
+     //   removeGetCardButton(cardType = "WeChat")
         removeGetCardButton(cardType = "INTERNATIONAL")
     }
     override fun onPowerUp(): ModuleResult {
@@ -101,16 +101,8 @@ class TestModule : PayAppBaseModule() {
     override fun onTxnStart(transRec: TransRec): ModuleResult {
         debug("onTxnStart: instance=${System.identityHashCode(this)} currentVars=$currentVars")
         updatePosDialog("checking Stuff")
-        // Use composable-based showScreen helper for txn start
-        return showScreen() { tr, modifier, onFinished ->
-            TestModuleFullScreen(
-                transRec = tr,
-                modifier = modifier,
-                internationalCardReadCount = internationalCardReadCount,
-                wechat = false,
-                onFinished = { result -> onFinished(result) }
-            )
-        }
+
+        return ModuleResult.Continue
     }
 
     override fun onGetCard(transRec: TransRec): ModuleResult {

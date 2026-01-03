@@ -2,6 +2,10 @@ package com.linkly.idlescreen.phone.modules.multimerchant
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import com.linkly.idlescreen.phone.PayApp.ReceiptAlign
+import com.linkly.idlescreen.phone.PayApp.ReceiptContent
+import com.linkly.idlescreen.phone.PayApp.ReceiptFontSize
+import com.linkly.idlescreen.phone.PayApp.ReceiptLine
 import com.linkly.idlescreen.phone.PayApp.TransRec
 import com.linkly.idlescreen.phone.modules.multimerchant.ui.MultiMerchantScreen
 import com.linkly.idlescreen.phone.plugin.ModuleManifestInterface
@@ -35,6 +39,17 @@ class MultiMerchantModule : PayAppBaseModule() {
                     // Persist merchant choice so the core or host can see it.
                     tr.hostExtensionData.put("merchantIndex", index)
                     debug("MultiMerchant selected merchant index=$index")
+
+                    tr.receiptPatch.addAfterHeaderMerchant(
+                        listOf(
+                            ReceiptLine(
+                                content = ReceiptContent.Text("Merchant $index"),
+                                fontSize = ReceiptFontSize.LARGE,
+                                align = ReceiptAlign.CENTER
+                            )
+                        )
+                    )
+
                     onFinished(ModuleResult.Continue)
                 },
                 onCancel = {

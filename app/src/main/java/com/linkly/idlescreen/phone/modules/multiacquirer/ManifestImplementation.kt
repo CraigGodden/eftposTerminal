@@ -18,6 +18,7 @@ class MultiAcquirerManifest : ModuleManifestInterface {
     override val registeredEntryPoints: Set<ModuleEntryPoints> = setOf(
         ModuleEntryPoints.OnPowerUp,
         ModuleEntryPoints.OnTxnStart,
+        ModuleEntryPoints.OnHostMessageSend,
         ModuleEntryPoints.OnHealthMessageBuild
     )
 }

@@ -2,6 +2,7 @@ package com.linkly.idlescreen.phone.modules.dcc
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import com.linkly.idlescreen.phone.PayApp.PayState
 import com.linkly.idlescreen.phone.PayApp.ReceiptContent
 import com.linkly.idlescreen.phone.PayApp.ReceiptFontSize
 import com.linkly.idlescreen.phone.PayApp.ReceiptLine
@@ -43,6 +44,7 @@ class DccModule : PayAppBaseModule() {
                 onChoice = { useUsd ->
 
                     if (useUsd) {
+                        tr.requestedNextState = PayState.PROCESSING;
                         dccWasUsed = true;
                         dccAmount = transRec.tamounts.amount * 0.65 // mock conversion rate
                     }

@@ -1,5 +1,6 @@
 package com.linkly.idlescreen.phone.modules.testmodule.ui
 
+import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.Button
@@ -10,6 +11,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.delay
 
 /**
  * Simple standalone screen for TestModule that can be launched from
@@ -20,6 +22,7 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun TestModuleAppUi(onExit: () -> Unit) {
     var currentScreen by remember { mutableStateOf(1) }
+
 
     Box(
         modifier = Modifier

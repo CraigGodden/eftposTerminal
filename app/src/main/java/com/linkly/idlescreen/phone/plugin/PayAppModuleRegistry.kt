@@ -17,6 +17,13 @@ object PayAppModuleRegistry {
         get() = cachedModules
 
     /**
+     * Look up a module by its manifest.moduleId. Returns null if no
+     * matching module has been constructed yet.
+     */
+    fun getModuleById(moduleId: String): PayAppInterface? =
+        cachedModules.firstOrNull { it.enginePlugin?.manifest?.moduleId == moduleId }
+
+    /**
      * Build or return a static set of modules defined in code, independent of
      * the payload's modules list. The payload is used only to provide optional
      * per-module config (by name) when present.

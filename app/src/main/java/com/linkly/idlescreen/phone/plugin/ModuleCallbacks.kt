@@ -10,19 +10,20 @@ import kotlinx.serialization.json.JsonObject
  * widgets, badges, system icons, and persist their own JSON vars.
  */
 interface ModuleCallbacks {
-    fun updateWidget(appId: String, newRender: RenderNode)
-    fun updateWidgetWithAction(appId: String, newRender: RenderNode, onClick: Action?)
+//    fun updateWidget(appId: String, newRender: RenderNode)
+
+    fun updateWidget(appId: String, newRender: RenderNode, onClick: Action?)
     fun removeWidget(appId: String)
 
-    fun updateBadge(appId: String, badge: Int?)
+//    fun updateBadge(appId: String, badge: Int?)
     fun updateStatusBarBadge(key: String, icon: String?, text: String?)
     fun removeStatusBarBadge(key: String)
 
     fun addSystemIcon(name: String, icon: String, text: String?)
     fun removeSystemIcon(name: String)
 
-    fun loadPluginVars(pluginId: String): JsonObject?
-    fun storePluginVars(pluginId: String, vars: JsonObject)
+    fun loadModuleVars(pluginId: String): JsonObject?
+    fun storeModuleVars(pluginId: String, vars: JsonObject)
 
     fun setLauncherEntryEnabled(pluginId: String, label: String, icon: String?, enabled: Boolean)
     fun setLaunchBarEntryEnabled(id: String, label: String, icon: String, enabled: Boolean)

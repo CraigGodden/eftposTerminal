@@ -6,6 +6,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -13,6 +14,7 @@ import androidx.compose.ui.unit.dp
 import com.linkly.idlescreen.phone.PayApp.PayState
 import com.linkly.idlescreen.phone.PayApp.TransRec
 import com.linkly.idlescreen.phone.plugin.ModuleResult
+import kotlinx.coroutines.delay
 
 @Composable
 fun TestModuleFullScreen(
@@ -95,6 +97,11 @@ fun TestModulePowerUpScreen(
     val title = "Test Module Power-up Screen."
     val body = "..."
 
+    LaunchedEffect(Unit)
+    {
+        delay(1000L)
+        onFinished(ModuleResult.Continue)
+    }
     Box(
         modifier = modifier.fillMaxSize().background(Color(0xFF004D40)),
         contentAlignment = Alignment.Center
