@@ -87,6 +87,9 @@ interface ModuleContract {
         return mpos2 to false
     }
 
+    // --- Only the app that called doMPOS2Request gets this event
+    fun onPayAppReturn(transRec: TransRec){}
+
     // ----- Timer / scheduler events -----
     /**
      * Called when a scheduled timer for this module fires (interval or one-shot).
@@ -95,8 +98,8 @@ interface ModuleContract {
     fun onTimedEvent(id: String): ModuleResult = ModuleResult.Continue
 
     // PayApp Interface
-    fun doMPOS2Request(mpos2Request: Any){
-        PluginManager.doMpos2Request(mpos2Request);
+    fun doMPOS2Request(mpos2Request: JsonObject){
+        PluginManager.doMpos2Request(mpos2Request, manifest.moduleId);
     }
 
     // Optional UI surfaces (unchanged)

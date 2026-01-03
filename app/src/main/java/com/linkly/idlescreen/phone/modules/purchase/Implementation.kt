@@ -2,6 +2,7 @@ package com.linkly.idlescreen.phone.modules.purchase
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import com.linkly.idlescreen.phone.PayApp.TransRec
 import com.linkly.idlescreen.phone.plugin.ModuleManifestInterface
 import com.linkly.idlescreen.phone.plugin.ModuleResult
 import com.linkly.idlescreen.phone.plugin.PayAppBaseModule
@@ -12,6 +13,7 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.intOrNull
+import kotlinx.serialization.json.put
 
 class Purchase : PayAppBaseModule() {
 
@@ -41,6 +43,24 @@ class Purchase : PayAppBaseModule() {
         return mpos2 to false
     }
 
+    private var repeat_sale  = true
+
+    override fun onPayAppReturn(transRec: TransRec) {
+
+        // test. to allow a Module like Split Bill to keep going.
+
+        debug("Purchase.onAppReturn")
+
+        if (!repeat_sale) return
+
+        repeat_sale = false;
+        val mpos2 = buildJsonObject {
+            put("txnType", "PURCHASE")
+            put("amountCents", 9988)
+        }
+        doMPOS2Request(mpos2)
+
+    }
     /**
      * Launchable UI: a simple keypad that starts at 0 and returns either a
      * valid amount or a cancelled result to the caller.

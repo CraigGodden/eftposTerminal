@@ -70,29 +70,7 @@ object PluginManager {
     }
 
 
-//    @JvmStatic
-//    fun onTxnStart(currentTrans: TransRec): ModuleResult {
-//        return runPlugins(ModuleEntryPoints.OnTxnStart) { plugin ->
-//            plugin.onTxnStart(currentTrans)
-//        }
-//    }
-//
-//
-//
-//    @JvmStatic
-//    fun onPosMessageRequest(message: Any) {
-//        runPlugins(ModuleEntryPoints.OnPosMessageRequest) { plugin ->
-//            plugin.onPosMessageRequest(message)
-//        }
-//    }
-//
-//
-//    @JvmStatic
-//    fun onPosMessageResponse(message: Any) {
-//        runPlugins(ModuleEntryPoints.OnPosMessageResponse) { plugin ->
-//            plugin.onPosMessageRequest(message)
-//        }
-//    }
+
 
     fun registerIdleHostCallbacks(callbacks: ModuleCallbacks) {
         idleHostCallbacks = callbacks
@@ -116,8 +94,8 @@ object PluginManager {
     fun getToastCountForModule(moduleId: String): Int =
         idleHostCallbacks?.getToastCountForOwner(moduleId) ?: 0
 
-    fun doMpos2Request(mpos2Request: Any) {
-        idleHostCallbacks?.doMpos2Request(mpos2Request)
+    fun doMpos2Request(mpos2Request: JsonObject, id: String ) {
+        idleHostCallbacks?.doMpos2Request(mpos2Request, id)
     }
 
     fun loadModuleVars(pluginId: String): JsonObject? =
@@ -134,11 +112,6 @@ object PluginManager {
     fun removeWidget(appId: String) {
         idleHostCallbacks?.removeWidget(appId)
     }
-
-//    fun updateIdleBadge(appId: String, badge: Int?) {
-//        idleHostCallbacks?.updateBadge(appId, badge)
-//    }
-
     /**
      * Generic appLine update: key is the appLine entry name (e.g. "weather",
      * "quickLaunch"), icon/text are the new values to apply.

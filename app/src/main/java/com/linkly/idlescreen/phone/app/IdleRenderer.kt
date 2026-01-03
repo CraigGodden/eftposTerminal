@@ -57,6 +57,8 @@ fun IdleScreen(theme: IdleScreenLayout, payload: IdlePayload) {
     var hasRunPowerUp by remember { mutableStateOf(false) }
     var isPowerUpComplete by remember { mutableStateOf(false) }
 
+    var Mpos2RequestModuleId by remember { mutableStateOf("") }
+
     // Reusable transaction record for PayApp; Idle owns it and can reuse it
     val sharedTransRec = remember { TransRec() }
 
@@ -268,9 +270,10 @@ fun IdleScreen(theme: IdleScreenLayout, payload: IdlePayload) {
                 }
             }
 
-            override fun doMpos2Request(mpos2Request: Any) {
+            override fun doMpos2Request(mpos2Request: JsonObject, id: String) {
                 Log.d("IdleHostCallbacks", "doMpos2Request: $mpos2Request")
 
+                Mpos2RequestModuleId =  id
                 // Delegate MPOS2 -> TransRec translation to the shared mapper.
                 val ok = Mpos2ToTransRec.applyToTransRec(mpos2Request, sharedTransRec)
                 if (!ok) {
@@ -496,6 +499,23 @@ fun IdleScreen(theme: IdleScreenLayout, payload: IdlePayload) {
         when (val app = activeApp) {
             is ActiveApp.IDLE -> {
                 Background(theme, ::asset)
+
+                // Hack to allow the Launched App to start a new sale....
+                if (Mpos2RequestModuleId != "")
+                {
+                    Log.d("IdleHostCallbacks", "Mpos2RequestModuleId: $Mpos2RequestModuleId")
+
+                    val modId = Mpos2RequestModuleId;
+                    Mpos2RequestModuleId = "";
+                    modules.forEach {module ->
+                        val engine = module.enginePlugin ?: return@forEach
+                        if (engine.moduleEnabled) {
+                            val manifest = engine.manifest
+                            if (manifest.moduleId == modId)
+                                engine.onPayAppReturn(sharedTransRec)
+                        }
+                    }
+                }
 
                 Column(Modifier.fillMaxSize()) {
                     // Use statusBarState so weather updates are reflected
@@ -1415,5 +1435,7 @@ private fun ToastCard(
         }
     }
 }
+
+
 
 

@@ -1,5 +1,6 @@
 package com.linkly.idlescreen.phone.plugin
 
+import android.R
 import com.linkly.idlescreen.phone.idle.Action
 import com.linkly.idlescreen.phone.idle.AdItem
 import com.linkly.idlescreen.phone.idle.RenderNode
@@ -29,7 +30,7 @@ interface ModuleCallbacks {
     fun setLaunchBarEntryEnabled(id: String, label: String, icon: String, enabled: Boolean)
     fun setStatusBarQuickLaunchEnabled(id: String, label: String, icon: String, enabled: Boolean)
 
-    fun doMpos2Request(mpos2Request: Any)
+    fun doMpos2Request(mpos2Request: JsonObject, id: String="")
 
     fun updatePosDialog(
         line1: String,
