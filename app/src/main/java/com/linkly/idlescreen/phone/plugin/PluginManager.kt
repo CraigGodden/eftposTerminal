@@ -308,4 +308,22 @@ object PluginManager {
         }
         return due
     }
+
+    // Card logos registered by modules for the idle screen.
+    private val cardLogos: MutableList<CardLogo> = mutableListOf()
+
+    fun addCardLogo(ownerModuleId: String, icon: String, hint: String? = null) {
+        val exists = cardLogos.any { it.ownerModuleId == ownerModuleId && it.icon == icon && it.hint == hint }
+        if (!exists) {
+            cardLogos += CardLogo(ownerModuleId = ownerModuleId, icon = icon, hint = hint)
+            idleHostCallbacks?.updateCardLogos(cardLogos.toList())
+        }
+    }
+
+    fun removeCardLogosForModule(ownerModuleId: String) {
+        val changed = cardLogos.removeAll { it.ownerModuleId == ownerModuleId }
+        if (changed) {
+            idleHostCallbacks?.updateCardLogos(cardLogos.toList())
+        }
+    }
 }

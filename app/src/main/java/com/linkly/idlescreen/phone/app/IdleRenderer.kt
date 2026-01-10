@@ -71,8 +71,11 @@ fun IdleScreen(theme: IdleScreenLayout, payload: IdlePayload) {
     var statusBarQuickLaunchPlugins by remember { mutableStateOf<Map<String, QuickLaunch>>(emptyMap()) }
     var advertisingState by remember { mutableStateOf(payload.advertising) }
 
-    // New: list of active toasts from modules
+    // list of active toasts from modules
     var toastsState by remember { mutableStateOf<List<IdleToast>>(emptyList()) }
+
+    // list of card logos from modules
+    var cardLogosState by remember { mutableStateOf<List<CardLogo>>(emptyList()) }
 
     // Implement how the modules will get stuff to us to put on the IdleScreen
     val moduleCallbacks = remember {
@@ -357,6 +360,10 @@ fun IdleScreen(theme: IdleScreenLayout, payload: IdlePayload) {
                     items = listOf(item)
                 )
             }
+
+            override fun updateCardLogos(newLogos: List<CardLogo>) {
+                cardLogosState = newLogos
+            }
         }
     }
 
@@ -519,7 +526,7 @@ fun IdleScreen(theme: IdleScreenLayout, payload: IdlePayload) {
 
                 Column(Modifier.fillMaxSize()) {
                     // Use statusBarState so weather updates are reflected
-                    statusBarState?.let { StatusBar(theme, it, ::asset, dispatch) }
+                    statusBarState?.let { StatusBar(theme, it, ::asset, dispatch, cardLogos = cardLogosState) }
 
                     // Middle: advertising dynamically fills all remaining
                     // vertical space between the status bar and the
@@ -689,7 +696,13 @@ private fun Background(theme: IdleScreenLayout, asset: (String?) -> String?) {
 }
 
 @Composable
-private fun StatusBar(theme: IdleScreenLayout, statusBar: StatusBarPayload, asset: (String?) -> String?, dispatch: (Action?) -> Unit) {
+private fun StatusBar(
+    theme: IdleScreenLayout,
+    statusBar: StatusBarPayload,
+    asset: (String?) -> String?,
+    dispatch: (Action?) -> Unit,
+    cardLogos: List<CardLogo>
+) {
     val sb = theme.style.statusBar
     val bg = sb.background.toColor()
     val iconSize = sb.iconSizeDp.dp
@@ -882,6 +895,21 @@ private fun StatusBar(theme: IdleScreenLayout, statusBar: StatusBarPayload, asse
                             )
                         }
                     }
+                }
+            }
+        }
+
+        // After rendering quickLaunch/badges, show card logos row if any
+        if (cardLogos.isNotEmpty()) {
+            Spacer(Modifier.height(4.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                cardLogos.forEachIndexed { index, logo ->
+                    if (index > 0) Spacer(Modifier.width(6.dp))
+                    SimpleImage(asset(logo.icon), iconSize)
                 }
             }
         }
@@ -1435,6 +1463,8 @@ private fun ToastCard(
         }
     }
 }
+
+
 
 
 

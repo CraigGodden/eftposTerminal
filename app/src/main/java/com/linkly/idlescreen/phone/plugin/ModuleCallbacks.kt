@@ -4,6 +4,7 @@ import android.R
 import com.linkly.idlescreen.phone.idle.Action
 import com.linkly.idlescreen.phone.idle.AdItem
 import com.linkly.idlescreen.phone.idle.RenderNode
+import com.linkly.idlescreen.phone.plugin.CardLogo
 import kotlinx.serialization.json.JsonObject
 
 /**
@@ -54,4 +55,7 @@ interface ModuleCallbacks {
     // Convenience helpers for a single image ad
     fun setAdvertisingImage(file: String, durationMs: Long? = null)
     fun setOrAppendAdvertisingImage(file: String, durationMs: Long? = null)
+
+    // Card logos for idle screen
+    fun updateCardLogos(newLogos: List<CardLogo>)
 }

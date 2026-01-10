@@ -13,6 +13,7 @@
   - onCardRead event fires when pressed with cardType set to value to indicate the button pressed.
 - Receipt Patching system to allow modules to add or remove sections from a receipt that will be built by the payApp.
 - HostLink Custom Data - modules can add Json data to the message that will be sent to the HostLink
+- AddCard Api for modules to add card logos to be constructed into a card jpg
 
 ## widgets
   - add or remove from within module at any time
@@ -36,7 +37,7 @@
     - icon and text
     - 3 per row
   - Quick Launch Bar
-    - add or remove from within module at any time
+    - add or remove from within the module at any time
     - can be defined in payload.json
     - Simple Button to launch an app instead of using larger Launch Bar
 
@@ -44,29 +45,62 @@
   - defined in payload.json
   - onClick option to launch an app.
   - images and videos in a list
-  - TODO....Should be module driven in future
 
 ## Launch Bar
   - defined in the json payload
   - Icons to launch apps in a traditional way.
-  - 
+
     
 
 ## TODO:
+
+- Find a use for the insects
+  - add a Module Api to control how many insects and there type?
+- Add a Card Logo API for Modules ---- Done
+  - card logo position in theme
+- Idle Screen Popups   --- What for?
+    - forced takeover of the screen to ask a question
+  
+
+### Modules to do:
+- Local Help App
+  - launch a help screen
+  - show help questions and topics from local json file
+- ShortCuts Module
+    - add/remove shortcuts to the idle screen
+    - each shortcut launches an app
+    - add to launch Bar or Quick Launch Bar
+- Advertising App
+  - initial config on payload.json
+  - check for Ad changes on the Health Message Response. 
+  - Then override initial config with changed settings forever
+  - Time of Day ads handled by this module
 - Gift Card App 
-  - intercept OnTxStart 
-    - do entire sale in here
-    - go to End State to return to POS?
-  - Or...
-  - intercept OnCardRead
+    - intercept OnCardRead
     - change Engine.
     - intercept OnPrint
-      - modify receipt
+    - modify receipt
     - intercept OnMpos2Response
-      - setup the POS response?
-    - 
-  Events to add:
-  - ???
+    - setup the POS response?
+- Tru-Rating
+    - OnTxnStart --> show pre-sale screen if required
+    - OnTxnComplete --> show post-sale screen if required
+- SplitBill
+  - onTxnStart --> show split screen and remember the total amount
+  - onPrint --> add total amount line to the receipt. $45.00 Paid of $150.00
+  - OnPayAppReturn --> prompt again if we still have money to split.
+
+- Promotion Widget?
+  - is this just the ads Module with a widget?
+- Cards Accepted 
+  - a widget 
+  - a module that puts an ad in the ad section ?
+  - below the quickLaunch bar?
+
+
+- Events
+    Events to add:
+    - ???
 
 
 # Notes
@@ -124,15 +158,6 @@
 - modules auto handle new config and it defines the IdleScren info automatically.
 - the idleScreen is mostly re-usable.
 
-
-
-# Real App decisions
-- how does a module return which state to go to next?
-  - transRec.requestedNextState = PayState.RESULT
-  - or a different way????
-- do we have an advertising App or let it be configured from tms only?
-- is App launcher always on the launch bar.
-  - what about integrated? is the menu the apps launcher?
 
 
 

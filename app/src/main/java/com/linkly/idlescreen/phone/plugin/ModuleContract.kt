@@ -97,6 +97,17 @@ interface ModuleContract {
      */
     fun onTimedEvent(id: String): ModuleResult = ModuleResult.Continue
 
+    // --- Card logo helpers ---
+    /** Add a card logo to the idle screen for this module. */
+    fun addCardLogo(icon: String, hint: String? = null) {
+        PluginManager.addCardLogo(manifest.moduleId, icon, hint)
+    }
+
+    /** Remove all card logos previously added by this module. */
+    fun clearMyCardLogos() {
+        PluginManager.removeCardLogosForModule(manifest.moduleId)
+    }
+
     // PayApp Interface
     fun doMPOS2Request(mpos2Request: JsonObject){
         PluginManager.doMpos2Request(mpos2Request, manifest.moduleId);
