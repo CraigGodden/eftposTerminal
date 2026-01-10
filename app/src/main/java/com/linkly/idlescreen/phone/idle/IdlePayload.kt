@@ -144,11 +144,17 @@ data class WidgetPayload(
     // Whether this widget should be pinned to the bottom of its section.
     val pinToBottom: Boolean = false,
     // Optional per-widget background color (e.g. "#FF0000"); if null, the theme's widget card background is used.
-    val backgroundColor: String? = null
+    val backgroundColor: String? = null,
+    // Optional per-widget border override: true = force show, false = force hide, null = use theme default.
+    val showBorder: Boolean? = null
 )
 
 @Serializable
-enum class WidgetSection { TOP, BOTTOM }
+enum class WidgetSection {
+    SYSTEM_BAR, // Widgets drawn in a dedicated strip above the system bar/time row
+    TOP,        // Widgets between system bar and advertising
+    BOTTOM      // Widgets between advertising and launch bar
+}
 
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable
@@ -216,7 +222,9 @@ data class RenderNode(
     @SerialName("kvItems") val kvItems: List<KvItem>? = null,
     @SerialName("children") val children: List<RenderNode>? = null,
     val file: String? = null,
-    val size: String? = null
+    val size: String? = null,
+    // Optional per-node click action (primarily for IMAGE icons inside widgets)
+    val onClick: Action? = null
 )
 
 @SuppressLint("UnsafeOptInUsageError")

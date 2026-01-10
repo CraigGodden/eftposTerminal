@@ -132,10 +132,21 @@ interface ModuleContract {
         section: WidgetSection = WidgetSection.BOTTOM,
         pinToTop: Boolean = false,
         pinToBottom: Boolean = false,
-        backgroundColor: String? = null
+        backgroundColor: String? = null,
+        showBorder: Boolean? = null
     ) {
-        // Forward section, span, pin hints, and background override so IdleRenderer can position and style widgets.
-        PluginManager.updateWidget(widgetAppId, newRender, onClick, spanColumns, section, pinToTop, pinToBottom, backgroundColor)
+        // Forward section, span, pin hints, background override, and border override so IdleRenderer can position and style widgets.
+        PluginManager.updateWidget(
+            widgetAppId,
+            newRender,
+            onClick,
+            spanColumns,
+            section,
+            pinToTop,
+            pinToBottom,
+            backgroundColor,
+            showBorder
+        )
     }
 
     fun removeWidget(widgetAppId: String) {

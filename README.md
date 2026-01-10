@@ -59,12 +59,25 @@
 - Idle Screen Popups   --- What for?
     - forced takeover of the screen to ask a question
 
+- badges need to draw more compact across the screen or become a module!
 - Widget enhancements
-  - system Bar widget area --> above the time?
-  - widget asks to be drawn before the ad section
-    - effectively the IdleScreen has a top widget area and a bottom widget area
+  - make the quick launch Bar a widget?
+  - make the Badges a widget?
+     - the module could define where it lives on the screen then. 
+     - it could also be am option in the Banner Module?
+  - Time could be a module?
+    - modules don't have ability to free draw yet.
+  
 
+  
 ### Modules to do:
+- Banner Module
+    - collects the card images after the modules have added them
+    - builds a cards accepted picture and publishes it for the GetCard Screen
+    - creates a banner for the top of the terminal that includes:
+       - Banner picture from TMS ( bank logo or PayFac Logo)  
+       - Cards accepted picture
+    - could have an option to show badges here
 
 - ShortCuts Module
     - add/remove shortcuts to the idle screen

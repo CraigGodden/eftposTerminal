@@ -113,9 +113,20 @@ object PluginManager {
         section: com.linkly.idlescreen.phone.idle.WidgetSection = com.linkly.idlescreen.phone.idle.WidgetSection.BOTTOM,
         pinToTop: Boolean = false,
         pinToBottom: Boolean = false,
-        backgroundColor: String? = null
+        backgroundColor: String? = null,
+        showBorder: Boolean? = null
     ) {
-        idleHostCallbacks?.updateWidget(appId, newRender, onClick, spanColumns, section, pinToTop, pinToBottom, backgroundColor)
+        idleHostCallbacks?.updateWidget(
+            appId,
+            newRender,
+            onClick,
+            spanColumns,
+            section,
+            pinToTop,
+            pinToBottom,
+            backgroundColor,
+            showBorder
+        )
     }
 
     fun removeWidget(appId: String) {

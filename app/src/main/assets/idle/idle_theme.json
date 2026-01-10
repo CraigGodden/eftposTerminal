@@ -27,7 +27,7 @@
       },
       "advertisingSection": {
         "dock": "FILL_REMAINING",
-        "paddingDp": 12,
+        "paddingDp": 6,
         "zIndex": 3
       },
       "launchBar": {

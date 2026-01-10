@@ -58,10 +58,10 @@ class TestModule : PayAppBaseModule() {
                 children = listOf(
                     RenderNode(
                         type = RenderType.IMAGE,
-                        file = "icons/cards.png",
+                        file = "icons/anzwl_cards.png",
                         // Use the new layout hints to render this as a wide banner
                         widthMode = "BANNER",
-                        heightDp = 30,
+                        heightDp = 100,
                         shape = "ROUNDED",
                         contentScale = "FIT"
                     )
@@ -72,14 +72,15 @@ class TestModule : PayAppBaseModule() {
         updateWidget(
             widgetAppId = "cards",
             newRender = widgetRender,
-//            onClick = Action(
-//                type = ActionType.LAUNCH_APP,
-//                appId = manifest.moduleId
-//            ),
+            onClick = com.linkly.idlescreen.phone.idle.Action(
+                type = com.linkly.idlescreen.phone.idle.ActionType.LAUNCH_APP,
+                appId = manifest.moduleId
+            ),
             spanColumns = 2,
-            section = WidgetSection.TOP,
-            pinToBottom = true,
-            backgroundColor = "#00000000"//"#33000000" // semi-transparent dark overlay behind the banner
+            section = com.linkly.idlescreen.phone.idle.WidgetSection.SYSTEM_BAR,
+            pinToTop = true,
+            backgroundColor = "#00000000",
+            showBorder = false
         )
     }
 
@@ -88,7 +89,6 @@ class TestModule : PayAppBaseModule() {
     override fun onModuleEnabled() {
         internationalCardReadCount = getConfigVar("internationalCardReadCount", 0)
         addToLauncher(true)
-    //    addGetCardButton(GetCardButton(label = "WeChat", cardType = "WeChat"))
         addGetCardButton(GetCardButton(label = "International Card", cardType = "INTERNATIONAL"))
 
         addToSystemBar(

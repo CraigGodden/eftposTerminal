@@ -89,7 +89,8 @@ fun IdleScreen(theme: IdleScreenLayout, payload: IdlePayload) {
                 section: WidgetSection,
                 pinToTop: Boolean,
                 pinToBottom: Boolean,
-                backgroundColor: String?
+                backgroundColor: String?,
+                showBorder: Boolean?
             ) {
                 val hasMatch = widgetsState.any { widget: WidgetPayload -> widget.appId == appId }
                 widgetsState = if (hasMatch) {
@@ -101,7 +102,8 @@ fun IdleScreen(theme: IdleScreenLayout, payload: IdlePayload) {
                             section = section,
                             pinToTop = pinToTop,
                             pinToBottom = pinToBottom,
-                            backgroundColor = backgroundColor ?: widget.backgroundColor
+                            backgroundColor = backgroundColor ?: widget.backgroundColor,
+                            showBorder = showBorder ?: widget.showBorder
                         ) else widget
                     }
                 } else {
@@ -113,7 +115,8 @@ fun IdleScreen(theme: IdleScreenLayout, payload: IdlePayload) {
                         section = section,
                         pinToTop = pinToTop,
                         pinToBottom = pinToBottom,
-                        backgroundColor = backgroundColor
+                        backgroundColor = backgroundColor,
+                        showBorder = showBorder
                     )
                 }
             }
@@ -551,12 +554,19 @@ fun IdleScreen(theme: IdleScreenLayout, payload: IdlePayload) {
                 }
 
                 Column(Modifier.fillMaxSize()) {
+                    // Partition widgets once into system-bar, top, and bottom sections based on explicit section.
+                    val (systemBarWidgets, nonSystemBarWidgets) = widgetsState.partition { it.section == WidgetSection.SYSTEM_BAR }
+                    val (topSectionWidgets, bottomSectionWidgets) = nonSystemBarWidgets.partition { it.section == WidgetSection.TOP }
+                    val gap = theme.layout.sections.widgetSection.gapDp.dp
+
+                    // --- System-bar widget section (very top, above StatusBar) ---
+                    if (systemBarWidgets.isNotEmpty()) {
+                        WidgetGrid(theme, systemBarWidgets, ::asset, dispatch)
+                        Spacer(Modifier.height(gap))
+                    }
+
                     // Use statusBarState so weather updates are reflected
                     statusBarState?.let { StatusBar(theme, it, ::asset, dispatch, cardLogos = cardLogosState) }
-
-                    // Partition widgets once into top-section vs bottom-section based on explicit section.
-                    val (topSectionWidgets, bottomSectionWidgets) = widgetsState.partition { it.section == WidgetSection.TOP }
-                    val gap = theme.layout.sections.widgetSection.gapDp.dp
 
                     // --- Top widget section (above advertising) ---
                     if (topSectionWidgets.isNotEmpty()) {
@@ -1086,10 +1096,9 @@ private fun WidgetGrid(theme: IdleScreenLayout, widgets: List<WidgetPayload>, as
         bottomStart = cardBottomRadius,
         bottomEnd = cardBottomRadius
     )
-    val cardBorderColor = ws.borderColor?.toColor()
-    val cardBorderWidth = ws.borderWidthDp.dp
+    val themeBorderColor = ws.borderColor?.toColor()
+    val themeBorderWidth = ws.borderWidthDp.dp
 
-    // Use layout hint from theme: default vs wide columns
     val columns = section.columnsDefault.coerceAtLeast(1)
 
     // Build span-aware rows so some widgets can span multiple columns
@@ -1128,14 +1137,29 @@ private fun WidgetGrid(theme: IdleScreenLayout, widgets: List<WidgetPayload>, as
                 rowWidgets.forEach { widget ->
                     val span = widget.spanColumns.coerceIn(1, columns)
                     val cardBg = widget.backgroundColor?.toColor() ?: defaultCardBg
+
+                    // Decide border visibility per widget:
+                    // null  -> use theme default
+                    // false -> force no border
+                    // true  -> force border when theme defines one
+                    val widgetWantsBorder = widget.showBorder
+                    val effectiveBorderColor = when (widgetWantsBorder) {
+                        false -> null
+                        true, null -> themeBorderColor
+                    }
+                    val effectiveBorderWidth = when (widgetWantsBorder) {
+                        false -> 0.dp
+                        true, null -> themeBorderWidth
+                    }
+
                     Box(
                         modifier = Modifier
                             .weight(span.toFloat())
                             .padding(horizontal = gap / 2)
                             .clip(cardShape)
                             .let { base ->
-                                if (cardBorderColor != null && cardBorderWidth > 0.dp) {
-                                    base.border(cardBorderWidth, cardBorderColor, cardShape)
+                                if (effectiveBorderColor != null && effectiveBorderWidth > 0.dp) {
+                                    base.border(effectiveBorderWidth, effectiveBorderColor, cardShape)
                                 } else base
                             }
                             .background(cardBg)
@@ -1547,6 +1571,8 @@ private fun ToastCard(
         }
     }
 }
+
+
 
 
 

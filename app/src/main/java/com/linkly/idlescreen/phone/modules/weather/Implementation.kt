@@ -43,8 +43,6 @@ class Weather : PayAppBaseModule() {
         // Build the idle weather widget card
         val widgetRender = RenderNode(
             type = RenderType.CARD,
-            // onClick is not a property of RenderNode; click behavior is
-            // defined on the WidgetPayload via updateWidgetWithClick.
             header = RenderNode(
                 type = RenderType.ROW,
                 children = listOf(
@@ -53,12 +51,49 @@ class Weather : PayAppBaseModule() {
                         file = "icons/sunny1.png",
                         size = "SMALL",
                         shape = "ROUNDED",
-                        contentScale = "FIT"
+                        contentScale = "FIT",
+                        onClick = Action(
+                            type = ActionType.LAUNCH_APP,
+                            appId = "TestModule"
+                        )
+                    ),
+                    RenderNode(
+                        type = RenderType.IMAGE,
+                        file = "icons/sunny1.png",
+                        size = "SMALL",
+                        shape = "ROUNDED",
+                        contentScale = "FIT",
+                        onClick = Action(
+                            type = ActionType.LAUNCH_APP,
+                            appId = "TestModule"
+                        )
                     ),
                     RenderNode(
                         type = RenderType.TEXT,
                         text = "$temp$endText"
-                    )
+                    ),
+                    RenderNode(
+                        type = RenderType.IMAGE,
+                        file = "icons/sunny1.png",
+                        size = "SMALL",
+                        shape = "ROUNDED",
+                        contentScale = "FIT",
+                        onClick = Action(
+                            type = ActionType.LAUNCH_APP,
+                            appId = "TestModule"
+                        )
+                    ),
+                    RenderNode(
+                        type = RenderType.IMAGE,
+                        file = "icons/sunny1.png",
+                        size = "SMALL",
+                        shape = "ROUNDED",
+                        contentScale = "FIT",
+                        onClick = Action(
+                            type = ActionType.LAUNCH_APP,
+                            appId = "TestModule"
+                        )
+                    ),
                 )
             ),
             rows = listOf(
@@ -72,6 +107,15 @@ class Weather : PayAppBaseModule() {
                         KvItem(label = "High", value = "27$endText")
                     )
                 )
+                ,
+                RenderNode(
+                    type = RenderType.ROW,
+                    children = listOf(
+                        RenderNode(type = RenderType.IMAGE, file = "icons/pay.png", size = "SMALL"),
+                        RenderNode(type = RenderType.IMAGE, file = "icons/pay.png", size = "SMALL"),
+                        RenderNode(type = RenderType.IMAGE, file = "icons/pay.png", size = "SMALL"),
+                    )
+                )
             )
         )
 
@@ -80,8 +124,8 @@ class Weather : PayAppBaseModule() {
         updateWidget(
             appId = "weather",
             render = widgetRender,
-            onClick = com.linkly.idlescreen.phone.idle.Action(
-                type = com.linkly.idlescreen.phone.idle.ActionType.LAUNCH_APP,
+            onClick = Action(
+                type = ActionType.LAUNCH_APP,
                 appId = manifest.moduleId
             )
         )
@@ -89,8 +133,8 @@ class Weather : PayAppBaseModule() {
         updateWidget(
             appId = "weather2",
             render = widgetRender,
-            onClick = com.linkly.idlescreen.phone.idle.Action(
-                type = com.linkly.idlescreen.phone.idle.ActionType.LAUNCH_APP,
+            onClick = Action(
+                type = ActionType.LAUNCH_APP,
                 appId = manifest.moduleId
             )
         )

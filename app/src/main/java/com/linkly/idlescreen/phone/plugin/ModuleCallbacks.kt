@@ -4,6 +4,7 @@ import android.R
 import com.linkly.idlescreen.phone.idle.Action
 import com.linkly.idlescreen.phone.idle.AdItem
 import com.linkly.idlescreen.phone.idle.RenderNode
+import com.linkly.idlescreen.phone.idle.WidgetSection
 import com.linkly.idlescreen.phone.plugin.CardLogo
 import kotlinx.serialization.json.JsonObject
 
@@ -19,10 +20,11 @@ interface ModuleCallbacks {
         newRender: RenderNode,
         onClick: Action?,
         spanColumns: Int = 1,
-        section: com.linkly.idlescreen.phone.idle.WidgetSection = com.linkly.idlescreen.phone.idle.WidgetSection.BOTTOM,
+        section: WidgetSection = WidgetSection.BOTTOM,
         pinToTop: Boolean = false,
         pinToBottom: Boolean = false,
-        backgroundColor: String? = null
+        backgroundColor: String? = null,
+        showBorder: Boolean? = null
     )
     fun removeWidget(appId: String)
 
