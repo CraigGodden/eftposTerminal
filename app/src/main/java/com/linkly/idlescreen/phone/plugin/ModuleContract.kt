@@ -3,6 +3,7 @@ package com.linkly.idlescreen.phone.plugin
 import com.linkly.idlescreen.phone.PayApp.TransRec
 import com.linkly.idlescreen.phone.idle.Action
 import com.linkly.idlescreen.phone.idle.RenderNode
+import com.linkly.idlescreen.phone.idle.WidgetSection
 import kotlinx.serialization.json.JsonObject
 
 /**
@@ -128,12 +129,13 @@ interface ModuleContract {
         newRender: RenderNode,
         onClick: Action? = null,
         spanColumns: Int = 1,
+        section: WidgetSection = WidgetSection.BOTTOM,
         pinToTop: Boolean = false,
         pinToBottom: Boolean = false,
         backgroundColor: String? = null
     ) {
-        // Forward span, pin hints, and background override so IdleRenderer can position and style widgets.
-        PluginManager.updateWidget(widgetAppId, newRender, onClick, spanColumns, pinToTop, pinToBottom, backgroundColor)
+        // Forward section, span, pin hints, and background override so IdleRenderer can position and style widgets.
+        PluginManager.updateWidget(widgetAppId, newRender, onClick, spanColumns, section, pinToTop, pinToBottom, backgroundColor)
     }
 
     fun removeWidget(widgetAppId: String) {

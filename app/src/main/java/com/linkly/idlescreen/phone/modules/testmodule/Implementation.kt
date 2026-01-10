@@ -5,9 +5,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.linkly.idlescreen.phone.PayApp.PayState
 import com.linkly.idlescreen.phone.PayApp.TransRec
+import com.linkly.idlescreen.phone.idle.Action
+import com.linkly.idlescreen.phone.idle.ActionType
 import com.linkly.idlescreen.phone.idle.KvItem
 import com.linkly.idlescreen.phone.idle.RenderNode
 import com.linkly.idlescreen.phone.idle.RenderType
+import com.linkly.idlescreen.phone.idle.WidgetSection
 import com.linkly.idlescreen.phone.plugin.GetCardButton
 import com.linkly.idlescreen.phone.plugin.PayAppBaseModule
 import com.linkly.idlescreen.phone.plugin.PluginManager.addGetCardButton
@@ -66,15 +69,15 @@ class TestModule : PayAppBaseModule() {
             )
         )
 
-
         updateWidget(
             widgetAppId = "cards",
             newRender = widgetRender,
-            onClick = com.linkly.idlescreen.phone.idle.Action(
-                type = com.linkly.idlescreen.phone.idle.ActionType.LAUNCH_APP,
-                appId = manifest.moduleId
-            ),
+//            onClick = Action(
+//                type = ActionType.LAUNCH_APP,
+//                appId = manifest.moduleId
+//            ),
             spanColumns = 2,
+            section = WidgetSection.TOP,
             pinToBottom = true,
             backgroundColor = "#00000000"//"#33000000" // semi-transparent dark overlay behind the banner
         )

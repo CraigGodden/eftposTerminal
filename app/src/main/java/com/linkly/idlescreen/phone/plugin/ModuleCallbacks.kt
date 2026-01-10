@@ -19,6 +19,7 @@ interface ModuleCallbacks {
         newRender: RenderNode,
         onClick: Action?,
         spanColumns: Int = 1,
+        section: com.linkly.idlescreen.phone.idle.WidgetSection = com.linkly.idlescreen.phone.idle.WidgetSection.BOTTOM,
         pinToTop: Boolean = false,
         pinToBottom: Boolean = false,
         backgroundColor: String? = null

@@ -86,6 +86,7 @@ fun IdleScreen(theme: IdleScreenLayout, payload: IdlePayload) {
                 newRender: RenderNode,
                 onClick: Action?,
                 spanColumns: Int,
+                section: WidgetSection,
                 pinToTop: Boolean,
                 pinToBottom: Boolean,
                 backgroundColor: String?
@@ -97,6 +98,7 @@ fun IdleScreen(theme: IdleScreenLayout, payload: IdlePayload) {
                             render = newRender,
                             onClick = onClick ?: widget.onClick,
                             spanColumns = spanColumns,
+                            section = section,
                             pinToTop = pinToTop,
                             pinToBottom = pinToBottom,
                             backgroundColor = backgroundColor ?: widget.backgroundColor
@@ -108,6 +110,7 @@ fun IdleScreen(theme: IdleScreenLayout, payload: IdlePayload) {
                         render = newRender,
                         onClick = onClick,
                         spanColumns = spanColumns,
+                        section = section,
                         pinToTop = pinToTop,
                         pinToBottom = pinToBottom,
                         backgroundColor = backgroundColor
@@ -535,8 +538,8 @@ fun IdleScreen(theme: IdleScreenLayout, payload: IdlePayload) {
                 {
                     Log.d("IdleHostCallbacks", "Mpos2RequestModuleId: $Mpos2RequestModuleId")
 
-                    val modId = Mpos2RequestModuleId;
-                    Mpos2RequestModuleId = "";
+                    val modId = Mpos2RequestModuleId
+                    Mpos2RequestModuleId = ""
                     modules.forEach {module ->
                         val engine = module.enginePlugin ?: return@forEach
                         if (engine.moduleEnabled) {
@@ -551,6 +554,30 @@ fun IdleScreen(theme: IdleScreenLayout, payload: IdlePayload) {
                     // Use statusBarState so weather updates are reflected
                     statusBarState?.let { StatusBar(theme, it, ::asset, dispatch, cardLogos = cardLogosState) }
 
+                    // Partition widgets once into top-section vs bottom-section based on explicit section.
+                    val (topSectionWidgets, bottomSectionWidgets) = widgetsState.partition { it.section == WidgetSection.TOP }
+                    val gap = theme.layout.sections.widgetSection.gapDp.dp
+
+                    // --- Top widget section (above advertising) ---
+                    if (topSectionWidgets.isNotEmpty()) {
+                        // Within the top section, respect pinToTop/pinToBottom for ordering
+                        val (topPinnedTop, topRest) = topSectionWidgets.partition { it.pinToTop }
+                        val (topPinnedBottom, topNormal) = topRest.partition { it.pinToBottom }
+
+                        if (topPinnedTop.isNotEmpty()) {
+                            WidgetGrid(theme, topPinnedTop, ::asset, dispatch)
+                            Spacer(Modifier.height(gap))
+                        }
+                        if (topNormal.isNotEmpty()) {
+                            WidgetGrid(theme, topNormal, ::asset, dispatch)
+                            Spacer(Modifier.height(gap))
+                        }
+                        if (topPinnedBottom.isNotEmpty()) {
+                            WidgetGrid(theme, topPinnedBottom, ::asset, dispatch)
+                            Spacer(Modifier.height(gap))
+                        }
+                    }
+
                     // Middle: advertising dynamically fills all remaining
                     // vertical space between the status bar and the
                     // bottom widget+launch block. If there is no
@@ -564,31 +591,25 @@ fun IdleScreen(theme: IdleScreenLayout, payload: IdlePayload) {
                         Spacer(Modifier.weight(1f))
                     }
 
-                    // Bottom block: widgets + launch bar. This block is
-                    // only as tall as its content and sits at the bottom
-                    // edge of the Column, so widgets appear directly above
-                    // the launch bar.
+                    // --- Bottom widget + LaunchBar section ---
                     Column(modifier = Modifier.wrapContentHeight()) {
-                        // Use widgetsState so updates from modules are reflected
-                        // Partition widgets into top-pinned, bottom-pinned, and normal.
-                        val (topPinnedRaw, rest) = widgetsState.partition { it.pinToTop }
-                        val (bottomPinned, normal) = rest.partition { it.pinToBottom }
+                        if (bottomSectionWidgets.isNotEmpty()) {
+                            // Within the bottom section, honour pinToTop/pinToBottom for ordering
+                            val (bottomPinnedTop, bottomRest) = bottomSectionWidgets.partition { it.pinToTop }
+                            val (bottomPinnedBottom, bottomNormal) = bottomRest.partition { it.pinToBottom }
 
-                        val gap = theme.layout.sections.widgetSection.gapDp.dp
-
-                        topPinnedRaw.takeIf { it.isNotEmpty() }?.let {
-                            WidgetGrid(theme, it, ::asset, dispatch)
-                            Spacer(Modifier.height(gap))
-                        }
-
-                        normal.takeIf { it.isNotEmpty() }?.let {
-                            WidgetGrid(theme, it, ::asset, dispatch)
-                            Spacer(Modifier.height(gap))
-                        }
-
-                        bottomPinned.takeIf { it.isNotEmpty() }?.let {
-                            WidgetGrid(theme, it, ::asset, dispatch)
-                            Spacer(Modifier.height(gap))
+                            if (bottomPinnedTop.isNotEmpty()) {
+                                WidgetGrid(theme, bottomPinnedTop, ::asset, dispatch)
+                                Spacer(Modifier.height(gap))
+                            }
+                            if (bottomNormal.isNotEmpty()) {
+                                WidgetGrid(theme, bottomNormal, ::asset, dispatch)
+                                Spacer(Modifier.height(gap))
+                            }
+                            if (bottomPinnedBottom.isNotEmpty()) {
+                                WidgetGrid(theme, bottomPinnedBottom, ::asset, dispatch)
+                                Spacer(Modifier.height(gap))
+                            }
                         }
 
                         launchBarState?.let { baseLaunchBar ->

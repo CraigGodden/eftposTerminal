@@ -56,11 +56,13 @@
 
 - Find a use for the insects
   - add a Module Api to control how many insects and there type?
-- card logo position in theme
-  - or use a widget to show cards accepted
 - Idle Screen Popups   --- What for?
     - forced takeover of the screen to ask a question
-  
+
+- Widget enhancements
+  - system Bar widget area --> above the time?
+  - widget asks to be drawn before the ad section
+    - effectively the IdleScreen has a top widget area and a bottom widget area
 
 ### Modules to do:
 

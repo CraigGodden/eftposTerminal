@@ -136,13 +136,19 @@ data class WidgetPayload(
     val onClick: Action? = null,
     // How many columns this widget should span in the grid (1 = normal, 2 = double-width, etc.)
     val spanColumns: Int = 1,
-    // Whether this widget should be pinned to the top of the widget area.
+    // Explicit widget section: TOP (above ads) or BOTTOM (below ads, above LaunchBar).
+    // Defaults to BOTTOM to preserve existing behavior.
+    val section: WidgetSection = WidgetSection.BOTTOM,
+    // Whether this widget should be pinned to the top of its section.
     val pinToTop: Boolean = false,
-    // Whether this widget should be pinned to the bottom of the widget area (just above the LaunchBar).
+    // Whether this widget should be pinned to the bottom of its section.
     val pinToBottom: Boolean = false,
     // Optional per-widget background color (e.g. "#FF0000"); if null, the theme's widget card background is used.
     val backgroundColor: String? = null
 )
+
+@Serializable
+enum class WidgetSection { TOP, BOTTOM }
 
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable
