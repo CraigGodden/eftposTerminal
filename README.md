@@ -56,16 +56,14 @@
 
 - Find a use for the insects
   - add a Module Api to control how many insects and there type?
-- Add a Card Logo API for Modules ---- Done
-  - card logo position in theme
+- card logo position in theme
+  - or use a widget to show cards accepted
 - Idle Screen Popups   --- What for?
     - forced takeover of the screen to ask a question
   
 
 ### Modules to do:
-- Local Help App
-  - launch a help screen
-  - show help questions and topics from local json file
+
 - ShortCuts Module
     - add/remove shortcuts to the idle screen
     - each shortcut launches an app
@@ -83,8 +81,8 @@
     - intercept OnMpos2Response
     - setup the POS response?
 - Tru-Rating
-    - OnTxnStart --> show pre-sale screen if required
-    - OnTxnComplete --> show post-sale screen if required
+    - OnTxnRatingStart --> show pre-sale screen if required
+    - OnTxnRstingEnd --> show post-sale screen if required
 - SplitBill
   - onTxnStart --> show split screen and remember the total amount
   - onPrint --> add total amount line to the receipt. $45.00 Paid of $150.00
@@ -92,10 +90,7 @@
 
 - Promotion Widget?
   - is this just the ads Module with a widget?
-- Cards Accepted 
-  - a widget 
-  - a module that puts an ad in the ad section ?
-  - below the quickLaunch bar?
+
 
 
 - Events

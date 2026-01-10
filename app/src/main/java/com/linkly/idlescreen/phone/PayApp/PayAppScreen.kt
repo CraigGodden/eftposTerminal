@@ -273,6 +273,7 @@ fun PayAppScreen(
                 ModuleEntryPoints.OnPrinted       -> engine.onPrinted(transRec)
                 ModuleEntryPoints.OnPosResponse   -> engine.onPosResponse(transRec)
                 ModuleEntryPoints.OnTxnComplete   -> engine.onTxnComplete(transRec)
+                ModuleEntryPoints.OnTxnRatingEnd  -> engine.onTxnRatingEnd(transRec)
 
                 // All other entry points are dispatched from the engine/idle host
                 // via PluginManager and do not need PayAppScreen involvement.
@@ -320,7 +321,10 @@ fun PayAppScreen(
         PayState.AFTER_PRINT     -> listOf(ModuleEntryPoints.OnPrinted)
         PayState.POS_RESPONSE     -> listOf(ModuleEntryPoints.OnPosResponse)
         PayState.CANCELLED        -> emptyList()
-        PayState.END             -> listOf(ModuleEntryPoints.OnTxnComplete)
+        PayState.END             ->{
+            listOf(ModuleEntryPoints.OnTxnComplete)
+            listOf(ModuleEntryPoints.OnTxnRatingEnd)
+        }
     }
 
     // Fire all plugin entry points associated with the current state once per visit,
@@ -386,7 +390,10 @@ fun PayAppScreen(
                                     PayState.PRINTING        -> markPluginsRunFor(PayState.PRINTING,        ModuleEntryPoints.OnPrint)
                                     PayState.AFTER_PRINT     -> markPluginsRunFor(PayState.AFTER_PRINT,     ModuleEntryPoints.OnPrinted)
                                     PayState.POS_RESPONSE     -> markPluginsRunFor(PayState.POS_RESPONSE,     ModuleEntryPoints.OnPosResponse)
-                                    PayState.END             -> markPluginsRunFor(PayState.END,             ModuleEntryPoints.OnTxnComplete)
+                                    PayState.END             -> {
+                                        markPluginsRunFor(PayState.END,             ModuleEntryPoints.OnTxnComplete)
+                                        markPluginsRunFor(PayState.END,             ModuleEntryPoints.OnTxnRatingEnd)
+                                    }
                                     else -> Unit
                                 }
                                 advanceFullScreenQueue(result)
@@ -414,7 +421,11 @@ fun PayAppScreen(
                                     PayState.PRINTING    -> markPluginsRunFor(PayState.PRINTING,    ModuleEntryPoints.OnPrint)
                                     PayState.AFTER_PRINT -> markPluginsRunFor(PayState.AFTER_PRINT, ModuleEntryPoints.OnPrinted)
                                     PayState.POS_RESPONSE -> markPluginsRunFor(PayState.POS_RESPONSE, ModuleEntryPoints.OnPosResponse)
-                                    PayState.END         -> markPluginsRunFor(PayState.END,         ModuleEntryPoints.OnTxnComplete)
+                                    PayState.END         ->
+                                    {
+                                        markPluginsRunFor(PayState.END,         ModuleEntryPoints.OnTxnComplete)
+                                        markPluginsRunFor(PayState.END,         ModuleEntryPoints.OnTxnRatingEnd)
+                                    }
                                     else -> Unit
                                 }
                                 advancePopupQueue()

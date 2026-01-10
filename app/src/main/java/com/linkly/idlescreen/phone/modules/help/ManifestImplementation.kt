@@ -5,13 +5,13 @@ import com.linkly.idlescreen.phone.plugin.ModuleEntryPoints
 import com.linkly.idlescreen.phone.plugin.ModuleManifestInterface
 
 /**
- * Manifest for the Settings module.
+ * Manifest for the Help module.
 
  */
 class HelpManifest : ModuleManifestInterface {
-    override val moduleId: String = "Settings"
+    override val moduleId: String = "Help"
     override val launchIcon: String = "icons/menu.png"
-    override val launchName: String = "Settings"
+    override val launchName: String = "Help"
     override val supportLaunch: Boolean = true
     override val supportWidgets: Boolean = false
     override val supportBadges: Boolean = false

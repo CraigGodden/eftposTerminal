@@ -14,7 +14,15 @@ import kotlinx.serialization.json.JsonObject
 interface ModuleCallbacks {
 //    fun updateWidget(appId: String, newRender: RenderNode)
 
-    fun updateWidget(appId: String, newRender: RenderNode, onClick: Action?)
+    fun updateWidget(
+        appId: String,
+        newRender: RenderNode,
+        onClick: Action?,
+        spanColumns: Int = 1,
+        pinToTop: Boolean = false,
+        pinToBottom: Boolean = false,
+        backgroundColor: String? = null
+    )
     fun removeWidget(appId: String)
 
 //    fun updateBadge(appId: String, badge: Int?)

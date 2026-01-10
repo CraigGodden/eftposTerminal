@@ -135,7 +135,13 @@ data class WidgetPayload(
     val render: RenderNode,
     val onClick: Action? = null,
     // How many columns this widget should span in the grid (1 = normal, 2 = double-width, etc.)
-    val spanColumns: Int = 1
+    val spanColumns: Int = 1,
+    // Whether this widget should be pinned to the top of the widget area.
+    val pinToTop: Boolean = false,
+    // Whether this widget should be pinned to the bottom of the widget area (just above the LaunchBar).
+    val pinToBottom: Boolean = false,
+    // Optional per-widget background color (e.g. "#FF0000"); if null, the theme's widget card background is used.
+    val backgroundColor: String? = null
 )
 
 @SuppressLint("UnsafeOptInUsageError")
@@ -193,6 +199,14 @@ data class RenderNode(
     // shape: "SQUARE" (default), "CIRCLE", "ROUNDED"
     val shape: String? = null,
     val cornerRadiusDp: Int? = null,
+    // For IMAGE: optional layout hints. When widthMode is "ICON" or null, `size` is
+    // interpreted as an icon size (SMALL/MEDIUM/LARGE). When widthMode is "BANNER" or
+    // "FULL_WIDTH", the image will stretch to fill the available width and use
+    // heightDp (or a sensible default) as its height.
+    // widthMode: "ICON" (default), "BANNER", "FULL_WIDTH"
+    val widthMode: String? = null,
+    // Explicit height in dp when widthMode != ICON; ignored for pure icon usage.
+    val heightDp: Int? = null,
     @SerialName("kvItems") val kvItems: List<KvItem>? = null,
     @SerialName("children") val children: List<RenderNode>? = null,
     val file: String? = null,

@@ -294,8 +294,8 @@ abstract class BaseModule : ModuleContract {
      * click Action. If onClick is null, the existing onClick (if any) is
      * preserved.
      */
-    fun updateWidget(appId: String, render: RenderNode, onClick: Action? = null) {
-        PluginManager.updateWidget(appId, render, onClick)
+    fun updateWidget(appId: String, render: RenderNode, spanColumns: Int = 1,onClick: Action? = null) {
+        PluginManager.updateWidget(appId, render, onClick, spanColumns = spanColumns)
     }
 
     // ---- Timer scheduling helpers for modules ----

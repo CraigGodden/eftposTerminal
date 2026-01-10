@@ -1,6 +1,7 @@
 package com.linkly.idlescreen.phone.plugin
 
 import com.linkly.idlescreen.phone.PayApp.TransRec
+import com.linkly.idlescreen.phone.idle.Action
 import com.linkly.idlescreen.phone.idle.RenderNode
 import kotlinx.serialization.json.JsonObject
 
@@ -60,6 +61,7 @@ interface ModuleContract {
 
     fun onTxnComplete(transRec: TransRec): ModuleResult = ModuleResult.Continue
 
+    fun onTxnRatingEnd(transRec: TransRec): ModuleResult = ModuleResult.Continue
 
     //---- Host Events
     fun onHostMessageSend(transRec: TransRec): ModuleResult = ModuleResult.Continue
@@ -121,9 +123,17 @@ interface ModuleContract {
         get() = null
 
     // ---- Convenience helpers that do NOT require stored state (just PluginManager)
-    fun updateWidget(widgetAppId: String, newRender: RenderNode) {
-        // Default helper: only update the render and preserve any existing onClick.
-        PluginManager.updateWidget(widgetAppId, newRender, onClick = null)
+    fun updateWidget(
+        widgetAppId: String,
+        newRender: RenderNode,
+        onClick: Action? = null,
+        spanColumns: Int = 1,
+        pinToTop: Boolean = false,
+        pinToBottom: Boolean = false,
+        backgroundColor: String? = null
+    ) {
+        // Forward span, pin hints, and background override so IdleRenderer can position and style widgets.
+        PluginManager.updateWidget(widgetAppId, newRender, onClick, spanColumns, pinToTop, pinToBottom, backgroundColor)
     }
 
     fun removeWidget(widgetAppId: String) {

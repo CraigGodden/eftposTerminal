@@ -7,24 +7,27 @@ import com.linkly.idlescreen.phone.plugin.PayAppBaseModule
 import com.linkly.idlescreen.phone.plugin.ModuleManifestInterface
 import com.linkly.idlescreen.phone.plugin.ModuleResult
 import com.linkly.idlescreen.phone.plugin.PluginUiLaunchable
-import com.linkly.idlescreen.phone.modules.settings.ui.SettingsAppUi
+import com.linkly.idlescreen.phone.modules.help.ui.SettingsAppUi
 
-class Settings : PayAppBaseModule() {
+class Help : PayAppBaseModule() {
 
     override val manifest: ModuleManifestInterface = HelpManifest()
 
     override fun onModuleEnabled() {
         moduleEnabled = true
 
-        addToLauncher(allowLaunch)
+        // Ensure Help appears in the app launcher whenever the module is enabled.
+        addToLauncher(true)
+        // No quick-launch button by default.
         allowQuickLaunch = false
-        addToStatusBarQuickLaunch(allowQuickLaunch);
+        addToStatusBarQuickLaunch(allowQuickLaunch)
 
-        saveVars();
+        saveVars()
     }
 
     override fun onPowerUp(): ModuleResult {
-        addToLauncher(allowLaunch)
+        // Keep launcher entry in sync at power-up as well.
+        addToLauncher(true)
         return ModuleResult.Continue
     }
 
@@ -33,6 +36,7 @@ class Settings : PayAppBaseModule() {
         get() = object : PluginUiLaunchable {
             @Composable
             override fun Content(onExit: () -> Unit) {
+                // Render the help screen that reads help_retailer.json
                 SettingsAppUi(onExit = onExit)
             }
         }

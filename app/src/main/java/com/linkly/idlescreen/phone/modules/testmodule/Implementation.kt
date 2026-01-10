@@ -5,6 +5,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.linkly.idlescreen.phone.PayApp.PayState
 import com.linkly.idlescreen.phone.PayApp.TransRec
+import com.linkly.idlescreen.phone.idle.KvItem
+import com.linkly.idlescreen.phone.idle.RenderNode
+import com.linkly.idlescreen.phone.idle.RenderType
 import com.linkly.idlescreen.phone.plugin.GetCardButton
 import com.linkly.idlescreen.phone.plugin.PayAppBaseModule
 import com.linkly.idlescreen.phone.plugin.PluginManager.addGetCardButton
@@ -43,6 +46,42 @@ class TestModule : PayAppBaseModule() {
         }
     }
 
+    fun cardsWidget()
+    {
+        val widgetRender = RenderNode(
+            type = RenderType.CARD,
+            header = RenderNode(
+                type = RenderType.ROW,
+                children = listOf(
+                    RenderNode(
+                        type = RenderType.IMAGE,
+                        file = "icons/cards.png",
+                        // Use the new layout hints to render this as a wide banner
+                        widthMode = "BANNER",
+                        heightDp = 30,
+                        shape = "ROUNDED",
+                        contentScale = "FIT"
+                    )
+                )
+            )
+        )
+
+
+        updateWidget(
+            widgetAppId = "cards",
+            newRender = widgetRender,
+            onClick = com.linkly.idlescreen.phone.idle.Action(
+                type = com.linkly.idlescreen.phone.idle.ActionType.LAUNCH_APP,
+                appId = manifest.moduleId
+            ),
+            spanColumns = 2,
+            pinToBottom = true,
+            backgroundColor = "#00000000"//"#33000000" // semi-transparent dark overlay behind the banner
+        )
+    }
+
+
+
     override fun onModuleEnabled() {
         internationalCardReadCount = getConfigVar("internationalCardReadCount", 0)
         addToLauncher(true)
@@ -56,6 +95,9 @@ class TestModule : PayAppBaseModule() {
             hint = "Hello from TestModule"
         )
         updateInternationalCardBadge()
+
+        cardsWidget();
+
     }
 
     override fun onModuleDisabled() {
@@ -99,6 +141,10 @@ class TestModule : PayAppBaseModule() {
         return ModuleResult.Continue
     }
 
+    override fun onTxnRatingEnd(transRec: TransRec): ModuleResult {
+        debug("onTxnRatingEnd: currentVars=$currentVars")
+        return ModuleResult.Continue
+    }
     override fun onTimedEvent(id: String): ModuleResult {
         return when (id) {
             "example-heartbeat" -> {

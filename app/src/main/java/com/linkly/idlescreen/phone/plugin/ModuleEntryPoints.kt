@@ -54,6 +54,7 @@ enum class ModuleEntryPoints {
     OnCancelled,
     OnTxnComplete,
 
+    OnTxnRatingEnd,
     OnAppReturn,
 
     //-------------- Comms Events

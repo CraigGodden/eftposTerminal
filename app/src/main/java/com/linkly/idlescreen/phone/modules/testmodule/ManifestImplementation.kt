@@ -98,6 +98,7 @@ class TestModuleManifest : ModuleManifestInterface {
         ModuleEntryPoints.OnPrinted,
         ModuleEntryPoints.OnPosResponse,
         ModuleEntryPoints.OnTxnComplete,
+        ModuleEntryPoints.OnTxnRatingEnd,
         ModuleEntryPoints.OnHealthMessageBuild,
         ModuleEntryPoints.OnHealthMessageResponse
     )

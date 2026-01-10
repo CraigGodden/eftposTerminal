@@ -21,8 +21,8 @@
         "columnsDefault": 2,
         "columnsWide": 3,
         "tileHeightDp": 100,
-        "gapDp": 12,
-        "paddingDp": 12,
+        "gapDp": 4,
+        "paddingDp": 2,
         "zIndex": 5
       },
       "advertisingSection": {

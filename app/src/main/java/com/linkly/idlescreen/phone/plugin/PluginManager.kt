@@ -105,8 +105,16 @@ object PluginManager {
         idleHostCallbacks?.storeModuleVars(pluginId, vars)
     }
 
-    fun updateWidget(appId: String, newRender: RenderNode, onClick: Action?) {
-        idleHostCallbacks?.updateWidget(appId, newRender, onClick)
+    fun updateWidget(
+        appId: String,
+        newRender: RenderNode,
+        onClick: Action?,
+        spanColumns: Int = 1,
+        pinToTop: Boolean = false,
+        pinToBottom: Boolean = false,
+        backgroundColor: String? = null
+    ) {
+        idleHostCallbacks?.updateWidget(appId, newRender, onClick, spanColumns, pinToTop, pinToBottom, backgroundColor)
     }
 
     fun removeWidget(appId: String) {

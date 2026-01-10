@@ -81,14 +81,37 @@ fun IdleScreen(theme: IdleScreenLayout, payload: IdlePayload) {
     val moduleCallbacks = remember {
         object : ModuleCallbacks {
 
-            override fun updateWidget(appId: String, newRender: RenderNode, onClick: Action?) {
+            override fun updateWidget(
+                appId: String,
+                newRender: RenderNode,
+                onClick: Action?,
+                spanColumns: Int,
+                pinToTop: Boolean,
+                pinToBottom: Boolean,
+                backgroundColor: String?
+            ) {
                 val hasMatch = widgetsState.any { widget: WidgetPayload -> widget.appId == appId }
                 widgetsState = if (hasMatch) {
                     widgetsState.map { widget: WidgetPayload ->
-                        if (widget.appId == appId) widget.copy(render = newRender, onClick = onClick ?: widget.onClick) else widget
+                        if (widget.appId == appId) widget.copy(
+                            render = newRender,
+                            onClick = onClick ?: widget.onClick,
+                            spanColumns = spanColumns,
+                            pinToTop = pinToTop,
+                            pinToBottom = pinToBottom,
+                            backgroundColor = backgroundColor ?: widget.backgroundColor
+                        ) else widget
                     }
                 } else {
-                    widgetsState + WidgetPayload(appId = appId, render = newRender, onClick = onClick)
+                    widgetsState + WidgetPayload(
+                        appId = appId,
+                        render = newRender,
+                        onClick = onClick,
+                        spanColumns = spanColumns,
+                        pinToTop = pinToTop,
+                        pinToBottom = pinToBottom,
+                        backgroundColor = backgroundColor
+                    )
                 }
             }
             override fun removeWidget(appId: String) {
@@ -547,9 +570,27 @@ fun IdleScreen(theme: IdleScreenLayout, payload: IdlePayload) {
                     // the launch bar.
                     Column(modifier = Modifier.wrapContentHeight()) {
                         // Use widgetsState so updates from modules are reflected
-                        widgetsState.takeIf { it.isNotEmpty() }?.let {
+                        // Partition widgets into top-pinned, bottom-pinned, and normal.
+                        val (topPinnedRaw, rest) = widgetsState.partition { it.pinToTop }
+                        val (bottomPinned, normal) = rest.partition { it.pinToBottom }
+
+                        val gap = theme.layout.sections.widgetSection.gapDp.dp
+
+                        topPinnedRaw.takeIf { it.isNotEmpty() }?.let {
                             WidgetGrid(theme, it, ::asset, dispatch)
+                            Spacer(Modifier.height(gap))
                         }
+
+                        normal.takeIf { it.isNotEmpty() }?.let {
+                            WidgetGrid(theme, it, ::asset, dispatch)
+                            Spacer(Modifier.height(gap))
+                        }
+
+                        bottomPinned.takeIf { it.isNotEmpty() }?.let {
+                            WidgetGrid(theme, it, ::asset, dispatch)
+                            Spacer(Modifier.height(gap))
+                        }
+
                         launchBarState?.let { baseLaunchBar ->
                             val pluginItems = launchBarPluginEntries.values.toList()
                             val merged = if (pluginItems.isNotEmpty()) {
@@ -1015,7 +1056,7 @@ private fun WidgetGrid(theme: IdleScreenLayout, widgets: List<WidgetPayload>, as
 
     // Use widget card style from theme so cards stand out
     val ws = theme.style.widgets
-    val cardBg = ws.cardBackground.toColor()
+    val defaultCardBg = ws.cardBackground.toColor()
     val cardTopRadius = (ws.topCornerRadiusDp ?: ws.cornerRadiusDp).dp
     val cardBottomRadius = (ws.bottomCornerRadiusDp ?: ws.cornerRadiusDp).dp
     val cardShape = RoundedCornerShape(
@@ -1065,6 +1106,7 @@ private fun WidgetGrid(theme: IdleScreenLayout, widgets: List<WidgetPayload>, as
                 val totalSpan = rowWidgets.sumOf { it.spanColumns.coerceIn(1, columns) }
                 rowWidgets.forEach { widget ->
                     val span = widget.spanColumns.coerceIn(1, columns)
+                    val cardBg = widget.backgroundColor?.toColor() ?: defaultCardBg
                     Box(
                         modifier = Modifier
                             .weight(span.toFloat())
@@ -1077,7 +1119,7 @@ private fun WidgetGrid(theme: IdleScreenLayout, widgets: List<WidgetPayload>, as
                             }
                             .background(cardBg)
                             .clickable { dispatch(widget.onClick) }
-                            .padding(12.dp)
+                            .padding(8.dp)
                     ) {
                         RenderNodeView(widget.render, theme, asset)
                     }
@@ -1227,11 +1269,10 @@ private fun RenderNodeView(node: RenderNode, theme: IdleScreenLayout, asset: (St
         RenderType.IMAGE -> {
             val path = asset(node.file)
             if (path != null) {
-                val size = when (node.size) {
-                    "SMALL" -> 32.dp
-                    "MEDIUM" -> 48.dp
-                    "LARGE" -> 72.dp
-                    else -> 48.dp
+                val shape = when (node.shape) {
+                    "CIRCLE"  -> androidx.compose.foundation.shape.CircleShape
+                    "ROUNDED" -> RoundedCornerShape((node.cornerRadiusDp ?: 8).dp)
+                    else       -> null
                 }
 
                 val scale = when (node.contentScale) {
@@ -1242,13 +1283,35 @@ private fun RenderNodeView(node: RenderNode, theme: IdleScreenLayout, asset: (St
                     else           -> ContentScale.Fit
                 }
 
-                val shape = when (node.shape) {
-                    "CIRCLE"  -> androidx.compose.foundation.shape.CircleShape
-                    "ROUNDED" -> RoundedCornerShape((node.cornerRadiusDp ?: 8).dp)
-                    else       -> null
-                }
+                val widthMode = node.widthMode ?: "ICON"
 
-                SimpleImage(path, size, contentScale = scale, clipShape = shape)
+                if (widthMode == "BANNER" || widthMode == "FULL_WIDTH") {
+                    // Banner / non-icon image: fill width of the parent and use an explicit height.
+                    val bannerHeight = (node.heightDp ?: 120).dp
+                    val base = Modifier
+                        .fillMaxWidth()
+                        .height(bannerHeight)
+                    val modifier = if (shape != null) base.clip(shape) else base
+                    AsyncImage(
+                        model = path,
+                        contentDescription = null,
+                        modifier = modifier,
+                        // Default to Crop for banners when contentScale not explicitly set
+                        contentScale = if (node.contentScale == "FIT" || node.contentScale == null)
+                            ContentScale.Crop
+                        else
+                            scale
+                    )
+                } else {
+                    // ICON-style image: use size hint and render as a square icon.
+                    val size = when (node.size) {
+                        "SMALL" -> 32.dp
+                        "MEDIUM" -> 48.dp
+                        "LARGE" -> 72.dp
+                        else -> 48.dp
+                    }
+                    SimpleImage(path, size, contentScale = scale, clipShape = shape)
+                }
             }
         }
         RenderType.KV -> {
@@ -1463,8 +1526,6 @@ private fun ToastCard(
         }
     }
 }
-
-
 
 
 

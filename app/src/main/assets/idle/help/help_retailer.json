@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "retailer": {
+    "id": "demoRetailer",
+    "name": "Demo Retailer",
+    "headerImage": "help/header_help.png"
+  },
+  "topics": [
+    {
+      "id": "payments",
+      "title": "Payments",
+      "description": "Taking payments, refunds, and voids",
+      "questions": [
+        {
+          "id": "take_sale",
+          "question": "How do I take a normal sale?",
+          "answer": [
+            { "text": "From the idle screen, press the Pay button.", "image": "help/answers/take_sale_step1.png" },
+            { "text": "Enter the sale amount and press OK.", "image": "help/answers/take_sale_step2.png" },
+            { "text": "Ask the customer to tap, insert, or swipe their card." }
+          ]
+        },
+        {
+          "id": "refund_sale",
+          "question": "How do I process a refund?",
+          "answer": [
+            { "text": "Open the menu and select Refund.", "image": "help/answers/refund_step1.png" },
+            { "text": "Enter the refund amount and supervisor PIN if required.", "image": "help/answers/refund_step2.png" },
+            { "text": "Ask the customer to present the original card used for the sale." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "receipts",
+      "title": "Receipts",
+      "description": "Printing, reprinting and going paperless",
+      "questions": [
+        {
+          "id": "reprint",
+          "question": "How do I reprint the last receipt?",
+          "answer": [
+            { "text": "From the main menu, select Receipts.", "image": "help/answers/reprint_step1.png" },
+            { "text": "Choose 'Reprint last receipt'." },
+            { "text": "The last customer receipt will print automatically." }
+          ]
+        }
+      ]
+    }
+  ]
+}
