@@ -50,6 +50,10 @@
   - defined in the json payload
   - Icons to launch apps in a traditional way.
 
+## Floating icons
+  - icons that fly around the screen
+  - no great use for them!
+  
     
 
 ## TODO:
@@ -60,6 +64,7 @@
     - forced takeover of the screen to ask a question
 
 - badges need to draw more compact across the screen or become a module!
+  - badges could then be clickable!
 - Widget enhancements
   - make the quick launch Bar a widget?
   - make the Badges a widget?
@@ -67,17 +72,29 @@
      - it could also be am option in the Banner Module?
   - Time could be a module?
     - modules don't have ability to free draw yet.
+    - new render types to draw Time etc...
+- Server Side Widgets
+  - have a PayApp Module that looks for payload updates
+- IdleScreen code re-use.
+  - have the ideleScreen code independent from the PayApp. 
+  - make the PayApp an interface that the IdleScreen calls.
   
 
   
 ### Modules to do:
+- PayApp Module
+  - looks for json payload updates from TMS
+- Bricked Module
+  - onTxn --> reject if present
+  - onModuleEnbable --> set flying bricks in motion.
+  - onModuleDisable --> stop flying bricks
 - Banner Module
-    - collects the card images after the modules have added them
-    - builds a cards accepted picture and publishes it for the GetCard Screen
-    - creates a banner for the top of the terminal that includes:
-       - Banner picture from TMS ( bank logo or PayFac Logo)  
-       - Cards accepted picture
-    - could have an option to show badges here
+  - collects the card images after the modules have added them
+  - builds a cards accepted picture and publishes it for the GetCard Screen
+  - creates a banner for the top of the terminal that includes:
+     - Banner picture from TMS ( bank logo or PayFac Logo)  
+     - Cards accepted picture
+  - could have an option to show badges here
 
 - ShortCuts Module
     - add/remove shortcuts to the idle screen

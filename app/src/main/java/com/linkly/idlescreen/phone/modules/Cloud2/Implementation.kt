@@ -32,6 +32,11 @@ class Cloud2 : PayAppBaseModule() {
         tokenList = getConfigVar("tokenList", tokenList)
 
     }
+    override fun onModuleDisabled() {
+        debug("Cloud2 onModuleDisabled --> Stop the WebSocket to Cloud2 Server")
+        // if we started a cloud2 WebSocket, stop it...
+        // If we were, then we need to reboot?????
+    }
 
     override fun onPowerUp(): ModuleResult {
         return ModuleResult.Continue

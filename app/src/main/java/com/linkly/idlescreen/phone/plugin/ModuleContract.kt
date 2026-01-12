@@ -111,6 +111,16 @@ interface ModuleContract {
         PluginManager.removeCardLogosForModule(manifest.moduleId)
     }
 
+    // --- Sprite helpers ---
+    /**
+     * Request idle sprites to be updated with the given icon and count.
+     * When [count] > 0, this upserts a sprite set identified by [spriteSetId] for
+     * this module; when [count] <= 0, that set is removed.
+     */
+    fun updateSprites(spriteSetId: String, icon: String, count: Int) {
+        PluginManager.updateSprites(manifest.moduleId, spriteSetId, icon, count)
+    }
+
     // PayApp Interface
     fun doMPOS2Request(mpos2Request: JsonObject){
         PluginManager.doMpos2Request(mpos2Request, manifest.moduleId);

@@ -22,6 +22,10 @@ class AliPay : PayAppBaseModule() {
     override fun onModuleEnabled() {
     }
 
+    override fun onModuleDisabled() {
+
+    }
+
     override fun onPowerUp(): ModuleResult {
         return ModuleResult.Continue
     }

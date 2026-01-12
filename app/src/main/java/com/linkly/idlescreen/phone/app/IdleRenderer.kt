@@ -674,15 +674,26 @@ fun IdleScreen(theme: IdleScreenLayout, payload: IdlePayload) {
                     }
                 }
 
-                // NEW: wandering sprite over idle screen, hidden when PAY or MODULE is active
-                IdleSpriteLayer(
-                    asset = ::asset,
-                    isActive = !isLauncherOpen,
-                    spriteAssetPath = "icons/ant.gif",
-                    spriteSizeDp = 48f,
-                    delay = 30L,
-                    spriteCount = 9
-                )
+                // Wandering sprites over idle screen, driven by all active spriteConfigs
+                val spriteConfigs = PluginManager.getSpriteConfigs()
+                if (spriteConfigs.isNotEmpty()) {
+                    var offset = 0
+                    spriteConfigs.forEach { cfg ->
+                        val count = cfg.count.coerceAtLeast(0)
+                        if (count > 0) {
+                            IdleSpriteLayer(
+                                asset = ::asset,
+                                isActive = !isLauncherOpen,
+                                spriteAssetPath = cfg.icon,
+                                spriteSizeDp = 48f,
+                                delay = 30L,
+                                spriteCount = count,
+                                seedOffset = offset
+                            )
+                            offset += count
+                        }
+                    }
+                }
             }
             is ActiveApp.PAY -> {
                 // Use the sharedTransRec as-is; it may have been populated
@@ -1571,9 +1582,5 @@ private fun ToastCard(
         }
     }
 }
-
-
-
-
 
 

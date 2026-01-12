@@ -36,6 +36,8 @@ class TestModule : PayAppBaseModule() {
         val icon = "icons/pay.png"
         val text = "Intl cards: $internationalCardReadCount"
         updateStatusBarBadge(key, icon, text)
+        val key2 = "intlCards2"
+        updateStatusBarBadge(key2, icon, text)
     }
     fun testScreen(wechat: Boolean= false): ModuleResult {
         return showScreen() { tr, modifier, onFinished ->
@@ -72,13 +74,16 @@ class TestModule : PayAppBaseModule() {
         updateWidget(
             widgetAppId = "cards",
             newRender = widgetRender,
-            onClick = com.linkly.idlescreen.phone.idle.Action(
-                type = com.linkly.idlescreen.phone.idle.ActionType.LAUNCH_APP,
+            onClick = Action(
+                type = ActionType.LAUNCH_APP,
                 appId = manifest.moduleId
             ),
             spanColumns = 2,
-            section = com.linkly.idlescreen.phone.idle.WidgetSection.SYSTEM_BAR,
-            pinToTop = true,
+            section = WidgetSection.SYSTEM_BAR,
+          // section = WidgetSection.BOTTOM,
+           pinToTop = true,
+       //     pinToBottom = true,
+
             backgroundColor = "#00000000",
             showBorder = false
         )
@@ -98,9 +103,12 @@ class TestModule : PayAppBaseModule() {
             hint = "Hello from TestModule"
         )
         updateInternationalCardBadge()
-
         cardsWidget();
 
+     //   updateSprites("cardsSpriteSet", "icons/ant.gif", 40)
+     //   updateSprites("bricks", "icons/brick.jpg", 5)
+
+//        updateSprites("cardsSpriteSet", "icons/ant.gif", internationalCardReadCount)
     }
 
     override fun onModuleDisabled() {

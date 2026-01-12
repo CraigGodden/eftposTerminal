@@ -133,11 +133,13 @@ class Weather : PayAppBaseModule() {
         updateWidget(
             appId = "weather2",
             render = widgetRender,
+            spanColumns = 1,
             onClick = Action(
                 type = ActionType.LAUNCH_APP,
                 appId = manifest.moduleId
             )
         )
+
     }
 
     override fun onModuleEnabled() {

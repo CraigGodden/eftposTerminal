@@ -82,7 +82,8 @@ fun IdleSpriteLayer(
     spriteAssetPath: String,
     spriteSizeDp: Float,
     delay: Long,
-    spriteCount: Int = 1
+    spriteCount: Int = 1,
+    seedOffset: Int = 0
 ) {
     if (!isActive || spriteCount <= 0) return
 
@@ -90,12 +91,12 @@ fun IdleSpriteLayer(
 
     Box(Modifier.fillMaxSize()) {
         repeat(spriteCount) { index ->
-            key("sprite_$index") {
+            key("sprite_${seedOffset + index}") {
                 IdleSprite(
                     spritePath = spritePath,
                     spriteSizeDp = spriteSizeDp,
                     delayMs = delay,
-                    seed = index + 1
+                    seed = seedOffset + index + 1
                 )
             }
         }

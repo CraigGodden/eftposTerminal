@@ -346,4 +346,37 @@ object PluginManager {
             idleHostCallbacks?.updateCardLogos(cardLogos.toList())
         }
     }
+
+    // Global idle sprite configurations, controllable by modules.
+    data class SpriteConfig(
+        val ownerModuleId: String,
+        val spriteSetId: String,
+        val icon: String,
+        val count: Int
+    )
+
+    // Keyed by (ownerModuleId, spriteSetId) so each module can manage multiple sets.
+    private val spriteConfigs: MutableMap<Pair<String, String>, SpriteConfig> = mutableMapOf()
+
+    /**
+     * Update or remove a sprite set for a given module.
+     * - If count > 0, the set is added/updated.
+     * - If count <= 0, the set is removed.
+     */
+    fun updateSprites(ownerModuleId: String, spriteSetId: String, icon: String, count: Int) {
+        val key = ownerModuleId to spriteSetId
+        if (count > 0) {
+            spriteConfigs[key] = SpriteConfig(
+                ownerModuleId = ownerModuleId,
+                spriteSetId = spriteSetId,
+                icon = icon,
+                count = count
+            )
+        } else {
+            spriteConfigs.remove(key)
+        }
+    }
+
+    /** Return a snapshot of all active sprite configs. */
+    fun getSpriteConfigs(): List<SpriteConfig> = spriteConfigs.values.toList()
 }
