@@ -69,9 +69,6 @@ object PluginManager {
         }
     }
 
-
-
-
     fun registerIdleHostCallbacks(callbacks: ModuleCallbacks) {
         idleHostCallbacks = callbacks
     }

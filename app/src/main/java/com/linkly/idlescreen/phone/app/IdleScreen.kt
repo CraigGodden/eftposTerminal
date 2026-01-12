@@ -1,0 +1,724 @@
+package com.linkly.idlescreen.phone.app
+
+import android.util.Log
+import android.content.Context
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import coil.compose.AsyncImage
+import com.linkly.idlescreen.phone.PayApp.Mpos2ToTransRec
+import com.linkly.idlescreen.phone.PayApp.TransRec
+import com.linkly.idlescreen.phone.components.AppLauncher
+import com.linkly.idlescreen.phone.idle.*
+import com.linkly.idlescreen.phone.plugin.*
+import kotlinx.coroutines.delay
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+
+private sealed class ActiveApp {
+    object IDLE : ActiveApp()
+    object PAY : ActiveApp()
+    data class MODULE(val appId: String) : ActiveApp()
+}
+
+@Composable
+fun IdleScreen(
+    theme: IdleScreenLayout,
+    payload: IdlePayload,
+    payAppHost: PayAppHost = DefaultPayAppHost,
+    launcherHost: LauncherHost = DefaultLauncherHost
+) {
+    val ctx = LocalContext.current
+    var isLauncherOpen by remember { mutableStateOf(false) }
+    var activeApp by remember { mutableStateOf<ActiveApp>(ActiveApp.IDLE) }
+    var hasRunPowerUp by remember { mutableStateOf(false) }
+    var isPowerUpComplete by remember { mutableStateOf(false) }
+
+    var mpos2RequestModuleId by remember { mutableStateOf("") }
+
+    // Reusable transaction record for PayApp; Idle owns it and can reuse it
+    val sharedTransRec = remember { TransRec() }
+
+    // Local mutable copies so they can be updated incrementally
+    var widgetsState by remember { mutableStateOf(payload.widgets) }
+    var launchBarState by remember { mutableStateOf(payload.launchBar) }
+    var statusBarState by remember { mutableStateOf(payload.statusBar) }
+    var launcherEntries by remember { mutableStateOf<Map<String, LauncherEntry>>(emptyMap()) }
+    var launchBarPluginEntries by remember { mutableStateOf<Map<String, LaunchBarItem>>(emptyMap()) }
+    var statusBarQuickLaunchPlugins by remember { mutableStateOf<Map<String, QuickLaunch>>(emptyMap()) }
+    var advertisingState by remember { mutableStateOf(payload.advertising) }
+
+    // list of active toasts from modules
+    var toastsState by remember { mutableStateOf<List<IdleToast>>(emptyList()) }
+
+    // list of card logos from modules
+    var cardLogosState by remember { mutableStateOf<List<CardLogo>>(emptyList()) }
+
+    // Implement how the modules will get stuff to us to put on the IdleScreen
+    val moduleCallbacks = remember {
+        object : ModuleCallbacks {
+
+            override fun updateWidget(
+                appId: String,
+                newRender: RenderNode,
+                onClick: Action?,
+                spanColumns: Int,
+                section: WidgetSection,
+                pinToTop: Boolean,
+                pinToBottom: Boolean,
+                backgroundColor: String?,
+                showBorder: Boolean?
+            ) {
+                val hasMatch = widgetsState.any { widget: WidgetPayload -> widget.appId == appId }
+                widgetsState = if (hasMatch) {
+                    widgetsState.map { widget: WidgetPayload ->
+                        if (widget.appId == appId) widget.copy(
+                            render = newRender,
+                            onClick = onClick ?: widget.onClick,
+                            spanColumns = spanColumns,
+                            section = section,
+                            pinToTop = pinToTop,
+                            pinToBottom = pinToBottom,
+                            backgroundColor = backgroundColor ?: widget.backgroundColor,
+                            showBorder = showBorder ?: widget.showBorder
+                        ) else widget
+                    }
+                } else {
+                    widgetsState + WidgetPayload(
+                        appId = appId,
+                        render = newRender,
+                        onClick = onClick,
+                        spanColumns = spanColumns,
+                        section = section,
+                        pinToTop = pinToTop,
+                        pinToBottom = pinToBottom,
+                        backgroundColor = backgroundColor,
+                        showBorder = showBorder
+                    )
+                }
+            }
+            override fun removeWidget(appId: String) {
+                widgetsState = widgetsState.filterNot { widget: WidgetPayload -> widget.appId == appId }
+            }
+            override fun updateStatusBarBadge( key: String,icon: String?,text: String? ) {
+                statusBarState = statusBarState?.let { sb ->
+                    val current = sb.appLine
+                    val existingBadges = current?.badges.orEmpty()
+                    val updatedBadges = existingBadges.map { badge ->
+                        if (badge.name == key) {
+                            badge.copy(
+                                icon = icon ?: badge.icon,
+                                text = text ?: badge.text
+                            )
+                        } else badge
+                    }
+
+                    val hasMatch = existingBadges.any { it.name == key }
+                    val finalBadges = if (!hasMatch) {
+                        updatedBadges + AppLineBadge(
+                            name = key,
+                            icon = icon ?: "icons/apps.png",
+                            text = text ?: key
+                        )
+                    } else {
+                        updatedBadges
+                    }
+
+                    sb.copy(
+                        appLine = AppLine(
+                            badges = finalBadges
+                        )
+                    )
+                }
+            }
+
+            override fun removeStatusBarBadge(key: String) {
+                statusBarState = statusBarState?.let { sb ->
+                    val current = sb.appLine
+                    if (current == null) return@let sb
+
+                    val filteredBadges = current.badges.filterNot { it.name == key }
+                    sb.copy(appLine = AppLine(badges = filteredBadges))
+                }
+            }
+
+            override fun addSystemIcon(name: String, icon: String, text: String?) {
+                statusBarState = statusBarState?.let { sb ->
+                    val sys = sb.systemLine ?: SystemLine()
+                    val icons = sys.systemIcons
+                    // Store text, but only the icon is rendered in StatusBar
+                    val updated = icons.filterNot { it.name == name } + SystemIcon(
+                        name = name,
+                        icon = icon,
+                        text = text
+                    )
+                    sb.copy(systemLine = sys.copy(systemIcons = updated))
+                }
+            }
+            override fun removeSystemIcon(name: String) {
+                statusBarState = statusBarState?.let { sb ->
+                    val sys = sb.systemLine ?: return@let sb
+                    val updated = sys.systemIcons.filterNot { it.name == name }
+                    sb.copy(systemLine = sys.copy(systemIcons = updated))
+                }
+            }
+
+            // persistent JSON vars backed by SharedPreferences
+            private val prefs = ctx.getSharedPreferences("plugin_vars", Context.MODE_PRIVATE)
+            private val json = Json { ignoreUnknownKeys = true }
+
+            override fun loadModuleVars(pluginId: String): JsonObject? {
+                val raw = prefs.getString(pluginId, null) ?: return null
+                val base = try {
+                    json.decodeFromString(JsonObject.serializer(), raw)
+                } catch (e: Exception) {
+                    Log.w("IdleHostCallbacks", "Failed to decode plugin vars for $pluginId", e)
+                    return null
+                }
+
+                // Fix the Vars so that we have the vars we should have got form TMS if they are not there.
+
+                if (!base.containsKey("firstTimeRun")) {
+                    val module = PayAppModuleRegistry.getModuleById(pluginId)
+                    return buildJsonObject {
+                        put("firstTimeRun", false)
+                     //   put("mustHaveMerchantPassword",  module?.enginePlugin?.manifest?.mustHaveMerchantPassword ?: false)
+                        put("requiresMerchantPassword",  module?.enginePlugin?.manifest?.mustHaveMerchantPassword ?: false)
+                        put("onlyLaunchIfStandalone",  module?.enginePlugin?.manifest?.onlyLaunchIfStandalone ?: false)
+                        put("widgetNodeName",  "")
+                        put("widgetFileName",  "")
+
+                        put("allowLaunch", module?.enginePlugin?.manifest?.supportLaunch ?: false)
+                        put("launchName", module?.enginePlugin?.manifest?.launchName ?: "")
+                        put("allowWidget", module?.enginePlugin?.manifest?.supportWidgets ?: false)
+                        put("allowBadge", module?.enginePlugin?.manifest?.supportBadges ?: false)
+                        put("allowToasts", module?.enginePlugin?.manifest?.supportToasts ?: false)
+                        put("moduleEnabled", true)
+
+                    }
+
+
+                }
+
+
+                // If mustHaveMerchantPassword already present, just return as-is.
+                if (base.containsKey("mustHaveMerchantPassword")) {
+                    return base
+                }
+
+                // Otherwise, look up the module manifest and default the flag from there.
+                val manifestFlag = try {
+                    val module = PayAppModuleRegistry.getModuleById(pluginId)
+                    module?.enginePlugin?.manifest?.mustHaveMerchantPassword ?: false
+
+
+                } catch (e: Exception) {
+                    Log.w("IdleHostCallbacks", "Failed to resolve manifest for $pluginId", e)
+                    false
+                }
+
+                return buildJsonObject {
+                    base.forEach { (k, v) -> put(k, v) }
+                    put("mustHaveMerchantPassword", manifestFlag)
+                }
+            }
+            override fun storeModuleVars(pluginId: String, vars: JsonObject) {
+                val raw = try {
+                    json.encodeToString(JsonObject.serializer(), vars)
+                } catch (e: Exception) {
+                    Log.w("IdleHostCallbacks", "Failed to encode plugin vars for $pluginId", e)
+                    return
+                }
+                prefs.edit().putString(pluginId, raw).apply()
+            }
+
+            override fun setLauncherEntryEnabled(pluginId: String, label: String, icon: String?, enabled: Boolean) {
+                launcherEntries = if (enabled) {
+                    launcherEntries + (pluginId to LauncherEntry(label = label, icon = icon))
+                } else {
+                    launcherEntries - pluginId
+                }
+            }
+            override fun setLaunchBarEntryEnabled(id: String, label: String, icon: String, enabled: Boolean) {
+                launchBarPluginEntries = if (enabled) {
+                    val item = LaunchBarItem(
+                        id = id,
+                        appId = id,
+                        icon = icon,
+                        label = label,
+                        badge = null,
+                        onClick = Action(type = ActionType.LAUNCH_APP, appId = id)
+                    )
+                    launchBarPluginEntries + (id to item)
+                } else {
+                    launchBarPluginEntries - id
+                }
+            }
+            override fun setStatusBarQuickLaunchEnabled(id: String, label: String, icon: String, enabled: Boolean) {
+                statusBarState = statusBarState?.let { sb ->
+                    val baseList = sb.quickLaunch
+                    val pluginEntry = QuickLaunch(
+                        icon = icon,
+                        label = label,
+                        action = Action(type = ActionType.LAUNCH_APP, appId = id)
+                    )
+
+                    val newList = if (enabled) {
+                        // Add or replace this id's entry
+                        val filtered = baseList.filterNot { it.label.equals(label, ignoreCase = true) }
+                        filtered + pluginEntry
+                    } else {
+                        baseList.filterNot { it.label.equals(label, ignoreCase = true) }
+                    }
+
+                    sb.copy(quickLaunch = newList)
+                }
+            }
+
+            override fun doMpos2Request(mpos2Request: JsonObject, id: String) {
+                Log.d("IdleHostCallbacks", "doMpos2Request: $mpos2Request")
+
+                mpos2RequestModuleId =  id
+                // Delegate MPOS2 -> TransRec translation to the shared mapper.
+                val ok = Mpos2ToTransRec.applyToTransRec(mpos2Request, sharedTransRec)
+                if (!ok) {
+                    Log.w("IdleHostCallbacks", "Unsupported or invalid MPOS2 request: $mpos2Request")
+                    return
+                }
+
+                // Now that sharedTransRec has been populated, switch the UI
+                // into PAY so the PayApp state machine can run the sale.
+                isLauncherOpen = false
+                isPowerUpComplete = true   // ensure normal sale, not POWER_UP
+                activeApp = ActiveApp.PAY
+                Log.d(
+                    "IdleHostCallbacks",
+                    "MPOS2 translated, entering PAY: amount=${sharedTransRec.tamounts.amount}"
+                )
+            }
+            override fun updatePosDialog(
+                line1: String,
+                line2: String,
+                okButton: Boolean,
+                cancelButton: Boolean,
+                noButton: Boolean,
+                yesButton: Boolean,
+                inputButton: Boolean
+            ) {
+                // For now just log; later you can wire this into a POS dialog UI.
+                Log.d("IdleHostCallbacks", "updatePosDialog: $line1 | $line2")
+            }
+
+            override fun addToast(toast: IdleToast) {
+                toastsState = toastsState + toast
+            }
+            override fun removeToast(id: String) {
+                toastsState = toastsState.filterNot { it.id == id }
+            }
+            override fun removeToastsByOwner(ownerModuleId: String) {
+                toastsState = toastsState.filterNot { it.ownerModuleId == ownerModuleId }
+            }
+            override fun getToastCountForOwner(ownerModuleId: String): Int {
+                return toastsState.count { it.ownerModuleId == ownerModuleId }
+            }
+
+            override fun updateAdvertisingItems(newItems: List<AdItem>) {
+                advertisingState = advertisingState?.copy(items = newItems)
+                    ?: AdvertisingPayload(onClick = payload.advertising?.onClick, items = newItems)
+            }
+            override fun appendAdvertisingItems(extraItems: List<AdItem>) {
+                advertisingState = advertisingState?.let { adv ->
+                    adv.copy(items = adv.items + extraItems)
+                } ?: AdvertisingPayload(onClick = payload.advertising?.onClick, items = extraItems)
+            }
+            override fun setAdvertisingImage(file: String, durationMs: Long?) {
+                val item = AdItem(
+                    type = AdType.IMAGE,
+                    file = file,
+                    durationMs = durationMs
+                )
+                advertisingState = AdvertisingPayload(
+                    onClick = payload.advertising?.onClick,
+                    items = listOf(item)
+                )
+            }
+            override fun setOrAppendAdvertisingImage(file: String, durationMs: Long?) {
+                val item = AdItem(
+                    type = AdType.IMAGE,
+                    file = file,
+                    durationMs = durationMs
+                )
+                advertisingState = advertisingState?.let { adv ->
+                    adv.copy(items = adv.items + item)
+                } ?: AdvertisingPayload(
+                    onClick = payload.advertising?.onClick,
+                    items = listOf(item)
+                )
+            }
+
+            override fun updateCardLogos(newLogos: List<CardLogo>) {
+                cardLogosState = newLogos
+            }
+        }
+    }
+
+    // Register the module Callbacks once only
+    LaunchedEffect(Unit) {
+        PluginManager.registerIdleHostCallbacks(moduleCallbacks)
+    }
+
+    // Create all of the Modules the app has defined.
+    val modules = remember(payload) {
+        PayAppModuleRegistry.getOrCreateModules(payload)
+    }
+    // After modules are created, run a one-time PayApp power-up sequence by
+    // entering PAY in power-up-only mode once. PayAppScreen's POWER_UP state
+    // is responsible for calling PluginManager.onPowerUp() and then exiting
+    // back to Idle via its END state.
+    LaunchedEffect(modules) {
+        if (!hasRunPowerUp) {
+            hasRunPowerUp = true
+            isPowerUpComplete = false
+            activeApp = ActiveApp.PAY
+        }
+    }
+    //----------- Code that interacts with the Modules ------------
+
+    fun checkPayAppReturn(){
+        if (mpos2RequestModuleId != "")
+        {
+            Log.d("IdleHostCallbacks", "Mpos2RequestModuleId: $mpos2RequestModuleId")
+
+            val modId = mpos2RequestModuleId
+            mpos2RequestModuleId = ""
+            modules.forEach {module ->
+                val engine = module.enginePlugin ?: return@forEach
+                if (engine.moduleEnabled) {
+                    val manifest = engine.manifest
+                    if (manifest.moduleId == modId)
+                        engine.onPayAppReturn(sharedTransRec)
+                }
+            }
+        }
+    }
+    fun sendHealthMessage() {
+        val json = Json { prettyPrint = false }
+        val modulesJson = buildJsonObject {
+            modules.forEach { module ->
+                val engine = module.enginePlugin ?: return@forEach
+                if (engine.moduleEnabled) {
+                    val manifest = engine.manifest
+                    if (manifest.registeredEntryPoints.contains(ModuleEntryPoints.OnHealthMessageBuild)) {
+                        val entry = engine.onHealthMessage()
+                        if (entry != null) {
+                            // Use the entry.key (pluginId) as the field name and
+                            // the returned JsonObject as the value.
+                            put(entry.key, entry.value)
+                        }
+                    }
+                }
+            }
+        }
+        val healthMessage = buildJsonObject {
+            put("type", "SystemHealthMessage")
+            put("terminalId", payload.terminal.id)
+            put("modules", modulesJson)
+        }
+
+        Log.d("Health", "Sending health message: ${json.encodeToString(JsonObject.serializer(), healthMessage)}")
+
+        // Pretend we got back a HealthResponse and send it to all...
+        val healthResponse = buildJsonObject {
+            put("type", "HealthResponse")
+            put("terminalId", payload.terminal.id)
+            val modulesJson = buildJsonObject {
+                put("TestModuleImpl", buildJsonObject { put("health", "ok") })
+            }
+            put("modules", modulesJson)
+        }
+        modules.forEach {module ->
+            val engine = module.enginePlugin ?: return@forEach
+            if (engine.moduleEnabled) {
+                val manifest = engine.manifest
+                if (manifest.registeredEntryPoints.contains(ModuleEntryPoints.OnHealthMessageResponse)) {
+                    engine.onHealthMessageResponse(healthResponse)
+                }
+            }
+        }
+    }
+    fun checkPeriodicTimers() {
+        val now = System.currentTimeMillis()
+        val due = PluginManager.pollDueTimers(now)
+        if (due.isNotEmpty()) {
+            due.forEach { timer ->
+                val module = PayAppModuleRegistry.getModuleById(timer.ownerModuleId)?.enginePlugin
+                    ?: return@forEach
+                if (!module.moduleEnabled) return@forEach
+
+                // Unified callback: module figures out which timer by id
+                module.onTimedEvent(timer.logicalId)
+            }
+        }
+    }
+    fun asset(rel: String?): String? {
+        if (rel == null) return null
+        val base = payload.assets.basePath.removeSuffix("/")
+        val rel2 = rel.removePrefix("/")
+        return "file:///android_asset/$base/$rel2"
+    }
+    val dispatch: (Action?) -> Unit = { action ->
+        when (action?.type) {
+            ActionType.OPEN_APP_LAUNCHER -> {
+                isLauncherOpen = true
+            }
+            ActionType.LAUNCH_APP -> {
+                val targetId = action.appId?.lowercase()
+                        val launchable = targetId?.let { PluginManager.getLaunchableUi(it) }
+                        if (launchable != null && targetId != null) {
+                            isLauncherOpen = false
+                            activeApp = ActiveApp.MODULE(targetId)
+                        } else {
+                            isLauncherOpen = false
+                     //       Toast.makeText(ctx, "Launch appId=${action.appId}", Toast.LENGTH_SHORT).show()
+                        }
+            }
+            null -> {}
+        }
+    }
+
+
+    // Periodically (every 60s) fire the OnHealthMessageBuild entry point for
+    // all modules that register it, aggregate their health JSON keyed by
+    // pluginId, and dump the composed health message to console.
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(60_000L)
+            sendHealthMessage();
+        }
+    }
+    // 10-second resolution timer dispatcher for modules
+    LaunchedEffect(modules) {
+        while (true) {
+            checkPeriodicTimers();
+            delay(10_000L)
+        }
+    }
+
+    Box(Modifier.fillMaxSize()) {
+        when (val app = activeApp) {
+            is ActiveApp.IDLE -> {
+                Background(theme, ::asset)
+
+                // Hack to allow the Launched App to start a new sale....
+                checkPayAppReturn();
+
+                 Column(Modifier.fillMaxSize()) {
+                    // Partition widgets once into system-bar, top, and bottom sections based on explicit section.
+                    val (systemBarWidgets, nonSystemBarWidgets) = widgetsState.partition { it.section == WidgetSection.SYSTEM_BAR }
+                    val (topSectionWidgets, bottomSectionWidgets) = nonSystemBarWidgets.partition { it.section == WidgetSection.TOP }
+                    val gap = theme.layout.sections.widgetSection.gapDp.dp
+
+                    // --- System-bar widget section (very top, above StatusBar) ---
+                    if (systemBarWidgets.isNotEmpty()) {
+                        WidgetGrid(theme, systemBarWidgets, ::asset, dispatch)
+                        Spacer(Modifier.height(gap))
+                    }
+
+                    // Use statusBarState so weather updates are reflected
+                    statusBarState?.let { StatusBar(theme, it, ::asset, dispatch, cardLogos = cardLogosState) }
+
+                    // --- Top widget section (above advertising) ---
+                    if (topSectionWidgets.isNotEmpty()) {
+                        // Within the top section, respect pinToTop/pinToBottom for ordering
+                        val (topPinnedTop, topRest) = topSectionWidgets.partition { it.pinToTop }
+                        val (topPinnedBottom, topNormal) = topRest.partition { it.pinToBottom }
+
+                        if (topPinnedTop.isNotEmpty()) {
+                            WidgetGrid(theme, topPinnedTop, ::asset, dispatch)
+                            Spacer(Modifier.height(gap))
+                        }
+                        if (topNormal.isNotEmpty()) {
+                            WidgetGrid(theme, topNormal, ::asset, dispatch)
+                            Spacer(Modifier.height(gap))
+                        }
+                        if (topPinnedBottom.isNotEmpty()) {
+                            WidgetGrid(theme, topPinnedBottom, ::asset, dispatch)
+                            Spacer(Modifier.height(gap))
+                        }
+                    }
+
+                    // Middle: advertising dynamically fills all remaining
+                    // vertical space between the status bar and the
+                    // bottom widget+launch block. If there is no
+                    // advertising payload, we still insert a weight(1f)
+                    // spacer so the bottom block stays anchored.
+                    if (advertisingState != null) {
+                        Box(modifier = Modifier.weight(1f)) {
+                            Advertising(theme, advertisingState!!, ::asset, dispatch)
+                        }
+                    } else {
+                        Spacer(Modifier.weight(1f))
+                    }
+
+                    // --- Bottom widget + LaunchBar section ---
+                    Column(modifier = Modifier.wrapContentHeight()) {
+                        if (bottomSectionWidgets.isNotEmpty()) {
+                            // Within the bottom section, honour pinToTop/pinToBottom for ordering
+                            val (bottomPinnedTop, bottomRest) = bottomSectionWidgets.partition { it.pinToTop }
+                            val (bottomPinnedBottom, bottomNormal) = bottomRest.partition { it.pinToBottom }
+
+                            if (bottomPinnedTop.isNotEmpty()) {
+                                WidgetGrid(theme, bottomPinnedTop, ::asset, dispatch)
+                                Spacer(Modifier.height(gap))
+                            }
+                            if (bottomNormal.isNotEmpty()) {
+                                WidgetGrid(theme, bottomNormal, ::asset, dispatch)
+                                Spacer(Modifier.height(gap))
+                            }
+                            if (bottomPinnedBottom.isNotEmpty()) {
+                                WidgetGrid(theme, bottomPinnedBottom, ::asset, dispatch)
+                                Spacer(Modifier.height(gap))
+                            }
+                        }
+
+                        launchBarState?.let { baseLaunchBar ->
+                            val pluginItems = launchBarPluginEntries.values.toList()
+                            val merged = if (pluginItems.isNotEmpty()) {
+                                baseLaunchBar.copy(items = pluginItems + baseLaunchBar.items)
+                            } else {
+                                baseLaunchBar
+                            }
+                            LaunchBar(theme, merged, ::asset, dispatch)
+                        }
+                    }
+                }
+
+                if (isLauncherOpen) {
+                    // Prefer dynamic launcherEntries from modules; fall back to launchBarState
+                    val entriesList = launcherEntries.values.toList()
+                    if (entriesList.isNotEmpty()) {
+                        val items = entriesList.map { entry ->
+                            LaunchBarItem(
+                                id = entry.label,
+                                appId = entry.label,
+                                icon = entry.icon ?: "icons/apps.png",
+                                label = entry.label,
+                                badge = null,
+                                onClick = Action(type = ActionType.LAUNCH_APP, appId = entry.label)
+                            )
+                        }
+                        AppLauncher(
+                            launchBar = LaunchBarPayload(
+                                items = items
+                            ),
+                            asset = ::asset,
+                            onDismiss = { isLauncherOpen = false },
+                            onLaunch = { action ->
+                                isLauncherOpen = false
+                                dispatch(action)
+                            }
+                        )
+                    } else {
+                        launchBarState?.let { lb ->
+                            AppLauncher(
+                                launchBar = lb,
+                                asset = ::asset,
+                                onDismiss = { isLauncherOpen = false },
+                                onLaunch = { action ->
+                                    isLauncherOpen = false
+                                    dispatch(action)
+                                }
+                            )
+                        }
+                    }
+                }
+
+                // Wandering sprites over idle screen, driven by all active spriteConfigs
+                RenderIdleSprites(asset = ::asset, isLauncherOpen = isLauncherOpen)
+            }
+            is ActiveApp.PAY -> {
+                // Use the sharedTransRec as-is; it may have been populated
+                // from MPOS2 or other callers.
+                sharedTransRec.receiptPatch.reset()
+                payAppHost.PayAppSurface(
+                    transRec = sharedTransRec,
+                    payload = payload,
+                    powerUpOnly = !isPowerUpComplete,
+                    isPowerUpComplete = isPowerUpComplete,
+                    onFinished = {
+                        // After END, always return to idle
+                        activeApp = ActiveApp.IDLE
+                    }
+                )
+            }
+            is ActiveApp.MODULE -> {
+                // Look up the launchable UI and render it if present; otherwise bounce back to idle.
+                val launchable = remember(app.appId) { PluginManager.getLaunchableUi(app.appId) }
+                if (launchable != null) {
+                    launchable.Content(onExit = { activeApp = ActiveApp.IDLE })
+                } else {
+                    activeApp = ActiveApp.IDLE
+                }
+            }
+        }
+
+        // Toast overlay at top (theme-based placement can be added later)
+        if (toastsState.isNotEmpty()) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 8.dp, start = 8.dp, end = 8.dp)
+                    .align(Alignment.TopCenter),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                toastsState.forEach { toast ->
+                    key(toast.id) {
+                        ToastCard(toast, asset = ::asset) { clickedId, dismissOnly ->
+                            // If the click is from the main body and the toast has an onClick action, handle it.
+                            if (!dismissOnly) {
+                                toast.onClick?.let { action ->
+                                    when (action.type) {
+                                        ActionType.LAUNCH_APP -> {
+                                            val targetId = action.appId?.lowercase()
+                                            if (targetId != null) {
+                                                val launchable = PluginManager.getLaunchableUi(targetId)
+                                                if (launchable != null) {
+                                                    isLauncherOpen = false
+                                                    activeApp = ActiveApp.MODULE(targetId)
+                                                }
+                                            }
+                                        }
+                                        ActionType.OPEN_APP_LAUNCHER -> {
+                                            isLauncherOpen = true
+                                        }
+                                    }
+                                }
+                            }
+                            // Always clear the toast on any click (auto-dismiss, body, or X).
+                            toastsState = toastsState.filterNot { it.id == clickedId }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Background(theme: IdleScreenLayout, asset: (String?) -> String?) {
+    Box(Modifier.fillMaxSize()) {
+        AsyncImage(model = asset(theme.background.image), contentDescription = null, modifier = Modifier.fillMaxSize())
+        val dim = theme.background.dimOverlay.toFloat().coerceIn(0f, 0.85f)
+        if (dim > 0f) Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = dim)))
+    }
+}
+
+
+

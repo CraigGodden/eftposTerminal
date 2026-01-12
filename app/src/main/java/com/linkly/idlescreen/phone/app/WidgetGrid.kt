@@ -1,0 +1,364 @@
+package com.linkly.idlescreen.phone.app
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import coil.compose.AsyncImage
+import com.linkly.idlescreen.phone.components.toColor
+import com.linkly.idlescreen.phone.components.toCompose
+import com.linkly.idlescreen.phone.idle.Action
+import com.linkly.idlescreen.phone.idle.IdleScreenLayout
+import com.linkly.idlescreen.phone.idle.RenderNode
+import com.linkly.idlescreen.phone.idle.RenderType
+import com.linkly.idlescreen.phone.idle.WidgetPayload
+import kotlin.collections.forEach
+import kotlin.collections.forEachIndexed
+import kotlin.collections.orEmpty
+
+
+@Composable
+private fun RenderNodeView(node: RenderNode, theme: IdleScreenLayout, asset: (String?) -> String?) {
+    when (node.type) {
+        RenderType.TEXT -> {
+            Text(
+                node.text.orEmpty(),
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Normal,
+                color = Color.White
+            )
+        }
+        RenderType.IMAGE -> {
+            val path = asset(node.file)
+            if (path != null) {
+                val shape = when (node.shape) {
+                    "CIRCLE"  -> androidx.compose.foundation.shape.CircleShape
+                    "ROUNDED" -> RoundedCornerShape((node.cornerRadiusDp ?: 8).dp)
+                    else       -> null
+                }
+
+                val scale = when (node.contentScale) {
+                    "CROP"        -> ContentScale.Crop
+                    "FILL_WIDTH"  -> ContentScale.FillWidth
+                    "FILL_HEIGHT" -> ContentScale.FillHeight
+                    "FILL_BOUNDS" -> ContentScale.FillBounds
+                    else           -> ContentScale.Fit
+                }
+
+                val widthMode = node.widthMode ?: "ICON"
+
+                if (widthMode == "BANNER" || widthMode == "FULL_WIDTH") {
+                    // Banner / non-icon image: fill width of the parent and use an explicit height.
+                    val bannerHeight = (node.heightDp ?: 120).dp
+                    val base = Modifier
+                        .fillMaxWidth()
+                        .height(bannerHeight)
+                    val modifier = if (shape != null) base.clip(shape) else base
+                    AsyncImage(
+                        model = path,
+                        contentDescription = null,
+                        modifier = modifier,
+                        // Default to Crop for banners when contentScale not explicitly set
+                        contentScale = if (node.contentScale == "FIT" || node.contentScale == null)
+                            ContentScale.Crop
+                        else
+                            scale
+                    )
+                } else {
+                    // ICON-style image: use size hint and render as a square icon.
+                    val size = when (node.size) {
+                        "SMALL" -> 32.dp
+                        "MEDIUM" -> 48.dp
+                        "LARGE" -> 72.dp
+                        else -> 48.dp
+                    }
+                    SimpleImage(path, size, contentScale = scale, clipShape = shape)
+                }
+            }
+        }
+        RenderType.KV -> {
+            Column {
+                node.kvItems.orEmpty().forEach { kv ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(kv.label, color = Color.White, fontSize = 12.sp)
+                        Text(kv.value, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                    }
+                }
+            }
+        }
+        RenderType.ROW -> {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                node.children.orEmpty().forEachIndexed { index, child ->
+                    if (index > 0) Spacer(Modifier.width(8.dp))
+                    RenderNodeView(child, theme, asset)
+                }
+            }
+        }
+        RenderType.CARD -> {
+            Column {
+                node.header?.let { RenderNodeView(it, theme, asset) }
+                node.rows.orEmpty().forEach { row ->
+                    Spacer(Modifier.height(4.dp))
+                    RenderNodeView(row, theme, asset)
+                }
+                node.footer?.let {
+                    Spacer(Modifier.height(4.dp))
+                    RenderNodeView(it, theme, asset)
+                }
+            }
+        }
+        RenderType.PROGRESS_BAR -> {
+            val raw = node.value ?: 0.0
+            val min = node.minValue ?: 0.0
+            val max = node.maxValue ?: 100.0
+            val fraction = if (max > min) {
+                ((raw - min) / (max - min)).coerceIn(0.0, 1.0).toFloat()
+            } else 0f
+
+            Column {
+                // Main label above the bar (optional)
+                node.text?.takeIf { it.isNotBlank() }?.let { label ->
+                    Text(
+                        label,
+                        color = Color.White,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Normal
+                    )
+                    Spacer(Modifier.height(4.dp))
+                }
+
+                // The bar itself
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .height(6.dp)
+                        .clip(RoundedCornerShape(3.dp))
+                        .background(Color.White.copy(alpha = 0.25f))
+                ) {
+                    if (fraction > 0f) {
+                        Box(
+                            Modifier
+                                .fillMaxWidth(fraction)
+                                .fillMaxHeight()
+                                .background(Color(0xFF81C784))
+                        )
+                    }
+                }
+
+                // Optional min / value / max labels below the bar.
+                // Default behavior: show labels when we have a valid range (max > min).
+                val wantLabels = node.showRangeLabels ?: true
+                if (wantLabels && max > min) {
+                    Spacer(Modifier.height(4.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = min.toInt().toString(),
+                            color = Color.White.copy(alpha = 0.7f),
+                            fontSize = 10.sp
+                        )
+                        Text(
+                            text = raw.coerceIn(min, max).toInt().toString(),
+                            color = Color.White,
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Text(
+                            text = max.toInt().toString(),
+                            color = Color.White.copy(alpha = 0.7f),
+                            fontSize = 10.sp
+                        )
+                    }
+                }
+            }
+        }
+        RenderType.METRIC_ROW -> {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                // Optional icon on the left
+                node.metricIcon?.let { iconPath ->
+                    val resolved = asset(iconPath)
+                    if (resolved != null) {
+                        SimpleImage(resolved, 24.dp)
+                        Spacer(Modifier.width(8.dp))
+                    }
+                }
+
+                // Label on the left
+                node.metricLabel?.let { label ->
+                    Text(
+                        text = label,
+                        color = Color.White,
+                        fontSize = 12.sp
+                    )
+                }
+
+                Spacer(Modifier.weight(1f))
+
+                // Value on the right
+                node.metricValue?.let { v ->
+                    Text(
+                        text = v,
+                        color = Color.White,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+            }
+        }
+        RenderType.SECTION_HEADER -> {
+            val ws = theme.style.widgets
+            val tsRef = ws.sectionHeaderTextStyleRef
+            val ts = tsRef?.let { ref -> theme.style.textStyles.run {
+                // Map by property name; current textStyles has fixed fields, so fall back to statusValue/muted.
+                when (ref) {
+                    "timeText" -> timeText
+                    "dateText" -> dateText
+                    "statusValue" -> statusValue
+                    "muted" -> muted
+                    "launchBarLabel" -> launchBarLabel
+                    else -> statusValue
+                }
+            } } ?: theme.style.textStyles.statusValue
+
+            Text(
+                text = node.text.orEmpty(),
+                fontSize = ts.fontSizeSp.sp,
+                fontWeight = ts.fontWeight.toCompose(),
+                color = ts.color.toColor().copy(alpha = ts.alpha.toFloat())
+            )
+            Spacer(Modifier.height(4.dp))
+        }
+    }
+}
+
+/**
+ * Grid renderer for idle widgets. Extracted from IdleRenderer to keep that file smaller.
+ */
+@Composable
+fun WidgetGrid(
+    theme: IdleScreenLayout,
+    widgets: List<WidgetPayload>,
+    asset: (String?) -> String?,
+    dispatch: (Action?) -> Unit
+) {
+    val section = theme.layout.sections.widgetSection
+    val outerPadding = section.paddingDp.dp
+    val gap = section.gapDp.dp
+
+    // Use widget card style from theme so cards stand out
+    val ws = theme.style.widgets
+    val defaultCardBg = ws.cardBackground.toColor()
+    val cardTopRadius = (ws.topCornerRadiusDp ?: ws.cornerRadiusDp).dp
+    val cardBottomRadius = (ws.bottomCornerRadiusDp ?: ws.cornerRadiusDp).dp
+    val cardShape = RoundedCornerShape(
+        topStart = cardTopRadius,
+        topEnd = cardTopRadius,
+        bottomStart = cardBottomRadius,
+        bottomEnd = cardBottomRadius
+    )
+    val themeBorderColor = ws.borderColor?.toColor()
+    val themeBorderWidth = ws.borderWidthDp.dp
+
+    val columns = section.columnsDefault.coerceAtLeast(1)
+
+    // Build span-aware rows so some widgets can span multiple columns
+    fun buildRows(all: List<WidgetPayload>): List<List<WidgetPayload>> {
+        val rows = mutableListOf<List<WidgetPayload>>()
+        var current = mutableListOf<WidgetPayload>()
+        var used = 0
+        for (w in all) {
+            val span = w.spanColumns.coerceIn(1, columns)
+            if (used + span > columns && current.isNotEmpty()) {
+                rows += current
+                current = mutableListOf()
+                used = 0
+            }
+            current += if (span != w.spanColumns) w.copy(spanColumns = span) else w
+            used += span
+        }
+        if (current.isNotEmpty()) rows += current
+        return rows
+    }
+
+    val rows = buildRows(widgets)
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = outerPadding)
+    ) {
+        rows.forEachIndexed { rowIndex, rowWidgets ->
+            if (rowIndex > 0) Spacer(Modifier.height(gap))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.Top
+            ) {
+                val totalSpan = rowWidgets.sumOf { it.spanColumns.coerceIn(1, columns) }
+                rowWidgets.forEach { widget ->
+                    val span = widget.spanColumns.coerceIn(1, columns)
+                    val cardBg = widget.backgroundColor?.toColor() ?: defaultCardBg
+
+                    // Decide border visibility per widget:
+                    // null  -> use theme default
+                    // false -> force no border
+                    // true  -> force border when theme defines one
+                    val widgetWantsBorder = widget.showBorder
+                    val effectiveBorderColor = when (widgetWantsBorder) {
+                        false -> null
+                        true, null -> themeBorderColor
+                    }
+                    val effectiveBorderWidth = when (widgetWantsBorder) {
+                        false -> 0.dp
+                        true, null -> themeBorderWidth
+                    }
+
+                    Box(
+                        modifier = Modifier
+                            .weight(span.toFloat())
+                            .padding(horizontal = gap / 2)
+                            .clip(cardShape)
+                            .let { base ->
+                                if (effectiveBorderColor != null && effectiveBorderWidth > 0.dp) {
+                                    base.border(effectiveBorderWidth, effectiveBorderColor, cardShape)
+                                } else base
+                            }
+                            .background(cardBg)
+                            .clickable { dispatch(widget.onClick) }
+                            .padding(8.dp)
+                    ) {
+                        RenderNodeView(widget.render, theme, asset)
+                    }
+                }
+                // If total span is less than columns, pad remaining space for even spacing
+                val remaining = (columns - totalSpan).coerceAtLeast(0)
+                repeat(remaining) {
+                    Spacer(Modifier.weight(1f))
+                }
+            }
+        }
+    }
+}
+

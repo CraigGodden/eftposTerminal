@@ -1,0 +1,91 @@
+package com.linkly.idlescreen.phone.app
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.material3.Text
+import com.linkly.idlescreen.phone.components.toColor
+import com.linkly.idlescreen.phone.components.toCompose
+import com.linkly.idlescreen.phone.idle.Action
+import com.linkly.idlescreen.phone.idle.IdleScreenLayout
+import com.linkly.idlescreen.phone.idle.LaunchBarPayload
+
+/**
+ * Extracted LaunchBar composable from IdleRenderer to keep that file smaller.
+ */
+@Composable
+fun LaunchBar(
+    theme: IdleScreenLayout,
+    launchBar: LaunchBarPayload,
+    asset: (String?) -> String?,
+    dispatch: (Action?) -> Unit
+) {
+    val lb = theme.style.launchBar
+    val bg = lb.background.toColor()
+    val iconSize = lb.iconSizeDp.dp
+    val height = theme.layout.sections.launchBar.heightDp?.dp ?: 88.dp
+    val padding = theme.layout.sections.launchBar.paddingDp.dp
+
+    val topRadius = (lb.topCornerRadiusDp ?: lb.cornerRadiusDp).dp
+    val bottomRadius = (lb.bottomCornerRadiusDp ?: lb.cornerRadiusDp).dp
+    val shape = RoundedCornerShape(
+        topStart = topRadius,
+        topEnd = topRadius,
+        bottomStart = bottomRadius,
+        bottomEnd = bottomRadius
+    )
+
+    val borderColor = lb.borderColor?.toColor()
+    val borderWidth = lb.borderWidthDp.dp
+
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .height(height)
+            .clip(shape)
+            .let { base ->
+                if (borderColor != null && borderWidth > 0.dp) {
+                    base.border(borderWidth, borderColor, shape)
+                } else base
+            }
+            .background(bg)
+            .padding(padding),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        launchBar.items.forEachIndexed { idx, item ->
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .clip(RoundedCornerShape(14.dp))
+                    .clickable { dispatch(item.onClick) }
+                    .padding(vertical = 6.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Box {
+                    SimpleImage(asset(item.icon), iconSize)
+                    item.badge?.let { BadgeDot(it.toString()) }
+                }
+                item.label?.let {
+                    val ts = theme.style.textStyles.launchBarLabel
+                    Text(
+                        it,
+                        fontSize = ts.fontSizeSp.sp,
+                        fontWeight = ts.fontWeight.toCompose(),
+                        color = ts.color.toColor().copy(alpha = ts.alpha.toFloat())
+                    )
+                }
+            }
+            if (idx != launchBar.items.lastIndex) Spacer(Modifier.width(6.dp))
+        }
+    }
+}
+

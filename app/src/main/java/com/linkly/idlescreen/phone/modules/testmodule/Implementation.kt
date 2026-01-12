@@ -106,7 +106,7 @@ class TestModule : PayAppBaseModule() {
         cardsWidget();
 
      //   updateSprites("cardsSpriteSet", "icons/ant.gif", 40)
-     //   updateSprites("bricks", "icons/brick.jpg", 5)
+        updateSprites("bricks", "icons/redbrick.png", 5)
 
 //        updateSprites("cardsSpriteSet", "icons/ant.gif", internationalCardReadCount)
     }

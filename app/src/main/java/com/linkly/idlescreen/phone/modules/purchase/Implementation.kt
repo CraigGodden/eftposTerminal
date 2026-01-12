@@ -43,7 +43,7 @@ class Purchase : PayAppBaseModule() {
         return mpos2 to false
     }
 
-    private var repeat_sale  = true
+    private var repeat_sale  = false
 
     override fun onPayAppReturn(transRec: TransRec) {
 
@@ -53,6 +53,7 @@ class Purchase : PayAppBaseModule() {
 
         if (!repeat_sale) return
 
+        debug("Purchase.onAppReturn: repeating sale")
         repeat_sale = false;
         val mpos2 = buildJsonObject {
             put("txnType", "PURCHASE")
