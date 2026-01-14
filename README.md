@@ -59,7 +59,8 @@
 ## TODO:
 
 - Find a use for the insects
-  - add a Module Api to control how many insects and there type?
+  - brick module!!!
+
 - Idle Screen Popups   --- What for?
     - forced takeover of the screen to ask a question
 
@@ -75,15 +76,16 @@
     - new render types to draw Time etc...
 - Server Side Widgets
   - have a PayApp Module that looks for payload updates
-- IdleScreen code re-use.
-  - have the ideleScreen code independent from the PayApp. 
-  - make the PayApp an interface that the IdleScreen calls.
+  - PayApp Module
+
+- Secondary Screen
   
 
   
 ### Modules to do:
 - PayApp Module
   - looks for json payload updates from TMS
+  - store the default launch Module
 - Bricked Module
   - onTxn --> reject if present
   - onModuleEnbable --> set flying bricks in motion.
@@ -122,7 +124,8 @@
 
 - Promotion Widget?
   - is this just the ads Module with a widget?
-
+- Hardware Testing App
+  - test printer, crypto, card readers etc...
 
 
 - Events

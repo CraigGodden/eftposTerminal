@@ -237,6 +237,8 @@ abstract class BaseModule : ModuleContract {
             currentVars = loaded
             extractIdleScreenVars()
         }
+        else
+            Log.d(manifest.moduleId, "No persisted vars found")
         return loaded
     }
 

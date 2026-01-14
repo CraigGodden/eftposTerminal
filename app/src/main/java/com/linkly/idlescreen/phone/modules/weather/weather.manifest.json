@@ -49,14 +49,14 @@
       "name": "allowWidget",
       "type": "BOOLEAN",
       "defaultValue": "false",
-      "controlType": "SWITCH"
+      "controlType": "SWITCH",
       "description": "Module can be added as a widget"
     },
     {
       "name": "allowBadges",
       "type": "BOOLEAN",
       "defaultValue": "true",
-      "controlType": "SWITCH"
+      "controlType": "SWITCH",
       "description": "Allow badges to be displayed on the Idle Screen"
     },
     {

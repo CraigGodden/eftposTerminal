@@ -1,5 +1,6 @@
 package com.linkly.idlescreen.phone.app
 
+import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -58,6 +59,11 @@ fun Advertising(
 
     if (advertising.items.isEmpty()) return
 
+    // Debug: log current advertising click action
+    LaunchedEffect(advertising.onClick) {
+        Log.d("Advertising", "Current advertising.onClick = ${advertising.onClick}")
+    }
+
     val item = advertising.items[index % advertising.items.size]
     val filePath = asset(item.file)
 
@@ -75,7 +81,10 @@ fun Advertising(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .clickable { dispatch(advertising.onClick) }
+                .clickable {
+                    Log.d("Advertising", "Ad tapped. Dispatching action: ${advertising.onClick}")
+                    dispatch(advertising.onClick)
+                }
         ) {
             when (item.type) {
                 AdType.IMAGE -> AsyncImage(
@@ -100,4 +109,3 @@ fun Advertising(
         }
     }
 }
-

@@ -28,7 +28,7 @@ object PayAppModuleRegistry {
      * the payload's modules list. The payload is used only to provide optional
      * per-module config (by name) when present.
      */
-    fun getOrCreateModules(payload: IdlePayload): List<PayAppInterface> {
+    fun getOrCreateModules(): List<PayAppInterface> {
         if (cachedModules.isNotEmpty()) return cachedModules
 
         // Define the modules that exist on this terminal in code. These names

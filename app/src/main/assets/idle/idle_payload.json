@@ -28,7 +28,7 @@
       "menuButton": {
         "icon": "icons/menu.png",
         "action": {
-          "type": "LAUNCH_APP",
+          "type": "OPEN_APP_LAUNCHER",
           "appId": "settings"
         }
       }

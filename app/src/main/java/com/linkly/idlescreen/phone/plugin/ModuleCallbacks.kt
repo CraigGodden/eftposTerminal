@@ -60,12 +60,12 @@ interface ModuleCallbacks {
     fun removeToastsByOwner(ownerModuleId: String)
     fun getToastCountForOwner(ownerModuleId: String): Int
 
-    fun updateAdvertisingItems(newItems: List<AdItem>)
+    fun updateAdvertisingItems(newItems: List<AdItem>, onClick: Action? = null)
     fun appendAdvertisingItems(extraItems: List<AdItem>)
 
     // Convenience helpers for a single image ad
-    fun setAdvertisingImage(file: String, durationMs: Long? = null)
-    fun setOrAppendAdvertisingImage(file: String, durationMs: Long? = null)
+    fun setAdvertisingImage(file: String, durationMs: Long? = null, onClick: Action? = null)
+    fun setOrAppendAdvertisingImage(file: String, durationMs: Long? = null, onClick: Action? = null)
 
     // Card logos for idle screen
     fun updateCardLogos(newLogos: List<CardLogo>)

@@ -136,7 +136,7 @@ class MainActivity : ComponentActivity() {
 
                     when {
                         error != null -> Text("Failed to load IdleScreen assets:\n$error")
-                        theme != null && payload != null -> IdleScreen(theme = theme!!, payload = payload!!)
+                        theme != null && payload != null -> IdleScreen(theme = theme!!,)
                         else -> Text("Loading…")
                     }
                 }

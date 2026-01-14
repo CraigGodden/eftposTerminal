@@ -31,10 +31,58 @@ private sealed class ActiveApp {
 @Composable
 fun IdleScreen(
     theme: IdleScreenLayout,
-    payload: IdlePayload,
     payAppHost: PayAppHost = DefaultPayAppHost,
     launcherHost: LauncherHost = DefaultLauncherHost
 ) {
+    val assetsBasePath = "idle"
+
+    // Default status bar state, used instead of payload-driven statusBar
+    val defaultStatusBar: StatusBarPayload? = remember {
+        StatusBarPayload(
+            systemLine = SystemLine(
+                time = TimeConfig(show = true, format = "HH:mm"),
+                date = DateConfig(show = true, format = "dd MMM yyyy"),
+                systemIcons = emptyList(),
+                menuButton = MenuButton(
+                    icon = "icons/menu.png",
+                    action = Action(
+                        type = ActionType.OPEN_APP_LAUNCHER,
+                        appId = "settings"
+                    )
+                )
+            ),
+            appLine = AppLine(
+                badges = listOf(
+                    AppLineBadge(
+                        name = "weather",
+                        icon = "icons/pay.png",
+                        text = "from Config"
+                    )
+                )
+            ),
+            quickLaunch = listOf(
+                QuickLaunch(
+                    icon = "icons/menu.png",
+                    label = "Settings",
+                    action = Action(
+                        type = ActionType.LAUNCH_APP,
+                        appId = "settings"
+                    )
+                )
+            )
+        )
+    }
+
+    // Default advertising: empty payload, modules/host can populate it later
+    val defaultAdvertising: AdvertisingPayload? = remember {
+        AdvertisingPayload(onClick = null, items = emptyList())
+    }
+
+    // Default launch bar: empty payload, modules/host can populate it later
+    val defaultLaunchBar: LaunchBarPayload? = remember {
+        LaunchBarPayload(items = emptyList())
+    }
+
     val ctx = LocalContext.current
     var isLauncherOpen by remember { mutableStateOf(false) }
     var activeApp by remember { mutableStateOf<ActiveApp>(ActiveApp.IDLE) }
@@ -47,13 +95,13 @@ fun IdleScreen(
     val sharedTransRec = remember { TransRec() }
 
     // Local mutable copies so they can be updated incrementally
-    var widgetsState by remember { mutableStateOf(payload.widgets) }
-    var launchBarState by remember { mutableStateOf(payload.launchBar) }
-    var statusBarState by remember { mutableStateOf(payload.statusBar) }
+    var widgetsState by remember { mutableStateOf<List<WidgetPayload>>(emptyList()) }
+    var launchBarState by remember { mutableStateOf<LaunchBarPayload?>(defaultLaunchBar) }
+    var statusBarState by remember { mutableStateOf<StatusBarPayload?>(defaultStatusBar) }
     var launcherEntries by remember { mutableStateOf<Map<String, LauncherEntry>>(emptyMap()) }
     var launchBarPluginEntries by remember { mutableStateOf<Map<String, LaunchBarItem>>(emptyMap()) }
     var statusBarQuickLaunchPlugins by remember { mutableStateOf<Map<String, QuickLaunch>>(emptyMap()) }
-    var advertisingState by remember { mutableStateOf(payload.advertising) }
+    var advertisingState by remember { mutableStateOf<AdvertisingPayload?>(defaultAdvertising) }
 
     // list of active toasts from modules
     var toastsState by remember { mutableStateOf<List<IdleToast>>(emptyList()) }
@@ -329,27 +377,29 @@ fun IdleScreen(
                 return toastsState.count { it.ownerModuleId == ownerModuleId }
             }
 
-            override fun updateAdvertisingItems(newItems: List<AdItem>) {
-                advertisingState = advertisingState?.copy(items = newItems)
-                    ?: AdvertisingPayload(onClick = payload.advertising?.onClick, items = newItems)
+            override fun updateAdvertisingItems(newItems: List<AdItem>, onClick: Action?) {
+                advertisingState = advertisingState?.copy(
+                    items = newItems,
+                    onClick = onClick ?: advertisingState?.onClick
+                ) ?: AdvertisingPayload(onClick = onClick, items = newItems)
             }
             override fun appendAdvertisingItems(extraItems: List<AdItem>) {
                 advertisingState = advertisingState?.let { adv ->
                     adv.copy(items = adv.items + extraItems)
-                } ?: AdvertisingPayload(onClick = payload.advertising?.onClick, items = extraItems)
+                } ?: AdvertisingPayload(onClick = defaultAdvertising?.onClick, items = extraItems)
             }
-            override fun setAdvertisingImage(file: String, durationMs: Long?) {
+            override fun setAdvertisingImage(file: String, durationMs: Long?, onClick: Action?) {
                 val item = AdItem(
                     type = AdType.IMAGE,
                     file = file,
                     durationMs = durationMs
                 )
                 advertisingState = AdvertisingPayload(
-                    onClick = payload.advertising?.onClick,
+                    onClick = onClick,
                     items = listOf(item)
                 )
             }
-            override fun setOrAppendAdvertisingImage(file: String, durationMs: Long?) {
+            override fun setOrAppendAdvertisingImage(file: String, durationMs: Long?, onClick: Action?) {
                 val item = AdItem(
                     type = AdType.IMAGE,
                     file = file,
@@ -358,7 +408,7 @@ fun IdleScreen(
                 advertisingState = advertisingState?.let { adv ->
                     adv.copy(items = adv.items + item)
                 } ?: AdvertisingPayload(
-                    onClick = payload.advertising?.onClick,
+                    onClick = onClick,
                     items = listOf(item)
                 )
             }
@@ -375,8 +425,8 @@ fun IdleScreen(
     }
 
     // Create all of the Modules the app has defined.
-    val modules = remember(payload) {
-        PayAppModuleRegistry.getOrCreateModules(payload)
+    val modules = remember(Unit) {
+        PayAppModuleRegistry.getOrCreateModules()
     }
     // After modules are created, run a one-time PayApp power-up sequence by
     // entering PAY in power-up-only mode once. PayAppScreen's POWER_UP state
@@ -428,7 +478,6 @@ fun IdleScreen(
         }
         val healthMessage = buildJsonObject {
             put("type", "SystemHealthMessage")
-            put("terminalId", payload.terminal.id)
             put("modules", modulesJson)
         }
 
@@ -437,7 +486,6 @@ fun IdleScreen(
         // Pretend we got back a HealthResponse and send it to all...
         val healthResponse = buildJsonObject {
             put("type", "HealthResponse")
-            put("terminalId", payload.terminal.id)
             val modulesJson = buildJsonObject {
                 put("TestModuleImpl", buildJsonObject { put("health", "ok") })
             }
@@ -469,7 +517,7 @@ fun IdleScreen(
     }
     fun asset(rel: String?): String? {
         if (rel == null) return null
-        val base = payload.assets.basePath.removeSuffix("/")
+        val base = assetsBasePath.removeSuffix("/")
         val rel2 = rel.removePrefix("/")
         return "file:///android_asset/$base/$rel2"
     }
@@ -649,7 +697,7 @@ fun IdleScreen(
                 sharedTransRec.receiptPatch.reset()
                 payAppHost.PayAppSurface(
                     transRec = sharedTransRec,
-                    payload = payload,
+                    // payload no longer passed; PayAppHost must not require it
                     powerUpOnly = !isPowerUpComplete,
                     isPowerUpComplete = isPowerUpComplete,
                     onFinished = {
@@ -719,6 +767,3 @@ private fun Background(theme: IdleScreenLayout, asset: (String?) -> String?) {
         if (dim > 0f) Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = dim)))
     }
 }
-
-
-

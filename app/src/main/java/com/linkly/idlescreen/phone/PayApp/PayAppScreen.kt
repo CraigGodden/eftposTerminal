@@ -20,7 +20,6 @@ import com.linkly.idlescreen.phone.idle.IdlePayload
 @Composable
 fun PayAppScreen(
     onOk: () -> Unit,
-    payload: IdlePayload? = null,
     powerUpOnly: Boolean = false,
     isPowerUpComplete: Boolean = false,
     transRecParam: TransRec? = null

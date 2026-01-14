@@ -1,5 +1,6 @@
 package com.linkly.idlescreen.phone.plugin
 
+import com.linkly.idlescreen.phone.PayApp.PayCfg
 import com.linkly.idlescreen.phone.idle.RenderNode
 import com.linkly.idlescreen.phone.idle.Action
 import kotlinx.serialization.json.JsonObject
@@ -25,6 +26,8 @@ object PluginManager {
     val uiLaunchable: MutableMap<String, PluginUiLaunchable> = mutableMapOf()
     // Extra buttons that modules can add to the GetCard screen.
     private val getCardButtons: MutableList<GetCardButton> = mutableListOf()
+
+    lateinit var payCfg: PayCfg;
 
     // Host callbacks are set once by IdleScreen so plugins can request
     // updates to idle payload parts such as widgets.
@@ -342,6 +345,38 @@ object PluginManager {
         if (changed) {
             idleHostCallbacks?.updateCardLogos(cardLogos.toList())
         }
+    }
+
+    // --- Advertising helpers forwarded to idle host ---
+    fun updateAdvertisingItems(
+        newItems: List<com.linkly.idlescreen.phone.idle.AdItem>,
+        onClick: com.linkly.idlescreen.phone.idle.Action? = null
+    ) {
+        idleHostCallbacks?.updateAdvertisingItems(newItems, onClick)
+    }
+
+    fun appendAdvertisingItems(extraItems: List<com.linkly.idlescreen.phone.idle.AdItem>) {
+        idleHostCallbacks?.appendAdvertisingItems(extraItems)
+    }
+
+    fun setAdvertisingImage(
+        file: String,
+        durationMs: Long? = null,
+        onClick: com.linkly.idlescreen.phone.idle.Action? = null
+    ) {
+        idleHostCallbacks?.setAdvertisingImage(file, durationMs, onClick)
+    }
+
+    fun setOrAppendAdvertisingImage(
+        file: String,
+        durationMs: Long? = null,
+        onClick: com.linkly.idlescreen.phone.idle.Action? = null
+    ) {
+        idleHostCallbacks?.setOrAppendAdvertisingImage(file, durationMs, onClick)
+    }
+
+    fun clearAdvertising() {
+        idleHostCallbacks?.updateAdvertisingItems(emptyList(), null)
     }
 
     // Global idle sprite configurations, controllable by modules.

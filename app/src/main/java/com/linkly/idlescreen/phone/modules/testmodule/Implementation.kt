@@ -80,7 +80,7 @@ class TestModule : PayAppBaseModule() {
             ),
             spanColumns = 2,
             section = WidgetSection.SYSTEM_BAR,
-          // section = WidgetSection.BOTTOM,
+       //    section = WidgetSection.BOTTOM,
            pinToTop = true,
        //     pinToBottom = true,
 
@@ -105,15 +105,29 @@ class TestModule : PayAppBaseModule() {
         updateInternationalCardBadge()
         cardsWidget();
 
-     //   updateSprites("cardsSpriteSet", "icons/ant.gif", 40)
-        updateSprites("bricks", "icons/redbrick.png", 5)
+        // Also expose TestModule on the bottom launch bar
+        setLaunchBarEntryEnabled(
+            id = manifest.moduleId,
+            label = manifest.launchName,
+            icon = manifest.launchIcon,
+            enabled = true
+        )
+
+      //  updateSprites("cardsSpriteSet", "icons/ant.gif", 40)
+      //  updateSprites("bricks", "icons/redbrick.png", 5)
 
 //        updateSprites("cardsSpriteSet", "icons/ant.gif", internationalCardReadCount)
     }
 
     override fun onModuleDisabled() {
         removeStatusBarBadge("intlCards")
-     //   removeGetCardButton(cardType = "WeChat")
+        // remove launch bar entry when disabled
+        setLaunchBarEntryEnabled(
+            id = manifest.moduleId,
+            label = manifest.launchName,
+            icon = manifest.launchIcon,
+            enabled = false
+        )
         removeGetCardButton(cardType = "INTERNATIONAL")
     }
     override fun onPowerUp(): ModuleResult {

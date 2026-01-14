@@ -240,6 +240,28 @@ interface ModuleContract {
     fun getMyToastCount(): Int {
         return PluginManager.getToastCountForModule(manifest.moduleId)
     }
+
+    // --- Launch Bar helpers ---
+    /** Request a launch bar entry (bottom row) for this module. */
+    fun setLaunchBarEntryEnabled(id: String = manifest.moduleId, label: String = manifest.launchName, icon: String = manifest.launchIcon, enabled: Boolean) {
+        PluginManager.setLaunchBarEntryEnabled(id, label, icon, enabled)
+    }
+
+    // --- Advertising helpers ---
+    /** Replace the current advertising items with a single image ad. */
+    fun setAdvertisingImage(file: String, durationMs: Long? = null, onClick: com.linkly.idlescreen.phone.idle.Action? = null) {
+        com.linkly.idlescreen.phone.plugin.PluginManager.setAdvertisingImage(file, durationMs, onClick)
+    }
+
+    /** Append multiple advertising items to the current list. */
+    fun appendAdvertisingItems(extraItems: List<com.linkly.idlescreen.phone.idle.AdItem>) {
+        com.linkly.idlescreen.phone.plugin.PluginManager.appendAdvertisingItems(extraItems)
+    }
+
+    /** Clear all advertising content (no items, no click action). */
+    fun clearAdvertising() {
+        com.linkly.idlescreen.phone.plugin.PluginManager.clearAdvertising()
+    }
 }
 
 /** Simple description of a plugin-added button on the GetCard screen. */
