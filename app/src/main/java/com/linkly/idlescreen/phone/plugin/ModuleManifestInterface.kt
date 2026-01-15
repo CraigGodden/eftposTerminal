@@ -53,6 +53,7 @@ data class ModuleVarSpec(
     val controlType: ModuleControlType? = null,
     val placeholder: String? = null,
     val validationMessage: String? = null,
+    val group: String? = null,
     // --- FILE-specific hints ---
     /**
      * List of allowed file extensions (e.g. ["png", "jpg"]).

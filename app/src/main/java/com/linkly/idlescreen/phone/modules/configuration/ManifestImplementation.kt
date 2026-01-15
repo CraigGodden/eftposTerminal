@@ -1,15 +1,19 @@
-package com.linkly.idlescreen.phone.modules.payApp
+package com.linkly.idlescreen.phone.modules.configuration
 
+import com.linkly.idlescreen.phone.idle.StatusBarCardLogoPosition
 import com.linkly.idlescreen.phone.plugin.ModuleControlType
 import com.linkly.idlescreen.phone.plugin.ModuleVarSpec
 import com.linkly.idlescreen.phone.plugin.ModuleEntryPoints
 import com.linkly.idlescreen.phone.plugin.ModuleManifestInterface
 import com.linkly.idlescreen.phone.plugin.ModuleVarType
+import kotlinx.serialization.json.buildJsonArray
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 
-class PayAppManifest : ModuleManifestInterface {
-    override val moduleId: String = "PayApp"
+class ConfigurationManifest : ModuleManifestInterface {
+    override val moduleId: String = "Configuration"
     override val launchIcon: String = "icons/menu.png"
-    override val launchName: String = "PayApp"
+    override val launchName: String = "Configuration"
     override val supportLaunch: Boolean = false
     override val supportWidgets: Boolean = true
     override val supportBadges: Boolean = true
@@ -19,6 +23,7 @@ class PayAppManifest : ModuleManifestInterface {
     override var moduleVars: List<ModuleVarSpec> = listOf(
         ModuleVarSpec(
             name = "defaultLaunchModule",
+            group = "Global Module Settings",
             type = ModuleVarType.STRING,
             defaultValue = "Eftpos",
             controlType = ModuleControlType.TEXT,
@@ -26,6 +31,7 @@ class PayAppManifest : ModuleManifestInterface {
         ),
         ModuleVarSpec(
             name = "disableAllToasts",
+            group = "Global Module Settings",
             type = ModuleVarType.BOOLEAN,
             defaultValue = false,
             controlType = ModuleControlType.SWITCH,
@@ -33,6 +39,7 @@ class PayAppManifest : ModuleManifestInterface {
         ),
         ModuleVarSpec(
             name = "disableAllWidgets",
+            group = "Global Module Settings",
             type = ModuleVarType.BOOLEAN,
             defaultValue = false,
             controlType = ModuleControlType.SWITCH,
@@ -40,6 +47,7 @@ class PayAppManifest : ModuleManifestInterface {
         ),
         ModuleVarSpec(
             name = "disableAllBadges",
+            group = "Global Module Settings",
             type = ModuleVarType.BOOLEAN,
             defaultValue = false,
             controlType = ModuleControlType.SWITCH,
@@ -47,41 +55,38 @@ class PayAppManifest : ModuleManifestInterface {
         ),
         ModuleVarSpec(
             name = "disableQuickLaunch",
+            group = "Global Module Settings",
             type = ModuleVarType.BOOLEAN,
             defaultValue = false,
             controlType = ModuleControlType.SWITCH,
             description = "Disable all Modules from being on the QuickLaunchBar"
         ),
+
         ModuleVarSpec(
-            name = "launchBarSettings",
-            type = ModuleVarType.JSON,
-            defaultValue = { },
-            controlType = ModuleControlType.LAUNCH_BAR_SETTINGS,
-            description = "Items for the Launch Bar"
-        ),
-        ModuleVarSpec(
-            name = "StatusBarTimeFormat",
+            name = "TimeFormat",
             type = ModuleVarType.STRING,
-            defaultValue = "HH:mm",
+            defaultValue = "HH:mm a",
             controlType = ModuleControlType.TEXT,
             description = "Time Format for the IdleScreen"
         ),
         ModuleVarSpec(
-            name = "StatusBarDateFormat",
+            name = "DateFormat",
             type = ModuleVarType.STRING,
             defaultValue = "dd MMM yyyy",
             controlType = ModuleControlType.TEXT,
             description = "Date Format For the IdleScreen"
         ),
         ModuleVarSpec(
-            name = "StatusBarBanner",
+            name = "Banner",
+            group = "Banner",
             type = ModuleVarType.STRING,
             defaultValue = "",
             controlType = ModuleControlType.TEXT,
             description = "Banner Image to display at the top of the Status Bar"
         ),
         ModuleVarSpec(
-            name = "StatusBarBannerHeight",
+            name = "BannerHeight",
+            group = "Banner",
             type = ModuleVarType.INT,
             defaultValue = 0,
             controlType = ModuleControlType.SLIDER,
@@ -89,24 +94,66 @@ class PayAppManifest : ModuleManifestInterface {
         ),
         ModuleVarSpec(
             name = "CardLogoSize",
+            group = "Card Logo",
             type = ModuleVarType.INT,
             defaultValue = 40,  // 0 = auto
             controlType = ModuleControlType.SLIDER,
-            description = "Card Logo Size in the Status Bar",
+            description = "Card Logo Size in the Status Bar ( 0 = fit on one line)",
+        ),
+        ModuleVarSpec(
+            name = "CardLogoScrollSpeed",
+            group = "Card Logo",
+            type = ModuleVarType.INT,
+            defaultValue = 30000,
+            minInt = 5000,
+            maxInt = 100000,
+            controlType = ModuleControlType.SLIDER,
+            description = "Scroll Speed of the Card Logos if they exceed the screen width (in milliseconds)",
         ),
         ModuleVarSpec(
             name = "CardLogoPosition",
+            group = "Card Logo",
+            type = ModuleVarType.STRING,
+            defaultValue = "AFTER_BADGES",
+            allowedValues = StatusBarCardLogoPosition.entries
+                .map { it.name },
+//            allowedValues = listOf(
+//                "NONE",
+//                "BEFORE_BANNER",
+//                "AFTER_BANNER",
+//                "AFTER_DATE",
+//                "AFTER_BADGES",
+//                "BOTTOM_OF_SCREEN"),
+            controlType = ModuleControlType.SELECT,
+            description = "Position of the Card Logos on the IdleScreen",
+        ),
+        ModuleVarSpec(
+            name = "BadgeBarPosition",
+            group = "Badge",
             type = ModuleVarType.STRING,
             defaultValue = "AFTER_BADGES",
             allowedValues = listOf(
                 "NONE",
-                "BEFORE_BANNER",
-                "AFTER_BANNER",
                 "AFTER_DATE",
-                "AFTER_BADGES",
+                "BEFORE_STATUS_BAR",
+                "AFTER_STATUS_BAR",
                 "BOTTOM_OF_SCREEN"),
             controlType = ModuleControlType.SELECT,
-            description = "Position of the Card Logos in the Status Bar",
+            description = "Position of the Badges on the IdleScreen",
+        ),
+        ModuleVarSpec(
+            name = "launchBarSettings",
+            group = "Launch Bar",
+            type = ModuleVarType.JSON,
+            defaultValue = {  buildJsonObject {
+                put("items", buildJsonArray {
+
+                })
+
+
+            }},
+            controlType = ModuleControlType.LAUNCH_BAR_SETTINGS,
+            description = "Settings for the Launch Bar"
         ),
 
         )

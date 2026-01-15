@@ -99,7 +99,7 @@ fun IdleScreen(
 
     // Implement how the modules will get stuff to us to put on the IdleScreen
     val moduleCallbacks = remember {
-        object : ModuleCallbacks {
+        object : com.linkly.idlescreen.phone.plugin.ModuleCallbacks {
 
             override fun updateWidget(
                 appId: String,
@@ -143,15 +143,17 @@ fun IdleScreen(
             override fun removeWidget(appId: String) {
                 widgetsState = widgetsState.filterNot { widget: WidgetPayload -> widget.appId == appId }
             }
-            override fun updateStatusBarBadge( key: String,icon: String?,text: String? ) {
+            override fun updateStatusBarBadge( key: String,icon: String?,text: String?, onClick: Action?) {
                 statusBarState = statusBarState?.let { sb ->
                     val current = sb.appLine
                     val existingBadges = current?.badges.orEmpty()
+
                     val updatedBadges = existingBadges.map { badge ->
                         if (badge.name == key) {
                             badge.copy(
                                 icon = icon ?: badge.icon,
-                                text = text ?: badge.text
+                                text = text ?: badge.text,
+                                onClick = onClick ?: badge.onClick
                             )
                         } else badge
                     }
@@ -161,17 +163,14 @@ fun IdleScreen(
                         updatedBadges + AppLineBadge(
                             name = key,
                             icon = icon ?: "icons/apps.png",
-                            text = text ?: key
+                            text = text ?: key,
+                            onClick = onClick
                         )
                     } else {
                         updatedBadges
                     }
 
-                    sb.copy(
-                        appLine = AppLine(
-                            badges = finalBadges
-                        )
-                    )
+                    sb.copy(appLine = AppLine(badges = finalBadges))
                 }
             }
 
@@ -183,6 +182,15 @@ fun IdleScreen(
                     val filteredBadges = current.badges.filterNot { it.name == key }
                     sb.copy(appLine = AppLine(badges = filteredBadges))
                 }
+            }
+
+            override fun setStatusBarBadgesEnabled(enabled: Boolean) {
+                statusBarState = statusBarState?.copy(showBadges = enabled)
+                    ?: StatusBarPayload(showBadges = enabled)
+            }
+
+            override fun getStatusBarBadges(): List<AppLineBadge> {
+                return statusBarState?.appLine?.badges ?: emptyList()
             }
 
             override fun addSystemIcon(name: String, icon: String, text: String?) {
@@ -248,7 +256,7 @@ fun IdleScreen(
                 )
             }
 
-            override fun setStatusBarBanner(banner: StatusBarBanner?) {
+            override fun setStatusBarBanner(banner: com.linkly.idlescreen.phone.idle.StatusBarBanner?) {
                 statusBarState = statusBarState?.copy(topBanner = banner)
                     ?: StatusBarPayload(topBanner = banner)
             }
@@ -558,12 +566,6 @@ fun IdleScreen(
     fun asset(rel: String?): String? {
         val rel2 = rel?.removePrefix("/")
         return "file:///android_asset/idle/$rel2"
-
-
-     //   if (rel == null) return null
-      //  val base = assetsBasePath.removeSuffix("/")
-       // val rel2 = rel.removePrefix("/")
-       // return "file:///android_asset/$base/$rel2"
     }
     val dispatch: (Action?) -> Unit = { action ->
         when (action?.type) {

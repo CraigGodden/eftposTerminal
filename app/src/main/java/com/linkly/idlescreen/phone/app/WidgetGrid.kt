@@ -313,6 +313,18 @@ private fun RenderNodeView(
             // Reuse the shared IconRowRenderer from RenderHelpers for consistency.
             IconRowRenderer(node) { iconPath -> asset(iconPath) }
         }
+        RenderType.BADGE_LIST -> {
+            // Render a list of AppLineBadge entries inside a widget using the shared FlowingBadgeColumn.
+            val badges = node.badges.orEmpty()
+            if (badges.isNotEmpty()) {
+                FlowingBadgeColumn(
+                    badges = badges,
+                    iconSize = 24.dp,
+                    asset = asset,
+                    dispatch = dispatch
+                )
+            }
+        }
     }
 }
 

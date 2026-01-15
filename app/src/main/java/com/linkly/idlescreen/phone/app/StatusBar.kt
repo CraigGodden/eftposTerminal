@@ -371,8 +371,10 @@ fun StatusBar(
         Spacer(Modifier.height(rowGap))
 
         // --- Badges (from appLine) ---
-        statusBar.appLine?.let { app ->
-            FlowingBadgeColumn(app.badges, iconSize, asset, dispatch)
+        if (statusBar.showBadges) {
+            statusBar.appLine?.let { app ->
+                FlowingBadgeColumn(app.badges, iconSize, asset, dispatch)
+            }
         }
 
         // AFTER_BADGES slot

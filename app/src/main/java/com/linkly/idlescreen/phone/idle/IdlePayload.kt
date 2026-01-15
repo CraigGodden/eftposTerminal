@@ -60,7 +60,9 @@ data class StatusBarPayload(
     // Optional banner at the very top of the status bar.
     val topBanner: StatusBarBanner? = null,
     // Optional card logos strip inside the status bar, separate from the idle-wide card logo row.
-    val cardLogos: StatusBarCardLogos? = null
+    val cardLogos: StatusBarCardLogos? = null,
+    // If false, badges from appLine will not be rendered.
+    val showBadges: Boolean = true
 )
 
 @SuppressLint("UnsafeOptInUsageError")
@@ -225,7 +227,7 @@ data class Action(
 
 @Serializable enum class ActionType { OPEN_APP_LAUNCHER, LAUNCH_APP }
 
-@Serializable enum class RenderType { CARD, TEXT, KV, ROW, FLOWROW,  IMAGE, PROGRESS_BAR, METRIC_ROW, SECTION_HEADER, ICON_ROW }
+@Serializable enum class RenderType { CARD, TEXT, KV, ROW, FLOWROW,  IMAGE, PROGRESS_BAR, METRIC_ROW, SECTION_HEADER, ICON_ROW, BADGE_LIST }
 
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable
@@ -278,7 +280,9 @@ data class RenderNode(
     // If true and icons overflow, use marquee-style horizontal scrolling instead of wrapping
     val iconRowScrollIfOverflow: Boolean? = null,
     // Optional duration in ms to scroll one full icon set for ICON_ROW marquee
-    val iconRowScrollSpeedMs: Int? = null
+    val iconRowScrollSpeedMs: Int? = null,
+    // For BADGE_LIST: an optional list of badges to render inside a widget.
+    val badges: List<AppLineBadge>? = null
 )
 
 @SuppressLint("UnsafeOptInUsageError")

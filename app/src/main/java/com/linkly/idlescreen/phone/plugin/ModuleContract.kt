@@ -164,8 +164,8 @@ interface ModuleContract {
         PluginManager.removeWidget(widgetAppId)
     }
 
-    fun updateStatusBarBadge(key: String, icon: String?, text: String?) {
-        PluginManager.updateStatusBarBadge(key, icon, text)
+    fun updateStatusBarBadge(key: String, icon: String?, text: String?, onClick: IdleAction? = null) {
+        PluginManager.updateStatusBarBadge(key, icon, text, onClick)
     }
 
     fun removeStatusBarBadge(key: String) {
@@ -316,6 +316,16 @@ interface ModuleContract {
     /** Clear all advertising content (no items, no click action). */
     fun clearAdvertising() {
         PluginManager.clearAdvertising()
+    }
+
+    /** Globally enable or disable status-bar badge rendering. */
+    fun setStatusBarBadgesEnabled(enabled: Boolean) {
+        PluginManager.setStatusBarBadgesEnabled(enabled)
+    }
+
+    /** Get the current list of status-bar badges. */
+    fun getStatusBarBadges(): List<com.linkly.idlescreen.phone.idle.AppLineBadge> {
+        return PluginManager.getStatusBarBadges()
     }
 }
 

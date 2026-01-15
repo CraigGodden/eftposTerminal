@@ -23,6 +23,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import com.linkly.idlescreen.phone.idle.RenderNode
 import com.linkly.idlescreen.phone.idle.RenderType
 import com.linkly.idlescreen.phone.idle.IconText
+import com.linkly.idlescreen.phone.idle.AppLineBadge
 
 /**
  * Shared small rendering helpers used across IdleRenderer, StatusBar, WidgetGrid, Toasts, etc.
@@ -119,6 +120,18 @@ fun RenderNodeView(
         }
         RenderType.ICON_ROW -> {
             IconRowRenderer(node, asset)
+        }
+        RenderType.BADGE_LIST -> {
+            val badges: List<AppLineBadge> = node.badges.orEmpty()
+            if (badges.isNotEmpty()) {
+                // Reuse the same flowing layout used for status-bar badges.
+                FlowingBadgeColumn(
+                    badges = badges,
+                    iconSize = 24.dp,
+                    asset = asset,
+                    dispatch = { /* badge clicks in this widget can be wired later if needed */ }
+                )
+            }
         }
     }
 }

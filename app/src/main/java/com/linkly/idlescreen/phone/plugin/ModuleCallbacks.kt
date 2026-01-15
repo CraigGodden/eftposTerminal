@@ -4,6 +4,7 @@ import android.R
 import com.linkly.idlescreen.phone.idle.Action
 import com.linkly.idlescreen.phone.idle.AdItem
 import com.linkly.idlescreen.phone.idle.RenderNode
+import com.linkly.idlescreen.phone.idle.StatusBarCardLogos
 import com.linkly.idlescreen.phone.idle.WidgetSection
 import com.linkly.idlescreen.phone.plugin.CardLogo
 import kotlinx.serialization.json.JsonObject
@@ -29,8 +30,14 @@ interface ModuleCallbacks {
     fun removeWidget(appId: String)
 
 //    fun updateBadge(appId: String, badge: Int?)
-    fun updateStatusBarBadge(key: String, icon: String?, text: String?)
+    fun updateStatusBarBadge(key: String, icon: String?, text: String?, onClick: Action? = null)
     fun removeStatusBarBadge(key: String)
+
+    /** Enable or disable rendering of status-bar badges globally. */
+    fun setStatusBarBadgesEnabled(enabled: Boolean)
+
+    /** Return the current list of status-bar badges as seen by the host. */
+    fun getStatusBarBadges(): List<com.linkly.idlescreen.phone.idle.AppLineBadge>
 
     fun addSystemIcon(name: String, icon: String, text: String?)
     fun removeSystemIcon(name: String)
@@ -39,7 +46,7 @@ interface ModuleCallbacks {
     fun updateStatusBarTime(show: Boolean? = null, format: String? = null, icon: String? = null)
     fun updateStatusBarDate(show: Boolean? = null, format: String? = null, icon: String? = null)
     fun setStatusBarBanner(banner: com.linkly.idlescreen.phone.idle.StatusBarBanner?)
-    fun setStatusBarCardLogos(cfg: com.linkly.idlescreen.phone.idle.StatusBarCardLogos)
+    fun setStatusBarCardLogos(cfg: StatusBarCardLogos)
 
     fun loadModuleVars(pluginId: String): JsonObject?
     fun storeModuleVars(pluginId: String, vars: JsonObject)

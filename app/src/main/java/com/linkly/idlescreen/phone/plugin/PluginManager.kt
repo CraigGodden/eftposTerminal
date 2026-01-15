@@ -137,8 +137,8 @@ object PluginManager {
      * Generic appLine update: key is the appLine entry name (e.g. "weather",
      * "quickLaunch"), icon/text are the new values to apply.
      */
-    fun updateStatusBarBadge(key: String, icon: String?, text: String?) {
-        idleHostCallbacks?.updateStatusBarBadge(key, icon, text)
+    fun updateStatusBarBadge(key: String, icon: String?, text: String?, onClick: IdleAction? = null) {
+        idleHostCallbacks?.updateStatusBarBadge(key, icon, text, onClick)
     }
 
     /**
@@ -430,4 +430,12 @@ object PluginManager {
 
     /** Return a snapshot of all active sprite configs. */
     fun getSpriteConfigs(): List<SpriteConfig> = spriteConfigs.values.toList()
+
+    fun setStatusBarBadgesEnabled(enabled: Boolean) {
+        idleHostCallbacks?.setStatusBarBadgesEnabled(enabled)
+    }
+
+    fun getStatusBarBadges(): List<com.linkly.idlescreen.phone.idle.AppLineBadge> {
+        return idleHostCallbacks?.getStatusBarBadges() ?: emptyList()
+    }
 }

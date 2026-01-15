@@ -1,28 +1,18 @@
-package com.linkly.idlescreen.phone.modules.payApp
+package com.linkly.idlescreen.phone.modules.configuration
 
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import com.linkly.idlescreen.phone.PayApp.TransRec
-import com.linkly.idlescreen.phone.idle.DateConfig
 import com.linkly.idlescreen.phone.idle.IconText
 import com.linkly.idlescreen.phone.idle.RenderNode
 import com.linkly.idlescreen.phone.idle.RenderType
-import com.linkly.idlescreen.phone.idle.StatusBarBanner
 import com.linkly.idlescreen.phone.idle.StatusBarCardLogoPosition
-import com.linkly.idlescreen.phone.idle.StatusBarPayload
-import com.linkly.idlescreen.phone.idle.SystemLine
-import com.linkly.idlescreen.phone.idle.TimeConfig
 import com.linkly.idlescreen.phone.idle.WidgetSection
 import com.linkly.idlescreen.phone.plugin.PayAppBaseModule
 import com.linkly.idlescreen.phone.plugin.ModuleManifestInterface
 import com.linkly.idlescreen.phone.plugin.ModuleResult
-import com.linkly.idlescreen.phone.plugin.PluginUiLaunchable
-import com.linkly.idlescreen.phone.modules.help.ui.SettingsAppUi
 import com.linkly.idlescreen.phone.plugin.PluginManager
 
-class PayAppModule : PayAppBaseModule() {
+class ConfigurationModule : PayAppBaseModule() {
 
-    override val manifest: ModuleManifestInterface = PayAppManifest()
+    override val manifest: ModuleManifestInterface = ConfigurationManifest()
 
     override fun onPowerUp(): ModuleResult {
         moduleEnabled = true;
@@ -59,12 +49,12 @@ class PayAppModule : PayAppBaseModule() {
 
         //--------- Status Bar Configuration --------------
 
-       // val bannerName: String = getConfigVar("statusBarBannerName", "")
-        //val bannerName: String = getConfigVar("statusBarBannerName", "icons/david-jones.png")
-        val bannerName: String = getConfigVar("statusBarBannerName", "icons/anzwl_header3.png")
-        val bannerHeight = getConfigVar("statusBarBannerHeight", 0)
-        val timeFormat = getConfigVar("statusBarTimeFormat", "HH:mm a")
-        val dateFormat = getConfigVar("statusBarDateFormat", "dd/MM/yyyy")
+       // val bannerName: String = getConfigVar("BannerName", "")
+        //val bannerName: String = getConfigVar("BannerName", "icons/david-jones.png")
+        val bannerName: String = getConfigVar("BannerName", "icons/anzwl_header3.png")
+        val bannerHeight = getConfigVar("BannerHeight", 0)
+        val timeFormat = getConfigVar("TimeFormat", "HH:mm a")
+        val dateFormat = getConfigVar("DateFormat", "dd/MM/yyyy")
 
         val showTime = timeFormat != ""
         val showDate = dateFormat != ""
@@ -79,17 +69,20 @@ class PayAppModule : PayAppBaseModule() {
         updateStatusBarTime(show = showTime, format = timeFormat)
         updateStatusBarDate(show = showDate, format = dateFormat)
 
+
+        var badgeBarPosition = getConfigVar("BadgeBarPosition", "AFTER_DATE")
+        if (disableAllBadges)
+            badgeBarPosition = "NONE"
+
+
+
         //--------- Card Logos in the Status Bar --------------
         // Options: NONE, BOTTOM_OF_SCREEN, BEFORE_BANNER, AFTER_BANNER, AFTER_DATE, AFTER_BADGES
-        val cardLogoPositionStr = "BOTTOM_OF_SCREEN"
-        //   val cardLogoPosition = getConfigVar("cardLogoPosition", "BOTTOM_OF_SCREEN")
-        val cardLogoPosition = when (cardLogoPositionStr.uppercase()) {
-            "BEFORE_BANNER" -> StatusBarCardLogoPosition.BEFORE_BANNER
-            "AFTER_BANNER"  -> StatusBarCardLogoPosition.AFTER_BANNER
-            "AFTER_DATE"    -> StatusBarCardLogoPosition.AFTER_DATE
-            "AFTER_BADGES"  -> StatusBarCardLogoPosition.AFTER_BADGES
-            else            -> StatusBarCardLogoPosition.AFTER_BADGES
-        }
+
+        val cardLogoPositionStr = getConfigVar("cardLogoPosition", "BOTTOM_OF_SCREEN")
+        val cardLogoPosition = enumValues<StatusBarCardLogoPosition>()
+            .firstOrNull { it.name.equals(cardLogoPositionStr, ignoreCase = true) }
+            ?: StatusBarCardLogoPosition.BOTTOM_OF_SCREEN
         val cardLogoSize = getConfigVar("cardLogoSize", 50)
 
         // Build a list of the logos the core PayApp supports.
@@ -109,6 +102,18 @@ class PayAppModule : PayAppBaseModule() {
         for(item in cll){
             logos = logos + IconText(icon = item.icon)
         }
+
+        if (badgeBarPosition == "BOTTOM_OF_SCREEN"  || badgeBarPosition == "BEFORE_STATUS_BAR" ||
+            badgeBarPosition == "AFTER_STATUS_BAR"  || badgeBarPosition == "NONE"
+            )
+        {
+            setStatusBarBadgesEnabled(false)
+            if (badgeBarPosition != "NONE") {
+                drawBadgesAsWidget(badgeBarPosition);
+            }
+        }
+
+        // Render the card logos if applicable
         if (logos.isNotEmpty() && cardLogoPositionStr != "NONE") {
             if (cardLogoPositionStr == "BOTTOM_OF_SCREEN") {
                 drawCardLogoAsWidget(logos, cardLogoSize)
@@ -120,15 +125,11 @@ class PayAppModule : PayAppBaseModule() {
                     verticalGapDp = 2,
                     scrollIfOverflow = true,
                     scrollSpeedMs = 30000,
-                    position = cardLogoPosition
+                    position = cardLogoPosition,
                 )
             }
         }
-
-
         return ModuleResult.Continue
-
-
     }
 
     override fun onModuleDisabled() {
@@ -164,5 +165,41 @@ class PayAppModule : PayAppBaseModule() {
         )
     }
 
+    private fun drawBadgesAsWidget(badgeBarPosition: String)
+    {
+        val badges = getStatusBarBadges()
+
+        if (badges.isNotEmpty()) {
+            // Build a widget that renders the badges using the BADGE_LIST RenderType.
+            val badgeWidgetRender = RenderNode(
+                type = RenderType.CARD,
+                header = RenderNode(
+                    type = RenderType.BADGE_LIST,
+                    badges = badges
+                )
+            )
+
+            var widgetSection = WidgetSection.BOTTOM
+            if (badgeBarPosition == "BEFORE_STATUS_BAR") {
+                widgetSection = WidgetSection.SYSTEM_BAR
+            }
+            else
+                if (badgeBarPosition == "AFTER_STATUS_BAR") {
+                    widgetSection = WidgetSection.TOP
+                }
+
+            updateWidget(
+                widgetAppId = "payapp_badges",
+                newRender = badgeWidgetRender,
+                spanColumns = 2,
+                section = widgetSection,
+                pinToBottom = true,
+                // Transparent background to let theme show through
+                backgroundColor = "rgba(40,60,120,0.75)",
+                // No border so it feels like part of the bar
+                showBorder = false
+            )
+        }
+    }
 
 }

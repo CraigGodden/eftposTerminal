@@ -42,7 +42,20 @@ class Weather : PayAppBaseModule() {
         updateStatusBarBadge(
             key,
             icon,
-            text
+            text,
+            onClick = Action(
+                type = ActionType.LAUNCH_APP,
+                appId = manifest.moduleId
+            )
+        )
+        updateStatusBarBadge(
+            "newWeather",
+            icon,
+            text,
+            onClick = Action(
+                type = ActionType.LAUNCH_APP,
+                appId = manifest.moduleId
+            )
         )
 
         // Build the idle weather widget card
