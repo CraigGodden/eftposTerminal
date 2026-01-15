@@ -38,7 +38,12 @@ class Weather : PayAppBaseModule() {
         } else {
             text = "$temp${endText} Sunny"
         }
-        updateStatusBarBadge(key, icon, text)
+
+        updateStatusBarBadge(
+            key,
+            icon,
+            text
+        )
 
         // Build the idle weather widget card
         val widgetRender = RenderNode(
@@ -111,7 +116,13 @@ class Weather : PayAppBaseModule() {
                 RenderNode(
                     type = RenderType.ROW,
                     children = listOf(
-                        RenderNode(type = RenderType.IMAGE, file = "icons/pay.png", size = "SMALL"),
+                        RenderNode(type = RenderType.IMAGE, file = "icons/pay.png", size = "SMALL",
+                            onClick = Action(
+                                type = ActionType.LAUNCH_APP,
+                                appId = ""
+                            )
+
+                        ),
                         RenderNode(type = RenderType.IMAGE, file = "icons/pay.png", size = "SMALL"),
                         RenderNode(type = RenderType.IMAGE, file = "icons/pay.png", size = "SMALL"),
                     )

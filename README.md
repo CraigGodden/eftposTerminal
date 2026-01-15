@@ -52,31 +52,26 @@
 
 ## Floating icons
   - icons that fly around the screen
-  - no great use for them!
+  - 
   
     
 
 ## TODO:
-
-- Find a use for the insects
-  - brick module!!!
 
 - Idle Screen Popups   --- What for?
     - forced takeover of the screen to ask a question
 
 - badges need to draw more compact across the screen or become a module!
   - badges could then be clickable!
-- Widget enhancements
-  - make the quick launch Bar a widget?
-  - make the Badges a widget?
-     - the module could define where it lives on the screen then. 
-     - it could also be am option in the Banner Module?
-  - Time could be a module?
-    - modules don't have ability to free draw yet.
-    - new render types to draw Time etc...
-- Server Side Widgets
-  - have a PayApp Module that looks for payload updates
-  - PayApp Module
+
+- Badge improvbements
+  - click to launch app
+  - different sizes
+
+
+- Widget enhancements 
+  - fill the gaps with the widgets
+    - addWidget fits itself into any gap from the syaty
 
 - Secondary Screen
   
@@ -84,24 +79,20 @@
   
 ### Modules to do:
 - PayApp Module
+  - gets global config from the TMS to set the IdleScreen up
   - looks for json payload updates from TMS
   - store the default launch Module
-- Bricked Module
-  - onTxn --> reject if present
-  - onModuleEnbable --> set flying bricks in motion.
-  - onModuleDisable --> stop flying bricks
-- Banner Module
-  - collects the card images after the modules have added them
-  - builds a cards accepted picture and publishes it for the GetCard Screen
-  - creates a banner for the top of the terminal that includes:
-     - Banner picture from TMS ( bank logo or PayFac Logo)  
-     - Cards accepted picture
-  - could have an option to show badges here
+  - provide a list of LaunchBar Apps in order of drawing on the screen
+    - TMS can also provide a App_launcher in this list.
+  - get other global settings from TMS that apply to all modules
+    - toasts on/off
+    - widgets on/off
+    - badges on/off
+    - quick launch bar on/off
+  - Banner as a top of screen option
+  - card logos can be drawn on status bar 
+    
 
-- ShortCuts Module
-    - add/remove shortcuts to the idle screen
-    - each shortcut launches an app
-    - add to launch Bar or Quick Launch Bar
 - Advertising App
   - initial config on payload.json
   - check for Ad changes on the Health Message Response. 

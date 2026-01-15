@@ -16,7 +16,6 @@ abstract class BaseModule : ModuleContract {
     // holds all vars we get from TMS as well as any we create locally that we want to store
     final override var currentVars: JsonObject? = null
 
-
     // These are extracted from currentVars into these.
     final override var moduleEnabled: Boolean = false
     final override var allowLaunch: Boolean = false

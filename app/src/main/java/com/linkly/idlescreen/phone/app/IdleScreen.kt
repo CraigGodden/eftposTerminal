@@ -34,43 +34,31 @@ fun IdleScreen(
     payAppHost: PayAppHost = DefaultPayAppHost,
     launcherHost: LauncherHost = DefaultLauncherHost
 ) {
-    val assetsBasePath = "idle"
+ //  val assetsBasePath = "idle"
 
     // Default status bar state, used instead of payload-driven statusBar
     val defaultStatusBar: StatusBarPayload? = remember {
         StatusBarPayload(
+            topBanner = StatusBarBanner(
+                file = "icons/anzwl.png",
+                heightDp = 70,          // nice tall banner
+                contentScale = "FIT",   // keep full logo visible
+                clickable = false,
+                action = null
+            ),
             systemLine = SystemLine(
+
                 time = TimeConfig(show = true, format = "HH:mm"),
                 date = DateConfig(show = true, format = "dd MMM yyyy"),
-                systemIcons = emptyList(),
+         //       systemIcons = emptyList(),
                 menuButton = MenuButton(
-                    icon = "icons/menu.png",
+                    icon = "icons/icons8-menu-40.png",
                     action = Action(
-                        type = ActionType.OPEN_APP_LAUNCHER,
-                        appId = "settings"
-                    )
-                )
-            ),
-            appLine = AppLine(
-                badges = listOf(
-                    AppLineBadge(
-                        name = "weather",
-                        icon = "icons/pay.png",
-                        text = "from Config"
-                    )
-                )
-            ),
-            quickLaunch = listOf(
-                QuickLaunch(
-                    icon = "icons/menu.png",
-                    label = "Settings",
-                    action = Action(
-                        type = ActionType.LAUNCH_APP,
-                        appId = "settings"
+                        type = ActionType.OPEN_APP_LAUNCHER
                     )
                 )
             )
-        )
+       )
     }
 
     // Default advertising: empty payload, modules/host can populate it later
@@ -216,6 +204,58 @@ fun IdleScreen(
                     val updated = sys.systemIcons.filterNot { it.name == name }
                     sb.copy(systemLine = sys.copy(systemIcons = updated))
                 }
+            }
+
+            override fun updateStatusBarTime(show: Boolean?, format: String?, icon: String?) {
+                statusBarState = statusBarState?.let { sb ->
+                    val oldSys = sb.systemLine ?: SystemLine()
+                    val oldTime = oldSys.time ?: TimeConfig()
+                    val newTime = oldTime.copy(
+                        show = show ?: oldTime.show,
+                        format = format ?: oldTime.format,
+                        icon = icon ?: oldTime.icon
+                    )
+                    sb.copy(systemLine = oldSys.copy(time = newTime))
+                } ?: StatusBarPayload(
+                    systemLine = SystemLine(
+                        time = TimeConfig(
+                            show = show ?: true,
+                            format = format,
+                            icon = icon
+                        )
+                    )
+                )
+            }
+
+            override fun updateStatusBarDate(show: Boolean?, format: String?, icon: String?) {
+                statusBarState = statusBarState?.let { sb ->
+                    val oldSys = sb.systemLine ?: SystemLine()
+                    val oldDate = oldSys.date ?: DateConfig()
+                    val newDate = oldDate.copy(
+                        show = show ?: oldDate.show,
+                        format = format ?: oldDate.format,
+                        icon = icon ?: oldDate.icon
+                    )
+                    sb.copy(systemLine = oldSys.copy(date = newDate))
+                } ?: StatusBarPayload(
+                    systemLine = SystemLine(
+                        date = DateConfig(
+                            show = show ?: false,
+                            format = format,
+                            icon = icon
+                        )
+                    )
+                )
+            }
+
+            override fun setStatusBarBanner(banner: StatusBarBanner?) {
+                statusBarState = statusBarState?.copy(topBanner = banner)
+                    ?: StatusBarPayload(topBanner = banner)
+            }
+
+            override fun setStatusBarCardLogos(cfg: StatusBarCardLogos) {
+                statusBarState = statusBarState?.copy(cardLogos = cfg)
+                    ?: StatusBarPayload(cardLogos = cfg)
             }
 
             // persistent JSON vars backed by SharedPreferences
@@ -516,10 +556,14 @@ fun IdleScreen(
         }
     }
     fun asset(rel: String?): String? {
-        if (rel == null) return null
-        val base = assetsBasePath.removeSuffix("/")
-        val rel2 = rel.removePrefix("/")
-        return "file:///android_asset/$base/$rel2"
+        val rel2 = rel?.removePrefix("/")
+        return "file:///android_asset/idle/$rel2"
+
+
+     //   if (rel == null) return null
+      //  val base = assetsBasePath.removeSuffix("/")
+       // val rel2 = rel.removePrefix("/")
+       // return "file:///android_asset/$base/$rel2"
     }
     val dispatch: (Action?) -> Unit = { action ->
         when (action?.type) {
@@ -580,7 +624,7 @@ fun IdleScreen(
                     }
 
                     // Use statusBarState so weather updates are reflected
-                    statusBarState?.let { StatusBar(theme, it, ::asset, dispatch, cardLogos = cardLogosState) }
+                    statusBarState?.let { StatusBar(theme, it, ::asset, dispatch, cardLogos = emptyList()) }
 
                     // --- Top widget section (above advertising) ---
                     if (topSectionWidgets.isNotEmpty()) {

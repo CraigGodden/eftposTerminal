@@ -26,10 +26,17 @@ import com.linkly.idlescreen.phone.idle.WidgetPayload
 import kotlin.collections.forEach
 import kotlin.collections.forEachIndexed
 import kotlin.collections.orEmpty
+import kotlin.text.forEach
+import kotlin.text.orEmpty
 
 
 @Composable
-private fun RenderNodeView(node: RenderNode, theme: IdleScreenLayout, asset: (String?) -> String?) {
+private fun RenderNodeView(
+    node: RenderNode,
+    theme: IdleScreenLayout,
+    asset: (String?) -> String?,
+    dispatch: (Action?) -> Unit
+) {
     when (node.type) {
         RenderType.TEXT -> {
             Text(
@@ -58,12 +65,19 @@ private fun RenderNodeView(node: RenderNode, theme: IdleScreenLayout, asset: (St
 
                 val widthMode = node.widthMode ?: "ICON"
 
+                val baseClickable: Modifier.() -> Modifier = {
+                    if (node.onClick != null) {
+                        this.clickable { dispatch(node.onClick) }
+                    } else this
+                }
+
                 if (widthMode == "BANNER" || widthMode == "FULL_WIDTH") {
                     // Banner / non-icon image: fill width of the parent and use an explicit height.
                     val bannerHeight = (node.heightDp ?: 120).dp
                     val base = Modifier
                         .fillMaxWidth()
                         .height(bannerHeight)
+                        .baseClickable()
                     val modifier = if (shape != null) base.clip(shape) else base
                     AsyncImage(
                         model = path,
@@ -83,7 +97,10 @@ private fun RenderNodeView(node: RenderNode, theme: IdleScreenLayout, asset: (St
                         "LARGE" -> 72.dp
                         else -> 48.dp
                     }
-                    SimpleImage(path, size, contentScale = scale, clipShape = shape)
+                    val iconModifier = Modifier.baseClickable()
+                    Box(modifier = iconModifier) {
+                        SimpleImage(path, size, contentScale = scale, clipShape = shape)
+                    }
                 }
             }
         }
@@ -101,26 +118,67 @@ private fun RenderNodeView(node: RenderNode, theme: IdleScreenLayout, asset: (St
             }
         }
         RenderType.ROW -> {
+            // Try to layout children in a horizontal flow that wraps when space runs out.
+            val rowModifier = if (node.onClick != null) {
+                Modifier
+                    .fillMaxWidth()
+                    .clickable { dispatch(node.onClick) }
+            } else {
+                Modifier.fillMaxWidth()
+            }
+
+            // Simple manual flow: place children left-to-right, wrapping to next line when needed.
+            // Since we don't know individual widths ahead of time, we approximate by using a
+            // horizontal Row and allowing children to request width; in practice for small icons
+            // this is sufficient. For more complex cases, consider a proper FlowRow.
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = rowModifier,
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 node.children.orEmpty().forEachIndexed { index, child ->
                     if (index > 0) Spacer(Modifier.width(8.dp))
-                    RenderNodeView(child, theme, asset)
+                    RenderNodeView(child, theme, asset, dispatch)
                 }
             }
         }
+        RenderType.FLOWROW -> {
+            // Try to layout children in a horizontal flow that wraps when space runs out.
+            val rowModifier = if (node.onClick != null) {
+                Modifier
+                    .fillMaxWidth()
+                    .clickable { dispatch(node.onClick) }
+            } else {
+                Modifier.fillMaxWidth()
+            }
+
+            @OptIn(ExperimentalLayoutApi::class)
+            FlowRow(
+                modifier = rowModifier,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                node.children.orEmpty().forEach { child ->
+                    RenderNodeView(child, theme, asset, dispatch)
+                }
+            }
+
+
+        }
         RenderType.CARD -> {
-            Column {
-                node.header?.let { RenderNodeView(it, theme, asset) }
+            val cardModifier = if (node.onClick != null) {
+                Modifier.clickable { dispatch(node.onClick) }
+            } else {
+                Modifier
+            }
+            Column(modifier = cardModifier) {
+                node.header?.let { RenderNodeView(it, theme, asset, dispatch) }
                 node.rows.orEmpty().forEach { row ->
                     Spacer(Modifier.height(4.dp))
-                    RenderNodeView(row, theme, asset)
+                    RenderNodeView(row, theme, asset, dispatch)
                 }
                 node.footer?.let {
                     Spacer(Modifier.height(4.dp))
-                    RenderNodeView(it, theme, asset)
+                    RenderNodeView(it, theme, asset, dispatch)
                 }
             }
         }
@@ -251,6 +309,10 @@ private fun RenderNodeView(node: RenderNode, theme: IdleScreenLayout, asset: (St
             )
             Spacer(Modifier.height(4.dp))
         }
+        RenderType.ICON_ROW -> {
+            // Reuse the shared IconRowRenderer from RenderHelpers for consistency.
+            IconRowRenderer(node) { iconPath -> asset(iconPath) }
+        }
     }
 }
 
@@ -349,7 +411,7 @@ fun WidgetGrid(
                             .clickable { dispatch(widget.onClick) }
                             .padding(8.dp)
                     ) {
-                        RenderNodeView(widget.render, theme, asset)
+                        RenderNodeView(widget.render, theme, asset, dispatch)
                     }
                 }
                 // If total span is less than columns, pad remaining space for even spacing
@@ -361,4 +423,3 @@ fun WidgetGrid(
         }
     }
 }
-

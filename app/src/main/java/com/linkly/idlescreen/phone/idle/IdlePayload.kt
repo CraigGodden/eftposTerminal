@@ -56,7 +56,47 @@ data class StatusBarPayload(
     val systemLine: SystemLine? = null,
     /** Quick-launch strip now lives directly under statusBar instead of inside AppLine */
     val quickLaunch: List<QuickLaunch> = emptyList(),
-    val appLine: AppLine? = null
+    val appLine: AppLine? = null,
+    // Optional banner at the very top of the status bar.
+    val topBanner: StatusBarBanner? = null,
+    // Optional card logos strip inside the status bar, separate from the idle-wide card logo row.
+    val cardLogos: StatusBarCardLogos? = null
+)
+
+@SuppressLint("UnsafeOptInUsageError")
+@Serializable
+data class StatusBarCardLogos(
+    val items: List<IconText> = emptyList(),
+    val iconSizeDp: Int? = null,
+    val horizontalGapDp: Int? = null,
+    val verticalGapDp: Int? = null,
+    val position: StatusBarCardLogoPosition = StatusBarCardLogoPosition.AFTER_BADGES,
+    // If true, and the logos do not fit on one line even after auto-sizing,
+    // render them in a horizontal scroll instead of wrapping.
+    val scrollIfOverflow: Boolean = false,
+    // Optional duration in ms to scroll one full logo set; higher = slower marquee.
+    val scrollSpeedMs: Int? = null
+)
+
+@SuppressLint("UnsafeOptInUsageError")
+@Serializable
+enum class StatusBarCardLogoPosition {
+    BEFORE_BANNER,
+    AFTER_BANNER,
+    AFTER_DATE,
+    AFTER_BADGES,
+    BOTTOM_OF_SCREEN,
+    NONE
+}
+
+@SuppressLint("UnsafeOptInUsageError")
+@Serializable
+data class StatusBarBanner(
+    val file: String,
+    val heightDp: Int = 40,
+    val contentScale: String = "FIT",
+    val clickable: Boolean = false,
+    val action: Action? = null
 )
 
 @SuppressLint("UnsafeOptInUsageError")
@@ -103,13 +143,15 @@ data class AppLine(
 data class AppLineBadge(
     val name: String,
     val icon: String,
-    val text: String
+    val text: String,
+    // Optional click action when the badge is tapped on the status bar.
+    val onClick: Action? = null
 )
 
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable data class IconValue(val icon: String, val value: String)
 @SuppressLint("UnsafeOptInUsageError")
-@Serializable data class IconText(val icon: String, val text: String)
+@Serializable data class IconText(val icon: String, val text: String?="")
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable data class MenuButton(val icon: String, val action: Action)
 @SuppressLint("UnsafeOptInUsageError")
@@ -183,7 +225,7 @@ data class Action(
 
 @Serializable enum class ActionType { OPEN_APP_LAUNCHER, LAUNCH_APP }
 
-@Serializable enum class RenderType { CARD, TEXT, KV, ROW, IMAGE, PROGRESS_BAR, METRIC_ROW, SECTION_HEADER }
+@Serializable enum class RenderType { CARD, TEXT, KV, ROW, FLOWROW,  IMAGE, PROGRESS_BAR, METRIC_ROW, SECTION_HEADER, ICON_ROW }
 
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable
@@ -224,7 +266,19 @@ data class RenderNode(
     val file: String? = null,
     val size: String? = null,
     // Optional per-node click action (primarily for IMAGE icons inside widgets)
-    val onClick: Action? = null
+    val onClick: Action? = null,
+    // New: for ICON_ROW, an array of icons plus layout and marquee hints
+    val iconRowItems: List<IconText>? = null,
+    // Optional explicit icon size in dp for ICON_ROW; null/0 means auto-size like status bar logos
+    val iconRowIconSizeDp: Int? = null,
+    // Horizontal gap between icons in ICON_ROW (dp)
+    val iconRowHorizontalGapDp: Int? = null,
+    // Vertical gap above/below ICON_ROW (dp)
+    val iconRowVerticalGapDp: Int? = null,
+    // If true and icons overflow, use marquee-style horizontal scrolling instead of wrapping
+    val iconRowScrollIfOverflow: Boolean? = null,
+    // Optional duration in ms to scroll one full icon set for ICON_ROW marquee
+    val iconRowScrollSpeedMs: Int? = null
 )
 
 @SuppressLint("UnsafeOptInUsageError")

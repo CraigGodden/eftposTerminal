@@ -18,10 +18,15 @@ enum class ModuleControlType {
     SWITCH,
     CHECKBOX,
     SLIDER,
+    NUMBER_PICKER,
     SELECT,
     TEXT,
     // New: file-picker style control for FILE module vars
-    FILE_PICKER
+    FILE_PICKER,
+
+    // Special control type for configuring Launch Bar items
+    LAUNCH_BAR_SETTINGS
+
 }
 
 // Extended with optional constraints for TMS/config UIs

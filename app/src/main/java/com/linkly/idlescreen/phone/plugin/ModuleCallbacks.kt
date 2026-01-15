@@ -35,6 +35,12 @@ interface ModuleCallbacks {
     fun addSystemIcon(name: String, icon: String, text: String?)
     fun removeSystemIcon(name: String)
 
+    // New: status bar time/date/banner controls
+    fun updateStatusBarTime(show: Boolean? = null, format: String? = null, icon: String? = null)
+    fun updateStatusBarDate(show: Boolean? = null, format: String? = null, icon: String? = null)
+    fun setStatusBarBanner(banner: com.linkly.idlescreen.phone.idle.StatusBarBanner?)
+    fun setStatusBarCardLogos(cfg: com.linkly.idlescreen.phone.idle.StatusBarCardLogos)
+
     fun loadModuleVars(pluginId: String): JsonObject?
     fun storeModuleVars(pluginId: String, vars: JsonObject)
 

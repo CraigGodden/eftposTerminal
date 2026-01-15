@@ -51,22 +51,109 @@ class TestModule : PayAppBaseModule() {
         }
     }
 
-    fun cardsWidget()
+    fun BannerWidget()
     {
         val widgetRender = RenderNode(
             type = RenderType.CARD,
+
             header = RenderNode(
                 type = RenderType.ROW,
                 children = listOf(
                     RenderNode(
                         type = RenderType.IMAGE,
-                        file = "icons/anzwl_cards.png",
+                        file = "icons/anzwl.png",
                         // Use the new layout hints to render this as a wide banner
                         widthMode = "BANNER",
-                        heightDp = 100,
+                        heightDp = 70,
                         shape = "ROUNDED",
-                        contentScale = "FIT"
+                        contentScale = "FILL_WIDTH"
                     )
+                )
+            )
+        )
+
+        updateWidget(
+            widgetAppId = "banner",
+            newRender = widgetRender,
+            spanColumns = 2,
+            section = WidgetSection.SYSTEM_BAR,
+           // section = WidgetSection.BOTTOM,
+                pinToTop = true,
+           // pinToBottom = true,
+
+             backgroundColor = "#00000000",
+         //   backgroundColor = "#FFFFFF",
+            showBorder = false
+        )
+    }
+
+
+    fun cardsWidget()
+    {
+
+        val card_size = "SMALL"
+
+        val widgetRender = RenderNode(
+            type = RenderType.CARD,
+
+            header = RenderNode(
+                type = RenderType.ROW,
+                children = listOf(
+//                    RenderNode(
+//                        type = RenderType.IMAGE,
+//                        file = "icons/anzwl.png",
+//                        // Use the new layout hints to render this as a wide banner
+//                        widthMode = "BANNER",
+//                     //   heightDp = 100,
+//                        shape = "ROUNDED",
+//                        contentScale = "FILL_WIDTH"
+//                    )
+                )
+            ),
+            rows = listOf(
+                RenderNode(
+                    type = RenderType.FLOWROW,
+                    children = listOf(
+                        RenderNode(
+                            type = RenderType.IMAGE,
+                            file = "icons/cards/visa.png",
+                            size = card_size,
+                            shape = "ROUNDED",
+                            contentScale = "FIT",
+                        ),
+                        RenderNode(type = RenderType.IMAGE, file = "icons/cards/amex.png", size = card_size, shape = "ROUNDED", contentScale = "FIT", ),
+                        RenderNode(
+                            type = RenderType.IMAGE,
+                            file = "icons/cards/mastercard.png",
+                            size = card_size,
+                            shape = "ROUNDED",
+                            contentScale = "FIT",
+                        ),
+                        RenderNode(
+                            type = RenderType.IMAGE,
+                            file = "icons/cards/jcb.png",
+                            size = card_size,
+                            shape = "ROUNDED",
+                            contentScale = "FIT",
+                        ),
+                        RenderNode(
+                            type = RenderType.IMAGE,
+                            file = "icons/cards/applepay.png",
+                            size = card_size,
+                            shape = "ROUNDED",
+                            contentScale = "FIT",
+                        ),
+                        RenderNode(type = RenderType.IMAGE, file = "icons/cards/jcb.png", size = card_size, shape = "ROUNDED", contentScale = "FIT", ),
+//                        RenderNode(type = RenderType.IMAGE, file = "icons/cards/paypal.png", size = "SMALL", shape = "ROUNDED", contentScale = "FIT", ),
+                        RenderNode(type = RenderType.IMAGE, file = "icons/cards/eftpos.png", size = card_size, shape = "ROUNDED", contentScale = "FIT", ),
+                        RenderNode(type = RenderType.IMAGE, file = "icons/cards/alipay.png", size = card_size, shape = "ROUNDED", contentScale = "FIT", ),
+                        RenderNode(type = RenderType.IMAGE, file = "icons/cards/diners.png", size = card_size, shape = "ROUNDED", contentScale = "FIT", ),
+     //                   RenderNode(type = RenderType.IMAGE, file = "icons/cards/bitcoin.png", size = card_size, shape = "ROUNDED", contentScale = "FIT", ),
+      //                  RenderNode(type = RenderType.IMAGE, file = "icons/cards/googlepay.png", size = card_size, shape = "ROUNDED", contentScale = "FIT", ),
+
+
+
+                        )
                 )
             )
         )
@@ -74,17 +161,18 @@ class TestModule : PayAppBaseModule() {
         updateWidget(
             widgetAppId = "cards",
             newRender = widgetRender,
-            onClick = Action(
-                type = ActionType.LAUNCH_APP,
-                appId = manifest.moduleId
-            ),
+//            onClick = Action(
+//                type = ActionType.LAUNCH_APP,
+//                appId = manifest.moduleId
+//            ),
             spanColumns = 2,
-            section = WidgetSection.SYSTEM_BAR,
-       //    section = WidgetSection.BOTTOM,
-           pinToTop = true,
-       //     pinToBottom = true,
+           // section = WidgetSection.SYSTEM_BAR,
+           section = WidgetSection.BOTTOM,
+       //    pinToTop = true,
+            pinToBottom = true,
 
-            backgroundColor = "#00000000",
+           // backgroundColor = "#00000000",
+            backgroundColor = "#FFFFFF",
             showBorder = false
         )
     }
@@ -96,14 +184,10 @@ class TestModule : PayAppBaseModule() {
         addToLauncher(true)
         addGetCardButton(GetCardButton(label = "International Card", cardType = "INTERNATIONAL"))
 
-        addToSystemBar(
-            id = "PosStatus",
-            label = "TestModule",
-            icon = "icons/pay.png",
-            hint = "Hello from TestModule"
-        )
+//        addToSystemBar(id = "PosStatus", label = "TestModule",  icon = "icons/pay.png",  hint = "Hello from TestModule"   )
         updateInternationalCardBadge()
-        cardsWidget();
+    //    cardsWidget();
+      //  BannerWidget()
 
         // Also expose TestModule on the bottom launch bar
         setLaunchBarEntryEnabled(

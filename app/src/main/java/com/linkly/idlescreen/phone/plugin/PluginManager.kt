@@ -3,6 +3,7 @@ package com.linkly.idlescreen.phone.plugin
 import com.linkly.idlescreen.phone.PayApp.PayCfg
 import com.linkly.idlescreen.phone.idle.RenderNode
 import com.linkly.idlescreen.phone.idle.Action
+import com.linkly.idlescreen.phone.idle.Action as IdleAction
 import kotlinx.serialization.json.JsonObject
 import java.util.UUID
 
@@ -145,6 +146,23 @@ object PluginManager {
      */
     fun removeStatusBarBadge(key: String) {
         idleHostCallbacks?.removeStatusBarBadge(key)
+    }
+
+    // New: status bar time/date/banner controls
+    fun updateStatusBarTime(show: Boolean? = null, format: String? = null, icon: String? = null) {
+        idleHostCallbacks?.updateStatusBarTime(show, format, icon)
+    }
+
+    fun updateStatusBarDate(show: Boolean? = null, format: String? = null, icon: String? = null) {
+        idleHostCallbacks?.updateStatusBarDate(show, format, icon)
+    }
+
+    fun setStatusBarBanner(banner: com.linkly.idlescreen.phone.idle.StatusBarBanner?) {
+        idleHostCallbacks?.setStatusBarBanner(banner)
+    }
+
+    fun setStatusBarCardLogos(cfg: com.linkly.idlescreen.phone.idle.StatusBarCardLogos) {
+        idleHostCallbacks?.setStatusBarCardLogos(cfg)
     }
 
     // New: plugin-driven app launcher registration
@@ -346,6 +364,7 @@ object PluginManager {
             idleHostCallbacks?.updateCardLogos(cardLogos.toList())
         }
     }
+    fun getCardLogoList(): List<CardLogo> = cardLogos.toList()
 
     // --- Advertising helpers forwarded to idle host ---
     fun updateAdvertisingItems(

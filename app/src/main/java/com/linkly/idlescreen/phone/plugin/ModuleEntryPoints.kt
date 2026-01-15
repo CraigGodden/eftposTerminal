@@ -12,6 +12,7 @@ enum class ModuleEntryPoints {
     /** Called after initialisation of the payment app but before going to idle. */
     OnPowerUp,
 
+    OnSystemReady,
 
     OnNewConfiguration,  /* every module gets this when new config from TMS  */
     OnAfterNewConfiguration,

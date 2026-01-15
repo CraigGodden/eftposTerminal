@@ -28,7 +28,7 @@ class MainActivity : ComponentActivity() {
                     val context = LocalContext.current
 
                     var theme: IdleScreenLayout? by remember { mutableStateOf(null) }
-                    var payload: IdlePayload? by remember { mutableStateOf(null) }
+          //          var payload: IdlePayload? by remember { mutableStateOf(null) }
                     var error: String? by remember { mutableStateOf(null) }
 
                     LaunchedEffect(Unit) {
@@ -122,7 +122,7 @@ class MainActivity : ComponentActivity() {
                             )
 
                             theme = json.decodeFromString(themeJson)
-                            payload = json.decodeFromString(payloadJson)
+                          //  payload = json.decodeFromString(payloadJson)
                         } catch (t: Throwable) {
                             val availableAssets = try {
                                 context.assets.list("")?.toList().orEmpty()
@@ -136,7 +136,7 @@ class MainActivity : ComponentActivity() {
 
                     when {
                         error != null -> Text("Failed to load IdleScreen assets:\n$error")
-                        theme != null && payload != null -> IdleScreen(theme = theme!!,)
+                        theme != null  -> IdleScreen(theme = theme!!,)
                         else -> Text("Loading…")
                     }
                 }

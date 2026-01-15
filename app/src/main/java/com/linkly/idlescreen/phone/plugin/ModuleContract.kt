@@ -1,7 +1,7 @@
 package com.linkly.idlescreen.phone.plugin
 
 import com.linkly.idlescreen.phone.PayApp.TransRec
-import com.linkly.idlescreen.phone.idle.Action
+import com.linkly.idlescreen.phone.idle.Action as IdleAction
 import com.linkly.idlescreen.phone.idle.RenderNode
 import com.linkly.idlescreen.phone.idle.WidgetSection
 import kotlinx.serialization.json.JsonObject
@@ -105,6 +105,7 @@ interface ModuleContract {
     fun addCardLogo(icon: String, hint: String? = null) {
         PluginManager.addCardLogo(manifest.moduleId, icon, hint)
     }
+    fun getCardLogoList(): List<CardLogo> = PluginManager.getCardLogoList()
 
     /** Remove all card logos previously added by this module. */
     fun clearMyCardLogos() {
@@ -137,7 +138,7 @@ interface ModuleContract {
     fun updateWidget(
         widgetAppId: String,
         newRender: RenderNode,
-        onClick: Action? = null,
+        onClick: IdleAction? = null,
         spanColumns: Int = 1,
         section: WidgetSection = WidgetSection.BOTTOM,
         pinToTop: Boolean = false,
@@ -241,6 +242,60 @@ interface ModuleContract {
         return PluginManager.getToastCountForModule(manifest.moduleId)
     }
 
+    // --- Status bar time/date/banner helpers ---
+    fun updateStatusBarTime(show: Boolean? = null, format: String? = null, icon: String? = null) {
+        PluginManager.updateStatusBarTime(show, format, icon)
+    }
+
+    fun updateStatusBarDate(show: Boolean? = null, format: String? = null, icon: String? = null) {
+        PluginManager.updateStatusBarDate(show, format, icon)
+    }
+
+    fun setStatusBarBanner(
+        file: String,
+        heightDp: Int = 40,
+        contentScale: String = "FIT",
+        clickable: Boolean = false,
+        action: com.linkly.idlescreen.phone.idle.Action? = null
+    ) {
+        PluginManager.setStatusBarBanner(
+            com.linkly.idlescreen.phone.idle.StatusBarBanner(
+                file = file,
+                heightDp = heightDp,
+                contentScale = contentScale,
+                clickable = clickable,
+                action = action
+            )
+        )
+    }
+
+    fun clearStatusBarBanner() {
+        PluginManager.setStatusBarBanner(null)
+    }
+
+    /** Replace the status bar's internal cardLogos array with the given list and optional layout hints. */
+    fun setStatusBarCardLogos(
+        items: List<com.linkly.idlescreen.phone.idle.IconText>,
+        iconSizeDp: Int? = null,
+        horizontalGapDp: Int? = null,
+        verticalGapDp: Int? = null,
+        position: com.linkly.idlescreen.phone.idle.StatusBarCardLogoPosition = com.linkly.idlescreen.phone.idle.StatusBarCardLogoPosition.AFTER_BADGES,
+        scrollIfOverflow: Boolean = false,
+        scrollSpeedMs: Int? = null
+    ) {
+        PluginManager.setStatusBarCardLogos(
+            com.linkly.idlescreen.phone.idle.StatusBarCardLogos(
+                items = items,
+                iconSizeDp = iconSizeDp,
+                horizontalGapDp = horizontalGapDp,
+                verticalGapDp = verticalGapDp,
+                position = position,
+                scrollIfOverflow = scrollIfOverflow,
+                scrollSpeedMs = scrollSpeedMs
+            )
+        )
+    }
+
     // --- Launch Bar helpers ---
     /** Request a launch bar entry (bottom row) for this module. */
     fun setLaunchBarEntryEnabled(id: String = manifest.moduleId, label: String = manifest.launchName, icon: String = manifest.launchIcon, enabled: Boolean) {
@@ -250,17 +305,17 @@ interface ModuleContract {
     // --- Advertising helpers ---
     /** Replace the current advertising items with a single image ad. */
     fun setAdvertisingImage(file: String, durationMs: Long? = null, onClick: com.linkly.idlescreen.phone.idle.Action? = null) {
-        com.linkly.idlescreen.phone.plugin.PluginManager.setAdvertisingImage(file, durationMs, onClick)
+        PluginManager.setAdvertisingImage(file, durationMs, onClick)
     }
 
     /** Append multiple advertising items to the current list. */
     fun appendAdvertisingItems(extraItems: List<com.linkly.idlescreen.phone.idle.AdItem>) {
-        com.linkly.idlescreen.phone.plugin.PluginManager.appendAdvertisingItems(extraItems)
+        PluginManager.appendAdvertisingItems(extraItems)
     }
 
     /** Clear all advertising content (no items, no click action). */
     fun clearAdvertising() {
-        com.linkly.idlescreen.phone.plugin.PluginManager.clearAdvertising()
+        PluginManager.clearAdvertising()
     }
 }
 

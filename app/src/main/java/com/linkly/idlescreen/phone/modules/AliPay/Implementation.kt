@@ -20,6 +20,7 @@ class AliPay : PayAppBaseModule() {
     val aliPayCardType = "AliPay"
 
     override fun onModuleEnabled() {
+        addCardLogo( icon = "icons/cards/alipay.png"  )
     }
 
     override fun onModuleDisabled() {
