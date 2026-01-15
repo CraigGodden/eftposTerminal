@@ -70,7 +70,7 @@ class ConfigurationModule : PayAppBaseModule() {
         updateStatusBarDate(show = showDate, format = dateFormat)
 
 
-        var badgeBarPosition = getConfigVar("BadgeBarPosition", "AFTER_DATE")
+        var badgeBarPosition = getConfigVar("BadgeBarPosition", "BOTTOM_OF_SCREEN")
         if (disableAllBadges)
             badgeBarPosition = "NONE"
 
@@ -79,11 +79,12 @@ class ConfigurationModule : PayAppBaseModule() {
         //--------- Card Logos in the Status Bar --------------
         // Options: NONE, BOTTOM_OF_SCREEN, BEFORE_BANNER, AFTER_BANNER, AFTER_DATE, AFTER_BADGES
 
-        val cardLogoPositionStr = getConfigVar("cardLogoPosition", "BOTTOM_OF_SCREEN")
+
+        val cardLogoPositionStr = getConfigVar("CardLogoPosition", "AFTER_BADGES")
         val cardLogoPosition = enumValues<StatusBarCardLogoPosition>()
             .firstOrNull { it.name.equals(cardLogoPositionStr, ignoreCase = true) }
             ?: StatusBarCardLogoPosition.BOTTOM_OF_SCREEN
-        val cardLogoSize = getConfigVar("cardLogoSize", 50)
+        val cardLogoSize = getConfigVar("CardLogoSize", 50)
 
         // Build a list of the logos the core PayApp supports.
         // TODO.   get these from the PayApp...

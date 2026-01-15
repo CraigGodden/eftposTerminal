@@ -31,18 +31,6 @@ object PayAppModuleRegistry {
     fun getOrCreateModules(): List<PayAppInterface> {
         if (cachedModules.isNotEmpty()) return cachedModules
 
-        // Define the modules that exist on this terminal in code. These names
-        // should match the concrete implementation class names under
-        // com.linkly.idlescreen.phone.modules.
-//        val staticModuleNames = listOf(
-//            "com.linkly.idlescreen.phone.modules.testmodule.TestModule",
-//            "com.linkly.idlescreen.phone.modules.weather.Weather",
-//            "com.linkly.idlescreen.phone.modules.settings.Settings",
-//            "com.linkly.idlescreen.phone.modules.multiacquirer.MultiAcquirer"
-//        )
-
-
-
         val modules = staticModuleNames.mapNotNull { fqcn ->
             val module = tryInstantiate(fqcn)
             module

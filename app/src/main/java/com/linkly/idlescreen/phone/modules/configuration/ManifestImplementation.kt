@@ -114,16 +114,9 @@ class ConfigurationManifest : ModuleManifestInterface {
             name = "CardLogoPosition",
             group = "Card Logo",
             type = ModuleVarType.STRING,
-            defaultValue = "AFTER_BADGES",
+            defaultValue = StatusBarCardLogoPosition.AFTER_BADGES.toString(),
             allowedValues = StatusBarCardLogoPosition.entries
                 .map { it.name },
-//            allowedValues = listOf(
-//                "NONE",
-//                "BEFORE_BANNER",
-//                "AFTER_BANNER",
-//                "AFTER_DATE",
-//                "AFTER_BADGES",
-//                "BOTTOM_OF_SCREEN"),
             controlType = ModuleControlType.SELECT,
             description = "Position of the Card Logos on the IdleScreen",
         ),
@@ -149,6 +142,13 @@ class ConfigurationManifest : ModuleManifestInterface {
                 put("items", buildJsonArray {
 
                 })
+
+                put("style", buildJsonObject {
+
+                })
+
+
+
 
 
             }},

@@ -328,9 +328,6 @@ private fun RenderNodeView(
     }
 }
 
-/**
- * Grid renderer for idle widgets. Extracted from IdleRenderer to keep that file smaller.
- */
 @Composable
 fun WidgetGrid(
     theme: IdleScreenLayout,
@@ -355,6 +352,7 @@ fun WidgetGrid(
     )
     val themeBorderColor = ws.borderColor?.toColor()
     val themeBorderWidth = ws.borderWidthDp.dp
+
 
     val columns = section.columnsDefault.coerceAtLeast(1)
 
