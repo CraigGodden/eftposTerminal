@@ -1,9 +1,10 @@
 package com.linkly.idlescreen.phone.modules.configuration
 
+import com.linkly.idlescreen.phone.idle.BadgeBarPosition
 import com.linkly.idlescreen.phone.idle.IconText
 import com.linkly.idlescreen.phone.idle.RenderNode
 import com.linkly.idlescreen.phone.idle.RenderType
-import com.linkly.idlescreen.phone.idle.StatusBarCardLogoPosition
+import com.linkly.idlescreen.phone.idle.CardLogoPosition
 import com.linkly.idlescreen.phone.idle.WidgetSection
 import com.linkly.idlescreen.phone.plugin.PayAppBaseModule
 import com.linkly.idlescreen.phone.plugin.ModuleManifestInterface
@@ -20,9 +21,10 @@ class ConfigurationModule : PayAppBaseModule() {
     }
 
     override fun onModuleEnabled() {
-
         debug("onModuleEnabled")
     }
+
+    private var badgeBarPosition: BadgeBarPosition = BadgeBarPosition.NONE
 
     override fun onSystemReady(): ModuleResult{
 
@@ -36,21 +38,12 @@ class ConfigurationModule : PayAppBaseModule() {
         val disableAllBadges = getConfigVar("disableAllBadges", false)
         val disableQuickLaunch = getConfigVar("disableQuickLaunch", false)
 
-        /*     TODO
-
-        - ensure the PluginManager
-
-
-         */
-
         // --------- Launch Bar Configuration --------------
         val launchBarSettings = getConfigVar("launchBarSettings", "{}")
 
 
         //--------- Status Bar Configuration --------------
 
-       // val bannerName: String = getConfigVar("BannerName", "")
-        //val bannerName: String = getConfigVar("BannerName", "icons/david-jones.png")
         val bannerName: String = getConfigVar("BannerName", "icons/anzwl_header3.png")
         val bannerHeight = getConfigVar("BannerHeight", 0)
         val timeFormat = getConfigVar("TimeFormat", "HH:mm a")
@@ -69,72 +62,84 @@ class ConfigurationModule : PayAppBaseModule() {
         updateStatusBarTime(show = showTime, format = timeFormat)
         updateStatusBarDate(show = showDate, format = dateFormat)
 
+        badgeBarPosition = getEnumFromConfig("BadgeBarPosition", BadgeBarPosition.ON_STATUS_BAR, values = BadgeBarPosition.entries.toTypedArray())
 
-        var badgeBarPosition = getConfigVar("BadgeBarPosition", "BOTTOM_OF_SCREEN")
+   //     badgeBarPosition = PluginManager.enumFromConfig(::getConfigVar,"BadgeBarPosition", BadgeBarPosition.ON_STATUS_BAR)
+
         if (disableAllBadges)
-            badgeBarPosition = "NONE"
+            badgeBarPosition = BadgeBarPosition.NONE
 
+        cancelTimer("BadgeUpdate")
 
-
-        //--------- Card Logos in the Status Bar --------------
-        // Options: NONE, BOTTOM_OF_SCREEN, BEFORE_BANNER, AFTER_BANNER, AFTER_DATE, AFTER_BADGES
-
-
-        val cardLogoPositionStr = getConfigVar("CardLogoPosition", "AFTER_BADGES")
-        val cardLogoPosition = enumValues<StatusBarCardLogoPosition>()
-            .firstOrNull { it.name.equals(cardLogoPositionStr, ignoreCase = true) }
-            ?: StatusBarCardLogoPosition.BOTTOM_OF_SCREEN
-        val cardLogoSize = getConfigVar("CardLogoSize", 50)
-
-        // Build a list of the logos the core PayApp supports.
-        // TODO.   get these from the PayApp...
-        var logos = listOf(
-            IconText(icon = "icons/cards/visa.png"),
-            IconText(icon = "icons/cards/mastercard.png"),
-            IconText(icon = "icons/cards/amex.png" ),
-            IconText(icon = "icons/cards/diners.png" ),
-            IconText(icon = "icons/cards/applepay.png" ),
-            IconText(icon = "icons/cards/eftpos.png" ),
-            IconText(icon = "icons/cards/eftpos.png" ),IconText(icon = "icons/cards/eftpos.png" ),
-
-            )
-        // Add any additional card logos from other installed PayApps
-        val cll = PluginManager.getCardLogoList()
-        for(item in cll){
-            logos = logos + IconText(icon = item.icon)
-        }
-
-        if (badgeBarPosition == "BOTTOM_OF_SCREEN"  || badgeBarPosition == "BEFORE_STATUS_BAR" ||
-            badgeBarPosition == "AFTER_STATUS_BAR"  || badgeBarPosition == "NONE"
-            )
+        if (badgeBarPosition != BadgeBarPosition.ON_STATUS_BAR || badgeBarPosition == BadgeBarPosition.NONE)
         {
             setStatusBarBadgesEnabled(false)
-            if (badgeBarPosition != "NONE") {
-                drawBadgesAsWidget(badgeBarPosition);
+            if (badgeBarPosition != BadgeBarPosition.NONE) {
+                drawBadgesAsWidget(badgeBarPosition.toString());
             }
         }
+        //--------- Card Logos in the Status Bar --------------
+        val cardLogoPosition  = getEnumFromConfig("CardLogoPosition", CardLogoPosition.BOTTOM_OF_SCREEN, values = CardLogoPosition.entries.toTypedArray())
+        val cardLogoSize = getConfigVar("CardLogoSize", 50)
 
-        // Render the card logos if applicable
-        if (logos.isNotEmpty() && cardLogoPositionStr != "NONE") {
-            if (cardLogoPositionStr == "BOTTOM_OF_SCREEN") {
-                drawCardLogoAsWidget(logos, cardLogoSize)
-            } else {
-                setStatusBarCardLogos(
-                    items = logos,
-                    iconSizeDp = cardLogoSize,
-                    horizontalGapDp = 4,
-                    verticalGapDp = 2,
-                    scrollIfOverflow = true,
-                    scrollSpeedMs = 30000,
-                    position = cardLogoPosition,
-                )
+        if (cardLogoPosition != CardLogoPosition.NONE) {
+
+            //---- Build the Card Logo List in the PlugIn Manager so that the GetCard Screen can use it
+            PluginManager.clearInUseLogos();
+            PluginManager.addInUseLogo(IconText(icon = "icons/cards/visa.png"))
+            PluginManager.addInUseLogo(IconText(icon = "icons/cards/mastercard.png"))
+            PluginManager.addInUseLogo(IconText(icon = "icons/cards/amex.png"))
+            PluginManager.addInUseLogo(IconText(icon = "icons/cards/diners.png"))
+            PluginManager.addInUseLogo(IconText(icon = "icons/cards/applepay.png"))
+            PluginManager.addInUseLogo(IconText(icon = "icons/cards/eftpos.png"))
+            PluginManager.addInUseLogo(IconText(icon = "icons/cards/eftpos.png"))
+            PluginManager.addInUseLogo(IconText(icon = "icons/cards/eftpos.png"))
+            PluginManager.addInUseLogo(IconText(icon = "icons/cards/eftpos.png"))
+
+            // Add the card logos from the Modules
+            val cll = PluginManager.getCardLogoList()
+            for (item in cll) {
+                PluginManager.addInUseLogo(IconText(icon = item.icon))
+            }
+
+            // Render the card logos if applicable
+            val logos = PluginManager.getInUseLogos()
+            if (logos.isNotEmpty() ) {
+                if (cardLogoPosition == CardLogoPosition.BOTTOM_OF_SCREEN) {
+                    drawCardLogoAsWidget(logos, cardLogoSize)
+                } else {
+                    setStatusBarCardLogos(
+                        items = logos,
+                        iconSizeDp = cardLogoSize,
+                        horizontalGapDp = 4,
+                        verticalGapDp = 2,
+                        scrollIfOverflow = true,
+                        scrollSpeedMs = 30000,
+                        position = cardLogoPosition,
+                    )
+                }
             }
         }
         return ModuleResult.Continue
     }
 
-    override fun onModuleDisabled() {
-       debug("onModuleDisabled")
+    // Tracks the last badge-update timestamp this module has reacted to.
+    // Starts at 0L so the first timer tick will always draw once if badges exist.
+    private var lastSeenBadgeUpdateMs: Long = 0L
+
+    override fun onTimedEvent(id: String): ModuleResult {
+        if (id == "BadgeUpdate") {
+            val globalLastBadgeUpdate = PluginManager.getLastBadgeUpdateMs()
+            // Only refresh the badges widget when there has been a change since
+            // the last time we redrew it.
+            if (globalLastBadgeUpdate > lastSeenBadgeUpdateMs) {
+                lastSeenBadgeUpdateMs = globalLastBadgeUpdate
+                drawBadgesAsWidget(badgeBarPosition.toString())
+            }
+            return ModuleResult.Continue
+        }
+
+        return super.onTimedEvent(id)
     }
 
     private fun drawCardLogoAsWidget(logos: List<IconText>, logoSize: Int) {
@@ -158,7 +163,7 @@ class ConfigurationModule : PayAppBaseModule() {
         updateWidget(
             widgetAppId = "cards",
             newRender = widgetRender,
-            spanColumns = 2,
+            spanColumns = -1,
             section = WidgetSection.BOTTOM,
             pinToBottom = true,
             backgroundColor = "#00000000",
@@ -166,8 +171,7 @@ class ConfigurationModule : PayAppBaseModule() {
         )
     }
 
-    private fun drawBadgesAsWidget(badgeBarPosition: String)
-    {
+    private fun drawBadgesAsWidget(badgeBarPosition: String) {
         val badges = getStatusBarBadges()
 
         if (badges.isNotEmpty()) {
@@ -192,13 +196,19 @@ class ConfigurationModule : PayAppBaseModule() {
             updateWidget(
                 widgetAppId = "payapp_badges",
                 newRender = badgeWidgetRender,
-                spanColumns = 2,
+                spanColumns = -1,
                 section = widgetSection,
                 pinToBottom = true,
                 // Transparent background to let theme show through
                 backgroundColor = "rgba(40,60,120,0.75)",
                 // No border so it feels like part of the bar
                 showBorder = false
+            )
+
+            // This lets us update the badges every 10 seconds if we need to
+            scheduleIntervalTimer(
+                id = "BadgeUpdate",
+                intervalMs = 10_000L
             )
         }
     }

@@ -1,6 +1,6 @@
 package com.linkly.idlescreen.phone.modules.configuration
 
-import com.linkly.idlescreen.phone.idle.StatusBarCardLogoPosition
+import com.linkly.idlescreen.phone.idle.CardLogoPosition
 import com.linkly.idlescreen.phone.plugin.ModuleControlType
 import com.linkly.idlescreen.phone.plugin.ModuleVarSpec
 import com.linkly.idlescreen.phone.plugin.ModuleEntryPoints
@@ -8,7 +8,6 @@ import com.linkly.idlescreen.phone.plugin.ModuleManifestInterface
 import com.linkly.idlescreen.phone.plugin.ModuleVarType
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.json.put
 
 class ConfigurationManifest : ModuleManifestInterface {
     override val moduleId: String = "Configuration"
@@ -19,6 +18,7 @@ class ConfigurationManifest : ModuleManifestInterface {
     override val supportBadges: Boolean = true
     override val mustHaveMerchantPassword: Boolean = false
     override val onlyLaunchIfStandalone: Boolean = false
+
 
     override var moduleVars: List<ModuleVarSpec> = listOf(
         ModuleVarSpec(
@@ -77,7 +77,7 @@ class ConfigurationManifest : ModuleManifestInterface {
             description = "Date Format For the IdleScreen"
         ),
         ModuleVarSpec(
-            name = "Banner",
+            name = "BannerName",
             group = "Banner",
             type = ModuleVarType.STRING,
             defaultValue = "",
@@ -114,8 +114,8 @@ class ConfigurationManifest : ModuleManifestInterface {
             name = "CardLogoPosition",
             group = "Card Logo",
             type = ModuleVarType.STRING,
-            defaultValue = StatusBarCardLogoPosition.AFTER_BADGES.toString(),
-            allowedValues = StatusBarCardLogoPosition.entries
+            defaultValue = CardLogoPosition.AFTER_BADGES.toString(),
+            allowedValues = CardLogoPosition.entries
                 .map { it.name },
             controlType = ModuleControlType.SELECT,
             description = "Position of the Card Logos on the IdleScreen",
@@ -142,20 +142,10 @@ class ConfigurationManifest : ModuleManifestInterface {
                 put("items", buildJsonArray {
 
                 })
-
-                put("style", buildJsonObject {
-
-                })
-
-
-
-
-
             }},
             controlType = ModuleControlType.LAUNCH_BAR_SETTINGS,
             description = "Settings for the Launch Bar"
         ),
-
         )
 
     override val registeredEntryPoints: Set<ModuleEntryPoints> = setOf(

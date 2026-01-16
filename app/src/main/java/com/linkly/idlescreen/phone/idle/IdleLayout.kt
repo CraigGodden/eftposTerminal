@@ -1,10 +1,9 @@
 package com.linkly.idlescreen.phone.idle
 
 import android.annotation.SuppressLint
-import kotlinx.serialization.Contextual
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.SerialName
 
+@SuppressLint("UnsafeOptInUsageError")
 @Serializable enum class Scale { FILL, FIT, CROP }
 @Serializable enum class Dock { TOP, FILL_REMAINING, BOTTOM }
 @Serializable enum class IdleAlignment { START, CENTER, END }
@@ -18,56 +17,11 @@ data class IdleScreenLayout(
     val themeVersion: String,
     val id: String,
     val background: Background,
-    val layout: Layout,
     val style: Style
 )
 
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable data class Background(val image: String, val scale: Scale, val dimOverlay: Double)
-@SuppressLint("UnsafeOptInUsageError")
-@Serializable data class Layout(val sections: Sections)
-@SuppressLint("UnsafeOptInUsageError")
-@Serializable data class Sections(
-    val statusBar: Section.BasicSection,
-    val widgetSection: Section.WidgetSection,
-    val advertisingSection: Section.BasicSection,
-    val launchBar: Section.BasicSection
-)
-
-@Serializable
-sealed class Section {
-    abstract val dock: Dock
-    abstract val heightDp: Int?
-    abstract val paddingDp: Int
-    abstract val zIndex: Int
-    abstract val above: String?
-
-    @SuppressLint("UnsafeOptInUsageError")
-    @Serializable
-    data class BasicSection(
-        override val dock: Dock,
-        override val heightDp: Int? = null,
-        override val paddingDp: Int,
-        override val zIndex: Int,
-        override val above: String? = null
-    ) : Section()
-
-    @SuppressLint("UnsafeOptInUsageError")
-    @Serializable
-    data class WidgetSection(
-        override val dock: Dock,
-        override val above: String,
-        val maxRows: Int,
-        val columnsDefault: Int,
-        val columnsWide: Int,
-        val tileHeightDp: Int,
-        val gapDp: Int,
-        override val paddingDp: Int,
-        override val zIndex: Int
-    ) : Section() {
-        override val heightDp: Int? = null
-    }
-}
 
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable
@@ -125,6 +79,7 @@ data class StatusBarStyle(
     val bottomCornerRadiusDp: Int? = null,
     // Optional dedicated style for the menu button on the status bar
     val menuButton: MenuButtonStyle? = null,
+    val paddingDp: Int = 12,
 )
 
 @SuppressLint("UnsafeOptInUsageError")
@@ -202,4 +157,8 @@ data class WidgetSectionContainerStyle(
     val borderWidthDp: Int = 0,
     val topCornerRadiusDp: Int? = null,
     val bottomCornerRadiusDp: Int? = null,
+
+    val gapDp: Int? = null,
+    val paddingDp: Int? = null
+
 )

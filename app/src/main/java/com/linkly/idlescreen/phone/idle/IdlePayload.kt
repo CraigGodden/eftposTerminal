@@ -72,7 +72,7 @@ data class StatusBarCardLogos(
     val iconSizeDp: Int? = null,
     val horizontalGapDp: Int? = null,
     val verticalGapDp: Int? = null,
-    val position: StatusBarCardLogoPosition = StatusBarCardLogoPosition.AFTER_BADGES,
+    val position: CardLogoPosition = CardLogoPosition.AFTER_BADGES,
     // If true, and the logos do not fit on one line even after auto-sizing,
     // render them in a horizontal scroll instead of wrapping.
     val scrollIfOverflow: Boolean = false,
@@ -82,7 +82,7 @@ data class StatusBarCardLogos(
 
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable
-enum class StatusBarCardLogoPosition {
+enum class CardLogoPosition {
     BEFORE_BANNER,
     AFTER_BANNER,
     AFTER_DATE,
@@ -90,6 +90,16 @@ enum class StatusBarCardLogoPosition {
     BOTTOM_OF_SCREEN,
     NONE
 }
+@SuppressLint("UnsafeOptInUsageError")
+@Serializable
+enum class BadgeBarPosition {
+    NONE,
+    ON_STATUS_BAR,
+    BEFORE_STATUS_BAR,
+    AFTER_STATUS_BAR,
+    BOTTOM_OF_SCREEN
+}
+
 
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable

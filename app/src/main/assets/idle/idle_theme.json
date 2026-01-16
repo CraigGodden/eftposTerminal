@@ -6,38 +6,6 @@
     "scale": "FILL",
     "dimOverlay": 0.15
   },
-  "layout": {
-    "sections": {
-      "statusBar": {
-        "dock": "TOP",
-        "heightDp": 100,
-        "paddingDp": 12,
-        "zIndex": 10
-      },
-      "widgetSection": {
-        "dock": "BOTTOM",
-        "above": "launchBar",
-        "maxRows": 3,
-        "columnsDefault": 2,
-        "columnsWide": 3,
-        "tileHeightDp": 100,
-        "gapDp": 4,
-        "paddingDp": 2,
-        "zIndex": 5
-      },
-      "advertisingSection": {
-        "dock": "FILL_REMAINING",
-        "paddingDp": 6,
-        "zIndex": 3
-      },
-      "launchBar": {
-        "dock": "BOTTOM",
-        "heightDp": 86,
-        "paddingDp": 12,
-        "zIndex": 10
-      }
-    }
-  },
   "style": {
     "textStyles": {
       "timeText": {
@@ -83,7 +51,7 @@
       "rowGapDp": 8,
       "borderColor": "#60FFFFFF",
       "borderWidthDp": 1,
-
+      "paddingDp": 12,
       "topCornerRadiusDp": 0,
       "bottomCornerRadiusDp": 24,
       "timeDateLine": {
@@ -122,7 +90,9 @@
       "topCornerRadiusDp": 0,
       "bottomCornerRadiusDp": 20,
       "borderColor": "#2080FFFFFF",
-      "borderWidthDp": 0
+      "borderWidthDp": 0,
+      "gapDp": 4,
+      "paddingDp": 2
     },
     "widgets": {
       "cardBackground": "rgba(0,96,100,0.75)",

@@ -617,7 +617,9 @@ fun IdleScreen(
                     // Partition widgets once into system-bar, top, and bottom sections based on explicit section.
                     val (systemBarWidgets, nonSystemBarWidgets) = widgetsState.partition { it.section == WidgetSection.SYSTEM_BAR }
                     val (topSectionWidgets, bottomSectionWidgets) = nonSystemBarWidgets.partition { it.section == WidgetSection.TOP }
-                    val gap = theme.layout.sections.widgetSection.gapDp.dp
+
+                    val containerStyle = theme.style.widgetSectionContainer
+                    val gap = (containerStyle.gapDp?.dp) ?: 4.dp
 
                     // --- System-bar widget section (very top, above StatusBar) ---
                     if (systemBarWidgets.isNotEmpty()) {

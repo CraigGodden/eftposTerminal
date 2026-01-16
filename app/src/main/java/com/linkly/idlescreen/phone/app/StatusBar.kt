@@ -28,9 +28,6 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.BoxWithConstraints
-import kotlin.compareTo
-import kotlin.text.toFloat
-import kotlin.times
 
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -45,7 +42,7 @@ fun StatusBar(
     val sb = theme.style.statusBar
     val bg = sb.background.toColor()
     val iconSize = sb.iconSizeDp.dp
-    val padding = theme.layout.sections.statusBar.paddingDp.dp
+    val padding = sb.paddingDp.dp
     val rowGap = sb.rowGapDp.dp
 
     // If per-edge radii are provided, use them; otherwise fall back to uniform cornerRadiusDp
@@ -76,7 +73,7 @@ fun StatusBar(
         val cardLogoCfg = statusBar.cardLogos
 
         @Composable
-        fun RenderStatusBarCardLogosIf(position: StatusBarCardLogoPosition) {
+        fun RenderStatusBarCardLogosIf(position: CardLogoPosition) {
             val cfg = cardLogoCfg ?: return
             if (cfg.position != position) return
             val logos = cfg.items
@@ -180,7 +177,7 @@ fun StatusBar(
             }
         }
         // BEFORE_BANNER slot
-        RenderStatusBarCardLogosIf(StatusBarCardLogoPosition.BEFORE_BANNER)
+        RenderStatusBarCardLogosIf(CardLogoPosition.BEFORE_BANNER)
 
         // Optional configurable top banner, if provided in the payload
         statusBar.topBanner?.let { banner ->
@@ -226,7 +223,7 @@ fun StatusBar(
         }
 
         // AFTER_BANNER slot
-        RenderStatusBarCardLogosIf(StatusBarCardLogoPosition.AFTER_BANNER)
+        RenderStatusBarCardLogosIf(CardLogoPosition.AFTER_BANNER)
 
         statusBar.systemLine?.let { sys ->
             // --- First line: system icons only ---
@@ -366,7 +363,7 @@ fun StatusBar(
         }
 
         // AFTER_DATE slot
-        RenderStatusBarCardLogosIf(StatusBarCardLogoPosition.AFTER_DATE)
+        RenderStatusBarCardLogosIf(CardLogoPosition.AFTER_DATE)
 
         Spacer(Modifier.height(rowGap))
 
@@ -378,7 +375,7 @@ fun StatusBar(
         }
 
         // AFTER_BADGES slot
-        RenderStatusBarCardLogosIf(StatusBarCardLogoPosition.AFTER_BADGES)
+        RenderStatusBarCardLogosIf(CardLogoPosition.AFTER_BADGES)
 
         // --- QuickLaunch row now comes from statusBar.quickLaunch ---
         if (statusBar.quickLaunch.isNotEmpty()) {

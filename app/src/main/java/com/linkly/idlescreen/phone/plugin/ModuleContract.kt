@@ -279,7 +279,7 @@ interface ModuleContract {
         iconSizeDp: Int? = null,
         horizontalGapDp: Int? = null,
         verticalGapDp: Int? = null,
-        position: com.linkly.idlescreen.phone.idle.StatusBarCardLogoPosition = com.linkly.idlescreen.phone.idle.StatusBarCardLogoPosition.AFTER_BADGES,
+        position: com.linkly.idlescreen.phone.idle.CardLogoPosition = com.linkly.idlescreen.phone.idle.CardLogoPosition.AFTER_BADGES,
         scrollIfOverflow: Boolean = false,
         scrollSpeedMs: Int? = null
     ) {

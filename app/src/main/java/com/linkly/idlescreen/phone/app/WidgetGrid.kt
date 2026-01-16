@@ -12,7 +12,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
@@ -26,7 +28,6 @@ import com.linkly.idlescreen.phone.idle.WidgetPayload
 import kotlin.collections.forEach
 import kotlin.collections.forEachIndexed
 import kotlin.collections.orEmpty
-import kotlin.text.forEach
 import kotlin.text.orEmpty
 
 
@@ -335,9 +336,9 @@ fun WidgetGrid(
     asset: (String?) -> String?,
     dispatch: (Action?) -> Unit
 ) {
-    val section = theme.layout.sections.widgetSection
-    val outerPadding = section.paddingDp.dp
-    val gap = section.gapDp.dp
+    val section = theme.style.widgetSectionContainer
+    val outerPadding = (section.paddingDp?.dp) ?: 2.dp
+    val gap = (section.gapDp?.dp) ?: 4.dp
 
     // Use widget card style from theme so cards stand out
     val ws = theme.style.widgets
@@ -353,29 +354,71 @@ fun WidgetGrid(
     val themeBorderColor = ws.borderColor?.toColor()
     val themeBorderWidth = ws.borderWidthDp.dp
 
+    // --- Dynamic columns based on screen width ---
+    val configuration = LocalConfiguration.current
+    val screenWidthDp = configuration.screenWidthDp.dp
 
-    val columns = section.columnsDefault.coerceAtLeast(1)
+    // Target widget width; tweak this so the reference device gets ~2 widgets per row
+    val targetWidgetWidth: Dp = 180.dp
 
-    // Build span-aware rows so some widgets can span multiple columns
-    fun buildRows(all: List<WidgetPayload>): List<List<WidgetPayload>> {
-        val rows = mutableListOf<List<WidgetPayload>>()
-        var current = mutableListOf<WidgetPayload>()
-        var used = 0
-        for (w in all) {
-            val span = w.spanColumns.coerceIn(1, columns)
-            if (used + span > columns && current.isNotEmpty()) {
-                rows += current
-                current = mutableListOf()
-                used = 0
+    val autoColumns = (screenWidthDp / targetWidgetWidth)
+        .toInt()
+        .coerceAtLeast(1)
+
+    val columns = autoColumns
+
+    // Normalize spans: -1 means full-width (columns), otherwise clamp to [1, columns]
+    data class NormalizedWidget(
+        val payload: WidgetPayload,
+        val span: Int
+    )
+
+    val normalized = widgets.map { w ->
+        val requested = if (w.spanColumns == -1) columns else w.spanColumns
+        val span = requested.coerceIn(1, columns)
+        NormalizedWidget(
+            payload = if (span != w.spanColumns) w.copy(spanColumns = span) else w,
+            span = span
+        )
+    }
+
+    // Build rows in a way that packs widgets to fill gaps as much as possible.
+    // Strategy:
+    // 1. Sort by span ascending so smaller widgets are placed first.
+    // 2. Greedily place widgets in each row until no more fit.
+    // 3. Move to next row and repeat.
+    fun buildPackedRows(items: List<NormalizedWidget>): List<List<NormalizedWidget>> {
+        val remaining = items.toMutableList()
+        val rows = mutableListOf<List<NormalizedWidget>>()
+        while (remaining.isNotEmpty()) {
+            var used = 0
+            val row = mutableListOf<NormalizedWidget>()
+
+            // Iterate over a snapshot so we can remove from remaining as we go.
+            val iter = remaining.iterator()
+            while (iter.hasNext()) {
+                val w = iter.next()
+                if (w.span <= columns - used) {
+                    row += w
+                    used += w.span
+                    iter.remove()
+                    if (used == columns) break
+                }
             }
-            current += if (span != w.spanColumns) w.copy(spanColumns = span) else w
-            used += span
+
+            // If we couldn't place anything (shouldn't happen because every span>=1 and columns>=1),
+            // place the first remaining item to avoid infinite loop.
+            if (row.isEmpty()) {
+                val w = remaining.removeAt(0)
+                rows += listOf(w)
+            } else {
+                rows += row
+            }
         }
-        if (current.isNotEmpty()) rows += current
         return rows
     }
 
-    val rows = buildRows(widgets)
+    val rows = buildPackedRows(normalized)
 
     Column(
         modifier = Modifier
@@ -388,9 +431,10 @@ fun WidgetGrid(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.Top
             ) {
-                val totalSpan = rowWidgets.sumOf { it.spanColumns.coerceIn(1, columns) }
-                rowWidgets.forEach { widget ->
-                    val span = widget.spanColumns.coerceIn(1, columns)
+                val totalSpan = rowWidgets.sumOf { it.span }
+                rowWidgets.forEach { item ->
+                    val widget = item.payload
+                    val span = item.span
                     val cardBg = widget.backgroundColor?.toColor() ?: defaultCardBg
 
                     // Decide border visibility per widget:
@@ -425,8 +469,8 @@ fun WidgetGrid(
                     }
                 }
                 // If total span is less than columns, pad remaining space for even spacing
-                val remaining = (columns - totalSpan).coerceAtLeast(0)
-                repeat(remaining) {
+                val remainingSpan = (columns - totalSpan).coerceAtLeast(0)
+                repeat(remainingSpan) {
                     Spacer(Modifier.weight(1f))
                 }
             }

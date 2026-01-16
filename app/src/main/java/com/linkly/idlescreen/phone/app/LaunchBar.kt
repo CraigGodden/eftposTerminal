@@ -31,8 +31,10 @@ fun LaunchBar(
     val lb = theme.style.launchBar
     val bg = lb.background.toColor()
     val iconSize = lb.iconSizeDp.dp
-    val height = theme.layout.sections.launchBar.heightDp?.dp ?: 88.dp
-    val padding = theme.layout.sections.launchBar.paddingDp.dp
+
+    // Height and padding now come from style.launchBar instead of layout.sections.launchBar
+    val height = lb.iconSizeDp.dp * 2  // or a dedicated heightDp field if you add one to LaunchBarStyle
+    val padding = 12.dp // or (lb.paddingDp?.dp ?: 12.dp) once you extend the style model
 
     val topRadius = (lb.topCornerRadiusDp ?: lb.cornerRadiusDp).dp
     val bottomRadius = (lb.bottomCornerRadiusDp ?: lb.cornerRadiusDp).dp
@@ -88,4 +90,3 @@ fun LaunchBar(
         }
     }
 }
-

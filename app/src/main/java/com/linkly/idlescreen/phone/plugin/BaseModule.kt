@@ -76,6 +76,26 @@ abstract class BaseModule : ModuleContract {
         // saveVars will persist and update currentVars without re-extracting
         saveVars(newVars)
     }
+    fun removeConfigVar(key: String) {
+        val newVars = buildJsonObject {
+            currentVars?.forEach { (k, v) -> if (k != key) put(k, v) }
+        }
+    }
+
+    /**
+     * Typed helper to read an Enum value from currentVars with a default.
+     * Usage:
+     *   enum class Color { RED, GREEN, BLUE }
+     *   val c: Color = getEnumFromConfig("color", Color.RED, Color.values())
+     */
+    protected fun <T : Enum<T>> getEnumFromConfig(
+        key: String,
+        default: T,
+        values: Array<T>
+    ): T {
+        val value = getConfigVar(key, default.name)
+        return values.firstOrNull { it.name.equals(value, ignoreCase = true) } ?: default
+    }
 
     fun debug(msg: String) =
         Log.d(

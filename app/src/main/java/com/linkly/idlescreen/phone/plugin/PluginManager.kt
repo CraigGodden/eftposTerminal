@@ -3,6 +3,7 @@ package com.linkly.idlescreen.phone.plugin
 import com.linkly.idlescreen.phone.PayApp.PayCfg
 import com.linkly.idlescreen.phone.idle.RenderNode
 import com.linkly.idlescreen.phone.idle.Action
+import com.linkly.idlescreen.phone.idle.IconText
 import com.linkly.idlescreen.phone.idle.Action as IdleAction
 import kotlinx.serialization.json.JsonObject
 import java.util.UUID
@@ -28,12 +29,38 @@ object PluginManager {
     // Extra buttons that modules can add to the GetCard screen.
     private val getCardButtons: MutableList<GetCardButton> = mutableListOf()
 
+    private val inUseLogos: MutableList<IconText> = mutableListOf()
+    fun getInUseLogos(): List<IconText> = inUseLogos.toList()
+    fun setInUseLogos(logos: List<IconText>) { inUseLogos.clear(); inUseLogos.addAll(logos) }
+    fun clearInUseLogos() { inUseLogos.clear() }
+    fun addInUseLogo(logo: IconText) {
+        // ensure the logo is not already in there.
+        if (!inUseLogos.contains(logo))
+            inUseLogos += logo
+    }
+
+    // test for getting an enum from config
+    inline fun <reified T : Enum<T>> enumFromConfig(
+        getConfigVar: (String, String) -> String,
+        key: String,
+        default: T
+    ): T {
+        val value = getConfigVar(key, default.name)
+        return enumValues<T>().firstOrNull { it.name.equals(value, ignoreCase = true) } ?: default
+    }
+
+
     lateinit var payCfg: PayCfg;
 
     // Host callbacks are set once by IdleScreen so plugins can request
     // updates to idle payload parts such as widgets.
     @Volatile
     private var idleHostCallbacks: ModuleCallbacks? = null
+
+    // Timestamp (epoch millis) of the last update/remove of any status-bar badge.
+    // Starts at 0L until a badge is first changed.
+    @Volatile
+    private var lastBadgeUpdateMs: Long = 0L
 
     private fun runPlugins(entryPoint: ModuleEntryPoints, callback: (ModuleContract) -> ModuleResult): ModuleResult {
         val plugins = entryPointToPluginsMap[entryPoint] ?: return ModuleResult.Continue
@@ -138,6 +165,7 @@ object PluginManager {
      * "quickLaunch"), icon/text are the new values to apply.
      */
     fun updateStatusBarBadge(key: String, icon: String?, text: String?, onClick: IdleAction? = null) {
+        lastBadgeUpdateMs = System.currentTimeMillis()
         idleHostCallbacks?.updateStatusBarBadge(key, icon, text, onClick)
     }
 
@@ -145,6 +173,7 @@ object PluginManager {
      * Remove a named appLine badge via the IdleHost callbacks.
      */
     fun removeStatusBarBadge(key: String) {
+        lastBadgeUpdateMs = System.currentTimeMillis()
         idleHostCallbacks?.removeStatusBarBadge(key)
     }
 
@@ -438,4 +467,7 @@ object PluginManager {
     fun getStatusBarBadges(): List<com.linkly.idlescreen.phone.idle.AppLineBadge> {
         return idleHostCallbacks?.getStatusBarBadges() ?: emptyList()
     }
+
+    /** Return the epoch millis when any status-bar badge was last updated or removed. */
+    fun getLastBadgeUpdateMs(): Long = lastBadgeUpdateMs
 }

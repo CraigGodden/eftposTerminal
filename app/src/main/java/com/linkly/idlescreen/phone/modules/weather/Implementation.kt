@@ -75,50 +75,50 @@ class Weather : PayAppBaseModule() {
                             appId = "TestModule"
                         )
                     ),
-                    RenderNode(
-                        type = RenderType.IMAGE,
-                        file = "icons/sunny1.png",
-                        size = "SMALL",
-                        shape = "ROUNDED",
-                        contentScale = "FIT",
-                        onClick = Action(
-                            type = ActionType.LAUNCH_APP,
-                            appId = "TestModule"
-                        )
-                    ),
+//                    RenderNode(
+//                        type = RenderType.IMAGE,
+//                        file = "icons/sunny1.png",
+//                        size = "SMALL",
+//                        shape = "ROUNDED",
+//                        contentScale = "FIT",
+//                        onClick = Action(
+//                            type = ActionType.LAUNCH_APP,
+//                            appId = "TestModule"
+//                        )
+//                    ),
                     RenderNode(
                         type = RenderType.TEXT,
                         text = "$temp$endText"
                     ),
-                    RenderNode(
-                        type = RenderType.IMAGE,
-                        file = "icons/sunny1.png",
-                        size = "SMALL",
-                        shape = "ROUNDED",
-                        contentScale = "FIT",
-                        onClick = Action(
-                            type = ActionType.LAUNCH_APP,
-                            appId = "TestModule"
-                        )
-                    ),
-                    RenderNode(
-                        type = RenderType.IMAGE,
-                        file = "icons/sunny1.png",
-                        size = "SMALL",
-                        shape = "ROUNDED",
-                        contentScale = "FIT",
-                        onClick = Action(
-                            type = ActionType.LAUNCH_APP,
-                            appId = "TestModule"
-                        )
-                    ),
+//                    RenderNode(
+//                        type = RenderType.IMAGE,
+//                        file = "icons/sunny1.png",
+//                        size = "SMALL",
+//                        shape = "ROUNDED",
+//                        contentScale = "FIT",
+//                        onClick = Action(
+//                            type = ActionType.LAUNCH_APP,
+//                            appId = "TestModule"
+//                        )
+//                    ),
+//                    RenderNode(
+//                        type = RenderType.IMAGE,
+//                        file = "icons/sunny1.png",
+//                        size = "SMALL",
+//                        shape = "ROUNDED",
+//                        contentScale = "FIT",
+//                        onClick = Action(
+//                            type = ActionType.LAUNCH_APP,
+//                            appId = "TestModule"
+//                        )
+//                    ),
                 )
             ),
             rows = listOf(
-                RenderNode(
-                    type = RenderType.SECTION_HEADER,
-                    text = "Today"
-                ),
+//                RenderNode(
+//                    type = RenderType.SECTION_HEADER,
+//                    text = "Today"
+//                ),
                 RenderNode(
                     type = RenderType.KV,
                     kvItems = listOf(
@@ -126,44 +126,31 @@ class Weather : PayAppBaseModule() {
                     )
                 )
                 ,
-                RenderNode(
-                    type = RenderType.ROW,
-                    children = listOf(
-                        RenderNode(type = RenderType.IMAGE, file = "icons/pay.png", size = "SMALL",
-                            onClick = Action(
-                                type = ActionType.LAUNCH_APP,
-                                appId = ""
-                            )
-
-                        ),
-                        RenderNode(type = RenderType.IMAGE, file = "icons/pay.png", size = "SMALL"),
-                        RenderNode(type = RenderType.IMAGE, file = "icons/pay.png", size = "SMALL"),
-                    )
-                )
+//                RenderNode(
+//                    type = RenderType.ROW,
+//                    children = listOf(
+//                        RenderNode(type = RenderType.IMAGE, file = "icons/pay.png", size = "SMALL",
+//                            onClick = Action(
+//                                type = ActionType.LAUNCH_APP,
+//                                appId = ""
+//                            )
+//
+//                        ),
+//                        RenderNode(type = RenderType.IMAGE, file = "icons/pay.png", size = "SMALL"),
+//                        RenderNode(type = RenderType.IMAGE, file = "icons/pay.png", size = "SMALL"),
+//                    )
+//                )
             )
         )
 
         // Ensure the weather widgets are clickable and launch this module when tapped.
         // appId must match the widget's appId in idle_payload.json (e.g. "weather").
-        updateWidget(
-            appId = "weather",
-            render = widgetRender,
-            onClick = Action(
-                type = ActionType.LAUNCH_APP,
-                appId = manifest.moduleId
-            )
-        )
-        // If you want the second small widget to behave identically, update it too:
-        updateWidget(
-            appId = "weather2",
-            render = widgetRender,
-            spanColumns = 1,
-            onClick = Action(
-                type = ActionType.LAUNCH_APP,
-                appId = manifest.moduleId
-            )
-        )
-
+        updateWidget(appId = "weather", render = widgetRender, spanColumns = 1, onClick = Action( type = ActionType.LAUNCH_APP, appId = manifest.moduleId ) )
+        updateWidget(appId = "weather2", render = widgetRender, spanColumns = -1, )
+        updateWidget(appId = "weather3", render = widgetRender, spanColumns = 1, )
+        updateWidget(appId = "weather4", render = widgetRender, spanColumns = 1,)
+        updateWidget(appId = "weather5", render = widgetRender, spanColumns = -1,)
+        updateWidget(appId = "weather6", render = widgetRender, spanColumns = 1,)
     }
 
     override fun onModuleEnabled() {
