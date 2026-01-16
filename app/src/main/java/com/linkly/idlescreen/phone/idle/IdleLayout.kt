@@ -34,6 +34,8 @@ data class Style(
     val widgetSectionContainer: WidgetSectionContainerStyle = WidgetSectionContainerStyle(),
     val quickLaunchBar: QuickLaunchBarStyle? = null,
     val badgeBar: BadgeBarStyle? = null,
+    val cardLogoBar: CardLogoBarStyle? = null,
+    val systemLine: SystemLineStyle? = null,
 )
 
 @SuppressLint("UnsafeOptInUsageError")
@@ -69,7 +71,6 @@ data class SectionStyle(
 @Serializable
 data class StatusBarStyle(
     val background: String,
-    val iconSizeDp: Int,
     val rowGapDp: Int,
     val timeDateLine: TimeDateLineStyle,
 
@@ -95,8 +96,6 @@ data class MenuButtonStyle(
 @Serializable
 data class TimeDateLineStyle(
     val alignment: IdleAlignment,
-    val iconPosition: IconPosition,
-    val iconSpacingDp: Int,
     val timeTextStyleRef: String,
     val dateTextStyleRef: String
 )
@@ -167,6 +166,8 @@ data class QuickLaunchBarStyle(
     val borderWidthDp: Int = 0,
     val cornerRadiusDp: Int = 0,
     val background: String? = null,
+    // New: dedicated icon size for quick-launch icons; if 0, fall back to StatusBarStyle.iconSizeDp
+    val iconSizeDp: Int = 0,
     val button: QuickLaunchButtonStyle? = null,
 )
 
@@ -190,4 +191,25 @@ data class BadgeBarStyle(
     val borderWidthDp: Int = 0,
     val cornerRadiusDp: Int = 0,
     val background: String? = null,
+    // New: dedicated icon size for badges; if 0, fall back to StatusBarStyle.iconSizeDp
+    val iconSizeDp: Int = 0,
+)
+
+@SuppressLint("UnsafeOptInUsageError")
+@Serializable
+data class CardLogoBarStyle(
+    val iconSizeDp: Int = 24,
+    val borderColor: String? = null,
+    val borderWidthDp: Int = 0,
+    val cornerRadiusDp: Int = 0,
+    val background: String? = null,
+)
+
+@SuppressLint("UnsafeOptInUsageError")
+@Serializable
+data class SystemLineStyle(
+    val alignment: IdleAlignment = IdleAlignment.START,
+    val textStyleRef: String? = null,
+    // Optional icon for the system line; if set, overrides the default system icon asset
+    val icon: String? = null,
 )

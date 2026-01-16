@@ -47,7 +47,6 @@
     },
     "statusBar": {
       "background": "rgba(40,60,120,0.75)",
-      "iconSizeDp": 24,
       "afterBannerPaddingDp": 0,
       "rowGapDp": 8,
       "borderColor": "#60FFFFFF",
@@ -57,7 +56,6 @@
       "bottomCornerRadiusDp": 24,
       "timeDateLine": {
         "alignment": "CENTER",
-        "iconPosition": "LEFT",
         "iconSpacingDp": 6,
         "timeTextStyleRef": "timeText",
         "dateTextStyleRef": "dateText"
@@ -67,6 +65,11 @@
         "paddingDp": 6,
         "cornerRadiusDp": 10
       }
+    },
+
+    "systemLine": {
+      "alignment": "CENTER",
+      "textStyleRef": "statusValue"
     },
 
     "badgeBar": {
@@ -91,6 +94,14 @@
         "elevated": true,
         "elevationDp": 8
       }
+    },
+
+    "cardLogoBar": {
+      "iconSizeDp": 24,
+      "borderColor": null,
+      "borderWidthDp": 0,
+      "cornerRadiusDp": 0,
+      "background": null
     },
 
     "launchBar": {

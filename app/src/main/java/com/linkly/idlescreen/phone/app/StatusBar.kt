@@ -18,6 +18,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -42,10 +44,16 @@ fun StatusBar(
     cardLogos: List<CardLogo>
 ) {
     val sb = theme.style.statusBar
+    val systemLineStyle = theme.style.systemLine
     val qlBarStyle = theme.style.quickLaunchBar
     val badgeBarStyle = theme.style.badgeBar
+    val cardLogoBarStyle = theme.style.cardLogoBar
     val bg = sb.background.toColor()
-    val iconSize = sb.iconSizeDp.dp
+
+    // Base icon size for generic system icons and bottom card logos.
+    // With statusBar.iconSizeDp removed, fall back to cardLogoBar.iconSizeDp or a sensible default.
+    val baseIconSize = (cardLogoBarStyle?.iconSizeDp ?: 24).dp
+
     val padding = sb.paddingDp.dp
     val rowGap = sb.rowGapDp.dp
 
@@ -91,9 +99,16 @@ fun StatusBar(
                 val contentWidthDp = maxWidth - padding * 2
                 val count = logos.size
 
-                val configuredSize = (cfg.iconSizeDp ?: sb.iconSizeDp).dp
+                // Determine default icon size for card logos:
+                // 1) Use payload cfg.iconSizeDp if > 0
+                // 2) Else use theme.style.cardLogoBar.iconSizeDp if set
+                // 3) Else fall back to a sensible default (24dp)
+                val themeLogoSize = (cardLogoBarStyle?.iconSizeDp ?: 0)
+                    .takeIf { it > 0 } ?: (cardLogoBarStyle?.iconSizeDp ?: 24)
+                val configuredSize = ((cfg.iconSizeDp ?: 0).takeIf { it > 0 } ?: themeLogoSize).dp
 
-                val baseIconSize: Dp = if (cfg.iconSizeDp == 0 && count > 0) {
+                val logoIconSize: Dp = if ((cfg.iconSizeDp ?: 0) == 0 && count > 0 && cfg.scrollIfOverflow) {
+                    // For scrolling marquee with auto-width, we still size to fill evenly.
                     val totalGap = if (count > 1) hGap * (count - 1) else 0.dp
                     val candidate = (contentWidthDp - totalGap) / count
                     candidate.coerceIn(12.dp, 64.dp)
@@ -101,7 +116,7 @@ fun StatusBar(
                     configuredSize
                 }
 
-                val totalLogosWidth = baseIconSize * count
+                val totalLogosWidth = logoIconSize * count
                 val totalGapWidth = if (count > 1) hGap * (count - 1) else 0.dp
                 val totalNeeded = totalLogosWidth + totalGapWidth
                 val overflow = totalNeeded > contentWidthDp
@@ -151,7 +166,7 @@ fun StatusBar(
                             ) {
                                 logos.forEachIndexed { index, logo ->
                                     if (index > 0) Spacer(Modifier.width(hGap))
-                                    SimpleImage(asset(logo.icon), baseIconSize)
+                                    SimpleImage(asset(logo.icon), logoIconSize)
                                 }
                             }
                             // Second copy: placed immediately after the first so the loop is continuous.
@@ -161,7 +176,7 @@ fun StatusBar(
                             ) {
                                 logos.forEachIndexed { index, logo ->
                                     if (index > 0) Spacer(Modifier.width(hGap))
-                                    SimpleImage(asset(logo.icon), baseIconSize)
+                                    SimpleImage(asset(logo.icon), logoIconSize)
                                 }
                             }
                         }
@@ -175,7 +190,7 @@ fun StatusBar(
                         maxItemsInEachRow = Int.MAX_VALUE
                     ) {
                         logos.forEach { logo ->
-                            SimpleImage(asset(logo.icon), baseIconSize)
+                            SimpleImage(asset(logo.icon), logoIconSize)
                         }
                     }
                 }
@@ -242,7 +257,7 @@ fun StatusBar(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     sys.systemIcons.forEachIndexed { idx, icon ->
-                        SimpleImage(asset(icon.icon), iconSize)
+                        SimpleImage(asset(icon.icon), baseIconSize)
                         if (idx != sys.systemIcons.lastIndex) {
                             Spacer(Modifier.width(10.dp))
                         }
@@ -254,19 +269,22 @@ fun StatusBar(
 
             // --- Second line: time centered across the row, menu button overlaid on the right ---
             val menuStyle = sb.menuButton
-            val menuIconSize = (menuStyle?.iconSizeDp ?: sb.iconSizeDp).dp
+            // Menu icon size comes from menuButton.iconSizeDp, with a fallback default
+            val menuIconSize = (menuStyle?.iconSizeDp ?: 24).dp
             val menuPadding = (menuStyle?.paddingDp ?: 6).dp
             val menuCornerRadius = (menuStyle?.cornerRadiusDp ?: 10).dp
+
+            // Alignment can come from systemLine style; text style for time always uses timeText
+            val sysAlign = systemLineStyle?.alignment ?: sb.timeDateLine.alignment
 
             Box(
                 modifier = Modifier.fillMaxWidth()
             ) {
-                // Centered time text (ignores menu button width)
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
                         .align(Alignment.Center),
-                    contentAlignment = when (sb.timeDateLine.alignment) {
+                    contentAlignment = when (sysAlign) {
                         IdleAlignment.START -> Alignment.CenterStart
                         IdleAlignment.CENTER -> Alignment.Center
                         IdleAlignment.END -> Alignment.CenterEnd
@@ -286,17 +304,8 @@ fun StatusBar(
                         }
 
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            timeCfg.icon?.let { iconPath ->
-                                if (sb.timeDateLine.iconPosition == IconPosition.LEFT) {
-                                    SimpleImage(asset(iconPath), iconSize)
-                                    Spacer(Modifier.width(sb.timeDateLine.iconSpacingDp.dp))
-                                }
-                            }
-
-                            // Split out AM/PM suffix (for formats like "HH:mm a") and render it smaller.
                             val (timeMain, timeSuffix) = remember(currentTime) {
                                 val trimmed = currentTime.trim()
-                                // Heuristic: if there is a last space and a short trailing token, treat it as suffix (AM/PM)
                                 val lastSpace = trimmed.lastIndexOf(' ')
                                 if (lastSpace > 0 && lastSpace < trimmed.lastIndex) {
                                     val head = trimmed.substring(0, lastSpace)
@@ -305,22 +314,31 @@ fun StatusBar(
                                 } else trimmed to ""
                             }
 
+                            // Build a single AnnotatedString so the suffix shares the same baseline
+                            val annotated = remember(timeMain, timeSuffix, ts.fontSizeSp, ts.color, ts.alpha, ts.fontWeight) {
+                                AnnotatedString.Builder().apply {
+                                    append(timeMain)
+                                    if (timeSuffix.isNotEmpty()) {
+                                        append(" ")
+                                        pushStyle(
+                                            SpanStyle(
+                                                fontSize = (ts.fontSizeSp * 0.5f).sp,
+                                                fontWeight = ts.fontWeight.toCompose(),
+                                                color = ts.color.toColor().copy(alpha = ts.alpha.toFloat())
+                                            )
+                                        )
+                                        append(timeSuffix)
+                                        pop()
+                                    }
+                                }.toAnnotatedString()
+                            }
+
                             Text(
-                                timeMain,
+                                annotated,
                                 fontSize = ts.fontSizeSp.sp,
                                 fontWeight = ts.fontWeight.toCompose(),
                                 color = ts.color.toColor().copy(alpha = ts.alpha.toFloat())
                             )
-                            if (timeSuffix.isNotEmpty()) {
-                                Spacer(Modifier.width(2.dp))
-                                Text(
-                                    timeSuffix,
-                                    fontSize = (ts.fontSizeSp * 0.5f).sp,  // half the main time size
-                                    fontWeight = ts.fontWeight.toCompose(),
-                                    color = ts.color.toColor().copy(alpha = ts.alpha.toFloat())
-                                )
-                            }
-
                         }
                     }
                 }
@@ -342,7 +360,6 @@ fun StatusBar(
             // --- Third line: optional smaller date under the time ---
             sys.date?.takeIf { it.show }?.let { dateCfg ->
                 val ts = theme.style.textStyles.dateText
-
                 val formatter = remember {
                     java.text.SimpleDateFormat(
                         dateCfg.format ?: "yyyy-MM-dd",
@@ -354,7 +371,7 @@ fun StatusBar(
                 Spacer(Modifier.height(2.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = when (sb.timeDateLine.alignment) {
+                    horizontalArrangement = when (sysAlign) {
                         IdleAlignment.START -> Arrangement.Start
                         IdleAlignment.CENTER -> Arrangement.Center
                         IdleAlignment.END -> Arrangement.End
@@ -378,6 +395,9 @@ fun StatusBar(
         // --- Badges (from appLine) ---
         if (statusBar.showBadges) {
             statusBar.appLine?.let { app ->
+                // Choose icon size: badgeBar.iconSizeDp if > 0 else fall back to baseIconSize
+                val badgeIconSize = ((badgeBarStyle?.iconSizeDp ?: 0).takeIf { it > 0 } ?: (cardLogoBarStyle?.iconSizeDp ?: 24)).dp
+
                 if (badgeBarStyle != null && (badgeBarStyle.borderWidthDp > 0 || !badgeBarStyle.borderColor.isNullOrBlank())) {
                     val badgeBorderColor = badgeBarStyle.borderColor?.toColor()
                     val badgeBorderWidth = badgeBarStyle.borderWidthDp.dp
@@ -399,10 +419,10 @@ fun StatusBar(
                             }
                             .padding(horizontal = 8.dp, vertical = 4.dp)
                     ) {
-                        FlowingBadgeColumn(app.badges, iconSize, asset, dispatch)
+                        FlowingBadgeColumn(app.badges, badgeIconSize, asset, dispatch)
                     }
                 } else {
-                    FlowingBadgeColumn(app.badges, iconSize, asset, dispatch)
+                    FlowingBadgeColumn(app.badges, badgeIconSize, asset, dispatch)
                 }
             }
         }
@@ -435,10 +455,10 @@ fun StatusBar(
                         }
                         .padding(horizontal = 8.dp, vertical = 4.dp)
                 ) {
-                    QuickLaunchRow(statusBar, iconSize, asset, dispatch, theme)
+                    QuickLaunchRow(statusBar, asset, dispatch, theme)
                 }
             } else {
-                QuickLaunchRow(statusBar, iconSize, asset, dispatch, theme)
+                QuickLaunchRow(statusBar, asset, dispatch, theme)
             }
         }
 
@@ -452,7 +472,7 @@ fun StatusBar(
             ) {
                 cardLogos.forEachIndexed { index, logo ->
                     if (index > 0) Spacer(Modifier.width(6.dp))
-                    SimpleImage(asset(logo.icon), iconSize)
+                    SimpleImage(asset(logo.icon), baseIconSize)
                 }
             }
         }
@@ -462,13 +482,17 @@ fun StatusBar(
 @Composable
 private fun QuickLaunchRow(
     statusBar: StatusBarPayload,
-    iconSize: Dp,
     asset: (String?) -> String?,
     dispatch: (Action?) -> Unit,
     theme: IdleScreenLayout
 ) {
     val qlBarStyle = theme.style.quickLaunchBar
     val buttonStyle = qlBarStyle?.button
+
+    // Choose icon size: quickLaunchBar.iconSizeDp if > 0 else fall back to cardLogoBar or a default
+    val cardLogoBarStyle = theme.style.cardLogoBar
+    val quickLaunchIconSize = ((qlBarStyle?.iconSizeDp ?: 0).takeIf { it > 0 } ?: (cardLogoBarStyle?.iconSizeDp ?: 24)).dp
+
     val buttonCornerRadius = (buttonStyle?.cornerRadiusDp ?: 16).dp
     val buttonPaddingH = (buttonStyle?.paddingHorizontalDp ?: 12).dp
     val buttonPaddingV = (buttonStyle?.paddingVerticalDp ?: 6).dp
@@ -513,7 +537,7 @@ private fun QuickLaunchRow(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     val iconPath = asset(ql.icon)
                     if (iconPath != null) {
-                        SimpleImage(iconPath, iconSize)
+                        SimpleImage(iconPath, quickLaunchIconSize)
                         Spacer(Modifier.width(8.dp))
                     }
                     Text(
