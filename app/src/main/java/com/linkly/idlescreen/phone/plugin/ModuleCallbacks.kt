@@ -61,6 +61,9 @@ interface ModuleCallbacks {
     /** Enable or disable the entire quick-launch bar on the status bar. */
     fun setStatusBarQuickLaunchVisible(visible: Boolean)
 
+    /** Return the current list of quick-launch items on the status bar. */
+    fun getStatusBarQuickLaunchItems(): List<com.linkly.idlescreen.phone.idle.QuickLaunch>
+
     fun doMpos2Request(mpos2Request: JsonObject, id: String="")
 
     fun updatePosDialog(

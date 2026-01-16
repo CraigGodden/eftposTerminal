@@ -389,6 +389,10 @@ fun IdleScreen(
                 statusBarState = statusBarState?.copy(showQuickLaunch = visible)
             }
 
+            override fun getStatusBarQuickLaunchItems(): List<QuickLaunch> {
+                return statusBarState?.quickLaunch ?: emptyList()
+            }
+
             override fun doMpos2Request(mpos2Request: JsonObject, id: String) {
                 Log.d("IdleHostCallbacks", "doMpos2Request: $mpos2Request")
 

@@ -8,7 +8,7 @@ import com.linkly.idlescreen.phone.idle.Action
 import com.linkly.idlescreen.phone.idle.RenderNode
 import kotlinx.serialization.json.*
 import java.util.AbstractMap
-
+import kotlin.reflect.KClass
 
 
 abstract class BaseModule : ModuleContract {
@@ -96,6 +96,28 @@ abstract class BaseModule : ModuleContract {
         val value = getConfigVar(key, default.name)
         return values.firstOrNull { it.name.equals(value, ignoreCase = true) } ?: default
     }
+
+    /**
+     * Typed helper to read an Enum value from currentVars with a default.
+     * Usage:
+     *   enum class Color { RED, GREEN, BLUE }
+     *   val c: Color = getEnumFromConfig2(Color::class, Color.RED)
+     */
+    protected fun <T : Enum<T>> getEnumFromConfig2(
+        enumClass: KClass<T>,
+        default: T
+    ): T {
+        val key = enumClass.simpleName
+            ?: error("Enum class must have a name")
+
+        val value = getConfigVar(key, default.name)
+
+        return enumClass.java.enumConstants
+            .firstOrNull { it.name.equals(value, ignoreCase = true) }
+            ?: default
+    }
+
+
 
     fun debug(msg: String) =
         Log.d(

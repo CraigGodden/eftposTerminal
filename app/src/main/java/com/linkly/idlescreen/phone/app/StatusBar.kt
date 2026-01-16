@@ -15,6 +15,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.Dp
@@ -41,6 +42,8 @@ fun StatusBar(
     cardLogos: List<CardLogo>
 ) {
     val sb = theme.style.statusBar
+    val qlBarStyle = theme.style.quickLaunchBar
+    val badgeBarStyle = theme.style.badgeBar
     val bg = sb.background.toColor()
     val iconSize = sb.iconSizeDp.dp
     val padding = sb.paddingDp.dp
@@ -375,15 +378,11 @@ fun StatusBar(
         // --- Badges (from appLine) ---
         if (statusBar.showBadges) {
             statusBar.appLine?.let { app ->
-                // If the theme defines a badgeLine style, wrap the badges in a bordered container.
-                val badgeLineStyle: BadgeLineStyle? = sb.badgeLine
-                if (badgeLineStyle != null && (badgeLineStyle.borderWidthDp > 0 || !badgeLineStyle.borderColor.isNullOrBlank())) {
-                    val badgeBorderColor = badgeLineStyle.borderColor?.toColor()
-                    val badgeBorderWidth = badgeLineStyle.borderWidthDp.dp
-                    val badgeShape = RoundedCornerShape(badgeLineStyle.cornerRadiusDp.dp)
-                    // Background: only apply if explicitly set; otherwise keep transparent so the
-                    // underlying status bar background shows through.
-                    val badgeBackgroundColor = badgeLineStyle.background?.toColor()
+                if (badgeBarStyle != null && (badgeBarStyle.borderWidthDp > 0 || !badgeBarStyle.borderColor.isNullOrBlank())) {
+                    val badgeBorderColor = badgeBarStyle.borderColor?.toColor()
+                    val badgeBorderWidth = badgeBarStyle.borderWidthDp.dp
+                    val badgeShape = RoundedCornerShape(badgeBarStyle.cornerRadiusDp.dp)
+                    val badgeBackgroundColor = badgeBarStyle.background?.toColor()
 
                     Box(
                         modifier = Modifier
@@ -403,7 +402,6 @@ fun StatusBar(
                         FlowingBadgeColumn(app.badges, iconSize, asset, dispatch)
                     }
                 } else {
-                    // No special badgeLine style: render badges as before
                     FlowingBadgeColumn(app.badges, iconSize, asset, dispatch)
                 }
             }
@@ -416,12 +414,11 @@ fun StatusBar(
         if (statusBar.showQuickLaunch && statusBar.quickLaunch.isNotEmpty()) {
             Spacer(Modifier.height(4.dp))
 
-            val qlStyle: QuickLaunchLineStyle? = sb.quickLaunchLine
-            if (qlStyle != null && (qlStyle.borderWidthDp > 0 || !qlStyle.borderColor.isNullOrBlank() || !qlStyle.background.isNullOrBlank())) {
-                val qlBorderColor = qlStyle.borderColor?.toColor()
-                val qlBorderWidth = qlStyle.borderWidthDp.dp
-                val qlShape = RoundedCornerShape(qlStyle.cornerRadiusDp.dp)
-                val qlBackgroundColor = qlStyle.background?.toColor()
+            if (qlBarStyle != null && (qlBarStyle.borderWidthDp > 0 || !qlBarStyle.borderColor.isNullOrBlank() || !qlBarStyle.background.isNullOrBlank())) {
+                val qlBorderColor = qlBarStyle.borderColor?.toColor()
+                val qlBorderWidth = qlBarStyle.borderWidthDp.dp
+                val qlShape = RoundedCornerShape(qlBarStyle.cornerRadiusDp.dp)
+                val qlBackgroundColor = qlBarStyle.background?.toColor()
 
                 Box(
                     modifier = Modifier
@@ -441,7 +438,6 @@ fun StatusBar(
                     QuickLaunchRow(statusBar, iconSize, asset, dispatch, theme)
                 }
             } else {
-                // No special quickLaunchLine style: render quick launch row as before
                 QuickLaunchRow(statusBar, iconSize, asset, dispatch, theme)
             }
         }
@@ -471,12 +467,18 @@ private fun QuickLaunchRow(
     dispatch: (Action?) -> Unit,
     theme: IdleScreenLayout
 ) {
-    val sb = theme.style.statusBar
-    val buttonStyle = sb.quickLaunchButton
+    val qlBarStyle = theme.style.quickLaunchBar
+    val buttonStyle = qlBarStyle?.button
     val buttonCornerRadius = (buttonStyle?.cornerRadiusDp ?: 16).dp
     val buttonPaddingH = (buttonStyle?.paddingHorizontalDp ?: 12).dp
     val buttonPaddingV = (buttonStyle?.paddingVerticalDp ?: 6).dp
     val buttonBackgroundColor = buttonStyle?.background?.toColor()
+    val buttonBorderColor = buttonStyle?.borderColor?.toColor()
+    val buttonBorderWidth = (buttonStyle?.borderWidthDp ?: 0).dp
+    val buttonElevated = buttonStyle?.elevated ?: false
+    val buttonElevation = (buttonStyle?.elevationDp ?: 4).dp
+
+    val shape = RoundedCornerShape(buttonCornerRadius)
 
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -487,13 +489,23 @@ private fun QuickLaunchRow(
             if (index > 0) Spacer(Modifier.width(12.dp))
             Box(
                 modifier = Modifier
-                    .clip(RoundedCornerShape(buttonCornerRadius))
+                    .let { base ->
+                        if (buttonElevated && buttonElevation > 0.dp) {
+                            base.shadow(buttonElevation, shape, clip = false)
+                        } else base
+                    }
+                    .clip(shape)
+                    .let { base ->
+                        if (buttonBorderColor != null && buttonBorderWidth > 0.dp) {
+                            base.border(buttonBorderWidth, buttonBorderColor, shape)
+                        } else base
+                    }
                     .clickable { dispatch(ql.action) }
                     .let { base ->
                         if (buttonBackgroundColor != null) {
-                            base.background(buttonBackgroundColor)
+                            base.background(buttonBackgroundColor, shape)
                         } else {
-                            base.background(Color.White.copy(alpha = 0.1f))
+                            base.background(Color.White.copy(alpha = 0.1f), shape)
                         }
                     }
                     .padding(horizontal = buttonPaddingH, vertical = buttonPaddingV)

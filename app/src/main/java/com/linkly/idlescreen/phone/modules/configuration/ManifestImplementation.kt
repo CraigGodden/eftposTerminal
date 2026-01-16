@@ -1,6 +1,8 @@
 package com.linkly.idlescreen.phone.modules.configuration
 
+import com.linkly.idlescreen.phone.idle.BadgeBarPosition
 import com.linkly.idlescreen.phone.idle.CardLogoPosition
+import com.linkly.idlescreen.phone.idle.QuickLaunchBarPosition
 import com.linkly.idlescreen.phone.plugin.ModuleControlType
 import com.linkly.idlescreen.phone.plugin.ModuleVarSpec
 import com.linkly.idlescreen.phone.plugin.ModuleEntryPoints
@@ -124,15 +126,21 @@ class ConfigurationManifest : ModuleManifestInterface {
             name = "BadgeBarPosition",
             group = "Badge",
             type = ModuleVarType.STRING,
-            defaultValue = "AFTER_BADGES",
-            allowedValues = listOf(
-                "NONE",
-                "AFTER_DATE",
-                "BEFORE_STATUS_BAR",
-                "AFTER_STATUS_BAR",
-                "BOTTOM_OF_SCREEN"),
+            defaultValue = BadgeBarPosition.ON_STATUS_BAR,
+            allowedValues = BadgeBarPosition.entries
+                .map { it.name },
             controlType = ModuleControlType.SELECT,
             description = "Position of the Badges on the IdleScreen",
+        ),
+        ModuleVarSpec(
+            name = "QuickLaunchBarPosition",
+            group = "Badge",
+            type = ModuleVarType.STRING,
+            defaultValue = QuickLaunchBarPosition.ON_STATUS_BAR,
+            allowedValues = QuickLaunchBarPosition.entries
+                .map { it.name },
+            controlType = ModuleControlType.SELECT,
+            description = "Position of the Quick Launch Bar on the IdleScreen",
         ),
         ModuleVarSpec(
             name = "launchBarSettings",

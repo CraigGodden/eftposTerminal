@@ -234,6 +234,10 @@ object PluginManager {
         idleHostCallbacks?.setStatusBarQuickLaunchVisible(visible)
     }
 
+    /** Return the current list of quick-launch items on the status bar. */
+    fun getStatusBarQuickLaunchItems(): List<com.linkly.idlescreen.phone.idle.QuickLaunch> =
+        idleHostCallbacks?.getStatusBarQuickLaunchItems() ?: emptyList()
+
     /**
      * Add or update a system-line icon (systemLine.systemIcons) for this appId.
      */

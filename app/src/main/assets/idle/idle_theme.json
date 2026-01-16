@@ -66,32 +66,33 @@
         "iconSizeDp": 48,
         "paddingDp": 6,
         "cornerRadiusDp": 10
-      },
+      }
+    },
 
-      "badgeLine": {
-        "borderColor": "#60FFFFFF",
-        "borderWidthDp": 1
-      },
-      "quickLaunchLine": {
-        "borderColor": "#60FFFFFF",
-        "borderWidthDp": 1,
-        "cornerRadiusDp": 0,
-        "background": "rgba(0,0,0,0.2)"
-      },
-      "quickLaunchButton": {
+    "badgeBar": {
+      "borderColor": "#60FFFFFF",
+      "borderWidthDp": 1,
+      "cornerRadiusDp": 0,
+      "background": null
+    },
+
+    "quickLaunchBar": {
+      "borderColor": "#60FFFFFF",
+      "borderWidthDp": 1,
+      "cornerRadiusDp": 0,
+      "background": "rgba(0,0,0,0.2)",
+      "button": {
         "cornerRadiusDp": 0,
         "paddingHorizontalDp": 2,
         "paddingVerticalDp": 1,
-        "background": "rgba(10,10,255,0.5)"
-      },
-
-      "systemLine": {
-        "valueTextStyleRef": "statusValue"
-      },
-      "appLine": {
-        "valueTextStyleRef": "statusValue"
+        "background": "rgba(10,10,255,0.5)",
+        "borderColor": "rgba(255,255,255,0.4)",
+        "borderWidthDp": 1,
+        "elevated": true,
+        "elevationDp": 8
       }
     },
+
     "launchBar": {
       "background": "rgba(88,0,136,0.85)",
       "iconSizeDp": 32,

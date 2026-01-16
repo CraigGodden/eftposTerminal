@@ -1,10 +1,14 @@
 package com.linkly.idlescreen.phone.modules.configuration
 
+import com.linkly.idlescreen.phone.idle.ActionType
+import com.linkly.idlescreen.phone.idle.AppLineBadge
 import com.linkly.idlescreen.phone.idle.BadgeBarPosition
 import com.linkly.idlescreen.phone.idle.IconText
 import com.linkly.idlescreen.phone.idle.RenderNode
 import com.linkly.idlescreen.phone.idle.RenderType
 import com.linkly.idlescreen.phone.idle.CardLogoPosition
+import com.linkly.idlescreen.phone.idle.QuickLaunch
+import com.linkly.idlescreen.phone.idle.QuickLaunchBarPosition
 import com.linkly.idlescreen.phone.idle.WidgetSection
 import com.linkly.idlescreen.phone.plugin.PayAppBaseModule
 import com.linkly.idlescreen.phone.plugin.ModuleManifestInterface
@@ -25,6 +29,8 @@ class ConfigurationModule : PayAppBaseModule() {
     }
 
     private var badgeBarPosition: BadgeBarPosition = BadgeBarPosition.NONE
+    private var quickLaunchBarPosition: QuickLaunchBarPosition = QuickLaunchBarPosition.NONE
+
 
     override fun onSystemReady(): ModuleResult{
 
@@ -92,6 +98,25 @@ class ConfigurationModule : PayAppBaseModule() {
                 drawBadgesAsWidget(badgeBarPosition.toString());
             }
         }
+
+
+//        quickLaunchBarPosition = getEnumFromConfig("QuickLaunchBarPosition", QuickLaunchBarPosition.ON_STATUS_BAR, values = QuickLaunchBarPosition.entries.toTypedArray())
+     //   quickLaunchBarPosition = getEnumFromConfig(QuickLaunchBarPosition.toString(), QuickLaunchBarPosition.ON_STATUS_BAR, values = QuickLaunchBarPosition.entries.toTypedArray())
+        quickLaunchBarPosition = getEnumFromConfig2(QuickLaunchBarPosition::class, QuickLaunchBarPosition.ON_STATUS_BAR)
+
+        if (quickLaunchBarPosition != QuickLaunchBarPosition.ON_STATUS_BAR) {
+            // Hide the built-in status-bar quick launch strip
+            PluginManager.setStatusBarQuickLaunchVisible(false)
+
+            if (quickLaunchBarPosition == QuickLaunchBarPosition.BOTTOM_OF_SCREEN) {
+                // Render the same quick-launch items as a widget at the bottom of the screen
+                val quickLaunchItems = PluginManager.getStatusBarQuickLaunchItems()
+                drawQuickLaunchAsWidget(quickLaunchItems)
+            }
+        }
+
+
+
         //--------- Card Logos in the Status Bar --------------
         val cardLogoPosition  = getEnumFromConfig("CardLogoPosition", CardLogoPosition.BOTTOM_OF_SCREEN, values = CardLogoPosition.entries.toTypedArray())
         val cardLogoSize = getConfigVar("CardLogoSize", 50)
@@ -154,6 +179,57 @@ class ConfigurationModule : PayAppBaseModule() {
         }
 
         return super.onTimedEvent(id)
+    }
+
+    private fun drawQuickLaunchAsWidget(items: List<QuickLaunch>) {
+        if (items.isEmpty()) return
+
+        val qlList = mutableListOf<AppLineBadge>()
+
+        items.forEach { ql ->
+            qlList.add(
+                AppLineBadge(
+                    name = ql.label,
+                    icon = ql.icon,
+                    text = ql.label,
+                    onClick = ql.action
+                )
+            )
+        }
+
+        val widgetRender = RenderNode(
+            type = RenderType.CARD,
+            header = RenderNode(
+                type = RenderType.BADGE_LIST,
+                badges = qlList
+            )
+        )
+
+
+        /*
+
+        TODO
+
+        - Modules need access to the theme.
+        - The Theme needs to be passed to the PluginManager
+
+       // get the style from the theme.style.statusBar.quickLaunchLine
+
+        or.... tell the widget to use a different theme!
+        theme = "style.statusBar.quickLaunchLine"
+
+         */
+
+
+        updateWidget(
+            widgetAppId = "quicklaunch_bar",
+            newRender = widgetRender,
+            spanColumns = -1,
+            section = WidgetSection.BOTTOM,
+            pinToBottom = true,
+            backgroundColor = "#00000000",
+            showBorder = false
+        )
     }
 
     private fun drawCardLogoAsWidget(logos: List<IconText>, logoSize: Int) {

@@ -64,11 +64,12 @@
 
 ## TODO:
 
+- Modules need to access the terminal theme.
+  - allows the config module to draw the Badges and QuickLaunch bar correctly.
 
-
-- QuickLaunch Bar as a Widget
-  - add quickLaunch Location from TMS
-
+- Theme changes
+  - button section 
+    - widgets can then choose which button theme to use etc....
 
 - Widget enhancements 
 

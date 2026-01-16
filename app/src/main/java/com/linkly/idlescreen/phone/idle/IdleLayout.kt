@@ -31,7 +31,9 @@ data class Style(
     val launchBar: LaunchBarStyle,
     val widgets: WidgetsStyle,
     val advertising: AdvertisingStyle,
-    val widgetSectionContainer: WidgetSectionContainerStyle = WidgetSectionContainerStyle()
+    val widgetSectionContainer: WidgetSectionContainerStyle = WidgetSectionContainerStyle(),
+    val quickLaunchBar: QuickLaunchBarStyle? = null,
+    val badgeBar: BadgeBarStyle? = null,
 )
 
 @SuppressLint("UnsafeOptInUsageError")
@@ -70,23 +72,15 @@ data class StatusBarStyle(
     val iconSizeDp: Int,
     val rowGapDp: Int,
     val timeDateLine: TimeDateLineStyle,
-    val systemLine: SystemLineStyle,
-    val appLine: AppLineStyle,
-
-    val badgeLine: BadgeLineStyle? = null,
-    val quickLaunchLine: QuickLaunchLineStyle? = null,
 
     val cornerRadiusDp: Int = 0,
     val borderColor: String? = null,
     val borderWidthDp: Int = 0,
     val topCornerRadiusDp: Int? = null,
     val bottomCornerRadiusDp: Int? = null,
-    // Optional dedicated style for the menu button on the status bar
     val menuButton: MenuButtonStyle? = null,
     val paddingDp: Int = 12,
     val afterBannerPaddingDp: Int = 0,
-    // New: per-button style for quick-launch items
-    val quickLaunchButton: QuickLaunchButtonStyle? = null,
 )
 
 @SuppressLint("UnsafeOptInUsageError")
@@ -106,27 +100,6 @@ data class TimeDateLineStyle(
     val timeTextStyleRef: String,
     val dateTextStyleRef: String
 )
-@SuppressLint("UnsafeOptInUsageError")
-@Serializable data class BadgeLineStyle(
-    val borderColor: String? = null,
-    val borderWidthDp: Int = 0,
-    val cornerRadiusDp: Int = 0,
-    val background: String? = null,
-)
-
-@SuppressLint("UnsafeOptInUsageError")
-@Serializable
-data class QuickLaunchLineStyle(
-    val borderColor: String? = null,
-    val borderWidthDp: Int = 0,
-    val cornerRadiusDp: Int = 0,
-    val background: String? = null,
-)
-
-@SuppressLint("UnsafeOptInUsageError")
-@Serializable data class SystemLineStyle(val valueTextStyleRef: String)
-@SuppressLint("UnsafeOptInUsageError")
-@Serializable data class AppLineStyle(val valueTextStyleRef: String)
 
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable
@@ -189,9 +162,32 @@ data class WidgetSectionContainerStyle(
 
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable
+data class QuickLaunchBarStyle(
+    val borderColor: String? = null,
+    val borderWidthDp: Int = 0,
+    val cornerRadiusDp: Int = 0,
+    val background: String? = null,
+    val button: QuickLaunchButtonStyle? = null,
+)
+
+@SuppressLint("UnsafeOptInUsageError")
+@Serializable
 data class QuickLaunchButtonStyle(
     val cornerRadiusDp: Int = 16,
     val paddingHorizontalDp: Int = 12,
     val paddingVerticalDp: Int = 6,
+    val background: String? = null,
+    val borderColor: String? = null,
+    val borderWidthDp: Int = 0,
+    val elevated: Boolean = false,
+    val elevationDp: Int = 4,
+)
+
+@SuppressLint("UnsafeOptInUsageError")
+@Serializable
+data class BadgeBarStyle(
+    val borderColor: String? = null,
+    val borderWidthDp: Int = 0,
+    val cornerRadiusDp: Int = 0,
     val background: String? = null,
 )

@@ -101,7 +101,15 @@ enum class BadgeBarPosition {
     AFTER_STATUS_BAR,
     BOTTOM_OF_SCREEN
 }
-
+@SuppressLint("UnsafeOptInUsageError")
+@Serializable
+enum class QuickLaunchBarPosition {
+    NONE,
+    ON_STATUS_BAR,
+    BEFORE_STATUS_BAR,
+    AFTER_STATUS_BAR,
+    BOTTOM_OF_SCREEN
+}
 
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable
