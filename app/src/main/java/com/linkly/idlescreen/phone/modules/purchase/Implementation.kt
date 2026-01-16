@@ -22,6 +22,11 @@ class Purchase : PayAppBaseModule() {
     override fun onModuleEnabled() {
         // No-op for now; could set up badges later.
         addToLaunchBar(true)
+
+        addToStatusBarQuickLaunch(true);
+
+
+
     }
 
     override fun onModuleDisabled() {

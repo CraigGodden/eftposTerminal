@@ -1,5 +1,6 @@
 package com.linkly.idlescreen.phone.app
 
+import android.annotation.SuppressLint
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -72,6 +73,7 @@ fun StatusBar(
     ) {
         val cardLogoCfg = statusBar.cardLogos
 
+        @SuppressLint("UnusedBoxWithConstraintsScope")
         @Composable
         fun RenderStatusBarCardLogosIf(position: CardLogoPosition) {
             val cfg = cardLogoCfg ?: return
@@ -220,6 +222,9 @@ fun StatusBar(
                     )
                 }
             }
+
+            Spacer(Modifier.height(sb.afterBannerPaddingDp.dp))
+
         }
 
         // AFTER_BANNER slot
@@ -370,7 +375,37 @@ fun StatusBar(
         // --- Badges (from appLine) ---
         if (statusBar.showBadges) {
             statusBar.appLine?.let { app ->
-                FlowingBadgeColumn(app.badges, iconSize, asset, dispatch)
+                // If the theme defines a badgeLine style, wrap the badges in a bordered container.
+                val badgeLineStyle: BadgeLineStyle? = sb.badgeLine
+                if (badgeLineStyle != null && (badgeLineStyle.borderWidthDp > 0 || !badgeLineStyle.borderColor.isNullOrBlank())) {
+                    val badgeBorderColor = badgeLineStyle.borderColor?.toColor()
+                    val badgeBorderWidth = badgeLineStyle.borderWidthDp.dp
+                    val badgeShape = RoundedCornerShape(badgeLineStyle.cornerRadiusDp.dp)
+                    // Background: only apply if explicitly set; otherwise keep transparent so the
+                    // underlying status bar background shows through.
+                    val badgeBackgroundColor = badgeLineStyle.background?.toColor()
+
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .let { base ->
+                                if (badgeBorderColor != null && badgeBorderWidth > 0.dp) {
+                                    base.border(badgeBorderWidth, badgeBorderColor, badgeShape)
+                                } else base
+                            }
+                            .let { base ->
+                                if (badgeBackgroundColor != null) {
+                                    base.background(badgeBackgroundColor, badgeShape)
+                                } else base
+                            }
+                            .padding(horizontal = 8.dp, vertical = 4.dp)
+                    ) {
+                        FlowingBadgeColumn(app.badges, iconSize, asset, dispatch)
+                    }
+                } else {
+                    // No special badgeLine style: render badges as before
+                    FlowingBadgeColumn(app.badges, iconSize, asset, dispatch)
+                }
             }
         }
 
@@ -378,37 +413,36 @@ fun StatusBar(
         RenderStatusBarCardLogosIf(CardLogoPosition.AFTER_BADGES)
 
         // --- QuickLaunch row now comes from statusBar.quickLaunch ---
-        if (statusBar.quickLaunch.isNotEmpty()) {
+        if (statusBar.showQuickLaunch && statusBar.quickLaunch.isNotEmpty()) {
             Spacer(Modifier.height(4.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.Start,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                statusBar.quickLaunch.forEachIndexed { index, ql ->
-                    if (index > 0) Spacer(Modifier.width(12.dp))
-                    Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(16.dp))
-                            .clickable { dispatch(ql.action) }
-                            .background(Color.White.copy(alpha = 0.1f))
-                            .padding(horizontal = 12.dp, vertical = 6.dp)
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            val iconPath = asset(ql.icon)
-                            if (iconPath != null) {
-                                SimpleImage(iconPath, iconSize)
-                                Spacer(Modifier.width(8.dp))
-                            }
-                            Text(
-                                ql.label,
-                                fontSize = 14.sp,
-                                fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
-                                color = Color.White
-                            )
+
+            val qlStyle: QuickLaunchLineStyle? = sb.quickLaunchLine
+            if (qlStyle != null && (qlStyle.borderWidthDp > 0 || !qlStyle.borderColor.isNullOrBlank() || !qlStyle.background.isNullOrBlank())) {
+                val qlBorderColor = qlStyle.borderColor?.toColor()
+                val qlBorderWidth = qlStyle.borderWidthDp.dp
+                val qlShape = RoundedCornerShape(qlStyle.cornerRadiusDp.dp)
+                val qlBackgroundColor = qlStyle.background?.toColor()
+
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .let { base ->
+                            if (qlBorderColor != null && qlBorderWidth > 0.dp) {
+                                base.border(qlBorderWidth, qlBorderColor, qlShape)
+                            } else base
                         }
-                    }
+                        .let { base ->
+                            if (qlBackgroundColor != null) {
+                                base.background(qlBackgroundColor, qlShape)
+                            } else base
+                        }
+                        .padding(horizontal = 8.dp, vertical = 4.dp)
+                ) {
+                    QuickLaunchRow(statusBar, iconSize, asset, dispatch, theme)
                 }
+            } else {
+                // No special quickLaunchLine style: render quick launch row as before
+                QuickLaunchRow(statusBar, iconSize, asset, dispatch, theme)
             }
         }
 
@@ -430,34 +464,109 @@ fun StatusBar(
 }
 
 @Composable
-fun FlowingBadgeColumn(badges: List<AppLineBadge>, iconSize: Dp, asset: (String?) -> String?, dispatch: (Action?) -> Unit) {
-    val maxPerRow = 3
-    Column(modifier = Modifier.fillMaxWidth()) {
-        badges.chunked(maxPerRow).forEachIndexed { rowIndex, rowBadges ->
-            if (rowIndex > 0) Spacer(Modifier.height(4.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
+private fun QuickLaunchRow(
+    statusBar: StatusBarPayload,
+    iconSize: Dp,
+    asset: (String?) -> String?,
+    dispatch: (Action?) -> Unit,
+    theme: IdleScreenLayout
+) {
+    val sb = theme.style.statusBar
+    val buttonStyle = sb.quickLaunchButton
+    val buttonCornerRadius = (buttonStyle?.cornerRadiusDp ?: 16).dp
+    val buttonPaddingH = (buttonStyle?.paddingHorizontalDp ?: 12).dp
+    val buttonPaddingV = (buttonStyle?.paddingVerticalDp ?: 6).dp
+    val buttonBackgroundColor = buttonStyle?.background?.toColor()
+
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.Start,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        statusBar.quickLaunch.forEachIndexed { index, ql ->
+            if (index > 0) Spacer(Modifier.width(12.dp))
+            Box(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(buttonCornerRadius))
+                    .clickable { dispatch(ql.action) }
+                    .let { base ->
+                        if (buttonBackgroundColor != null) {
+                            base.background(buttonBackgroundColor)
+                        } else {
+                            base.background(Color.White.copy(alpha = 0.1f))
+                        }
+                    }
+                    .padding(horizontal = buttonPaddingH, vertical = buttonPaddingV)
             ) {
-                rowBadges.forEach { badge ->
-                    val clickableModifier = if (badge.onClick != null) {
-                        Modifier
-                            .weight(1f)
-                            .wrapContentHeight()
-                            .clickable { dispatch(badge.onClick) }
-                    } else {
-                        Modifier
-                            .weight(1f)
-                            .wrapContentHeight()
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    val iconPath = asset(ql.icon)
+                    if (iconPath != null) {
+                        SimpleImage(iconPath, iconSize)
+                        Spacer(Modifier.width(8.dp))
                     }
-                    Box(
-                        modifier = clickableModifier
-                    ) {
-                        IconWithText(asset(badge.icon), badge.text, iconSize)
-                    }
+                    Text(
+                        ql.label,
+                        fontSize = 14.sp,
+                        fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+                        color = Color.White
+                    )
                 }
-                val missing = (maxPerRow - rowBadges.size).coerceAtLeast(0)
-                repeat(missing) { Spacer(Modifier.weight(1f)) }
+            }
+        }
+    }
+}
+
+@Composable
+fun FlowingBadgeColumn(
+    badges: List<AppLineBadge>,
+    iconSize: Dp,
+    asset: (String?) -> String?,
+    dispatch: (Action?) -> Unit
+) {
+    BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+        val maxWidthDp = maxWidth
+        // Choose a target width per badge, including its own internal padding.
+        // This roughly matches three badges on a typical 360dp width screen,
+        // but will automatically increase/decrease with screen width.
+        val targetBadgeWidth = 110.dp
+        val minBadgeWidth = 80.dp
+        // Use a small horizontal spacing between badges
+        val gap = 4.dp
+
+        // Compute how many badges we can fit per row.
+        // We approximate by dividing available width by (badgeWidth + gap).
+        val rawPerRow = maxWidthDp / (targetBadgeWidth + gap)
+        val maxPerRow = rawPerRow.toInt().coerceAtLeast(1)
+
+        Column(modifier = Modifier.fillMaxWidth()) {
+            badges.chunked(maxPerRow).forEachIndexed { rowIndex, rowBadges ->
+                if (rowIndex > 0) Spacer(Modifier.height(4.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    rowBadges.forEach { badge ->
+                        val clickableModifier = if (badge.onClick != null) {
+                            Modifier
+                                .widthIn(min = minBadgeWidth)
+                                .weight(1f)
+                                .wrapContentHeight()
+                                .clickable { dispatch(badge.onClick) }
+                        } else {
+                            Modifier
+                                .widthIn(min = minBadgeWidth)
+                                .weight(1f)
+                                .wrapContentHeight()
+                        }
+                        Box(
+                            modifier = clickableModifier
+                        ) {
+                            IconWithText(asset(badge.icon), badge.text, iconSize)
+                        }
+                    }
+                    val missing = (maxPerRow - rowBadges.size).coerceAtLeast(0)
+                    repeat(missing) { Spacer(Modifier.weight(1f)) }
+                }
             }
         }
     }

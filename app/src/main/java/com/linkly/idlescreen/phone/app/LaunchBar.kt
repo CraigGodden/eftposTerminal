@@ -18,9 +18,7 @@ import com.linkly.idlescreen.phone.idle.Action
 import com.linkly.idlescreen.phone.idle.IdleScreenLayout
 import com.linkly.idlescreen.phone.idle.LaunchBarPayload
 
-/**
- * Extracted LaunchBar composable from IdleRenderer to keep that file smaller.
- */
+
 @Composable
 fun LaunchBar(
     theme: IdleScreenLayout,
@@ -32,9 +30,12 @@ fun LaunchBar(
     val bg = lb.background.toColor()
     val iconSize = lb.iconSizeDp.dp
 
-    // Height and padding now come from style.launchBar instead of layout.sections.launchBar
-    val height = lb.iconSizeDp.dp * 2  // or a dedicated heightDp field if you add one to LaunchBarStyle
-    val padding = 12.dp // or (lb.paddingDp?.dp ?: 12.dp) once you extend the style model
+    // Height comes from style.launchBar.heightDp; if it's not set or not positive,
+    // fall back to 3x the icon size.
+    val rawHeightDp: Int = if (lb.heightDp > 0) lb.heightDp else lb.iconSizeDp * 3
+    val height = rawHeightDp.dp
+
+    val padding = 12.dp
 
     val topRadius = (lb.topCornerRadiusDp ?: lb.cornerRadiusDp).dp
     val bottomRadius = (lb.bottomCornerRadiusDp ?: lb.cornerRadiusDp).dp

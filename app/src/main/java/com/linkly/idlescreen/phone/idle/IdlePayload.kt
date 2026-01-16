@@ -62,7 +62,9 @@ data class StatusBarPayload(
     // Optional card logos strip inside the status bar, separate from the idle-wide card logo row.
     val cardLogos: StatusBarCardLogos? = null,
     // If false, badges from appLine will not be rendered.
-    val showBadges: Boolean = true
+    val showBadges: Boolean = true,
+    // If false, the quick-launch bar will not be rendered at all.
+    val showQuickLaunch: Boolean = true,
 )
 
 @SuppressLint("UnsafeOptInUsageError")

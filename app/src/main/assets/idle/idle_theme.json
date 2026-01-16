@@ -48,6 +48,7 @@
     "statusBar": {
       "background": "rgba(40,60,120,0.75)",
       "iconSizeDp": 24,
+      "afterBannerPaddingDp": 0,
       "rowGapDp": 8,
       "borderColor": "#60FFFFFF",
       "borderWidthDp": 1,
@@ -66,6 +67,24 @@
         "paddingDp": 6,
         "cornerRadiusDp": 10
       },
+
+      "badgeLine": {
+        "borderColor": "#60FFFFFF",
+        "borderWidthDp": 1
+      },
+      "quickLaunchLine": {
+        "borderColor": "#60FFFFFF",
+        "borderWidthDp": 1,
+        "cornerRadiusDp": 0,
+        "background": "rgba(0,0,0,0.2)"
+      },
+      "quickLaunchButton": {
+        "cornerRadiusDp": 0,
+        "paddingHorizontalDp": 2,
+        "paddingVerticalDp": 1,
+        "background": "rgba(10,10,255,0.5)"
+      },
+
       "systemLine": {
         "valueTextStyleRef": "statusValue"
       },
@@ -82,7 +101,8 @@
       "topCornerRadiusDp": 16,
       "bottomCornerRadiusDp": 0,
       "borderColor": "#40FFFFFF",
-      "borderWidthDp": 1
+      "borderWidthDp": 1,
+      "heightDp": 86
     },
     "widgetSectionContainer": {
       "background": "rgba(0,0,0,0.1)",

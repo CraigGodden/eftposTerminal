@@ -104,6 +104,11 @@ object PluginManager {
         idleHostCallbacks = callbacks
     }
 
+    /** Globally enable or disable all module-driven widgets on the idle screen. */
+    fun setWidgetsEnabled(enabled: Boolean) {
+        idleHostCallbacks?.setWidgetsEnabled(enabled)
+    }
+
     // --- Toast helpers forwarded to idle host ---
     fun addToast(toast: IdleToast) {
         idleHostCallbacks?.addToast(toast)
@@ -121,6 +126,11 @@ object PluginManager {
     /** Get the current number of active toasts for a given moduleId. */
     fun getToastCountForModule(moduleId: String): Int =
         idleHostCallbacks?.getToastCountForOwner(moduleId) ?: 0
+
+    /** Globally enable or disable all module-driven toasts on the idle screen. */
+    fun setToastsEnabled(enabled: Boolean) {
+        idleHostCallbacks?.setToastsEnabled(enabled)
+    }
 
     fun doMpos2Request(mpos2Request: JsonObject, id: String ) {
         idleHostCallbacks?.doMpos2Request(mpos2Request, id)
@@ -217,6 +227,11 @@ object PluginManager {
      */
     fun setStatusBarQuickLaunchEnabled(pluginId: String, label: String, icon: String, enabled: Boolean) {
         idleHostCallbacks?.setStatusBarQuickLaunchEnabled(pluginId, label, icon, enabled)
+    }
+
+    /** Enable or disable the entire quick-launch bar on the status bar. */
+    fun setStatusBarQuickLaunchVisible(visible: Boolean) {
+        idleHostCallbacks?.setStatusBarQuickLaunchVisible(visible)
     }
 
     /**

@@ -29,9 +29,6 @@ import com.linkly.idlescreen.phone.idle.IdleScreenLayout
 import com.linkly.idlescreen.phone.idle.Action
 import kotlinx.coroutines.delay
 
-/**
- * Extracted Advertising composable from IdleRenderer to keep that file smaller.
- */
 @Composable
 fun Advertising(
     theme: IdleScreenLayout,

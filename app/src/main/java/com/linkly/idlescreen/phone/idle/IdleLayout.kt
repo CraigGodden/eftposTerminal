@@ -72,6 +72,10 @@ data class StatusBarStyle(
     val timeDateLine: TimeDateLineStyle,
     val systemLine: SystemLineStyle,
     val appLine: AppLineStyle,
+
+    val badgeLine: BadgeLineStyle? = null,
+    val quickLaunchLine: QuickLaunchLineStyle? = null,
+
     val cornerRadiusDp: Int = 0,
     val borderColor: String? = null,
     val borderWidthDp: Int = 0,
@@ -80,6 +84,9 @@ data class StatusBarStyle(
     // Optional dedicated style for the menu button on the status bar
     val menuButton: MenuButtonStyle? = null,
     val paddingDp: Int = 12,
+    val afterBannerPaddingDp: Int = 0,
+    // New: per-button style for quick-launch items
+    val quickLaunchButton: QuickLaunchButtonStyle? = null,
 )
 
 @SuppressLint("UnsafeOptInUsageError")
@@ -99,6 +106,22 @@ data class TimeDateLineStyle(
     val timeTextStyleRef: String,
     val dateTextStyleRef: String
 )
+@SuppressLint("UnsafeOptInUsageError")
+@Serializable data class BadgeLineStyle(
+    val borderColor: String? = null,
+    val borderWidthDp: Int = 0,
+    val cornerRadiusDp: Int = 0,
+    val background: String? = null,
+)
+
+@SuppressLint("UnsafeOptInUsageError")
+@Serializable
+data class QuickLaunchLineStyle(
+    val borderColor: String? = null,
+    val borderWidthDp: Int = 0,
+    val cornerRadiusDp: Int = 0,
+    val background: String? = null,
+)
 
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable data class SystemLineStyle(val valueTextStyleRef: String)
@@ -116,7 +139,8 @@ data class LaunchBarStyle(
     val borderColor: String? = null,
     val borderWidthDp: Int = 0,
     val topCornerRadiusDp: Int? = null,
-    val bottomCornerRadiusDp: Int? = null
+    val bottomCornerRadiusDp: Int? = null,
+    val heightDp: Int = 0
 )
 
 @SuppressLint("UnsafeOptInUsageError")
@@ -161,4 +185,13 @@ data class WidgetSectionContainerStyle(
     val gapDp: Int? = null,
     val paddingDp: Int? = null
 
+)
+
+@SuppressLint("UnsafeOptInUsageError")
+@Serializable
+data class QuickLaunchButtonStyle(
+    val cornerRadiusDp: Int = 16,
+    val paddingHorizontalDp: Int = 12,
+    val paddingVerticalDp: Int = 6,
+    val background: String? = null,
 )

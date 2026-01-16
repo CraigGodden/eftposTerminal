@@ -84,6 +84,7 @@ fun IdleScreen(
 
     // Local mutable copies so they can be updated incrementally
     var widgetsState by remember { mutableStateOf<List<WidgetPayload>>(emptyList()) }
+    var widgetsEnabled by remember { mutableStateOf(true) }
     var launchBarState by remember { mutableStateOf<LaunchBarPayload?>(defaultLaunchBar) }
     var statusBarState by remember { mutableStateOf<StatusBarPayload?>(defaultStatusBar) }
     var launcherEntries by remember { mutableStateOf<Map<String, LauncherEntry>>(emptyMap()) }
@@ -93,13 +94,18 @@ fun IdleScreen(
 
     // list of active toasts from modules
     var toastsState by remember { mutableStateOf<List<IdleToast>>(emptyList()) }
-
-    // list of card logos from modules
-    var cardLogosState by remember { mutableStateOf<List<CardLogo>>(emptyList()) }
+    var toastsEnabled by remember { mutableStateOf(true) }
 
     // Implement how the modules will get stuff to us to put on the IdleScreen
     val moduleCallbacks = remember {
         object : com.linkly.idlescreen.phone.plugin.ModuleCallbacks {
+
+            override fun setWidgetsEnabled(enabled: Boolean) {
+                widgetsEnabled = enabled
+                if (!enabled) {
+                    widgetsState = emptyList()
+                }
+            }
 
             override fun updateWidget(
                 appId: String,
@@ -112,6 +118,7 @@ fun IdleScreen(
                 backgroundColor: String?,
                 showBorder: Boolean?
             ) {
+                if (!widgetsEnabled) return
                 val hasMatch = widgetsState.any { widget: WidgetPayload -> widget.appId == appId }
                 widgetsState = if (hasMatch) {
                     widgetsState.map { widget: WidgetPayload ->
@@ -378,6 +385,10 @@ fun IdleScreen(
                 }
             }
 
+            override fun setStatusBarQuickLaunchVisible(visible: Boolean) {
+                statusBarState = statusBarState?.copy(showQuickLaunch = visible)
+            }
+
             override fun doMpos2Request(mpos2Request: JsonObject, id: String) {
                 Log.d("IdleHostCallbacks", "doMpos2Request: $mpos2Request")
 
@@ -412,7 +423,15 @@ fun IdleScreen(
                 Log.d("IdleHostCallbacks", "updatePosDialog: $line1 | $line2")
             }
 
+            override fun setToastsEnabled(enabled: Boolean) {
+                toastsEnabled = enabled
+                if (!enabled) {
+                    toastsState = emptyList()
+                }
+            }
+
             override fun addToast(toast: IdleToast) {
+                if (!toastsEnabled) return
                 toastsState = toastsState + toast
             }
             override fun removeToast(id: String) {
@@ -461,8 +480,10 @@ fun IdleScreen(
                 )
             }
 
+            // Card logos are now delivered via setStatusBarCardLogos and stored in statusBarState,
+            // so we no longer keep a separate cardLogosState here.
             override fun updateCardLogos(newLogos: List<CardLogo>) {
-                cardLogosState = newLogos
+                // No-op or hook for future global logo row; currently unused.
             }
         }
     }
@@ -766,7 +787,7 @@ fun IdleScreen(
         }
 
         // Toast overlay at top (theme-based placement can be added later)
-        if (toastsState.isNotEmpty()) {
+        if (toastsEnabled && toastsState.isNotEmpty()) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()

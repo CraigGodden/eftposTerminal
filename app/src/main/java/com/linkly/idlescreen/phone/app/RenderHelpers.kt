@@ -1,5 +1,6 @@
 package com.linkly.idlescreen.phone.app
 
+import android.annotation.SuppressLint
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -83,59 +84,8 @@ fun BadgeDot(text: String) {
     }
 }
 
-@Composable
-fun RenderNodeView(
-    node: RenderNode,
-    asset: (String?) -> String?,
-    // ...existing parameters...
-) {
-    when (node.type) {
-        RenderType.CARD -> {
-            // CARD nodes are rendered elsewhere (e.g., in IdleRenderer/WidgetGrid) or can be handled here if needed.
-            // For now, do nothing to avoid duplicate card rendering.
-        }
-        RenderType.TEXT -> {
-            // Simple text rendering is handled in other composables; no-op here.
-        }
-        RenderType.KV -> {
-            // Key/value rows rendered elsewhere.
-        }
-        RenderType.ROW -> {
-            // Generic ROW container handled by higher-level layout.
-        }
-        RenderType.FLOWROW -> {
-            // Generic FLOWROW container handled by higher-level layout.
-        }
-        RenderType.IMAGE -> {
-            // IMAGE nodes are usually rendered via SimpleImage at call sites.
-        }
-        RenderType.PROGRESS_BAR -> {
-            // Progress bar rendering lives in the main renderer.
-        }
-        RenderType.METRIC_ROW -> {
-            // Metric row rendering lives in the main renderer.
-        }
-        RenderType.SECTION_HEADER -> {
-            // Section headers handled where cards/sections are built.
-        }
-        RenderType.ICON_ROW -> {
-            IconRowRenderer(node, asset)
-        }
-        RenderType.BADGE_LIST -> {
-            val badges: List<AppLineBadge> = node.badges.orEmpty()
-            if (badges.isNotEmpty()) {
-                // Reuse the same flowing layout used for status-bar badges.
-                FlowingBadgeColumn(
-                    badges = badges,
-                    iconSize = 24.dp,
-                    asset = asset,
-                    dispatch = { /* badge clicks in this widget can be wired later if needed */ }
-                )
-            }
-        }
-    }
-}
 
+@SuppressLint("UnusedBoxWithConstraintsScope")
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun IconRowRenderer(
@@ -238,3 +188,5 @@ fun IconRowRenderer(
         }
     }
 }
+
+

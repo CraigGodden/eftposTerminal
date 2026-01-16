@@ -16,6 +16,9 @@ import kotlinx.serialization.json.JsonObject
 interface ModuleCallbacks {
 //    fun updateWidget(appId: String, newRender: RenderNode)
 
+    /** Globally enable or disable all module-driven widgets on the idle screen. */
+    fun setWidgetsEnabled(enabled: Boolean)
+
     fun updateWidget(
         appId: String,
         newRender: RenderNode,
@@ -55,6 +58,9 @@ interface ModuleCallbacks {
     fun setLaunchBarEntryEnabled(id: String, label: String, icon: String, enabled: Boolean)
     fun setStatusBarQuickLaunchEnabled(id: String, label: String, icon: String, enabled: Boolean)
 
+    /** Enable or disable the entire quick-launch bar on the status bar. */
+    fun setStatusBarQuickLaunchVisible(visible: Boolean)
+
     fun doMpos2Request(mpos2Request: JsonObject, id: String="")
 
     fun updatePosDialog(
@@ -66,6 +72,9 @@ interface ModuleCallbacks {
         yesButton: Boolean = false,
         inputButton: Boolean = false
     )
+
+    // New: globally enable or disable module-driven toasts on the idle screen.
+    fun setToastsEnabled(enabled: Boolean)
 
     // New: toast callbacks for idle host
     fun addToast(toast: IdleToast)

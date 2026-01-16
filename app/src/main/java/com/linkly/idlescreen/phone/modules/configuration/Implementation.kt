@@ -28,6 +28,10 @@ class ConfigurationModule : PayAppBaseModule() {
 
     override fun onSystemReady(): ModuleResult{
 
+
+       // PluginManager.setStatusBarQuickLaunchVisible(false)
+        //PluginManager.setWidgetsEnabled(false)
+
         // Get these from TMS and configure the status bar
 
         // --------- General PayApp Configuration --------------
@@ -37,6 +41,17 @@ class ConfigurationModule : PayAppBaseModule() {
         val disableAllWidgets = getConfigVar("disableAllWidgets", false)
         val disableAllBadges = getConfigVar("disableAllBadges", false)
         val disableQuickLaunch = getConfigVar("disableQuickLaunch", false)
+
+        // If configured, hide the entire quick-launch bar on the status bar.
+        if (disableQuickLaunch) {
+            PluginManager.setStatusBarQuickLaunchVisible(false)
+        }
+        if (disableAllToasts) {
+            PluginManager.setToastsEnabled(false)
+        }
+        if (disableAllWidgets) {
+            PluginManager.setWidgetsEnabled(false)
+        }
 
         // --------- Launch Bar Configuration --------------
         val launchBarSettings = getConfigVar("launchBarSettings", "{}")
@@ -63,7 +78,6 @@ class ConfigurationModule : PayAppBaseModule() {
         updateStatusBarDate(show = showDate, format = dateFormat)
 
         badgeBarPosition = getEnumFromConfig("BadgeBarPosition", BadgeBarPosition.ON_STATUS_BAR, values = BadgeBarPosition.entries.toTypedArray())
-
    //     badgeBarPosition = PluginManager.enumFromConfig(::getConfigVar,"BadgeBarPosition", BadgeBarPosition.ON_STATUS_BAR)
 
         if (disableAllBadges)
