@@ -22,6 +22,7 @@ class Weather : PayAppBaseModule() {
 
     override val manifest: ModuleManifestInterface = WeatherManifest()
 
+    private var useCelcius = true;
     private var temp: Int = 23
     private fun updateWeather()
     {
@@ -156,6 +157,10 @@ class Weather : PayAppBaseModule() {
     override fun onModuleEnabled() {
         allowQuickLaunch = false
         addToLauncher(allowLaunch)
+
+        useCelcius = getConfigVarFromManifest("useCelsius") as Boolean;
+
+
         updateWeather();
     }
     override fun onModuleDisabled() {

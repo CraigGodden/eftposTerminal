@@ -80,44 +80,87 @@ abstract class BaseModule : ModuleContract {
         val newVars = buildJsonObject {
             currentVars?.forEach { (k, v) -> if (k != key) put(k, v) }
         }
+        saveVars(newVars)
     }
 
-    /**
-     * Typed helper to read an Enum value from currentVars with a default.
-     * Usage:
-     *   enum class Color { RED, GREEN, BLUE }
-     *   val c: Color = getEnumFromConfig("color", Color.RED, Color.values())
-     */
-    protected fun <T : Enum<T>> getEnumFromConfig(
-        key: String,
-        default: T,
-        values: Array<T>
-    ): T {
-        val value = getConfigVar(key, default.name)
-        return values.firstOrNull { it.name.equals(value, ignoreCase = true) } ?: default
-    }
+
 
     /**
-     * Typed helper to read an Enum value from currentVars with a default.
+     * Gets enum config from manifest or throws error
      * Usage:
-     *   enum class Color { RED, GREEN, BLUE }
-     *   val c: Color = getEnumFromConfig2(Color::class, Color.RED)
+     * val blah = getConfigVarFromManifest(MyEnum::class)
      */
-    protected fun <T : Enum<T>> getEnumFromConfig2(
-        enumClass: KClass<T>,
-        default: T
+    protected fun <T : Enum<T>> getConfigVarFromManifest(
+        enumClass: KClass<T>
     ): T {
         val key = enumClass.simpleName
             ?: error("Enum class must have a name")
+        val spec = manifest.moduleVars.firstOrNull { it.name.equals(key, ignoreCase = true) }
+            ?: error("Config var '$key' is not defined in manifest.moduleVars for module '${manifest.moduleId}'")
 
-        val value = getConfigVar(key, default.name)
+        val value = getConfigVar(key, spec.defaultValue)
 
         return enumClass.java.enumConstants
-            .firstOrNull { it.name.equals(value, ignoreCase = true) }
-            ?: default
+            .firstOrNull { it.name.equals(value.toString(), ignoreCase = true) }
+            ?: error("Value '$value' for config var '$key' is not a valid enum constant for ${enumClass.simpleName}")
     }
 
+    /**
+     * Gets config from Stored Var sd defined by the manifest
+        - Var must be in the manifest, and the manifest defines the default value
+        - varName is case-insensitive and if not found in the manifest, and error  is thrown
+     * Usage:
+     * val blah = getConfigVarFromManifest("my-config-var") as Int
+     */
+    protected fun getConfigVarFromManifest(name: String): Any {
+        val spec = manifest.moduleVars.firstOrNull { it.name.equals(name, ignoreCase = true) }
+            ?: error("Config var '$name' is not defined in manifest.moduleVars for module '${manifest.moduleId}'")
 
+        return when (spec.type) {
+            ModuleVarType.STRING -> {
+                val def = spec.defaultValue?.toString()
+                    ?: error("Config var '$name' in manifest for module '${manifest.moduleId}' has no defaultValue")
+                getConfigVar(spec.name, def)
+            }
+            ModuleVarType.INT -> {
+                val def = when (val raw = spec.defaultValue) {
+                    is Int -> raw
+                    is Number -> raw.toInt()
+                    is String -> raw.toIntOrNull()
+                    else -> null
+                } ?: error("Config var '$name' in manifest for module '${manifest.moduleId}' has no usable Int defaultValue")
+                getConfigVar(spec.name, def)
+            }
+            ModuleVarType.BOOLEAN -> {
+                val def = when (val raw = spec.defaultValue) {
+                    is Boolean -> raw
+                    is Number -> raw.toInt() != 0
+                    is String -> raw.equals("true", true) || raw == "1"
+                    else -> null
+                } ?: error("Config var '$name' in manifest for module '${manifest.moduleId}' has no usable Boolean defaultValue")
+                getConfigVar(spec.name, def)
+            }
+            ModuleVarType.DOUBLE -> {
+                val def = when (val raw = spec.defaultValue) {
+                    is Double -> raw
+                    is Number -> raw.toDouble()
+                    is String -> raw.toDoubleOrNull()
+                    else -> null
+                } ?: error("Config var '$name' in manifest for module '${manifest.moduleId}' has no usable Double defaultValue")
+                getConfigVar(spec.name, def)
+            }
+            ModuleVarType.JSON -> {
+                val def = spec.defaultValue as? JsonElement
+                    ?: error("Config var '$name' in manifest for module '${manifest.moduleId}' has no usable JsonElement defaultValue")
+                getConfigVar(spec.name, def)
+            }
+            ModuleVarType.FILE -> {
+                val def = spec.defaultValue?.toString()
+                    ?: error("Config var '$name' in manifest for module '${manifest.moduleId}' has no defaultValue")
+                getConfigVar(spec.name, def)
+            }
+        }
+    }
 
     fun debug(msg: String) =
         Log.d(
@@ -299,16 +342,21 @@ abstract class BaseModule : ModuleContract {
         AbstractMap.SimpleEntry(manifest.moduleId, value)
 
     fun addToLaunchBar(enabled: Boolean) {
-        if (!manifest.supportLaunch && enabled) return;
+        if (!manifest.supportLaunch && enabled) return
 
         val id = manifest.moduleId
         val label = manifest.launchName
         val icon = manifest.launchIcon.ifBlank { "icons/apps.png" }
-        PluginManager.setLaunchBarEntryEnabled(id, label, icon, enabled)
+        // Default onClick is to launch this module's app by id.
+        val onClick = com.linkly.idlescreen.phone.idle.Action(
+            type = com.linkly.idlescreen.phone.idle.ActionType.LAUNCH_APP,
+            appId = id
+        )
+        PluginManager.setLaunchBarEntryEnabled(id, label, icon, onClick, enabled)
     }
 
     fun addToLauncher(enabled: Boolean) {
-        if (!manifest.supportLaunch && enabled) return;
+        if (!manifest.supportLaunch && enabled) return
 
         val label = manifest.moduleId
         val icon = manifest.launchIcon.ifBlank { "icons/apps.png" }

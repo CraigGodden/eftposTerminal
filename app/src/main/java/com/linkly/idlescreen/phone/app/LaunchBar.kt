@@ -17,6 +17,8 @@ import com.linkly.idlescreen.phone.components.toCompose
 import com.linkly.idlescreen.phone.idle.Action
 import com.linkly.idlescreen.phone.idle.IdleScreenLayout
 import com.linkly.idlescreen.phone.idle.LaunchBarPayload
+import kotlin.text.toFloat
+import kotlin.toString
 
 
 @Composable
@@ -65,26 +67,31 @@ fun LaunchBar(
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
         launchBar.items.forEachIndexed { idx, item ->
-            Column(
+            Box(
                 modifier = Modifier
-                    .weight(1f)
-                    .clip(RoundedCornerShape(14.dp))
-                    .clickable { dispatch(item.onClick) }
-                    .padding(vertical = 6.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
+                    .weight(1f),
+                contentAlignment = Alignment.Center
             ) {
-                Box {
-                    SimpleImage(asset(item.icon), iconSize)
-                    item.badge?.let { BadgeDot(it.toString()) }
-                }
-                item.label?.let {
-                    val ts = theme.style.textStyles.launchBarLabel
-                    Text(
-                        it,
-                        fontSize = ts.fontSizeSp.sp,
-                        fontWeight = ts.fontWeight.toCompose(),
-                        color = ts.color.toColor().copy(alpha = ts.alpha.toFloat())
-                    )
+                Column(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(14.dp))
+                        .clickable { dispatch(item.onClick) }
+                        .padding(horizontal = 8.dp, vertical = 6.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Box {
+                        SimpleImage(asset(item.icon), iconSize)
+                        item.badge?.let { BadgeDot(it.toString()) }
+                    }
+                    item.label?.let {
+                        val ts = theme.style.textStyles.launchBarLabel
+                        Text(
+                            it,
+                            fontSize = ts.fontSizeSp.sp,
+                            fontWeight = ts.fontWeight.toCompose(),
+                            color = ts.color.toColor().copy(alpha = ts.alpha.toFloat())
+                        )
+                    }
                 }
             }
             if (idx != launchBar.items.lastIndex) Spacer(Modifier.width(6.dp))

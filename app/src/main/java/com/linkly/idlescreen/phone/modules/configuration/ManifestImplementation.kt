@@ -10,6 +10,7 @@ import com.linkly.idlescreen.phone.plugin.ModuleManifestInterface
 import com.linkly.idlescreen.phone.plugin.ModuleVarType
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.JsonPrimitive
 
 class ConfigurationManifest : ModuleManifestInterface {
     override val moduleId: String = "Configuration"
@@ -27,7 +28,7 @@ class ConfigurationManifest : ModuleManifestInterface {
             name = "defaultLaunchModule",
             group = "Global Module Settings",
             type = ModuleVarType.STRING,
-            defaultValue = "Eftpos",
+            defaultValue = "purchase",
             controlType = ModuleControlType.TEXT,
             description = "Default App that launches on background click"
         ),
@@ -82,7 +83,7 @@ class ConfigurationManifest : ModuleManifestInterface {
             name = "BannerName",
             group = "Banner",
             type = ModuleVarType.STRING,
-            defaultValue = "",
+            defaultValue = "icons/anzwl_header3.png",
             controlType = ModuleControlType.TEXT,
             description = "Banner Image to display at the top of the Status Bar"
         ),
@@ -116,7 +117,7 @@ class ConfigurationManifest : ModuleManifestInterface {
             name = "CardLogoPosition",
             group = "Card Logo",
             type = ModuleVarType.STRING,
-            defaultValue = CardLogoPosition.AFTER_BADGES.toString(),
+            defaultValue = CardLogoPosition.AFTER_BADGES,
             allowedValues = CardLogoPosition.entries
                 .map { it.name },
             controlType = ModuleControlType.SELECT,
@@ -146,11 +147,31 @@ class ConfigurationManifest : ModuleManifestInterface {
             name = "launchBarSettings",
             group = "Launch Bar",
             type = ModuleVarType.JSON,
-            defaultValue = {  buildJsonObject {
+            defaultValue = buildJsonObject {
                 put("items", buildJsonArray {
-
+                    add(
+                        buildJsonObject {
+                            put("id", JsonPrimitive("purchase"))
+                            put("icon", JsonPrimitive("icons/pay.png"))
+                            put("label", JsonPrimitive("Purchase"))
+                            put("onClick", buildJsonObject {
+                                put("type", JsonPrimitive("LAUNCH_APP"))
+                                put("appId", JsonPrimitive("purchase"))
+                            })
+                        }
+                    )
+                    add(
+                        buildJsonObject {
+                            put("id", JsonPrimitive("apps"))
+                            put("icon", JsonPrimitive("icons/apps.png"))
+                            put("label", JsonPrimitive("Apps"))
+                            put("onClick", buildJsonObject {
+                                put("type", JsonPrimitive("OPEN_APP_LAUNCHER"))
+                            })
+                        }
+                    )
                 })
-            }},
+            },
             controlType = ModuleControlType.LAUNCH_BAR_SETTINGS,
             description = "Settings for the Launch Bar"
         ),

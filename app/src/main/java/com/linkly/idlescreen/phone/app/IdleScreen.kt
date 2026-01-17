@@ -349,21 +349,27 @@ fun IdleScreen(
                     launcherEntries - pluginId
                 }
             }
-            override fun setLaunchBarEntryEnabled(id: String, label: String, icon: String, enabled: Boolean) {
+            override fun setLaunchBarEntryEnabled(id: String, label: String, icon: String, onClick: Action?, enabled: Boolean) {
                 launchBarPluginEntries = if (enabled) {
+                    val effectiveAction = onClick ?: Action(type = ActionType.LAUNCH_APP, appId = id)
                     val item = LaunchBarItem(
                         id = id,
-                        appId = id,
+                        appId = effectiveAction.appId ?: id,
                         icon = icon,
                         label = label,
                         badge = null,
-                        onClick = Action(type = ActionType.LAUNCH_APP, appId = id)
+                        onClick = effectiveAction
                     )
                     launchBarPluginEntries + (id to item)
                 } else {
                     launchBarPluginEntries - id
                 }
             }
+
+            override fun clearLaunchBarEntries() {
+                launchBarPluginEntries = emptyMap()
+            }
+
             override fun setStatusBarQuickLaunchEnabled(id: String, label: String, icon: String, enabled: Boolean) {
                 statusBarState = statusBarState?.let { sb ->
                     val baseList = sb.quickLaunch
@@ -482,6 +488,10 @@ fun IdleScreen(
                     onClick = onClick,
                     items = listOf(item)
                 )
+            }
+            override fun setAdvertisingImageClick(onClick: Action?) {
+                advertisingState = advertisingState?.copy(onClick = onClick)
+                    ?: advertisingState
             }
 
             // Card logos are now delivered via setStatusBarCardLogos and stored in statusBarState,
@@ -716,7 +726,10 @@ fun IdleScreen(
                             } else {
                                 baseLaunchBar
                             }
-                            LaunchBar(theme, merged, ::asset, dispatch)
+                            // Only draw the LaunchBar if there are any items to show.
+                            if (merged.items.isNotEmpty()) {
+                                LaunchBar(theme, merged, ::asset, dispatch)
+                            }
                         }
                     }
                 }
@@ -746,18 +759,17 @@ fun IdleScreen(
                                 dispatch(action)
                             }
                         )
-                    } else {
-                        launchBarState?.let { lb ->
-                            AppLauncher(
-                                launchBar = lb,
-                                asset = ::asset,
-                                onDismiss = { isLauncherOpen = false },
-                                onLaunch = { action ->
-                                    isLauncherOpen = false
-                                    dispatch(action)
-                                }
-                            )
-                        }
+                    } else if (launchBarState?.items?.isNotEmpty() == true) {
+                        val nonNullLaunchBar = launchBarState!!
+                        AppLauncher(
+                            launchBar = nonNullLaunchBar,
+                            asset = ::asset,
+                            onDismiss = { isLauncherOpen = false },
+                            onLaunch = { action ->
+                                isLauncherOpen = false
+                                dispatch(action)
+                            }
+                        )
                     }
                 }
 

@@ -1,12 +1,12 @@
 package com.linkly.idlescreen.phone.modules.configuration
 
-import com.linkly.idlescreen.phone.idle.ActionType
 import com.linkly.idlescreen.phone.idle.AppLineBadge
 import com.linkly.idlescreen.phone.idle.BadgeBarPosition
 import com.linkly.idlescreen.phone.idle.IconText
 import com.linkly.idlescreen.phone.idle.RenderNode
 import com.linkly.idlescreen.phone.idle.RenderType
 import com.linkly.idlescreen.phone.idle.CardLogoPosition
+import com.linkly.idlescreen.phone.idle.LaunchBarItem
 import com.linkly.idlescreen.phone.idle.QuickLaunch
 import com.linkly.idlescreen.phone.idle.QuickLaunchBarPosition
 import com.linkly.idlescreen.phone.idle.WidgetSection
@@ -14,13 +14,22 @@ import com.linkly.idlescreen.phone.plugin.PayAppBaseModule
 import com.linkly.idlescreen.phone.plugin.ModuleManifestInterface
 import com.linkly.idlescreen.phone.plugin.ModuleResult
 import com.linkly.idlescreen.phone.plugin.PluginManager
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
 
 class ConfigurationModule : PayAppBaseModule() {
 
     override val manifest: ModuleManifestInterface = ConfigurationManifest()
 
+    private var badgeBarPosition: BadgeBarPosition = BadgeBarPosition.NONE
+    private var quickLaunchBarPosition: QuickLaunchBarPosition = QuickLaunchBarPosition.NONE
+    // Tracks the last badge-update timestamp this module has reacted to.
+    // Starts at 0L so the first timer tick will always draw once if badges exist.
+    private var lastSeenBadgeUpdateMs: Long = 0L
+
     override fun onPowerUp(): ModuleResult {
-        moduleEnabled = true;
+        moduleEnabled = true
         return ModuleResult.Continue
     }
 
@@ -28,27 +37,24 @@ class ConfigurationModule : PayAppBaseModule() {
         debug("onModuleEnabled")
     }
 
-    private var badgeBarPosition: BadgeBarPosition = BadgeBarPosition.NONE
-    private var quickLaunchBarPosition: QuickLaunchBarPosition = QuickLaunchBarPosition.NONE
 
-
-    override fun onSystemReady(): ModuleResult{
-
-
-       // PluginManager.setStatusBarQuickLaunchVisible(false)
-        //PluginManager.setWidgetsEnabled(false)
+    override fun onSystemReady(): ModuleResult {
 
         // Get these from TMS and configure the status bar
 
         // --------- General PayApp Configuration --------------
+        val defaultLaunchModule = getConfigVarFromManifest("defaultLaunchModule") as String
+        val action = com.linkly.idlescreen.phone.idle.Action(
+            type = com.linkly.idlescreen.phone.idle.ActionType.LAUNCH_APP,
+            appId = defaultLaunchModule
+        )
+        PluginManager.setAdvertisingImageClick(action)
 
-        val defaultLaunchModule = getConfigVar("defaultLaunchModule", "purchase")
-        val disableAllToasts = getConfigVar("disableAllToasts", false)
-        val disableAllWidgets = getConfigVar("disableAllWidgets", false)
-        val disableAllBadges = getConfigVar("disableAllBadges", false)
-        val disableQuickLaunch = getConfigVar("disableQuickLaunch", false)
-
-        // If configured, hide the entire quick-launch bar on the status bar.
+        // -------- Enable or Disable Features --------------
+        val disableAllToasts = getConfigVarFromManifest("disableAllToasts") as Boolean
+        val disableAllWidgets = getConfigVarFromManifest("disableAllWidgets") as Boolean
+        val disableAllBadges = getConfigVarFromManifest("disableAllBadges") as Boolean
+        val disableQuickLaunch = getConfigVarFromManifest("disableQuickLaunch") as Boolean
         if (disableQuickLaunch) {
             PluginManager.setStatusBarQuickLaunchVisible(false)
         }
@@ -60,18 +66,32 @@ class ConfigurationModule : PayAppBaseModule() {
         }
 
         // --------- Launch Bar Configuration --------------
-        val launchBarSettings = getConfigVar("launchBarSettings", "{}")
+        // First clear any existing plugin-driven launch bar entries so we start from a clean slate.
+        PluginManager.clearLaunchBarEntries()
 
+        val launchBarSettings = getConfigVarFromManifest("launchBarSettings") as JsonObject
+        debug("launchBarSettings=$launchBarSettings")
+
+        if (!launchBarSettings.isEmpty() && launchBarSettings.containsKey("items")) {
+
+            val json = Json { ignoreUnknownKeys = true }
+            val items = launchBarSettings["items"] as? JsonArray ?: JsonArray(emptyList())
+            for (item in items) {
+                val lbItem: LaunchBarItem = json.decodeFromJsonElement(LaunchBarItem.serializer(), item)
+                val id = lbItem.id
+                val label = lbItem.label ?: lbItem.id
+                val icon = lbItem.icon
+                val onClick = lbItem.onClick
+                PluginManager.setLaunchBarEntryEnabled(id, label, icon, onClick, enabled = true)
+            }
+        }
 
         //--------- Status Bar Configuration --------------
 
-        val bannerName: String = getConfigVar("BannerName", "icons/anzwl_header3.png")
-        val bannerHeight = getConfigVar("BannerHeight", 0)
-        val timeFormat = getConfigVar("TimeFormat", "HH:mm a")
-        val dateFormat = getConfigVar("DateFormat", "dd/MM/yyyy")
-
-        val showTime = timeFormat != ""
-        val showDate = dateFormat != ""
+        val bannerName = getConfigVarFromManifest("BannerName") as String
+        val bannerHeight = getConfigVarFromManifest("BannerHeight") as Int
+        val timeFormat =   getConfigVarFromManifest("TimeFormat") as String
+        val dateFormat =   getConfigVarFromManifest("DateFormat") as String
 
         setStatusBarBanner(
             file = bannerName,
@@ -80,12 +100,10 @@ class ConfigurationModule : PayAppBaseModule() {
             clickable = false,
             action = null
         )
-        updateStatusBarTime(show = showTime, format = timeFormat)
-        updateStatusBarDate(show = showDate, format = dateFormat)
+        updateStatusBarTime(show = timeFormat != "", format = timeFormat)
+        updateStatusBarDate(show = dateFormat != "", format = dateFormat)
 
-        badgeBarPosition = getEnumFromConfig("BadgeBarPosition", BadgeBarPosition.ON_STATUS_BAR, values = BadgeBarPosition.entries.toTypedArray())
-   //     badgeBarPosition = PluginManager.enumFromConfig(::getConfigVar,"BadgeBarPosition", BadgeBarPosition.ON_STATUS_BAR)
-
+        badgeBarPosition = getConfigVarFromManifest(BadgeBarPosition::class)
         if (disableAllBadges)
             badgeBarPosition = BadgeBarPosition.NONE
 
@@ -99,15 +117,10 @@ class ConfigurationModule : PayAppBaseModule() {
             }
         }
 
-
-//        quickLaunchBarPosition = getEnumFromConfig("QuickLaunchBarPosition", QuickLaunchBarPosition.ON_STATUS_BAR, values = QuickLaunchBarPosition.entries.toTypedArray())
-     //   quickLaunchBarPosition = getEnumFromConfig(QuickLaunchBarPosition.toString(), QuickLaunchBarPosition.ON_STATUS_BAR, values = QuickLaunchBarPosition.entries.toTypedArray())
-        quickLaunchBarPosition = getEnumFromConfig2(QuickLaunchBarPosition::class, QuickLaunchBarPosition.ON_STATUS_BAR)
-
+        //--------- Quick Launch Bar Configuration --------------
+        quickLaunchBarPosition = getConfigVarFromManifest(QuickLaunchBarPosition::class)
         if (quickLaunchBarPosition != QuickLaunchBarPosition.ON_STATUS_BAR) {
-            // Hide the built-in status-bar quick launch strip
             PluginManager.setStatusBarQuickLaunchVisible(false)
-
             if (quickLaunchBarPosition == QuickLaunchBarPosition.BOTTOM_OF_SCREEN) {
                 // Render the same quick-launch items as a widget at the bottom of the screen
                 val quickLaunchItems = PluginManager.getStatusBarQuickLaunchItems()
@@ -115,11 +128,9 @@ class ConfigurationModule : PayAppBaseModule() {
             }
         }
 
-
-
-        //--------- Card Logos in the Status Bar --------------
-        val cardLogoPosition  = getEnumFromConfig("CardLogoPosition", CardLogoPosition.BOTTOM_OF_SCREEN, values = CardLogoPosition.entries.toTypedArray())
-        val cardLogoSize = getConfigVar("CardLogoSize", 50)
+        //--------- Card Logos  --------------
+        val cardLogoPosition = getConfigVarFromManifest(CardLogoPosition::class);
+        val cardLogoSize = getConfigVarFromManifest("CardLogoSize") as Int
 
         if (cardLogoPosition != CardLogoPosition.NONE) {
 
@@ -161,10 +172,6 @@ class ConfigurationModule : PayAppBaseModule() {
         }
         return ModuleResult.Continue
     }
-
-    // Tracks the last badge-update timestamp this module has reacted to.
-    // Starts at 0L so the first timer tick will always draw once if badges exist.
-    private var lastSeenBadgeUpdateMs: Long = 0L
 
     override fun onTimedEvent(id: String): ModuleResult {
         if (id == "BadgeUpdate") {
@@ -231,7 +238,6 @@ class ConfigurationModule : PayAppBaseModule() {
             showBorder = false
         )
     }
-
     private fun drawCardLogoAsWidget(logos: List<IconText>, logoSize: Int) {
         // Decide whether to let the icon row auto-size or use an explicit icon size.
         // If logoSize <= 0 we delegate sizing to IconRowRenderer; otherwise we pass logoSize.
@@ -260,7 +266,6 @@ class ConfigurationModule : PayAppBaseModule() {
             showBorder = false
         )
     }
-
     private fun drawBadgesAsWidget(badgeBarPosition: String) {
         val badges = getStatusBarBadges()
 

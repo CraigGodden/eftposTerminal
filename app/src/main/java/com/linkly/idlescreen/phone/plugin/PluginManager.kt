@@ -210,8 +210,13 @@ object PluginManager {
     }
 
     // New: plugin-driven launch bar registration
-    fun setLaunchBarEntryEnabled(id: String, label: String, icon: String, enabled: Boolean) {
-        idleHostCallbacks?.setLaunchBarEntryEnabled(id, label, icon, enabled)
+    fun setLaunchBarEntryEnabled(id: String, label: String, icon: String, onClick: com.linkly.idlescreen.phone.idle.Action?, enabled: Boolean) {
+        idleHostCallbacks?.setLaunchBarEntryEnabled(id, label, icon, onClick, enabled)
+    }
+
+    /** Clear all plugin-driven entries from the launch bar. */
+    fun clearLaunchBarEntries() {
+        idleHostCallbacks?.clearLaunchBarEntries()
     }
 
     /**
@@ -440,6 +445,14 @@ object PluginManager {
         onClick: com.linkly.idlescreen.phone.idle.Action? = null
     ) {
         idleHostCallbacks?.setOrAppendAdvertisingImage(file, durationMs, onClick)
+    }
+
+    /**
+     * Update only the onClick handler for the current advertising content,
+     * leaving the existing images/items unchanged.
+     */
+    fun setAdvertisingImageClick(onClick: com.linkly.idlescreen.phone.idle.Action?) {
+        idleHostCallbacks?.setAdvertisingImageClick(onClick)
     }
 
     fun clearAdvertising() {

@@ -68,7 +68,7 @@
   - allows the config module to draw the Badges and QuickLaunch bar correctly.
 
 - Theme changes
-  - button section 
+  - button section (like the textStyles section)
     - widgets can then choose which button theme to use etc....
 
 - Widget enhancements 

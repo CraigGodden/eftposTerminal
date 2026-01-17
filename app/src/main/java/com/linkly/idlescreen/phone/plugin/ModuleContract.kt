@@ -298,8 +298,14 @@ interface ModuleContract {
 
     // --- Launch Bar helpers ---
     /** Request a launch bar entry (bottom row) for this module. */
-    fun setLaunchBarEntryEnabled(id: String = manifest.moduleId, label: String = manifest.launchName, icon: String = manifest.launchIcon, enabled: Boolean) {
-        PluginManager.setLaunchBarEntryEnabled(id, label, icon, enabled)
+    fun setLaunchBarEntryEnabled(
+        id: String = manifest.moduleId,
+        label: String = manifest.launchName,
+        icon: String = manifest.launchIcon,
+        onClick: com.linkly.idlescreen.phone.idle.Action? = null,
+        enabled: Boolean
+    ) {
+        PluginManager.setLaunchBarEntryEnabled(id, label, icon, onClick, enabled)
     }
 
     // --- Advertising helpers ---

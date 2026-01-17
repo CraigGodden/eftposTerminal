@@ -55,7 +55,11 @@ interface ModuleCallbacks {
     fun storeModuleVars(pluginId: String, vars: JsonObject)
 
     fun setLauncherEntryEnabled(pluginId: String, label: String, icon: String?, enabled: Boolean)
-    fun setLaunchBarEntryEnabled(id: String, label: String, icon: String, enabled: Boolean)
+    fun setLaunchBarEntryEnabled(id: String, label: String, icon: String, onClick: com.linkly.idlescreen.phone.idle.Action?, enabled: Boolean)
+
+    /** Clear all plugin-driven entries from the launch bar. */
+    fun clearLaunchBarEntries()
+
     fun setStatusBarQuickLaunchEnabled(id: String, label: String, icon: String, enabled: Boolean)
 
     /** Enable or disable the entire quick-launch bar on the status bar. */
@@ -91,6 +95,12 @@ interface ModuleCallbacks {
     // Convenience helpers for a single image ad
     fun setAdvertisingImage(file: String, durationMs: Long? = null, onClick: Action? = null)
     fun setOrAppendAdvertisingImage(file: String, durationMs: Long? = null, onClick: Action? = null)
+
+    /**
+     * Update only the onClick handler for the current advertising content,
+     * leaving the existing images/items unchanged.
+     */
+    fun setAdvertisingImageClick(onClick: Action? = null)
 
     // Card logos for idle screen
     fun updateCardLogos(newLogos: List<CardLogo>)
