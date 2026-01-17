@@ -1,8 +1,6 @@
 package com.linkly.idlescreen.phone.app
 
 import androidx.compose.runtime.Composable
-import com.linkly.idlescreen.phone.idle.Action
-import com.linkly.idlescreen.phone.idle.LaunchBarPayload
 
 /**
  * Abstraction for rendering the app launcher UI from IdleScreen.

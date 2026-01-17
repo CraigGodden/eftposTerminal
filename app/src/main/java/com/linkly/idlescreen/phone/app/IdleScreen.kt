@@ -14,7 +14,6 @@ import coil.compose.AsyncImage
 import com.linkly.idlescreen.phone.PayApp.Mpos2ToTransRec
 import com.linkly.idlescreen.phone.PayApp.TransRec
 import com.linkly.idlescreen.phone.components.AppLauncher
-import com.linkly.idlescreen.phone.idle.*
 import com.linkly.idlescreen.phone.plugin.*
 import kotlinx.coroutines.delay
 import kotlinx.serialization.json.Json
@@ -39,18 +38,20 @@ fun IdleScreen(
     // Default status bar state, used instead of payload-driven statusBar
     val defaultStatusBar: StatusBarPayload? = remember {
         StatusBarPayload(
-            topBanner = StatusBarBanner(
-                file = "icons/anzwl.png",
-                heightDp = 70,          // nice tall banner
-                contentScale = "FIT",   // keep full logo visible
-                clickable = false,
-                action = null
-            ),
+//            topBanner = StatusBarBanner(
+//                file = "icons/anzwl.png",
+//                heightDp = 70,          // nice tall banner
+//                contentScale = "FIT",   // keep full logo visible
+//                clickable = false,
+//                action = null
+//            ),
             systemLine = SystemLine(
 
-                time = TimeConfig(show = true, format = "HH:mm"),
-                date = DateConfig(show = true, format = "dd MMM yyyy"),
+//                time = TimeConfig(show = true, format = "HH:mm"),
+//                date = DateConfig(show = true, format = "dd MMM yyyy"),
          //       systemIcons = emptyList(),
+
+                // Make sure there is a Menu Button!!!
                 menuButton = MenuButton(
                     icon = "icons/icons8-menu-40.png",
                     action = Action(
@@ -263,7 +264,7 @@ fun IdleScreen(
                 )
             }
 
-            override fun setStatusBarBanner(banner: com.linkly.idlescreen.phone.idle.StatusBarBanner?) {
+            override fun setStatusBarBanner(banner: StatusBarBanner?) {
                 statusBarState = statusBarState?.copy(topBanner = banner)
                     ?: StatusBarPayload(topBanner = banner)
             }
@@ -729,6 +730,25 @@ fun IdleScreen(
                             // Only draw the LaunchBar if there are any items to show.
                             if (merged.items.isNotEmpty()) {
                                 LaunchBar(theme, merged, ::asset, dispatch)
+                            } else {
+                                // No launch bar items: show powered-by image from theme.linkly at the bottom (if configured).
+                                val linkly = theme.style.linkly
+                                val poweredByImage = linkly?.poweredByImage
+                                val poweredByHeight = (linkly?.poweredByImageHeightDp ?: 20).dp
+
+                                if (poweredByImage != null) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.Center
+                                    ) {
+                                        AsyncImage(
+                                            model = asset(poweredByImage),
+                                            contentDescription = null,
+                                            modifier = Modifier.height(poweredByHeight),
+                                            contentScale = androidx.compose.ui.layout.ContentScale.Fit
+                                        )
+                                    }
+                                }
                             }
                         }
                     }
@@ -813,7 +833,7 @@ fun IdleScreen(
             ) {
                 toastsState.forEach { toast ->
                     key(toast.id) {
-                        ToastCard(toast, asset = ::asset) { clickedId, dismissOnly ->
+                        ToastCard(toast, asset = ::asset, onClicked = { clickedId, dismissOnly ->
                             // If the click is from the main body and the toast has an onClick action, handle it.
                             if (!dismissOnly) {
                                 toast.onClick?.let { action ->
@@ -836,7 +856,7 @@ fun IdleScreen(
                             }
                             // Always clear the toast on any click (auto-dismiss, body, or X).
                             toastsState = toastsState.filterNot { it.id == clickedId }
-                        }
+                        }, theme = theme)
                     }
                 }
             }

@@ -3,15 +3,15 @@ package com.linkly.idlescreen.phone.modules.weather
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.linkly.idlescreen.phone.PayApp.TransRec
-import com.linkly.idlescreen.phone.idle.Action
-import com.linkly.idlescreen.phone.idle.ActionType
+import com.linkly.idlescreen.phone.app.Action
+import com.linkly.idlescreen.phone.app.ActionType
 import com.linkly.idlescreen.phone.plugin.PayAppBaseModule
 import com.linkly.idlescreen.phone.plugin.ModuleManifestInterface
 import com.linkly.idlescreen.phone.plugin.ModuleResult
 import com.linkly.idlescreen.phone.plugin.PluginUiLaunchable
-import com.linkly.idlescreen.phone.idle.KvItem
-import com.linkly.idlescreen.phone.idle.RenderNode
-import com.linkly.idlescreen.phone.idle.RenderType
+import com.linkly.idlescreen.phone.app.KvItem
+import com.linkly.idlescreen.phone.app.RenderNode
+import com.linkly.idlescreen.phone.app.RenderType
 import com.linkly.idlescreen.phone.modules.weather.ui.WeatherAppUi
 import com.linkly.idlescreen.phone.modules.weather.ui.WeatherPowerUpScreen
 import kotlinx.serialization.json.JsonObject
@@ -30,7 +30,7 @@ class Weather : PayAppBaseModule() {
         temp++
         if (temp > 40) temp = 24
 
-        var icon = "icons/sunny.png"
+        var icon = manifest.launchIcon
         var text = ""
         val endText = "\u00b0C"
         if (temp in 26..<28) {
@@ -67,7 +67,7 @@ class Weather : PayAppBaseModule() {
                 children = listOf(
                     RenderNode(
                         type = RenderType.IMAGE,
-                        file = "icons/sunny1.png",
+                        file = manifest.launchIcon,
                         size = "SMALL",
                         shape = "ROUNDED",
                         contentScale = "FIT",
@@ -144,23 +144,19 @@ class Weather : PayAppBaseModule() {
             )
         )
 
-        // Ensure the weather widgets are clickable and launch this module when tapped.
-        // appId must match the widget's appId in idle_payload.json (e.g. "weather").
+        // test that widgets fill the gaps!
         updateWidget(appId = "weather", render = widgetRender, spanColumns = 1, onClick = Action( type = ActionType.LAUNCH_APP, appId = manifest.moduleId ) )
         updateWidget(appId = "weather2", render = widgetRender, spanColumns = -1, )
         updateWidget(appId = "weather3", render = widgetRender, spanColumns = 1, )
-        updateWidget(appId = "weather4", render = widgetRender, spanColumns = 1,)
-        updateWidget(appId = "weather5", render = widgetRender, spanColumns = -1,)
-        updateWidget(appId = "weather6", render = widgetRender, spanColumns = 1,)
+//        updateWidget(appId = "weather4", render = widgetRender, spanColumns = 1,)
+//        updateWidget(appId = "weather5", render = widgetRender, spanColumns = -1,)
+//        updateWidget(appId = "weather6", render = widgetRender, spanColumns = 1,)
     }
 
     override fun onModuleEnabled() {
         allowQuickLaunch = false
-        addToLauncher(allowLaunch)
-
+//        addToLauncher(allowLaunch)
         useCelcius = getConfigVarFromManifest("useCelsius") as Boolean;
-
-
         updateWeather();
     }
     override fun onModuleDisabled() {

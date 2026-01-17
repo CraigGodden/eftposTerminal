@@ -23,10 +23,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.linkly.idlescreen.phone.components.toColor
-import com.linkly.idlescreen.phone.idle.AdType
-import com.linkly.idlescreen.phone.idle.AdvertisingPayload
-import com.linkly.idlescreen.phone.idle.IdleScreenLayout
-import com.linkly.idlescreen.phone.idle.Action
 import kotlinx.coroutines.delay
 
 @Composable

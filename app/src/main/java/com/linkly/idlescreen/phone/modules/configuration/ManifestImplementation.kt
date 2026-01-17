@@ -1,8 +1,8 @@
 package com.linkly.idlescreen.phone.modules.configuration
 
-import com.linkly.idlescreen.phone.idle.BadgeBarPosition
-import com.linkly.idlescreen.phone.idle.CardLogoPosition
-import com.linkly.idlescreen.phone.idle.QuickLaunchBarPosition
+import com.linkly.idlescreen.phone.app.BadgeBarPosition
+import com.linkly.idlescreen.phone.app.CardLogoPosition
+import com.linkly.idlescreen.phone.app.QuickLaunchBarPosition
 import com.linkly.idlescreen.phone.plugin.ModuleControlType
 import com.linkly.idlescreen.phone.plugin.ModuleVarSpec
 import com.linkly.idlescreen.phone.plugin.ModuleEntryPoints
@@ -99,7 +99,7 @@ class ConfigurationManifest : ModuleManifestInterface {
             name = "CardLogoSize",
             group = "Card Logo",
             type = ModuleVarType.INT,
-            defaultValue = 40,  // 0 = auto
+            defaultValue = 64,  // 0 = auto
             controlType = ModuleControlType.SLIDER,
             description = "Card Logo Size in the Status Bar ( 0 = fit on one line)",
         ),
@@ -117,7 +117,7 @@ class ConfigurationManifest : ModuleManifestInterface {
             name = "CardLogoPosition",
             group = "Card Logo",
             type = ModuleVarType.STRING,
-            defaultValue = CardLogoPosition.AFTER_BADGES,
+            defaultValue = CardLogoPosition.BOTTOM_OF_SCREEN,
             allowedValues = CardLogoPosition.entries
                 .map { it.name },
             controlType = ModuleControlType.SELECT,

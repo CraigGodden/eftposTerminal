@@ -1,9 +1,9 @@
 package com.linkly.idlescreen.phone.modules.advertising
 
-import com.linkly.idlescreen.phone.idle.AdItem
-import com.linkly.idlescreen.phone.idle.AdType
-import com.linkly.idlescreen.phone.idle.Action
-import com.linkly.idlescreen.phone.idle.ActionType
+import com.linkly.idlescreen.phone.app.AdItem
+import com.linkly.idlescreen.phone.app.AdType
+import com.linkly.idlescreen.phone.app.Action
+import com.linkly.idlescreen.phone.app.ActionType
 import com.linkly.idlescreen.phone.plugin.PayAppBaseModule
 import com.linkly.idlescreen.phone.plugin.ModuleManifestInterface
 import com.linkly.idlescreen.phone.plugin.ModuleResult

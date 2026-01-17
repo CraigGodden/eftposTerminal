@@ -6,13 +6,9 @@ import com.linkly.idlescreen.phone.plugin.ModuleEntryPoints
 import com.linkly.idlescreen.phone.plugin.ModuleManifestInterface
 import com.linkly.idlescreen.phone.plugin.ModuleVarType
 
-/**
- * Manifest for the Help module.
-
- */
 class HelpManifest : ModuleManifestInterface {
     override val moduleId: String = "Help"
-    override val launchIcon: String = "icons/menu.png"
+    override val launchIcon: String = "icons/help-40.png"
     override val launchName: String = "Help"
     override val supportLaunch: Boolean = true
     override val supportWidgets: Boolean = false
@@ -24,7 +20,7 @@ class HelpManifest : ModuleManifestInterface {
         ModuleVarSpec(
             name = "helpFiles",
             type = ModuleVarType.FILE,
-            defaultValue = null,
+            defaultValue = "",
             filePrivate = true,
             allowedFileExtensions = listOf(".zip"),
             description = "Zip file containing help documents to be displayed in the Help module.",

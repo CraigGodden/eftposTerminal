@@ -1,15 +1,17 @@
 package com.linkly.idlescreen.phone.modules.configuration
 
-import com.linkly.idlescreen.phone.idle.AppLineBadge
-import com.linkly.idlescreen.phone.idle.BadgeBarPosition
-import com.linkly.idlescreen.phone.idle.IconText
-import com.linkly.idlescreen.phone.idle.RenderNode
-import com.linkly.idlescreen.phone.idle.RenderType
-import com.linkly.idlescreen.phone.idle.CardLogoPosition
-import com.linkly.idlescreen.phone.idle.LaunchBarItem
-import com.linkly.idlescreen.phone.idle.QuickLaunch
-import com.linkly.idlescreen.phone.idle.QuickLaunchBarPosition
-import com.linkly.idlescreen.phone.idle.WidgetSection
+import com.linkly.idlescreen.phone.app.Action
+import com.linkly.idlescreen.phone.app.ActionType
+import com.linkly.idlescreen.phone.app.AppLineBadge
+import com.linkly.idlescreen.phone.app.BadgeBarPosition
+import com.linkly.idlescreen.phone.app.IconText
+import com.linkly.idlescreen.phone.app.RenderNode
+import com.linkly.idlescreen.phone.app.RenderType
+import com.linkly.idlescreen.phone.app.CardLogoPosition
+import com.linkly.idlescreen.phone.app.LaunchBarItem
+import com.linkly.idlescreen.phone.app.QuickLaunch
+import com.linkly.idlescreen.phone.app.QuickLaunchBarPosition
+import com.linkly.idlescreen.phone.app.WidgetSection
 import com.linkly.idlescreen.phone.plugin.PayAppBaseModule
 import com.linkly.idlescreen.phone.plugin.ModuleManifestInterface
 import com.linkly.idlescreen.phone.plugin.ModuleResult
@@ -44,8 +46,8 @@ class ConfigurationModule : PayAppBaseModule() {
 
         // --------- General PayApp Configuration --------------
         val defaultLaunchModule = getConfigVarFromManifest("defaultLaunchModule") as String
-        val action = com.linkly.idlescreen.phone.idle.Action(
-            type = com.linkly.idlescreen.phone.idle.ActionType.LAUNCH_APP,
+        val action = Action(
+            type = ActionType.LAUNCH_APP,
             appId = defaultLaunchModule
         )
         PluginManager.setAdvertisingImageClick(action)
@@ -141,10 +143,8 @@ class ConfigurationModule : PayAppBaseModule() {
             PluginManager.addInUseLogo(IconText(icon = "icons/cards/amex.png"))
             PluginManager.addInUseLogo(IconText(icon = "icons/cards/diners.png"))
             PluginManager.addInUseLogo(IconText(icon = "icons/cards/applepay.png"))
-            PluginManager.addInUseLogo(IconText(icon = "icons/cards/eftpos.png"))
-            PluginManager.addInUseLogo(IconText(icon = "icons/cards/eftpos.png"))
-            PluginManager.addInUseLogo(IconText(icon = "icons/cards/eftpos.png"))
-            PluginManager.addInUseLogo(IconText(icon = "icons/cards/eftpos.png"))
+        //    PluginManager.addInUseLogo(IconText(icon = "icons/cards/eftpos.png"))
+
 
             // Add the card logos from the Modules
             val cll = PluginManager.getCardLogoList()
@@ -252,7 +252,8 @@ class ConfigurationModule : PayAppBaseModule() {
                 iconRowHorizontalGapDp = 4,
                 iconRowVerticalGapDp = 4,
                 iconRowScrollIfOverflow = true,
-                iconRowScrollSpeedMs = 30000
+                iconRowScrollSpeedMs = 30000,
+                iconRowCenter = true,
             ),
         )
 

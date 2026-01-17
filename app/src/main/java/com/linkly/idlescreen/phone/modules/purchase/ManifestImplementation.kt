@@ -8,7 +8,7 @@ import com.linkly.idlescreen.phone.plugin.ModuleVarType
 
 class PurchaseManifest : ModuleManifestInterface {
     override val moduleId: String = "Purchase"
-    override val launchIcon: String = "icons/pay.png"
+    override val launchIcon: String = "icons/pay-48.png"
     override val launchName: String = "Purchase"
     override val supportLaunch: Boolean = true
     override val supportWidgets: Boolean = false

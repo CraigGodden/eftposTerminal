@@ -6,8 +6,7 @@ import androidx.activity.compose.setContent
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import com.linkly.idlescreen.phone.app.IdleScreen
-import com.linkly.idlescreen.phone.idle.IdlePayload
-import com.linkly.idlescreen.phone.idle.IdleScreenLayout
+import com.linkly.idlescreen.phone.app.IdleScreenLayout
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember

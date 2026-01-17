@@ -3,14 +3,10 @@ package com.linkly.idlescreen.phone.modules.testmodule
 import android.util.Log
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import com.linkly.idlescreen.phone.PayApp.PayState
 import com.linkly.idlescreen.phone.PayApp.TransRec
-import com.linkly.idlescreen.phone.idle.Action
-import com.linkly.idlescreen.phone.idle.ActionType
-import com.linkly.idlescreen.phone.idle.KvItem
-import com.linkly.idlescreen.phone.idle.RenderNode
-import com.linkly.idlescreen.phone.idle.RenderType
-import com.linkly.idlescreen.phone.idle.WidgetSection
+import com.linkly.idlescreen.phone.app.RenderNode
+import com.linkly.idlescreen.phone.app.RenderType
+import com.linkly.idlescreen.phone.app.WidgetSection
 import com.linkly.idlescreen.phone.plugin.GetCardButton
 import com.linkly.idlescreen.phone.plugin.PayAppBaseModule
 import com.linkly.idlescreen.phone.plugin.PluginManager.addGetCardButton
@@ -33,7 +29,7 @@ class TestModule : PayAppBaseModule() {
 
     fun updateInternationalCardBadge() {
         val key = "intlCards"
-        val icon = "icons/pay.png"
+        val icon = "icons/pay-48.png"
         val text = "Intl cards: $internationalCardReadCount"
         updateStatusBarBadge(key, icon, text)
         val key2 = "intlCards2"
@@ -275,7 +271,7 @@ class TestModule : PayAppBaseModule() {
         return ModuleResult.Continue
     }
     override fun onClientConnect(): ModuleResult {
-        addToSystemBar(id = "PosStatus", icon = "icons/pay.png" )
+        addToSystemBar(id = "PosStatus", icon = "icons/pay-48.png" )
         return ModuleResult.Continue
     }
 

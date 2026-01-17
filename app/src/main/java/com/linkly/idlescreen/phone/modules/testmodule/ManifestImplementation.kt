@@ -13,7 +13,7 @@ import kotlinx.serialization.json.put
  */
 class TestModuleManifest : ModuleManifestInterface {
     override val moduleId: String = "TestModule"
-    override val launchIcon: String = "icons/pay.png"
+    override val launchIcon: String = "icons/pay-48.png"
     override val launchName: String = "TestModule"
     override val supportLaunch: Boolean = true
     override val supportWidgets: Boolean = false

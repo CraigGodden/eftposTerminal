@@ -1,28 +1,17 @@
 package com.linkly.idlescreen.phone.app
 
-import android.annotation.SuppressLint
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
@@ -31,12 +20,6 @@ import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.linkly.idlescreen.phone.components.toColor
 import com.linkly.idlescreen.phone.components.toCompose
-import com.linkly.idlescreen.phone.idle.Action
-import com.linkly.idlescreen.phone.idle.IconText
-import com.linkly.idlescreen.phone.idle.IdleScreenLayout
-import com.linkly.idlescreen.phone.idle.RenderNode
-import com.linkly.idlescreen.phone.idle.RenderType
-import com.linkly.idlescreen.phone.idle.WidgetPayload
 import kotlin.collections.forEach
 import kotlin.collections.forEachIndexed
 import kotlin.collections.orEmpty
@@ -112,7 +95,7 @@ private fun RenderNodeView(
                     }
                     val iconModifier = Modifier.baseClickable()
                     Box(modifier = iconModifier) {
-                        SimpleImage(path, size, contentScale = scale, clipShape = shape)
+                        SimpleSquareImage(path, size, contentScale = scale, clipShape = shape)
                     }
                 }
             }
@@ -272,7 +255,7 @@ private fun RenderNodeView(
                 node.metricIcon?.let { iconPath ->
                     val resolved = asset(iconPath)
                     if (resolved != null) {
-                        SimpleImage(resolved, 24.dp)
+                        SimpleSquareImage(resolved, 24.dp)
                         Spacer(Modifier.width(8.dp))
                     }
                 }

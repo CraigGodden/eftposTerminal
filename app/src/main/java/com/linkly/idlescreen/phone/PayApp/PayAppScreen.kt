@@ -15,7 +15,6 @@ import com.linkly.idlescreen.phone.plugin.ModuleEntryPoints
 import com.linkly.idlescreen.phone.plugin.PluginManager
 import com.linkly.idlescreen.phone.plugin.ModuleResult
 import com.linkly.idlescreen.phone.PayApp.screens.*
-import com.linkly.idlescreen.phone.idle.IdlePayload
 
 @Composable
 fun PayAppScreen(

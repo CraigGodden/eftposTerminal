@@ -2,9 +2,6 @@ package com.linkly.idlescreen.phone.app
 
 import androidx.compose.runtime.Composable
 import com.linkly.idlescreen.phone.components.AppLauncher
-import com.linkly.idlescreen.phone.idle.Action
-import com.linkly.idlescreen.phone.idle.LaunchBarItem
-import com.linkly.idlescreen.phone.idle.LaunchBarPayload
 
 public data class LauncherEntry(val label: String, val icon: String?)
 
@@ -30,7 +27,7 @@ object DefaultLauncherHost : LauncherHost {
                     icon = entry.icon ?: "icons/apps.png",
                     label = entry.label,
                     badge = null,
-                    onClick = Action(type = com.linkly.idlescreen.phone.idle.ActionType.LAUNCH_APP, appId = entry.label)
+                    onClick = Action(type = ActionType.LAUNCH_APP, appId = entry.label)
                 )
             }
             AppLauncher(

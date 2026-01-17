@@ -20,10 +20,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.linkly.idlescreen.phone.idle.Action
-import com.linkly.idlescreen.phone.idle.LaunchBarPayload
+import com.linkly.idlescreen.phone.app.Action
+import com.linkly.idlescreen.phone.app.LaunchBarPayload
 import com.linkly.idlescreen.phone.app.BadgeDot
-import com.linkly.idlescreen.phone.app.SimpleImage
+import com.linkly.idlescreen.phone.app.SimpleSquareImage
 
 /**
  * Standalone App Launcher overlay composable, extracted from IdleRenderer.
@@ -68,7 +68,7 @@ fun AppLauncher(
                             },
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        SimpleImage(asset(item.icon), 32.dp)
+                        SimpleSquareImage(asset(item.icon), 32.dp)
                         Spacer(Modifier.width(12.dp))
                         Text(
                             item.label ?: item.id,

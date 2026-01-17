@@ -1,9 +1,15 @@
 package com.linkly.idlescreen.phone.plugin
 
 import com.linkly.idlescreen.phone.PayApp.TransRec
-import com.linkly.idlescreen.phone.idle.Action as IdleAction
-import com.linkly.idlescreen.phone.idle.RenderNode
-import com.linkly.idlescreen.phone.idle.WidgetSection
+import com.linkly.idlescreen.phone.app.AdItem
+import com.linkly.idlescreen.phone.app.AppLineBadge
+import com.linkly.idlescreen.phone.app.CardLogoPosition
+import com.linkly.idlescreen.phone.app.IconText
+import com.linkly.idlescreen.phone.app.Action as IdleAction
+import com.linkly.idlescreen.phone.app.RenderNode
+import com.linkly.idlescreen.phone.app.StatusBarBanner
+import com.linkly.idlescreen.phone.app.StatusBarCardLogos
+import com.linkly.idlescreen.phone.app.WidgetSection
 import kotlinx.serialization.json.JsonObject
 
 /**
@@ -215,7 +221,7 @@ interface ModuleContract {
      * Request a toast on the idle screen. If timeoutMs is 0, the toast will
      * persist until the user taps it.
      */
-    fun addToast(icon: String? = null, text: String, onClick: com.linkly.idlescreen.phone.idle.Action? = null, timeoutMs: Long = 3000L): String {
+    fun addToast(icon: String? = null, text: String, onClick: IdleAction? = null, timeoutMs: Long = 3000L): String {
         val toast = IdleToast(
             ownerModuleId = manifest.moduleId,
             icon = icon,
@@ -256,10 +262,10 @@ interface ModuleContract {
         heightDp: Int = 40,
         contentScale: String = "FIT",
         clickable: Boolean = false,
-        action: com.linkly.idlescreen.phone.idle.Action? = null
+        action: IdleAction? = null
     ) {
         PluginManager.setStatusBarBanner(
-            com.linkly.idlescreen.phone.idle.StatusBarBanner(
+            StatusBarBanner(
                 file = file,
                 heightDp = heightDp,
                 contentScale = contentScale,
@@ -275,16 +281,16 @@ interface ModuleContract {
 
     /** Replace the status bar's internal cardLogos array with the given list and optional layout hints. */
     fun setStatusBarCardLogos(
-        items: List<com.linkly.idlescreen.phone.idle.IconText>,
+        items: List<IconText>,
         iconSizeDp: Int? = null,
         horizontalGapDp: Int? = null,
         verticalGapDp: Int? = null,
-        position: com.linkly.idlescreen.phone.idle.CardLogoPosition = com.linkly.idlescreen.phone.idle.CardLogoPosition.AFTER_BADGES,
+        position: CardLogoPosition = CardLogoPosition.AFTER_BADGES,
         scrollIfOverflow: Boolean = false,
         scrollSpeedMs: Int? = null
     ) {
         PluginManager.setStatusBarCardLogos(
-            com.linkly.idlescreen.phone.idle.StatusBarCardLogos(
+            StatusBarCardLogos(
                 items = items,
                 iconSizeDp = iconSizeDp,
                 horizontalGapDp = horizontalGapDp,
@@ -302,7 +308,7 @@ interface ModuleContract {
         id: String = manifest.moduleId,
         label: String = manifest.launchName,
         icon: String = manifest.launchIcon,
-        onClick: com.linkly.idlescreen.phone.idle.Action? = null,
+        onClick: IdleAction? = null,
         enabled: Boolean
     ) {
         PluginManager.setLaunchBarEntryEnabled(id, label, icon, onClick, enabled)
@@ -310,12 +316,12 @@ interface ModuleContract {
 
     // --- Advertising helpers ---
     /** Replace the current advertising items with a single image ad. */
-    fun setAdvertisingImage(file: String, durationMs: Long? = null, onClick: com.linkly.idlescreen.phone.idle.Action? = null) {
+    fun setAdvertisingImage(file: String, durationMs: Long? = null, onClick: IdleAction? = null) {
         PluginManager.setAdvertisingImage(file, durationMs, onClick)
     }
 
     /** Append multiple advertising items to the current list. */
-    fun appendAdvertisingItems(extraItems: List<com.linkly.idlescreen.phone.idle.AdItem>) {
+    fun appendAdvertisingItems(extraItems: List<AdItem>) {
         PluginManager.appendAdvertisingItems(extraItems)
     }
 
@@ -330,7 +336,7 @@ interface ModuleContract {
     }
 
     /** Get the current list of status-bar badges. */
-    fun getStatusBarBadges(): List<com.linkly.idlescreen.phone.idle.AppLineBadge> {
+    fun getStatusBarBadges(): List<AppLineBadge> {
         return PluginManager.getStatusBarBadges()
     }
 }

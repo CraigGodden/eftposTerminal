@@ -10,7 +10,7 @@
     "textStyles": {
       "timeText": {
         "fontFamily": "System",
-        "fontSizeSp": 52,
+        "fontSizeSp": 64,
         "fontWeight": "SemiBold",
         "color": "#FFFFFF",
         "alpha": 0.98,
@@ -37,6 +37,13 @@
         "color": "#FFCC80",
         "alpha": 0.9
       },
+      "errorText": {
+        "fontFamily": "System",
+        "fontSizeSp": 12,
+        "fontWeight": "Medium",
+        "color": "#FF5252",
+        "alpha": 1.0
+      },
       "launchBarLabel": {
         "fontFamily": "System",
         "fontSizeSp": 12,
@@ -53,18 +60,21 @@
       "borderWidthDp": 1,
       "paddingDp": 12,
       "topCornerRadiusDp": 0,
-      "bottomCornerRadiusDp": 24,
-      "timeDateLine": {
-        "alignment": "CENTER",
-        "iconSpacingDp": 6,
-        "timeTextStyleRef": "timeText",
-        "dateTextStyleRef": "dateText"
-      },
-      "menuButton": {
-        "iconSizeDp": 48,
-        "paddingDp": 6,
-        "cornerRadiusDp": 10
-      }
+      "bottomCornerRadiusDp": 24
+    },
+
+    "timeDateLine": {
+      "alignment": "CENTER",
+      "iconSpacingDp": 6,
+      "timeTextStyleRef": "timeText",
+      "dateTextStyleRef": "dateText"
+    },
+
+    "menuButton": {
+      "iconSizeDp": 48,
+      "paddingDp": 6,
+      "cornerRadiusDp": 10,
+      "icon": "icons/icons8-menu-40.png"
     },
 
     "systemLine": {
@@ -76,7 +86,9 @@
       "borderColor": "#60FFFFFF",
       "borderWidthDp": 1,
       "cornerRadiusDp": 0,
-      "background": null
+      "background": null,
+      "iconSizeDp": 32,
+      "textStyleRef": "statusValue"
     },
 
     "quickLaunchBar": {
@@ -84,6 +96,8 @@
       "borderWidthDp": 1,
       "cornerRadiusDp": 0,
       "background": "rgba(0,0,0,0.2)",
+      "iconSizeDp": 32,
+      "textStyleRef": "statusValue",
       "button": {
         "cornerRadiusDp": 0,
         "paddingHorizontalDp": 2,
@@ -94,6 +108,17 @@
         "elevated": true,
         "elevationDp": 8
       }
+    },
+
+    "toast": {
+      "background": "#CC000000",
+      "cornerRadiusDp": 20,
+      "elevationDp": 10,
+      "paddingHorizontalDp": 16,
+      "paddingVerticalDp": 12,
+      "iconSizeDp": 24,
+      "textStyleRef": "statusValue",
+      "dismissIcon": "icons/cancel.png"
     },
 
     "cardLogoBar": {
@@ -108,13 +133,12 @@
       "background": "rgba(88,0,136,0.85)",
       "iconSizeDp": 32,
       "labelTextStyleRef": "launchBarLabel",
-      "badgeColor": "#FF5252",
       "cornerRadiusDp": 16,
       "topCornerRadiusDp": 16,
       "bottomCornerRadiusDp": 0,
       "borderColor": "#40FFFFFF",
       "borderWidthDp": 1,
-      "heightDp": 86
+      "heightDp": 92
     },
     "widgetSectionContainer": {
       "background": "rgba(0,0,0,0.1)",
@@ -123,7 +147,7 @@
       "bottomCornerRadiusDp": 20,
       "borderColor": "#2080FFFFFF",
       "borderWidthDp": 0,
-      "gapDp": 4,
+      "gapDp": 2,
       "paddingDp": 2
     },
     "widgets": {
@@ -147,6 +171,11 @@
       "borderColor": "#2080FFFFFF",
       "borderWidthDp": 0,
       "background": "rgba(0,0,0,0.1)"
+    },
+
+    "linkly": {
+      "poweredByImage": "icons/poweredbylinkly2.png",
+      "poweredByImageHeightDp": 22
     }
   }
 }

@@ -11,7 +11,7 @@ import com.linkly.idlescreen.phone.plugin.ModuleManifestInterface
  */
 class WeatherManifest : ModuleManifestInterface {
     override val moduleId: String = "weather"
-    override val launchIcon: String = "icons/sunny.png"
+    override val launchIcon: String = "icons/sun-48.png"
     override val launchName: String = "Weather"
     override val supportLaunch: Boolean = true
     override val supportWidgets: Boolean = false

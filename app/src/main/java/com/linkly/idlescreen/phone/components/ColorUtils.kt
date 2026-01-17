@@ -1,7 +1,7 @@
 package com.linkly.idlescreen.phone.components
 
 import androidx.compose.ui.graphics.Color
-import com.linkly.idlescreen.phone.idle.FontWeight
+import com.linkly.idlescreen.phone.app.FontWeight
 
 fun String.toColor(): Color {
     val s = trim()

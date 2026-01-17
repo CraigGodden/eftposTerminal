@@ -69,7 +69,7 @@ private fun IdleSprite(
                     y = (clampedY * 640f).dp
                 )
         ) {
-            SimpleImage(
+            SimpleSquareImage(
                 path = spritePath,
                 size = spriteSizeDp.dp
             )

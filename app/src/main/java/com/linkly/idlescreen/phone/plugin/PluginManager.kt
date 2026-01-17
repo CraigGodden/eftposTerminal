@@ -1,10 +1,16 @@
 package com.linkly.idlescreen.phone.plugin
 
 import com.linkly.idlescreen.phone.PayApp.PayCfg
-import com.linkly.idlescreen.phone.idle.RenderNode
-import com.linkly.idlescreen.phone.idle.Action
-import com.linkly.idlescreen.phone.idle.IconText
-import com.linkly.idlescreen.phone.idle.Action as IdleAction
+import com.linkly.idlescreen.phone.app.RenderNode
+import com.linkly.idlescreen.phone.app.Action
+import com.linkly.idlescreen.phone.app.AdItem
+import com.linkly.idlescreen.phone.app.AppLineBadge
+import com.linkly.idlescreen.phone.app.IconText
+import com.linkly.idlescreen.phone.app.QuickLaunch
+import com.linkly.idlescreen.phone.app.StatusBarBanner
+import com.linkly.idlescreen.phone.app.StatusBarCardLogos
+import com.linkly.idlescreen.phone.app.WidgetSection
+import com.linkly.idlescreen.phone.app.Action as IdleAction
 import kotlinx.serialization.json.JsonObject
 import java.util.UUID
 
@@ -148,7 +154,7 @@ object PluginManager {
         newRender: RenderNode,
         onClick: Action?,
         spanColumns: Int = 1,
-        section: com.linkly.idlescreen.phone.idle.WidgetSection = com.linkly.idlescreen.phone.idle.WidgetSection.BOTTOM,
+        section: WidgetSection = WidgetSection.BOTTOM,
         pinToTop: Boolean = false,
         pinToBottom: Boolean = false,
         backgroundColor: String? = null,
@@ -196,11 +202,11 @@ object PluginManager {
         idleHostCallbacks?.updateStatusBarDate(show, format, icon)
     }
 
-    fun setStatusBarBanner(banner: com.linkly.idlescreen.phone.idle.StatusBarBanner?) {
+    fun setStatusBarBanner(banner: StatusBarBanner?) {
         idleHostCallbacks?.setStatusBarBanner(banner)
     }
 
-    fun setStatusBarCardLogos(cfg: com.linkly.idlescreen.phone.idle.StatusBarCardLogos) {
+    fun setStatusBarCardLogos(cfg: StatusBarCardLogos) {
         idleHostCallbacks?.setStatusBarCardLogos(cfg)
     }
 
@@ -210,7 +216,7 @@ object PluginManager {
     }
 
     // New: plugin-driven launch bar registration
-    fun setLaunchBarEntryEnabled(id: String, label: String, icon: String, onClick: com.linkly.idlescreen.phone.idle.Action?, enabled: Boolean) {
+    fun setLaunchBarEntryEnabled(id: String, label: String, icon: String, onClick: IdleAction?, enabled: Boolean) {
         idleHostCallbacks?.setLaunchBarEntryEnabled(id, label, icon, onClick, enabled)
     }
 
@@ -240,7 +246,7 @@ object PluginManager {
     }
 
     /** Return the current list of quick-launch items on the status bar. */
-    fun getStatusBarQuickLaunchItems(): List<com.linkly.idlescreen.phone.idle.QuickLaunch> =
+    fun getStatusBarQuickLaunchItems(): List<QuickLaunch> =
         idleHostCallbacks?.getStatusBarQuickLaunchItems() ?: emptyList()
 
     /**
@@ -421,20 +427,20 @@ object PluginManager {
 
     // --- Advertising helpers forwarded to idle host ---
     fun updateAdvertisingItems(
-        newItems: List<com.linkly.idlescreen.phone.idle.AdItem>,
-        onClick: com.linkly.idlescreen.phone.idle.Action? = null
+        newItems: List<AdItem>,
+        onClick: IdleAction? = null
     ) {
         idleHostCallbacks?.updateAdvertisingItems(newItems, onClick)
     }
 
-    fun appendAdvertisingItems(extraItems: List<com.linkly.idlescreen.phone.idle.AdItem>) {
+    fun appendAdvertisingItems(extraItems: List<AdItem>) {
         idleHostCallbacks?.appendAdvertisingItems(extraItems)
     }
 
     fun setAdvertisingImage(
         file: String,
         durationMs: Long? = null,
-        onClick: com.linkly.idlescreen.phone.idle.Action? = null
+        onClick: IdleAction? = null
     ) {
         idleHostCallbacks?.setAdvertisingImage(file, durationMs, onClick)
     }
@@ -442,7 +448,7 @@ object PluginManager {
     fun setOrAppendAdvertisingImage(
         file: String,
         durationMs: Long? = null,
-        onClick: com.linkly.idlescreen.phone.idle.Action? = null
+        onClick: IdleAction? = null
     ) {
         idleHostCallbacks?.setOrAppendAdvertisingImage(file, durationMs, onClick)
     }
@@ -451,7 +457,7 @@ object PluginManager {
      * Update only the onClick handler for the current advertising content,
      * leaving the existing images/items unchanged.
      */
-    fun setAdvertisingImageClick(onClick: com.linkly.idlescreen.phone.idle.Action?) {
+    fun setAdvertisingImageClick(onClick: IdleAction?) {
         idleHostCallbacks?.setAdvertisingImageClick(onClick)
     }
 
@@ -496,7 +502,7 @@ object PluginManager {
         idleHostCallbacks?.setStatusBarBadgesEnabled(enabled)
     }
 
-    fun getStatusBarBadges(): List<com.linkly.idlescreen.phone.idle.AppLineBadge> {
+    fun getStatusBarBadges(): List<AppLineBadge> {
         return idleHostCallbacks?.getStatusBarBadges() ?: emptyList()
     }
 

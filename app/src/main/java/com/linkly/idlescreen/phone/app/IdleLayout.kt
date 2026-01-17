@@ -1,4 +1,4 @@
-package com.linkly.idlescreen.phone.idle
+package com.linkly.idlescreen.phone.app
 
 import android.annotation.SuppressLint
 import kotlinx.serialization.Serializable
@@ -36,6 +36,17 @@ data class Style(
     val badgeBar: BadgeBarStyle? = null,
     val cardLogoBar: CardLogoBarStyle? = null,
     val systemLine: SystemLineStyle? = null,
+    val toast: ToastStyle? = null,
+    val timeDateLine: TimeDateLineStyle,
+    val menuButton: MenuButtonStyle? = null,
+    val linkly: LinklyStyle? = null,
+)
+
+@SuppressLint("UnsafeOptInUsageError")
+@Serializable
+data class LinklyStyle(
+    val poweredByImage: String? = null,
+    val poweredByImageHeightDp: Int = 20,
 )
 
 @SuppressLint("UnsafeOptInUsageError")
@@ -45,6 +56,7 @@ data class TextStyles(
     val dateText: TextStyle,
     val statusValue: TextStyle,
     val muted: TextStyle,
+    val errorText: TextStyle,
     val launchBarLabel: TextStyle
 )
 
@@ -61,25 +73,14 @@ data class TextStyle(
 
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable
-data class SectionStyle(
-    val cornerRadiusDp: Int = 0,
-    val borderColor: String? = null,
-    val borderWidthDp: Int = 0
-)
-
-@SuppressLint("UnsafeOptInUsageError")
-@Serializable
 data class StatusBarStyle(
     val background: String,
     val rowGapDp: Int,
-    val timeDateLine: TimeDateLineStyle,
-
     val cornerRadiusDp: Int = 0,
     val borderColor: String? = null,
     val borderWidthDp: Int = 0,
     val topCornerRadiusDp: Int? = null,
     val bottomCornerRadiusDp: Int? = null,
-    val menuButton: MenuButtonStyle? = null,
     val paddingDp: Int = 12,
     val afterBannerPaddingDp: Int = 0,
 )
@@ -90,14 +91,8 @@ data class MenuButtonStyle(
     val iconSizeDp: Int = 24,
     val paddingDp: Int = 6,
     val cornerRadiusDp: Int = 10,
-)
-
-@SuppressLint("UnsafeOptInUsageError")
-@Serializable
-data class TimeDateLineStyle(
-    val alignment: IdleAlignment,
-    val timeTextStyleRef: String,
-    val dateTextStyleRef: String
+    // Optional override for the menu button icon asset path; if null, payload icon is used.
+    val icon: String? = null,
 )
 
 @SuppressLint("UnsafeOptInUsageError")
@@ -106,7 +101,6 @@ data class LaunchBarStyle(
     val background: String,
     val iconSizeDp: Int,
     val labelTextStyleRef: String,
-    val badgeColor: String,
     val cornerRadiusDp: Int = 0,
     val borderColor: String? = null,
     val borderWidthDp: Int = 0,
@@ -169,6 +163,8 @@ data class QuickLaunchBarStyle(
     // New: dedicated icon size for quick-launch icons; if 0, fall back to StatusBarStyle.iconSizeDp
     val iconSizeDp: Int = 0,
     val button: QuickLaunchButtonStyle? = null,
+    // Optional text style reference for quick-launch labels
+    val textStyleRef: String? = null,
 )
 
 @SuppressLint("UnsafeOptInUsageError")
@@ -193,6 +189,8 @@ data class BadgeBarStyle(
     val background: String? = null,
     // New: dedicated icon size for badges; if 0, fall back to StatusBarStyle.iconSizeDp
     val iconSizeDp: Int = 0,
+    // Optional text style reference for badge text
+    val textStyleRef: String? = null,
 )
 
 @SuppressLint("UnsafeOptInUsageError")
@@ -212,4 +210,25 @@ data class SystemLineStyle(
     val textStyleRef: String? = null,
     // Optional icon for the system line; if set, overrides the default system icon asset
     val icon: String? = null,
+)
+
+@SuppressLint("UnsafeOptInUsageError")
+@Serializable
+data class ToastStyle(
+    val background: String = "#EE222222",
+    val cornerRadiusDp: Int = 12,
+    val elevationDp: Int = 6,
+    val paddingHorizontalDp: Int = 12,
+    val paddingVerticalDp: Int = 10,
+    val textStyleRef: String? = null,
+    val iconSizeDp: Int = 20,
+    val dismissIcon: String? = null,
+)
+
+@SuppressLint("UnsafeOptInUsageError")
+@Serializable
+data class TimeDateLineStyle(
+    val alignment: IdleAlignment,
+    val timeTextStyleRef: String,
+    val dateTextStyleRef: String
 )

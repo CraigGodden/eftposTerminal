@@ -1,12 +1,13 @@
 package com.linkly.idlescreen.phone.plugin
 
-import android.R
-import com.linkly.idlescreen.phone.idle.Action
-import com.linkly.idlescreen.phone.idle.AdItem
-import com.linkly.idlescreen.phone.idle.RenderNode
-import com.linkly.idlescreen.phone.idle.StatusBarCardLogos
-import com.linkly.idlescreen.phone.idle.WidgetSection
-import com.linkly.idlescreen.phone.plugin.CardLogo
+import com.linkly.idlescreen.phone.app.Action
+import com.linkly.idlescreen.phone.app.AdItem
+import com.linkly.idlescreen.phone.app.AppLineBadge
+import com.linkly.idlescreen.phone.app.QuickLaunch
+import com.linkly.idlescreen.phone.app.RenderNode
+import com.linkly.idlescreen.phone.app.StatusBarBanner
+import com.linkly.idlescreen.phone.app.StatusBarCardLogos
+import com.linkly.idlescreen.phone.app.WidgetSection
 import kotlinx.serialization.json.JsonObject
 
 /**
@@ -40,7 +41,7 @@ interface ModuleCallbacks {
     fun setStatusBarBadgesEnabled(enabled: Boolean)
 
     /** Return the current list of status-bar badges as seen by the host. */
-    fun getStatusBarBadges(): List<com.linkly.idlescreen.phone.idle.AppLineBadge>
+    fun getStatusBarBadges(): List<AppLineBadge>
 
     fun addSystemIcon(name: String, icon: String, text: String?)
     fun removeSystemIcon(name: String)
@@ -48,14 +49,14 @@ interface ModuleCallbacks {
     // New: status bar time/date/banner controls
     fun updateStatusBarTime(show: Boolean? = null, format: String? = null, icon: String? = null)
     fun updateStatusBarDate(show: Boolean? = null, format: String? = null, icon: String? = null)
-    fun setStatusBarBanner(banner: com.linkly.idlescreen.phone.idle.StatusBarBanner?)
+    fun setStatusBarBanner(banner: StatusBarBanner?)
     fun setStatusBarCardLogos(cfg: StatusBarCardLogos)
 
     fun loadModuleVars(pluginId: String): JsonObject?
     fun storeModuleVars(pluginId: String, vars: JsonObject)
 
     fun setLauncherEntryEnabled(pluginId: String, label: String, icon: String?, enabled: Boolean)
-    fun setLaunchBarEntryEnabled(id: String, label: String, icon: String, onClick: com.linkly.idlescreen.phone.idle.Action?, enabled: Boolean)
+    fun setLaunchBarEntryEnabled(id: String, label: String, icon: String, onClick: Action?, enabled: Boolean)
 
     /** Clear all plugin-driven entries from the launch bar. */
     fun clearLaunchBarEntries()
@@ -66,7 +67,7 @@ interface ModuleCallbacks {
     fun setStatusBarQuickLaunchVisible(visible: Boolean)
 
     /** Return the current list of quick-launch items on the status bar. */
-    fun getStatusBarQuickLaunchItems(): List<com.linkly.idlescreen.phone.idle.QuickLaunch>
+    fun getStatusBarQuickLaunchItems(): List<QuickLaunch>
 
     fun doMpos2Request(mpos2Request: JsonObject, id: String="")
 

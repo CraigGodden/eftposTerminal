@@ -1,24 +1,9 @@
-package com.linkly.idlescreen.phone.idle
+package com.linkly.idlescreen.phone.app
 
 import android.annotation.SuppressLint
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
-@SuppressLint("UnsafeOptInUsageError")
-@Serializable
-data class IdlePayload(
-    val schemaVersion: String,
-    val assets: Assets,
-    val terminal: Terminal,
-    val launch: Launch,
-    val modules: List<ModuleConfig> = emptyList(),
-    val statusBar: StatusBarPayload? = null,
-    val launchBar: LaunchBarPayload? = null,
-    val widgets: List<WidgetPayload> = emptyList(),
-    // Use the original immutable AdvertisingPayload type so the
-    // generated serializer can be found without extra context.
-    val advertising: AdvertisingPayload? = null
-)
 
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable data class Assets(val basePath: String)
@@ -301,6 +286,8 @@ data class RenderNode(
     val iconRowScrollIfOverflow: Boolean? = null,
     // Optional duration in ms to scroll one full icon set for ICON_ROW marquee
     val iconRowScrollSpeedMs: Int? = null,
+    // New: when true (and not scrolling), center the icon row within its container
+    val iconRowCenter: Boolean? = null,
     // For BADGE_LIST: an optional list of badges to render inside a widget.
     val badges: List<AppLineBadge>? = null
 )

@@ -4,8 +4,9 @@ import android.util.Log
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.linkly.idlescreen.phone.PayApp.TransRec
-import com.linkly.idlescreen.phone.idle.Action
-import com.linkly.idlescreen.phone.idle.RenderNode
+import com.linkly.idlescreen.phone.app.Action
+import com.linkly.idlescreen.phone.app.ActionType
+import com.linkly.idlescreen.phone.app.RenderNode
 import kotlinx.serialization.json.*
 import java.util.AbstractMap
 import kotlin.reflect.KClass
@@ -348,8 +349,8 @@ abstract class BaseModule : ModuleContract {
         val label = manifest.launchName
         val icon = manifest.launchIcon.ifBlank { "icons/apps.png" }
         // Default onClick is to launch this module's app by id.
-        val onClick = com.linkly.idlescreen.phone.idle.Action(
-            type = com.linkly.idlescreen.phone.idle.ActionType.LAUNCH_APP,
+        val onClick = Action(
+            type = ActionType.LAUNCH_APP,
             appId = id
         )
         PluginManager.setLaunchBarEntryEnabled(id, label, icon, onClick, enabled)

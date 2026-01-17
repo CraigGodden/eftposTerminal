@@ -12,13 +12,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.material3.Text
+import androidx.compose.ui.layout.ContentScale
+import coil.compose.AsyncImage
 import com.linkly.idlescreen.phone.components.toColor
 import com.linkly.idlescreen.phone.components.toCompose
-import com.linkly.idlescreen.phone.idle.Action
-import com.linkly.idlescreen.phone.idle.IdleScreenLayout
-import com.linkly.idlescreen.phone.idle.LaunchBarPayload
-import kotlin.text.toFloat
-import kotlin.toString
+
 
 
 @Composable
@@ -51,8 +49,13 @@ fun LaunchBar(
     val borderColor = lb.borderColor?.toColor()
     val borderWidth = lb.borderWidthDp.dp
 
-    Row(
-        Modifier
+    // Read powered-by settings from the theme's linkly section
+    val linkly = theme.style.linkly
+    val poweredByImage = linkly?.poweredByImage
+    val poweredByHeight = (linkly?.poweredByImageHeightDp ?: 22).dp
+
+    Column(
+        modifier = Modifier
             .fillMaxWidth()
             .height(height)
             .clip(shape)
@@ -62,39 +65,56 @@ fun LaunchBar(
                 } else base
             }
             .background(bg)
-            .padding(padding),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween
+            .padding(horizontal = padding, vertical = 4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        launchBar.items.forEachIndexed { idx, item ->
-            Box(
-                modifier = Modifier
-                    .weight(1f),
-                contentAlignment = Alignment.Center
-            ) {
-                Column(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(14.dp))
-                        .clickable { dispatch(item.onClick) }
-                        .padding(horizontal = 8.dp, vertical = 6.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
+        // Top: existing launch bar items laid out horizontally, taking most of the height
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f, fill = true),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            launchBar.items.forEachIndexed { idx, item ->
+                Box(
+                    modifier = Modifier.weight(1f),
+                    contentAlignment = Alignment.Center
                 ) {
-                    Box {
-                        SimpleImage(asset(item.icon), iconSize)
-                        item.badge?.let { BadgeDot(it.toString()) }
-                    }
-                    item.label?.let {
-                        val ts = theme.style.textStyles.launchBarLabel
-                        Text(
-                            it,
-                            fontSize = ts.fontSizeSp.sp,
-                            fontWeight = ts.fontWeight.toCompose(),
-                            color = ts.color.toColor().copy(alpha = ts.alpha.toFloat())
-                        )
+                    Column(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(14.dp))
+                            .clickable { dispatch(item.onClick) }
+                            .padding(horizontal = 8.dp, vertical = 6.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Box {
+                            SimpleSquareImage(asset(item.icon), iconSize)
+                            item.badge?.let { BadgeDot(it.toString()) }
+                        }
+                        item.label?.let {
+                            val ts = theme.style.textStyles.launchBarLabel
+                            Text(
+                                it,
+                                fontSize = ts.fontSizeSp.sp,
+                                fontWeight = ts.fontWeight.toCompose(),
+                                color = ts.color.toColor().copy(alpha = ts.alpha.toFloat())
+                            )
+                        }
                     }
                 }
+                if (idx != launchBar.items.lastIndex) Spacer(Modifier.width(6.dp))
             }
-            if (idx != launchBar.items.lastIndex) Spacer(Modifier.width(6.dp))
+        }
+
+        // Bottom: powered-by Linkly image centered at the bottom of the bar, themed via style.linkly
+        if (poweredByImage != null) {
+            AsyncImage(
+                model = asset(poweredByImage),
+                contentDescription = null,
+                modifier = Modifier.height(poweredByHeight),
+                contentScale = ContentScale.Fit
+            )
         }
     }
 }

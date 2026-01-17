@@ -21,16 +21,14 @@ import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.shape.RoundedCornerShape
-import com.linkly.idlescreen.phone.idle.RenderNode
-import com.linkly.idlescreen.phone.idle.RenderType
-import com.linkly.idlescreen.phone.idle.IconText
-import com.linkly.idlescreen.phone.idle.AppLineBadge
+import com.linkly.idlescreen.phone.components.toCompose
+import com.linkly.idlescreen.phone.components.toColor
 
 /**
  * Shared small rendering helpers used across IdleRenderer, StatusBar, WidgetGrid, Toasts, etc.
  */
 @Composable
-fun SimpleImage(
+fun SimpleSquareImage(
     path: String?,
     size: Dp,
     contentScale: ContentScale = ContentScale.Fit,
@@ -51,7 +49,7 @@ fun SimpleImage(
 fun IconWithText(iconPath: String?, text: String?, iconSize: Dp) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         if (iconPath != null) {
-            SimpleImage(iconPath, iconSize)
+            SimpleSquareImage(iconPath, iconSize)
             if (!text.isNullOrBlank()) {
                 Spacer(Modifier.width(4.dp))
             }
@@ -61,6 +59,31 @@ fun IconWithText(iconPath: String?, text: String?, iconSize: Dp) {
                 text,
                 color = Color.White,
                 fontSize = 12.sp
+            )
+        }
+    }
+}
+
+@Composable
+fun IconWithText(
+    iconPath: String?,
+    text: String?,
+    iconSize: Dp,
+    textStyle: TextStyle
+) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        if (iconPath != null) {
+            SimpleSquareImage(iconPath, iconSize)
+            if (!text.isNullOrBlank()) {
+                Spacer(Modifier.width(4.dp))
+            }
+        }
+        if (!text.isNullOrBlank()) {
+            Text(
+                text,
+                fontSize = textStyle.fontSizeSp.sp,
+                fontWeight = textStyle.fontWeight.toCompose(),
+                color = textStyle.color.toColor().copy(alpha = textStyle.alpha.toFloat())
             )
         }
     }
@@ -99,6 +122,7 @@ fun IconRowRenderer(
     val vGap = (node.iconRowVerticalGapDp ?: 4).dp
     val scrollIfOverflow = node.iconRowScrollIfOverflow ?: false
     val baseSpeedMs = (node.iconRowScrollSpeedMs ?: 12000).coerceIn(2000, 60000)
+    val centerIcons = node.iconRowCenter ?: false
 
     BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
         val maxWidth = maxWidth
@@ -158,7 +182,7 @@ fun IconRowRenderer(
                     ) {
                         items.forEachIndexed { index, iconText ->
                             if (index > 0) Spacer(Modifier.width(hGap))
-                            SimpleImage(asset(iconText.icon), baseIconSize)
+                            SimpleSquareImage(asset(iconText.icon), baseIconSize)
                         }
                     }
                     // Second copy
@@ -168,25 +192,29 @@ fun IconRowRenderer(
                     ) {
                         items.forEachIndexed { index, iconText ->
                             if (index > 0) Spacer(Modifier.width(hGap))
-                            SimpleImage(asset(iconText.icon), baseIconSize)
+
+                            SimpleSquareImage(asset(iconText.icon), baseIconSize)
                         }
                     }
                 }
             }
         } else {
-            // Simple non-scrolling row of icons
+            // Simple non-scrolling row of icons. Center them if requested.
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = androidx.compose.foundation.layout.Arrangement.Start,
+                horizontalArrangement = if (centerIcons) Arrangement.Center else Arrangement.Start,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                items.forEachIndexed { index, iconText ->
-                    if (index > 0) Spacer(Modifier.width(hGap))
-                    SimpleImage(asset(iconText.icon), baseIconSize)
+                Row(
+                    horizontalArrangement = Arrangement.Start,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    items.forEachIndexed { index, iconText ->
+                        if (index > 0) Spacer(Modifier.width(hGap))
+                        SimpleSquareImage(asset(iconText.icon), baseIconSize)
+                    }
                 }
             }
         }
     }
 }
-
-

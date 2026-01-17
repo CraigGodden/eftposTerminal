@@ -25,7 +25,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.linkly.idlescreen.phone.components.toColor
 import com.linkly.idlescreen.phone.components.toCompose
-import com.linkly.idlescreen.phone.idle.*
 import com.linkly.idlescreen.phone.plugin.CardLogo
 import kotlinx.coroutines.delay
 import androidx.compose.foundation.layout.FlowRow
@@ -44,7 +43,9 @@ fun StatusBar(
     cardLogos: List<CardLogo>
 ) {
     val sb = theme.style.statusBar
+    val timeDateLineStyle = theme.style.timeDateLine
     val systemLineStyle = theme.style.systemLine
+    val menuButtonStyle = theme.style.menuButton
     val qlBarStyle = theme.style.quickLaunchBar
     val badgeBarStyle = theme.style.badgeBar
     val cardLogoBarStyle = theme.style.cardLogoBar
@@ -166,7 +167,7 @@ fun StatusBar(
                             ) {
                                 logos.forEachIndexed { index, logo ->
                                     if (index > 0) Spacer(Modifier.width(hGap))
-                                    SimpleImage(asset(logo.icon), logoIconSize)
+                                    SimpleSquareImage(asset(logo.icon), logoIconSize)
                                 }
                             }
                             // Second copy: placed immediately after the first so the loop is continuous.
@@ -176,21 +177,27 @@ fun StatusBar(
                             ) {
                                 logos.forEachIndexed { index, logo ->
                                     if (index > 0) Spacer(Modifier.width(hGap))
-                                    SimpleImage(asset(logo.icon), logoIconSize)
+                                    SimpleSquareImage(asset(logo.icon), logoIconSize)
                                 }
                             }
                         }
                     }
                 } else {
-                    // Default behaviour: FlowRow that may wrap to multiple lines
-                    FlowRow(
-                        modifier = Modifier.wrapContentHeight(),
-                        horizontalArrangement = Arrangement.spacedBy(hGap),
-                        verticalArrangement = Arrangement.spacedBy(vGap),
-                        maxItemsInEachRow = Int.MAX_VALUE
+                    // Default behaviour when logos fit without scrolling: center them across the bar.
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        logos.forEach { logo ->
-                            SimpleImage(asset(logo.icon), logoIconSize)
+                        FlowRow(
+                            modifier = Modifier.wrapContentHeight(),
+                            horizontalArrangement = Arrangement.spacedBy(hGap),
+                            verticalArrangement = Arrangement.spacedBy(vGap),
+                            maxItemsInEachRow = Int.MAX_VALUE
+                        ) {
+                            logos.forEach { logo ->
+                                SimpleSquareImage(asset(logo.icon), logoIconSize)
+                            }
                         }
                     }
                 }
@@ -257,7 +264,7 @@ fun StatusBar(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     sys.systemIcons.forEachIndexed { idx, icon ->
-                        SimpleImage(asset(icon.icon), baseIconSize)
+                        SimpleSquareImage(asset(icon.icon), baseIconSize)
                         if (idx != sys.systemIcons.lastIndex) {
                             Spacer(Modifier.width(10.dp))
                         }
@@ -268,14 +275,14 @@ fun StatusBar(
             }
 
             // --- Second line: time centered across the row, menu button overlaid on the right ---
-            val menuStyle = sb.menuButton
+            val menuStyle = menuButtonStyle
             // Menu icon size comes from menuButton.iconSizeDp, with a fallback default
             val menuIconSize = (menuStyle?.iconSizeDp ?: 24).dp
             val menuPadding = (menuStyle?.paddingDp ?: 6).dp
             val menuCornerRadius = (menuStyle?.cornerRadiusDp ?: 10).dp
 
-            // Alignment can come from systemLine style; text style for time always uses timeText
-            val sysAlign = systemLineStyle?.alignment ?: sb.timeDateLine.alignment
+            // Alignment can come from systemLine style; falls back to timeDateLine style alignment
+            val sysAlign = systemLineStyle?.alignment ?: timeDateLineStyle.alignment
 
             Box(
                 modifier = Modifier.fillMaxWidth()
@@ -344,15 +351,17 @@ fun StatusBar(
                 }
 
                 // Menu button anchored to the right edge, not affecting time centering
-                sys.menuButton?.let {
+                sys.menuButton?.let { payloadMenu ->
+                    // Prefer the theme-defined icon if provided; otherwise, use the payload icon
+                    val resolvedIconPath = menuStyle?.icon ?: payloadMenu.icon
                     Box(
                         Modifier
                             .align(Alignment.CenterEnd)
                             .clip(RoundedCornerShape(menuCornerRadius))
-                            .clickable { dispatch(it.action) }
+                            .clickable { dispatch(payloadMenu.action) }
                             .padding(menuPadding)
                     ) {
-                        SimpleImage(asset(it.icon), menuIconSize)
+                        SimpleSquareImage(asset(resolvedIconPath), menuIconSize)
                     }
                 }
             }
@@ -398,6 +407,20 @@ fun StatusBar(
                 // Choose icon size: badgeBar.iconSizeDp if > 0 else fall back to baseIconSize
                 val badgeIconSize = ((badgeBarStyle?.iconSizeDp ?: 0).takeIf { it > 0 } ?: (cardLogoBarStyle?.iconSizeDp ?: 24)).dp
 
+                // Resolve badge text style from theme if specified, else null
+                val badgeTextStyle = badgeBarStyle?.textStyleRef?.let { refName ->
+                    val styles = theme.style.textStyles
+                    when (refName) {
+                        "timeText"       -> styles.timeText
+                        "dateText"       -> styles.dateText
+                        "statusValue"    -> styles.statusValue
+                        "muted"          -> styles.muted
+                        "errorText"      -> styles.errorText
+                        "launchBarLabel" -> styles.launchBarLabel
+                        else              -> null
+                    }
+                }
+
                 if (badgeBarStyle != null && (badgeBarStyle.borderWidthDp > 0 || !badgeBarStyle.borderColor.isNullOrBlank())) {
                     val badgeBorderColor = badgeBarStyle.borderColor?.toColor()
                     val badgeBorderWidth = badgeBarStyle.borderWidthDp.dp
@@ -419,10 +442,10 @@ fun StatusBar(
                             }
                             .padding(horizontal = 8.dp, vertical = 4.dp)
                     ) {
-                        FlowingBadgeColumn(app.badges, badgeIconSize, asset, dispatch)
+                        FlowingBadgeColumn(app.badges, badgeIconSize, asset, dispatch, badgeTextStyle)
                     }
                 } else {
-                    FlowingBadgeColumn(app.badges, badgeIconSize, asset, dispatch)
+                    FlowingBadgeColumn(app.badges, badgeIconSize, asset, dispatch, badgeTextStyle)
                 }
             }
         }
@@ -472,7 +495,7 @@ fun StatusBar(
             ) {
                 cardLogos.forEachIndexed { index, logo ->
                     if (index > 0) Spacer(Modifier.width(6.dp))
-                    SimpleImage(asset(logo.icon), baseIconSize)
+                    SimpleSquareImage(asset(logo.icon), baseIconSize)
                 }
             }
         }
@@ -503,6 +526,20 @@ private fun QuickLaunchRow(
     val buttonElevation = (buttonStyle?.elevationDp ?: 4).dp
 
     val shape = RoundedCornerShape(buttonCornerRadius)
+
+    // Resolve text style for quick launch labels if provided
+    val labelTextStyle = qlBarStyle?.textStyleRef?.let { refName ->
+        val styles = theme.style.textStyles
+        when (refName) {
+            "timeText"       -> styles.timeText
+            "dateText"       -> styles.dateText
+            "statusValue"    -> styles.statusValue
+            "muted"          -> styles.muted
+            "errorText"      -> styles.errorText
+            "launchBarLabel" -> styles.launchBarLabel
+            else              -> null
+        }
+    }
 
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -537,15 +574,24 @@ private fun QuickLaunchRow(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     val iconPath = asset(ql.icon)
                     if (iconPath != null) {
-                        SimpleImage(iconPath, quickLaunchIconSize)
+                        SimpleSquareImage(iconPath, quickLaunchIconSize)
                         Spacer(Modifier.width(8.dp))
                     }
-                    Text(
-                        ql.label,
-                        fontSize = 14.sp,
-                        fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
-                        color = Color.White
-                    )
+                    if (labelTextStyle != null) {
+                        Text(
+                            ql.label,
+                            fontSize = labelTextStyle.fontSizeSp.sp,
+                            fontWeight = labelTextStyle.fontWeight.toCompose(),
+                            color = labelTextStyle.color.toColor().copy(alpha = labelTextStyle.alpha.toFloat())
+                        )
+                    } else {
+                        Text(
+                            ql.label,
+                            fontSize = 14.sp,
+                            fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+                            color = Color.White
+                        )
+                    }
                 }
             }
         }
@@ -557,20 +603,14 @@ fun FlowingBadgeColumn(
     badges: List<AppLineBadge>,
     iconSize: Dp,
     asset: (String?) -> String?,
-    dispatch: (Action?) -> Unit
+    dispatch: (Action?) -> Unit,
+    textStyle: TextStyle? = null,
 ) {
     BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
         val maxWidthDp = maxWidth
-        // Choose a target width per badge, including its own internal padding.
-        // This roughly matches three badges on a typical 360dp width screen,
-        // but will automatically increase/decrease with screen width.
         val targetBadgeWidth = 110.dp
         val minBadgeWidth = 80.dp
-        // Use a small horizontal spacing between badges
         val gap = 4.dp
-
-        // Compute how many badges we can fit per row.
-        // We approximate by dividing available width by (badgeWidth + gap).
         val rawPerRow = maxWidthDp / (targetBadgeWidth + gap)
         val maxPerRow = rawPerRow.toInt().coerceAtLeast(1)
 
@@ -597,7 +637,17 @@ fun FlowingBadgeColumn(
                         Box(
                             modifier = clickableModifier
                         ) {
-                            IconWithText(asset(badge.icon), badge.text, iconSize)
+                            val ts = textStyle
+                            if (ts != null) {
+                                IconWithText(
+                                    iconPath = asset(badge.icon),
+                                    text = badge.text,
+                                    iconSize = iconSize,
+                                    textStyle = ts,
+                                )
+                            } else {
+                                IconWithText(asset(badge.icon), badge.text, iconSize)
+                            }
                         }
                     }
                     val missing = (maxPerRow - rowBadges.size).coerceAtLeast(0)
