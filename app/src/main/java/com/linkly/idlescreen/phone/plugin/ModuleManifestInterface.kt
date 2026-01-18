@@ -26,7 +26,19 @@ enum class ModuleControlType {
 
     // Special control type for configuring Launch Bar items
     LAUNCH_BAR_SETTINGS
+}
 
+// Predefined high-level categories that each module can belong to.
+// This keeps categories consistent across modules and TMS.
+enum class ModuleCategory {
+    PAYMENTS,
+    CONFIGURATION,
+    REPORTING,
+    INTEGRATION,
+    UTILITIES,
+    DIAGNOSTICS,
+    DEMO,
+    OTHER
 }
 
 // Extended with optional constraints for TMS/config UIs
@@ -76,6 +88,35 @@ data class ModuleVarSpec(
 
 interface ModuleManifestInterface {
     val moduleId: String
+
+    // Human-readable name for the module. Defaults to moduleId to keep
+    // existing manifests working without change.
+    val name: String
+        get() = moduleId
+
+    // High-level category for this module; default OTHER so existing manifests don’t break.
+    val category: ModuleCategory
+        get() = ModuleCategory.OTHER
+
+    // --- Version of this module manifest/config.
+    // Semantic-ish version as a string; default 1.00 for legacy modules.
+    val version: String
+        get() = "1.00"
+
+    // --- Arbitrary tags that can be used for search/filtering/grouping in tools.
+    // Default empty list so existing modules don’t have to change immediately.
+    val tags: List<String>
+        get() = emptyList()
+
+    // --- Optional preview string (e.g. short summary or preview label).
+    // Defaults to empty so existing modules don't need to change.
+    val preview: String
+        get() = ""
+
+    // --- Optional longer description of the module for UIs/docs.
+    // Defaults to empty so existing modules don't need to change.
+    val description: String
+        get() = ""
 
     //--- All of these define what the module can do.
     val launchIcon: String

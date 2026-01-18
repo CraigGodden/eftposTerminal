@@ -58,7 +58,20 @@ private fun buildSystemSettingsJsonGeneric(manifest: ModuleManifestInterface): J
  * core fields, SystemSettings, moduleVars, and registeredEntryPoints.
  */
 private fun buildManifestJson(manifest: ModuleManifestInterface): JsonObject = buildJsonObject {
+    // New high-level metadata fields
     put("moduleId", manifest.moduleId)
+    put("name", manifest.name)
+    put("category", manifest.category.name)
+    put("version", manifest.version)
+    put("preview", manifest.preview)
+    put("description", manifest.description)
+
+    val tagsArray = buildJsonArray {
+        manifest.tags.forEach { tag -> add(JsonPrimitive(tag)) }
+    }
+    put("tags", tagsArray)
+
+    // Existing core capability fields
     put("launchIcon", manifest.launchIcon)
     put("launchName", manifest.launchName)
     put("supportLaunch", manifest.supportLaunch)

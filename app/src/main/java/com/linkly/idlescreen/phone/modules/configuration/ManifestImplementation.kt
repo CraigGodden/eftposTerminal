@@ -3,6 +3,7 @@ package com.linkly.idlescreen.phone.modules.configuration
 import com.linkly.idlescreen.phone.app.BadgeBarPosition
 import com.linkly.idlescreen.phone.app.CardLogoPosition
 import com.linkly.idlescreen.phone.app.QuickLaunchBarPosition
+import com.linkly.idlescreen.phone.plugin.ModuleCategory
 import com.linkly.idlescreen.phone.plugin.ModuleControlType
 import com.linkly.idlescreen.phone.plugin.ModuleVarSpec
 import com.linkly.idlescreen.phone.plugin.ModuleEntryPoints
@@ -14,6 +15,7 @@ import kotlinx.serialization.json.JsonPrimitive
 
 class ConfigurationManifest : ModuleManifestInterface {
     override val moduleId: String = "Configuration"
+
     override val launchIcon: String = "icons/menu.png"
     override val launchName: String = "Configuration"
     override val supportLaunch: Boolean = false
@@ -22,6 +24,10 @@ class ConfigurationManifest : ModuleManifestInterface {
     override val mustHaveMerchantPassword: Boolean = false
     override val onlyLaunchIfStandalone: Boolean = false
 
+    override val version: String = "1.0"
+    override val tags: List<String> = listOf("configuration", "settings", "global")
+    override val category = ModuleCategory.CONFIGURATION
+    override val description: String = "Module to configure global settings for the Idle Screen"
 
     override var moduleVars: List<ModuleVarSpec> = listOf(
         ModuleVarSpec(
