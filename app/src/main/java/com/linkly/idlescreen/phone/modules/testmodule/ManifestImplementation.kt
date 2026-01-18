@@ -5,12 +5,14 @@ import com.linkly.idlescreen.phone.plugin.ModuleVarSpec
 import com.linkly.idlescreen.phone.plugin.ModuleVarType
 import com.linkly.idlescreen.phone.plugin.ModuleEntryPoints
 import com.linkly.idlescreen.phone.plugin.ModuleManifestInterface
+import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
 /**
  * Minimal manifest for the TestModule so it can be treated like a plugin.
  */
+@Serializable
 class TestModuleManifest : ModuleManifestInterface {
     override val moduleId: String = "TestModule"
     override val launchIcon: String = "icons/pay-48.png"
@@ -22,9 +24,9 @@ class TestModuleManifest : ModuleManifestInterface {
     override val mustHaveMerchantPassword: Boolean = false
     override val onlyLaunchIfStandalone: Boolean = false
 
-
     // --- Variables that the TMS will give us and their format.
     // - defined here so that we have a source of truth for the var definitions
+    @kotlinx.serialization.Transient
     override var moduleVars: List<ModuleVarSpec> = listOf(
         ModuleVarSpec(
             name = "testBoolean",
@@ -82,6 +84,26 @@ class TestModuleManifest : ModuleManifestInterface {
             validationMessage = "Please enter a valid email address (e.g. user@example.com)."
         )
     )
+
+    // Optional: expose a serializable view of vars if needed without touching ModuleVarSpec
+    val serializableVars: List<Map<String, Any?>>
+        get() = moduleVars.map { spec ->
+            mapOf(
+                "name" to spec.name,
+                "type" to spec.type.name,
+                "defaultValue" to spec.defaultValue,
+                "description" to spec.description,
+                "allowedValues" to spec.allowedValues,
+                "controlType" to spec.controlType?.name,
+                "minInt" to spec.minInt,
+                "maxInt" to spec.maxInt,
+                "minDouble" to spec.minDouble,
+                "maxDouble" to spec.maxDouble,
+                "regex" to spec.regex,
+                "placeholder" to spec.placeholder,
+                "validationMessage" to spec.validationMessage
+            )
+        }
 
     override val registeredEntryPoints: Set<ModuleEntryPoints> = setOf(
         ModuleEntryPoints.OnPowerUp,

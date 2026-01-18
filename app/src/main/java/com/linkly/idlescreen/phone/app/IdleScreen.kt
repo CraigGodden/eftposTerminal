@@ -16,10 +16,8 @@ import com.linkly.idlescreen.phone.PayApp.TransRec
 import com.linkly.idlescreen.phone.components.AppLauncher
 import com.linkly.idlescreen.phone.plugin.*
 import kotlinx.coroutines.delay
-import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.json.put
+import kotlinx.serialization.json.*
+import com.linkly.idlescreen.phone.app.dumpModuleManifestDebug
 
 private sealed class ActiveApp {
     object IDLE : ActiveApp()
@@ -512,17 +510,38 @@ fun IdleScreen(
     val modules = remember(Unit) {
         PayAppModuleRegistry.getOrCreateModules()
     }
+
     // After modules are created, run a one-time PayApp power-up sequence by
     // entering PAY in power-up-only mode once. PayAppScreen's POWER_UP state
     // is responsible for calling PluginManager.onPowerUp() and then exiting
     // back to Idle via its END state.
     LaunchedEffect(modules) {
         if (!hasRunPowerUp) {
+
+            // Dump all module manifests to filesDir/manifests on startup for inspection
+            val outputDir = ctx.filesDir?.let { java.io.File(it, "manifests") }
+            if (outputDir != null) {
+                if (!outputDir.exists()) {
+                    outputDir.mkdirs()
+                }
+                modules.forEach { wrapper ->
+                    val manifest = wrapper.enginePlugin?.manifest ?: return@forEach
+                    dumpModuleManifestDebug(
+                        moduleId = manifest.moduleId,
+                        toLogcat = false,
+                        toFile = true,
+                        outputDir = outputDir,
+                        fileName = null
+                    )
+                }
+            }
+
             hasRunPowerUp = true
             isPowerUpComplete = false
             activeApp = ActiveApp.PAY
         }
     }
+
     //----------- Code that interacts with the Modules ------------
 
     fun checkPayAppReturn(){

@@ -52,11 +52,6 @@ fun Advertising(
 
     if (advertising.items.isEmpty()) return
 
-    // Debug: log current advertising click action
-    LaunchedEffect(advertising.onClick) {
-        Log.d("Advertising", "Current advertising.onClick = ${advertising.onClick}")
-    }
-
     val item = advertising.items[index % advertising.items.size]
     val filePath = asset(item.file)
 
@@ -75,7 +70,6 @@ fun Advertising(
             modifier = Modifier
                 .fillMaxSize()
                 .clickable {
-                    Log.d("Advertising", "Ad tapped. Dispatching action: ${advertising.onClick}")
                     dispatch(advertising.onClick)
                 }
         ) {

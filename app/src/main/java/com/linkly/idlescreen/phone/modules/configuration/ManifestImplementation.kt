@@ -137,7 +137,7 @@ class ConfigurationManifest : ModuleManifestInterface {
             name = "QuickLaunchBarPosition",
             group = "Badge",
             type = ModuleVarType.STRING,
-            defaultValue = QuickLaunchBarPosition.ON_STATUS_BAR,
+            defaultValue = QuickLaunchBarPosition.NONE,
             allowedValues = QuickLaunchBarPosition.entries
                 .map { it.name },
             controlType = ModuleControlType.SELECT,
