@@ -112,7 +112,34 @@ class ConfigurationManifest : ModuleManifestInterface {
             controlType = ModuleControlType.LAUNCH_BAR_SETTINGS,
             description = "Settings for the Launch Bar"
         ),
-        )
+        ModuleVarSpec(
+            name = "theme.style.badgeBar.position",
+            group = "ThemeEnums",
+            type = ModuleVarType.ENUM,
+            allowedValues = BadgeBarPosition.entries.map { it.name },
+            defaultValue = BadgeBarPosition.ON_STATUS_BAR.name,
+            controlType = ModuleControlType.SELECT,
+            description = "Position of the Badge Bar on the Idle Screen"
+        ),
+        ModuleVarSpec(
+            name = "theme.style.quickLaunchBar.position",
+            group = "ThemeEnums",
+            type = ModuleVarType.ENUM,
+            allowedValues = QuickLaunchBarPosition.entries.map { it.name },
+            defaultValue = QuickLaunchBarPosition.ON_STATUS_BAR.name,
+            controlType = ModuleControlType.SELECT,
+            description = "Position of the QuickLaunch Bar on the Idle Screen"
+        ),
+        ModuleVarSpec(
+            name = "theme.style.cardLogoBar.position",
+            group = "ThemeEnums",
+            type = ModuleVarType.ENUM,
+            allowedValues = CardLogoPosition.entries.map { it.name },
+            defaultValue = CardLogoPosition.BOTTOM_OF_SCREEN.name,
+            controlType = ModuleControlType.SELECT,
+            description = "Position of the CardLogo Bar on the Idle Screen"
+        ),
+    )
 
     override val registeredEntryPoints: Set<ModuleEntryPoints> = setOf(
         ModuleEntryPoints.OnPowerUp,

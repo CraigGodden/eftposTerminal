@@ -10,7 +10,8 @@ enum class ModuleVarType {
     DOUBLE,
     JSON,
     // New: a file-type configuration var, whose value is a file path or handle
-    FILE
+    FILE,
+    ENUM   // tell TMS about enums we support for a var in theme etc
 }
 
 // Optional: strongly-typed control hints for UIs that care about them.

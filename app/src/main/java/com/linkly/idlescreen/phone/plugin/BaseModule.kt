@@ -160,6 +160,13 @@ abstract class BaseModule : ModuleContract {
                     ?: error("Config var '$name' in manifest for module '${manifest.moduleId}' has no defaultValue")
                 getConfigVar(spec.name, def)
             }
+            ModuleVarType.ENUM -> {
+                // Treat ENUM similarly to STRING: the defaultValue must be a string representing one
+                // of the allowedValues; we then read the stored value (if any) as a String.
+                val def = spec.defaultValue?.toString()
+                    ?: error("Config var '$name' in manifest for module '${manifest.moduleId}' has no defaultValue for ENUM type")
+                getConfigVar(spec.name, def)
+            }
         }
     }
 
