@@ -19,27 +19,9 @@ fun StatusBarSystemLine(
     asset: (String?) -> String?,
     dispatch: (Action?) -> Unit,
 ) {
-    val menuButtonStyle = theme.style.menuButton
+    val menuButtonStyle = theme.style.buttons?.menuButton
 
-    // --- First line: system icons only ---
-    if (systemLine.systemIcons.isNotEmpty()) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.Start,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            systemLine.systemIcons.forEachIndexed { idx, icon ->
-                SimpleSquareImage(asset(icon.icon), baseIconSize)
-                if (idx != systemLine.systemIcons.lastIndex) {
-                    Spacer(Modifier.width(10.dp))
-                }
-            }
-        }
-
-        Spacer(Modifier.height(4.dp))
-    }
-
-    // --- Time + Date block with optional menu button ---
+   // --- Time + Date block with optional menu button ---
     val menuStyle = menuButtonStyle
     val menuIconSize = (menuStyle?.iconSizeDp ?: 24).dp
     val menuPadding = (menuStyle?.paddingDp ?: 6).dp

@@ -36,27 +36,17 @@ fun IdleScreen(
     // Default status bar state, used instead of payload-driven statusBar
     val defaultStatusBar: StatusBarPayload? = remember {
         StatusBarPayload(
-//            topBanner = StatusBarBanner(
-//                file = "icons/anzwl.png",
-//                heightDp = 70,          // nice tall banner
-//                contentScale = "FIT",   // keep full logo visible
-//                clickable = false,
-//                action = null
-//            ),
             systemLine = SystemLine(
 
-                time = TimeConfig(show = true, format = "HH:mm"),
-                date = DateConfig(show = true, format = "dd MMM yyyy"),
-         //       systemIcons = emptyList(),
-
-                // Make sure there is a Menu Button!!!
-                menuButton = MenuButton(
-                    icon = "icons/icons8-menu-40.png",
-                    action = Action(
-                        type = ActionType.OPEN_APP_LAUNCHER
-                    )
+            time = TimeConfig(show = true, format = "HH:mm"),
+            date = DateConfig(show = true, format = "dd MMM yyyy"),
+            menuButton = MenuButton(
+                icon = "icons/icons8-menu-40.png",
+                action = Action(
+                    type = ActionType.OPEN_APP_LAUNCHER
                 )
             )
+        )
        )
     }
 
@@ -527,7 +517,7 @@ fun IdleScreen(
 
 
         PluginManager.updateWidget(
-            appId = "quicklaunch_bar",
+            appId = "quicklaunchWidget",
             newRender = widgetRender,
             spanColumns = -1,
             section = WidgetSection.BOTTOM,
@@ -535,7 +525,6 @@ fun IdleScreen(
             backgroundColor = "#00000000",
             showBorder = false,
             onClick = null                                     )
-        // create a widget
 
     }
     fun drawBadgesAsWidget() {

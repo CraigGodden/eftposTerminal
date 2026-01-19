@@ -42,6 +42,9 @@ fun StatusBar(
     dispatch: (Action?) -> Unit,
 ) {
     val sb = theme.style.statusBar
+    val qlBarStyle = theme.style.quickLaunchBar
+    val badgeBarStyle = theme.style.badgeBar
+    val cardLogoBarStyle = theme.style.cardLogoBar
     val bg = sb.background.toColor()
 
     // Base icon size for generic system icons and other non-card-logo icons.
@@ -76,6 +79,26 @@ fun StatusBar(
             .background(bg)
             .padding(padding)
     ) {
+
+        // --- First line: system icons only ---
+        if (statusBar.systemLine?.systemIcons?.isNotEmpty() ?: false == true ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.Start,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                statusBar.systemLine?.systemIcons?.forEachIndexed { idx, icon ->
+                    SimpleSquareImage(asset(icon.icon), baseIconSize)
+                    if (idx != statusBar.systemLine.systemIcons?.lastIndex) {
+                        Spacer(Modifier.width(10.dp))
+                    }
+                }
+            }
+
+            Spacer(Modifier.height(4.dp))
+        }
+
+
         // BEFORE_BANNER slot
         CardLogoSection(theme = theme, statusBar = statusBar, asset = asset, position = CardLogoPosition.BEFORE_BANNER, padding = padding)
 

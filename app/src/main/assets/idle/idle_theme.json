@@ -62,37 +62,32 @@
       "topCornerRadiusDp": 0,
       "bottomCornerRadiusDp": 24
     },
-
     "timeLine": {
       "alignment": "CENTER",
       "timeTextStyleRef": "timeText",
       "timeFormat": "HH:mm a"
     },
-
     "dateLine": {
       "alignment": "CENTER",
       "dateTextStyleRef": "dateText",
       "dateFormat": "dd MMM yyyy",
-      "aboveTime": false
+      "aboveTime": true
     },
-
-    "menuButton": {
-      "iconSizeDp": 48,
-      "paddingDp": 6,
-      "cornerRadiusDp": 10,
-      "icon": "icons/icons8-menu-40.png"
+    "buttons": {
+      "menuButton": {
+        "iconSizeDp": 48,
+        "paddingDp": 6,
+        "cornerRadiusDp": 10,
+        "icon": "icons/icons8-menu-40.png"
+      }
     },
-
     "systemLine": {
       "alignment": "CENTER",
       "textStyleRef": "statusValue"
     },
-
     "banner": {
       "heightDp": 0
     },
-
-
     "badgeBar": {
       "position": "ON_STATUS_BAR",
       "borderColor": "#60FFFFFF",
@@ -102,7 +97,6 @@
       "iconSizeDp": 32,
       "textStyleRef": "statusValue"
     },
-
     "quickLaunchBar": {
       "borderColor": "#60FFFFFF",
       "position": "ON_STATUS_BAR",
@@ -122,7 +116,6 @@
         "elevationDp": 8
       }
     },
-
     "toast": {
       "background": "#CC000000",
       "cornerRadiusDp": 20,
@@ -133,17 +126,15 @@
       "textStyleRef": "statusValue",
       "dismissIcon": "icons/cancel.png"
     },
-
     "cardLogoBar": {
-      "iconSizeDp": 64,
-      "position": "BOTTOM_OF_SCREEN",
+      "iconSizeDp": 48,
+      "position": "BEFORE_BANNER",
       "scrollSpeed": 30000,
       "borderColor": null,
       "borderWidthDp": 0,
       "cornerRadiusDp": 0,
       "background": null
     },
-
     "launchBar": {
       "background": "rgba(88,0,136,0.85)",
       "iconSizeDp": 32,
@@ -187,7 +178,6 @@
       "borderWidthDp": 0,
       "background": "rgba(0,0,0,0.1)"
     },
-
     "linkly": {
       "poweredByImage": "icons/poweredbylinkly2.png",
       "poweredByImageHeightDp": 22

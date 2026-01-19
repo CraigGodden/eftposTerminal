@@ -98,10 +98,16 @@ data class Style(
     val toast: ToastStyle? = null,
     val timeLine: TimeLineStyle,
     val dateLine: DateLineStyle,
-    val menuButton: MenuButtonStyle? = null,
+    val buttons: ButtonsStyle? = null,
     val linkly: LinklyStyle? = null,
     // New: optional banner style (currently only heightDp) loaded from theme.style.banner
     val banner: BannerStyle? = null,
+)
+
+@SuppressLint("UnsafeOptInUsageError")
+@Serializable
+data class ButtonsStyle(
+    val menuButton: MenuButtonStyle? = null,
 )
 
 @SuppressLint("UnsafeOptInUsageError")

@@ -71,21 +71,6 @@ class ConfigurationManifest : ModuleManifestInterface {
             controlType = ModuleControlType.SWITCH,
             description = "Disable all Modules from being on the QuickLaunchBar"
         ),
-
-        ModuleVarSpec(
-            name = "TimeFormat",
-            type = ModuleVarType.STRING,
-            defaultValue = "HH:mm a",
-            controlType = ModuleControlType.TEXT,
-            description = "Time Format for the IdleScreen"
-        ),
-        ModuleVarSpec(
-            name = "DateFormat",
-            type = ModuleVarType.STRING,
-            defaultValue = "dd MMM yyyy",
-            controlType = ModuleControlType.TEXT,
-            description = "Date Format For the IdleScreen"
-        ),
         ModuleVarSpec(
             name = "BannerName",
             group = "Banner",

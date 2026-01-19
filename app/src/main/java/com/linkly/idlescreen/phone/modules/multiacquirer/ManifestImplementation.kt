@@ -8,7 +8,7 @@ class MultiAcquirerManifest : ModuleManifestInterface {
     override val moduleId: String = "MultiAcquirer"
     override val launchIcon: String = "icons/pay.png"
     override val launchName: String = "Multi Acquirer"
-    override val supportLaunch: Boolean = true
+    override val supportLaunch: Boolean = false
     override val supportWidgets: Boolean = false
     override val supportBadges: Boolean = true
     override val mustHaveMerchantPassword: Boolean = false

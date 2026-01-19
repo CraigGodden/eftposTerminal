@@ -164,7 +164,9 @@ class Weather : PayAppBaseModule() {
         addToLauncher(false)
         removeWidget("weather")
         removeWidget("weather2")
+        removeWidget("weather3")
         removeStatusBarBadge(manifest.moduleId)
+        removeStatusBarBadge("newWeather")
     }
 
     override fun onPowerUp(): ModuleResult {
