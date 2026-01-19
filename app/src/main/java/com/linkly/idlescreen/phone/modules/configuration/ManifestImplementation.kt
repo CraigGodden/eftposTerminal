@@ -12,6 +12,7 @@ import com.linkly.idlescreen.phone.plugin.ModuleVarType
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.put
 
 class ConfigurationManifest : ModuleManifestInterface {
     override val moduleId: String = "Configuration"
@@ -94,66 +95,11 @@ class ConfigurationManifest : ModuleManifestInterface {
             description = "Banner Image to display at the top of the Status Bar"
         ),
         ModuleVarSpec(
-            name = "BannerHeight",
-            group = "Banner",
-            type = ModuleVarType.INT,
-            defaultValue = 0,
-            controlType = ModuleControlType.SLIDER,
-            description = "Banner Image Height (0 = auto)",
-        ),
-        ModuleVarSpec(
-            name = "CardLogoSize",
-            group = "Card Logo",
-            type = ModuleVarType.INT,
-            defaultValue = 64,  // 0 = auto
-            controlType = ModuleControlType.SLIDER,
-            description = "Card Logo Size in the Status Bar ( 0 = fit on one line)",
-        ),
-        ModuleVarSpec(
-            name = "CardLogoScrollSpeed",
-            group = "Card Logo",
-            type = ModuleVarType.INT,
-            defaultValue = 30000,
-            minInt = 5000,
-            maxInt = 100000,
-            controlType = ModuleControlType.SLIDER,
-            description = "Scroll Speed of the Card Logos if they exceed the screen width (in milliseconds)",
-        ),
-        ModuleVarSpec(
-            name = "CardLogoPosition",
-            group = "Card Logo",
-            type = ModuleVarType.STRING,
-            defaultValue = CardLogoPosition.BOTTOM_OF_SCREEN,
-            allowedValues = CardLogoPosition.entries
-                .map { it.name },
-            controlType = ModuleControlType.SELECT,
-            description = "Position of the Card Logos on the IdleScreen",
-        ),
-        ModuleVarSpec(
-            name = "BadgeBarPosition",
-            group = "Badge",
-            type = ModuleVarType.STRING,
-            defaultValue = BadgeBarPosition.ON_STATUS_BAR,
-            allowedValues = BadgeBarPosition.entries
-                .map { it.name },
-            controlType = ModuleControlType.SELECT,
-            description = "Position of the Badges on the IdleScreen",
-        ),
-        ModuleVarSpec(
-            name = "QuickLaunchBarPosition",
-            group = "Badge",
-            type = ModuleVarType.STRING,
-            defaultValue = QuickLaunchBarPosition.NONE,
-            allowedValues = QuickLaunchBarPosition.entries
-                .map { it.name },
-            controlType = ModuleControlType.SELECT,
-            description = "Position of the Quick Launch Bar on the IdleScreen",
-        ),
-        ModuleVarSpec(
             name = "launchBarSettings",
             group = "Launch Bar",
             type = ModuleVarType.JSON,
             defaultValue = buildJsonObject {
+                put("allowModules", true)
                 put("items", buildJsonArray {
                     add(
                         buildJsonObject {

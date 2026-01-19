@@ -1,12 +1,12 @@
 {
   "themeVersion": "1.0",
-  "id": "orbit-default",
-  "background": {
-    "image": "themes/orbit/background.jpg",
-    "scale": "FILL",
-    "dimOverlay": 0.15
-  },
+  "name": "orbit-default",
   "style": {
+    "background": {
+      "image": "themes/orbit/background.jpg",
+      "scale": "FILL",
+      "dimOverlay": 0.15
+    },
     "textStyles": {
       "timeText": {
         "fontFamily": "System",
@@ -63,11 +63,17 @@
       "bottomCornerRadiusDp": 24
     },
 
-    "timeDateLine": {
+    "timeLine": {
       "alignment": "CENTER",
-      "iconSpacingDp": 6,
       "timeTextStyleRef": "timeText",
-      "dateTextStyleRef": "dateText"
+      "timeFormat": "HH:mm a"
+    },
+
+    "dateLine": {
+      "alignment": "CENTER",
+      "dateTextStyleRef": "dateText",
+      "dateFormat": "dd MMM yyyy",
+      "aboveTime": false
     },
 
     "menuButton": {
@@ -82,7 +88,13 @@
       "textStyleRef": "statusValue"
     },
 
+    "banner": {
+      "heightDp": 0
+    },
+
+
     "badgeBar": {
+      "position": "ON_STATUS_BAR",
       "borderColor": "#60FFFFFF",
       "borderWidthDp": 1,
       "cornerRadiusDp": 0,
@@ -93,6 +105,7 @@
 
     "quickLaunchBar": {
       "borderColor": "#60FFFFFF",
+      "position": "ON_STATUS_BAR",
       "borderWidthDp": 1,
       "cornerRadiusDp": 0,
       "background": "rgba(0,0,0,0.2)",
@@ -122,7 +135,9 @@
     },
 
     "cardLogoBar": {
-      "iconSizeDp": 24,
+      "iconSizeDp": 64,
+      "position": "BOTTOM_OF_SCREEN",
+      "scrollSpeed": 30000,
       "borderColor": null,
       "borderWidthDp": 0,
       "cornerRadiusDp": 0,
@@ -177,5 +192,171 @@
       "poweredByImage": "icons/poweredbylinkly2.png",
       "poweredByImageHeightDp": 22
     }
+  },
+
+  "modes": {
+    "light": {
+      "colors": {
+        "primary": "#017DB9",
+        "onPrimary": "#FFFFFF",
+        "secondary": "#45BCAA",
+        "onSecondary": "#FFFFFF",
+        "background": "#D7DDE6",
+        "onBackground": "#2E2E2E",
+        "surface": "#FFFFFF",
+        "onSurface": "#000000",
+        "error": "#B00020",
+        "onError": "#FFFFFF",
+        "success": "#00C851",
+        "onSuccess": "#FFFFFF",
+        "warning": "#FFAB00",
+        "onWarning": "#000000",
+        "info": "#1976D2",
+        "onInfo": "#FFFFFF",
+        "divider": "#E0E0E0",
+        "border": "#BDBDBD",
+        "focus": "#448AFF",
+        "disabled": "#BDBDBD",
+        "onDisabled": "#757575",
+        "overlay": "#00000099",
+        "scrim": "#00000080",
+        "button": "#017DB9",
+        "buttonText": "#FFFFFF",
+        "inputBackground": "#FFFFFF",
+        "inputText": "#000000",
+        "inputBorder": "#CCCCCC",
+        "inputPlaceholder": "#888888",
+        "statusBar": "#016EA3",
+        "statusBarText": "#FFFFFF",
+        "approved": "#00C851",
+        "onApproved": "#FFFFFF",
+        "declined": "#FF4444",
+        "onDeclined": "#FFFFFF",
+        "signature": "#FFBB33",
+        "onSignature": "#000000",
+        "cancelled": "#888888",
+        "onCancelled": "#FFFFFF",
+        "timeout": "#FF8800",
+        "onTimeout": "#FFFFFF"
+      }
+    },
+    "dark": {
+      "colors": {
+        "primary": "#017DB9",
+        "onPrimary": "#FFFFFF",
+        "secondary": "#45BCAA",
+        "onSecondary": "#FFFFFF",
+        "background": "#D7DDE6",
+        "onBackground": "#2E2E2E",
+        "surface": "#FFFFFF",
+        "onSurface": "#000000",
+        "error": "#B00020",
+        "onError": "#FFFFFF",
+        "success": "#00C851",
+        "onSuccess": "#FFFFFF",
+        "warning": "#FFAB00",
+        "onWarning": "#000000",
+        "info": "#1976D2",
+        "onInfo": "#FFFFFF",
+        "divider": "#E0E0E0",
+        "border": "#BDBDBD",
+        "focus": "#448AFF",
+        "disabled": "#BDBDBD",
+        "onDisabled": "#757575",
+        "overlay": "#00000099",
+        "scrim": "#00000080",
+        "button": "#017DB9",
+        "buttonText": "#FFFFFF",
+        "inputBackground": "#FFFFFF",
+        "inputText": "#000000",
+        "inputBorder": "#CCCCCC",
+        "inputPlaceholder": "#888888",
+        "statusBar": "#016EA3",
+        "statusBarText": "#FFFFFF",
+        "approved": "#00C851",
+        "onApproved": "#FFFFFF",
+        "declined": "#FF4444",
+        "onDeclined": "#FFFFFF",
+        "signature": "#FFBB33",
+        "onSignature": "#000000",
+        "cancelled": "#888888",
+        "onCancelled": "#FFFFFF",
+        "timeout": "#FF8800",
+        "onTimeout": "#FFFFFF"
+      }
+    }
+  },
+  "typography": {
+    "fontFamily": "Roboto",
+    "styles": {
+      "displayLarge": {
+        "fontSize": "34sp",
+        "fontWeight": "bold",
+        "lineHeight": "40sp",
+        "letterSpacing": "0sp"
+      },
+      "headlineLarge": {
+        "fontSize": "24sp",
+        "fontWeight": "bold",
+        "lineHeight": "32sp",
+        "letterSpacing": "0sp"
+      },
+      "titleMedium": {
+        "fontSize": "20sp",
+        "fontWeight": "medium",
+        "lineHeight": "28sp",
+        "letterSpacing": "0.15sp"
+      },
+      "bodyLarge": {
+        "fontSize": "16sp",
+        "fontWeight": "regular",
+        "lineHeight": "24sp",
+        "letterSpacing": "0.5sp"
+      },
+      "bodyMedium": {
+        "fontSize": "14sp",
+        "fontWeight": "regular",
+        "lineHeight": "20sp",
+        "letterSpacing": "0.25sp"
+      },
+      "labelSmall": {
+        "fontSize": "12sp",
+        "fontWeight": "medium",
+        "lineHeight": "16sp",
+        "letterSpacing": "0.4sp"
+      },
+      "button": {
+        "fontSize": "14sp",
+        "fontWeight": "bold",
+        "lineHeight": "20sp",
+        "letterSpacing": "1.25sp"
+      }
+    }
+  },
+  "branding": {
+    "standaloneGradient": true,
+    "standaloneLogoPath": "branding/logo/header/anzwl_header.png",
+    "standaloneLogoSize": {
+      "width": 720,
+      "height": 971
+    },
+    "integratedLogoPath": "branding/logo/header/anzwl_header.png",
+    "integratedLogoSize": {
+      "width": 720,
+      "height": 1440
+    },
+    "acceptedCardBrandsPath": "branding/logo/scheme_banner/card_scheme_banner.png",
+    "acceptedCardBrands": {
+      "integrated": {
+        "enabled": true,
+        "position": "Top"
+      },
+      "standalone": {
+        "enabled": true,
+        "position": "Middle"
+      }
+    }
   }
+
+
 }

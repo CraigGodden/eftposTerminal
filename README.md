@@ -77,6 +77,16 @@
 - Secondary Screen
   
 
+Theme sections
+- BadgeBar Position
+- QuickLaunchBar Position
+- Banner
+  - height
+- CardLogo
+   - CardLogoScrollSpeed
+   - position on screen?
+
+
   
 ### Modules to do:
 

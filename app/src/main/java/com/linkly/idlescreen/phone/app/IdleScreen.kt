@@ -45,8 +45,8 @@ fun IdleScreen(
 //            ),
             systemLine = SystemLine(
 
-//                time = TimeConfig(show = true, format = "HH:mm"),
-//                date = DateConfig(show = true, format = "dd MMM yyyy"),
+                time = TimeConfig(show = true, format = "HH:mm"),
+                date = DateConfig(show = true, format = "dd MMM yyyy"),
          //       systemIcons = emptyList(),
 
                 // Make sure there is a Menu Button!!!
@@ -501,6 +501,137 @@ fun IdleScreen(
         }
     }
 
+
+    fun drawQuickLaunchBarAsWidget() {
+
+        val qlList = mutableListOf<AppLineBadge>()
+        val items = statusBarState!!.quickLaunch
+        items?.forEach { ql ->
+            qlList.add(
+                AppLineBadge(
+                    name = ql.label,
+                    icon = ql.icon,
+                    text = ql.label,
+                    onClick = ql.action
+                )
+            )
+        }
+
+        val widgetRender = RenderNode(
+            type = RenderType.CARD,
+            header = RenderNode(
+                type = RenderType.BADGE_LIST,
+                badges = qlList
+            )
+        )
+
+
+        PluginManager.updateWidget(
+            appId = "quicklaunch_bar",
+            newRender = widgetRender,
+            spanColumns = -1,
+            section = WidgetSection.BOTTOM,
+            pinToBottom = true,
+            backgroundColor = "#00000000",
+            showBorder = false,
+            onClick = null                                     )
+        // create a widget
+
+    }
+    fun drawBadgesAsWidget() {
+        val badges = moduleCallbacks.getStatusBarBadges()
+        val badgeBarPosition = BadgeBarPosition.valueOf(theme.style.badgeBar?.position?:"ON_STATUS_BAR")
+
+        if (badges.isNotEmpty()) {
+            // Build a widget that renders the badges using the BADGE_LIST RenderType.
+            val badgeWidgetRender = RenderNode(
+                type = RenderType.CARD,
+                header = RenderNode(
+                    type = RenderType.BADGE_LIST,
+                    badges = badges
+                )
+            )
+
+            var widgetSection = WidgetSection.BOTTOM
+            if (badgeBarPosition == BadgeBarPosition.BEFORE_STATUS_BAR) {
+                widgetSection = WidgetSection.SYSTEM_BAR
+            }
+            else
+                if (badgeBarPosition == BadgeBarPosition.AFTER_STATUS_BAR) {
+                    widgetSection = WidgetSection.TOP
+                }
+
+            PluginManager.updateWidget(
+                appId = "payapp_badges",
+                newRender = badgeWidgetRender,
+                spanColumns = -1,
+                section = widgetSection,
+                pinToBottom = true,
+                // Transparent background to let theme show through
+                backgroundColor = "rgba(40,60,120,0.75)",
+                // No border so it feels like part of the bar
+                showBorder = false,
+                onClick = null
+            )
+
+        }
+    }
+    fun drawCardLogoAsWidget() {
+        // Decide whether to let the icon row auto-size or use an explicit icon size.
+        // If logoSize <= 0 we delegate sizing to IconRowRenderer; otherwise we pass logoSize.
+        val logoSize = theme.style.cardLogoBar?.iconSizeDp ?: 0
+        val iconRowSizeDp = if (logoSize > 0) logoSize else null
+
+        val logos = statusBarState?.cardLogos?.items;
+
+        val widgetRender = RenderNode(
+            type = RenderType.CARD,
+            header = RenderNode(
+                type = RenderType.ICON_ROW,
+                iconRowItems = logos,
+                iconRowIconSizeDp = iconRowSizeDp,
+                iconRowHorizontalGapDp = 4,
+                iconRowVerticalGapDp = 4,
+                iconRowScrollIfOverflow = true,
+                iconRowScrollSpeedMs = 30000,
+                iconRowCenter = true,
+            ),
+        )
+
+        var pinToBottom = false
+        var pinToTop = false
+
+        val ws = if (theme.style.cardLogoBar?.position == CardLogoPosition.BOTTOM_OF_SCREEN.name) {
+            pinToBottom = true
+            WidgetSection.BOTTOM
+        } else
+        {
+            pinToTop = true;
+            if (theme.style.cardLogoBar?.position == CardLogoPosition.TOP_OF_SCREEN.name)
+            {
+                WidgetSection.SYSTEM_BAR
+            }
+            else {
+                WidgetSection.TOP
+            }
+        }
+
+
+       PluginManager.updateWidget(
+            appId = "cardLogoWidget",
+            newRender = widgetRender,
+            spanColumns = -1,
+            section = ws,
+            pinToBottom = pinToBottom,
+            pinToTop = pinToTop,
+            backgroundColor = "#00000000",
+            onClick = null,
+            showBorder = false
+        )
+    }
+
+
+
     // Register the module Callbacks once only
     LaunchedEffect(Unit) {
         PluginManager.registerIdleHostCallbacks(moduleCallbacks)
@@ -682,8 +813,38 @@ fun IdleScreen(
                         Spacer(Modifier.height(gap))
                     }
 
-                    // Use statusBarState so weather updates are reflected
-                    statusBarState?.let { StatusBar(theme, it, ::asset, dispatch, cardLogos = emptyList()) }
+                    statusBarState?.let {
+                        StatusBar(theme, it, ::asset, dispatch)
+                        if (statusBarState!!.showQuickLaunch) {
+                            if (theme.style.quickLaunchBar?.position == QuickLaunchBarPosition.BOTTOM_OF_SCREEN.name &&
+                                theme.style.quickLaunchBar.position == QuickLaunchBarPosition.NONE.name
+                            ) {
+                                drawQuickLaunchBarAsWidget()
+                            }
+                        }
+
+                        if (statusBarState!!.showBadges) {
+                            if (theme.style.badgeBar?.position != BadgeBarPosition.ON_STATUS_BAR.name &&
+                                theme.style.badgeBar?.position != BadgeBarPosition.NONE.name
+                            ) {
+                                drawBadgesAsWidget()
+                            }
+                        }
+
+                        // render card logo as widget if required.
+                        if (theme.style.cardLogoBar?.position != CardLogoPosition.NONE.name &&
+                            theme.style.cardLogoBar?.position == CardLogoPosition.BOTTOM_OF_SCREEN.name ||
+                            theme.style.cardLogoBar?.position == CardLogoPosition.AFTER_STATUS_BAR.name ||
+                            theme.style.cardLogoBar?.position == CardLogoPosition.TOP_OF_SCREEN.name
+
+                            )
+                        {
+                            drawCardLogoAsWidget()
+                        }
+
+
+
+                 }
 
                     // --- Top widget section (above advertising) ---
                     if (topSectionWidgets.isNotEmpty()) {
@@ -886,8 +1047,13 @@ fun IdleScreen(
 @Composable
 private fun Background(theme: IdleScreenLayout, asset: (String?) -> String?) {
     Box(Modifier.fillMaxSize()) {
-        AsyncImage(model = asset(theme.background.image), contentDescription = null, modifier = Modifier.fillMaxSize())
-        val dim = theme.background.dimOverlay.toFloat().coerceIn(0f, 0.85f)
+        AsyncImage(model = asset(theme.style.background.image), contentDescription = null, modifier = Modifier.fillMaxSize())
+        val dim = theme.style.background.dimOverlay.toFloat().coerceIn(0f, 0.85f)
         if (dim > 0f) Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = dim)))
     }
 }
+
+
+
+
+

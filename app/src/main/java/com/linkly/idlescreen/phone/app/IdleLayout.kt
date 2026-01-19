@@ -15,17 +15,76 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class IdleScreenLayout(
     val themeVersion: String,
-    val id: String,
-    val background: Background,
-    val style: Style
+    val name: String,
+    val style: Style,
+    val modes: Map<String, ThemeMode>? = null,
+    val typography: Typography? = null,
+    val branding: Branding? = null,
 )
 
 @SuppressLint("UnsafeOptInUsageError")
-@Serializable data class Background(val image: String, val scale: Scale, val dimOverlay: Double)
+@Serializable
+data class ThemeMode(
+    val colors: Map<String, String>
+)
+
+@SuppressLint("UnsafeOptInUsageError")
+@Serializable
+data class Typography(
+    val fontFamily: String,
+    val styles: Map<String, TypographyStyle>
+)
+
+@SuppressLint("UnsafeOptInUsageError")
+@Serializable
+data class TypographyStyle(
+    val fontSize: String,
+    val fontWeight: String,
+    val lineHeight: String,
+    val letterSpacing: String
+)
+
+@SuppressLint("UnsafeOptInUsageError")
+@Serializable
+data class Branding(
+    val standaloneGradient: Boolean = false,
+    val standaloneLogoPath: String? = null,
+    val standaloneLogoSize: LogoSize? = null,
+    val integratedLogoPath: String? = null,
+    val integratedLogoSize: LogoSize? = null,
+    val acceptedCardBrandsPath: String? = null,
+    val acceptedCardBrands: AcceptedCardBrands? = null,
+)
+
+@SuppressLint("UnsafeOptInUsageError")
+@Serializable
+data class LogoSize(
+    val width: Int,
+    val height: Int,
+)
+
+@SuppressLint("UnsafeOptInUsageError")
+@Serializable
+data class AcceptedCardBrands(
+    val integrated: CardBrandPlacement? = null,
+    val standalone: CardBrandPlacement? = null,
+)
+
+@SuppressLint("UnsafeOptInUsageError")
+@Serializable
+data class CardBrandPlacement(
+    val enabled: Boolean = false,
+    val position: String? = null,
+)
+
+@SuppressLint("UnsafeOptInUsageError")
+@Serializable
+data class Background(val image: String, val scale: Scale, val dimOverlay: Double)
 
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable
 data class Style(
+    val background: Background,
     val textStyles: TextStyles,
     val statusBar: StatusBarStyle,
     val launchBar: LaunchBarStyle,
@@ -37,9 +96,18 @@ data class Style(
     val cardLogoBar: CardLogoBarStyle? = null,
     val systemLine: SystemLineStyle? = null,
     val toast: ToastStyle? = null,
-    val timeDateLine: TimeDateLineStyle,
+    val timeLine: TimeLineStyle,
+    val dateLine: DateLineStyle,
     val menuButton: MenuButtonStyle? = null,
     val linkly: LinklyStyle? = null,
+    // New: optional banner style (currently only heightDp) loaded from theme.style.banner
+    val banner: BannerStyle? = null,
+)
+
+@SuppressLint("UnsafeOptInUsageError")
+@Serializable
+data class BannerStyle(
+    val heightDp: Int = 0,
 )
 
 @SuppressLint("UnsafeOptInUsageError")
@@ -165,6 +233,8 @@ data class QuickLaunchBarStyle(
     val button: QuickLaunchButtonStyle? = null,
     // Optional text style reference for quick-launch labels
     val textStyleRef: String? = null,
+    // New: theme-driven position of the quick launch bar (e.g. "ON_STATUS_BAR", "NONE", etc.)
+    val position: String? = null,
 )
 
 @SuppressLint("UnsafeOptInUsageError")
@@ -191,6 +261,8 @@ data class BadgeBarStyle(
     val iconSizeDp: Int = 0,
     // Optional text style reference for badge text
     val textStyleRef: String? = null,
+    // New: theme-driven position for the badge bar (e.g. "ON_STATUS_BAR", "NONE", "BOTTOM_OF_SCREEN")
+    val position: String? = null,
 )
 
 @SuppressLint("UnsafeOptInUsageError")
@@ -201,6 +273,14 @@ data class CardLogoBarStyle(
     val borderWidthDp: Int = 0,
     val cornerRadiusDp: Int = 0,
     val background: String? = null,
+    // Optional marquee scroll speed in milliseconds for card logos drawn in the status bar.
+    // If null, defaults to 30000ms.
+    val scrollSpeedMs: Int? = null,
+    // Optional default position for card logos when not overridden by payload
+    // (e.g. "BEFORE_BANNER", "AFTER_BANNER", "AFTER_DATE", "AFTER_BADGES", "BOTTOM_OF_SCREEN", "NONE").
+    val position: String? = null,
+    // Optional horizontal gap between card logos, in dp; if null, defaults to 6dp.
+    val horizontalGapDp: Int? = null,
 )
 
 @SuppressLint("UnsafeOptInUsageError")
@@ -227,8 +307,20 @@ data class ToastStyle(
 
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable
-data class TimeDateLineStyle(
+data class TimeLineStyle(
     val alignment: IdleAlignment,
     val timeTextStyleRef: String,
-    val dateTextStyleRef: String
+    // Default time format used when StatusBarPayload.TimeConfig.format is null
+    val timeFormat: String = "HH:mm a",
+)
+
+@SuppressLint("UnsafeOptInUsageError")
+@Serializable
+data class DateLineStyle(
+    val alignment: IdleAlignment,
+    val dateTextStyleRef: String,
+    // Default date format used when StatusBarPayload.DateConfig.format is null
+    val dateFormat: String = "dd MMM yyyy",
+    // When true (default), render the date above the time; when false, render it below.
+    val aboveTime: Boolean = true,
 )

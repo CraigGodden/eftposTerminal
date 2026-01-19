@@ -3,7 +3,6 @@ package com.linkly.idlescreen.phone.plugin
 import com.linkly.idlescreen.phone.PayApp.TransRec
 import com.linkly.idlescreen.phone.app.AdItem
 import com.linkly.idlescreen.phone.app.AppLineBadge
-import com.linkly.idlescreen.phone.app.CardLogoPosition
 import com.linkly.idlescreen.phone.app.IconText
 import com.linkly.idlescreen.phone.app.Action as IdleAction
 import com.linkly.idlescreen.phone.app.RenderNode
@@ -267,7 +266,7 @@ interface ModuleContract {
         PluginManager.setStatusBarBanner(
             StatusBarBanner(
                 file = file,
-                heightDp = heightDp,
+            //    heightDp = heightDp,
                 contentScale = contentScale,
                 clickable = clickable,
                 action = action
@@ -279,26 +278,13 @@ interface ModuleContract {
         PluginManager.setStatusBarBanner(null)
     }
 
-    /** Replace the status bar's internal cardLogos array with the given list and optional layout hints. */
-    fun setStatusBarCardLogos(
-        items: List<IconText>,
-        iconSizeDp: Int? = null,
-        horizontalGapDp: Int? = null,
-        verticalGapDp: Int? = null,
-        position: CardLogoPosition = CardLogoPosition.AFTER_BADGES,
-        scrollIfOverflow: Boolean = false,
-        scrollSpeedMs: Int? = null
-    ) {
+    /** Replace the status bar's internal cardLogos array with the given list.
+     *  Scrolling is enabled by default; layout details (position, gaps, theme speed)
+     *  are controlled by the theme and StatusBarCardLogos defaults.
+     */
+    fun setCardLogos(items: List<IconText>) {
         PluginManager.setStatusBarCardLogos(
-            StatusBarCardLogos(
-                items = items,
-                iconSizeDp = iconSizeDp,
-                horizontalGapDp = horizontalGapDp,
-                verticalGapDp = verticalGapDp,
-                position = position,
-                scrollIfOverflow = scrollIfOverflow,
-                scrollSpeedMs = scrollSpeedMs
-            )
+            StatusBarCardLogos(items = items)
         )
     }
 
