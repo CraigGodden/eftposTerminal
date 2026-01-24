@@ -6,6 +6,7 @@ import com.linkly.idlescreen.phone.app.Action
 import com.linkly.idlescreen.phone.app.AdItem
 import com.linkly.idlescreen.phone.app.AppLineBadge
 import com.linkly.idlescreen.phone.app.IconText
+import com.linkly.idlescreen.phone.app.IdleScreenLayout
 import com.linkly.idlescreen.phone.app.QuickLaunch
 import com.linkly.idlescreen.phone.app.StatusBarBanner
 import com.linkly.idlescreen.phone.app.StatusBarCardLogos
@@ -57,6 +58,9 @@ object PluginManager {
 
 
     lateinit var payCfg: PayCfg;
+
+    fun getTheme(): IdleScreenLayout? =
+        PayCfg.theme
 
     // Host callbacks are set once by IdleScreen so plugins can request
     // updates to idle payload parts such as widgets.
@@ -521,4 +525,21 @@ object PluginManager {
 
     fun getWidgetGridAutoColumns(): Int =
         idleHostCallbacks?.getWidgetGridAutoColumns() ?: 1
+
+    /**
+     * Look up the defaultValue for a module-level var by [varName] across all
+     * registered modules. Returns the first matching defaultValue, or null if
+     * no such var is defined.
+     */
+    fun getModuleVarDefault(varName: String): Any? {
+        val modules = PayAppModuleRegistry.getOrCreateModules()
+        modules.forEach { wrapper ->
+            val manifest = wrapper.enginePlugin?.manifest ?: return@forEach
+            val spec = manifest.moduleVars.firstOrNull { it.name.equals(varName, ignoreCase = true) }
+            if (spec != null && spec.defaultValue != null) {
+                return spec.defaultValue
+            }
+        }
+        return null
+    }
 }

@@ -3,6 +3,7 @@ package com.linkly.idlescreen.phone.plugin
 import android.util.Log
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import com.linkly.idlescreen.phone.PayApp.PayCfg
 import com.linkly.idlescreen.phone.PayApp.TransRec
 import com.linkly.idlescreen.phone.app.Action
 import com.linkly.idlescreen.phone.app.ActionType
@@ -168,6 +169,54 @@ abstract class BaseModule : ModuleContract {
                 getConfigVar(spec.name, def)
             }
         }
+    }
+
+    /**
+     * Read a theme-backed config var for this module from the raw theme JSON,
+     * using the default value defined in manifest.moduleVars for [name].
+     *
+     * It looks up the ModuleVarSpec with that name, uses its defaultValue as
+     * the fallback, and attempts to read a value from the raw theme JSON at
+     * "style.modules.<moduleId>.<name>". If anything fails (no spec, no
+     * raw theme, path missing, bad type), the manifest defaultValue is
+     * returned.
+     */
+    protected fun getModuleThemeVar(name: String): Any? {
+        val spec = manifest.moduleVars.firstOrNull { it.name.equals(name, ignoreCase = true) }
+            ?: return null
+        val default = spec.defaultValue ?: return null
+        val basePath = "style.modules.${manifest.moduleId}"
+        val fullPath = "$basePath.$name"
+        return PayCfg.getThemeVar(fullPath, default)
+    }
+
+    /**
+     * Read a theme-backed var from the raw theme JSON at [path]. We first try
+     * to resolve a default via PluginManager.getModuleVarDefault for the last
+     * segment of the path; if that fails, we still attempt to read the value
+     * using an empty-string default so the lookup can succeed when the theme
+     * actually defines the var but no manifest default exists. Returns the
+     * resolved value (or the fallback used by PayCfg.getThemeVar).
+     */
+    protected fun getThemeVar(path: String): Any? {
+        val key = path.substringAfterLast('.')
+        val manifestDefault = PluginManager.getModuleVarDefault(key)
+        return if (manifestDefault != null) {
+            PayCfg.getThemeVar(path, manifestDefault)
+        } else {
+            // No manifest default anywhere: still try to read from theme JSON.
+            // Use an empty String as a neutral default; callers can cast/handle.
+            PayCfg.getThemeVar(path, "")
+        }
+    }
+
+    /**
+     * Backwards-compatible helper: read a theme var at [path] with an explicit
+     * [default]. Prefer the overload without [default] when the var is defined
+     * in some module's manifest.moduleVars.
+     */
+    protected fun <T> getThemeVar(path: String, default: T): T {
+        return PayCfg.getThemeVar(path, default)
     }
 
     /** Return the current autoColumns value used by the host's WidgetGrid. */
@@ -457,5 +506,7 @@ abstract class BaseModule : ModuleContract {
     fun cancelAllMyTimers() {
         PluginManager.cancelTimersForModule(manifest.moduleId)
     }
+
+
 
 }

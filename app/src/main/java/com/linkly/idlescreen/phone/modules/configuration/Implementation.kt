@@ -31,8 +31,7 @@ class ConfigurationModule : PayAppBaseModule() {
     override fun onSystemReady(): ModuleResult {
 
 
-        val max_widgetColumns = getWidgetGridAutoColumns()
-        debug("max_widgetColumns=$max_widgetColumns")
+
 
         // Get these from TMS and configure the status bar
 
@@ -94,7 +93,9 @@ class ConfigurationModule : PayAppBaseModule() {
 
         //--------- Status Bar Configuration --------------
 
-        val bannerName = getConfigVarFromManifest("BannerName") as String
+     //   val bannerName = getConfigVarFromManifest("bannerName") as String
+        val bannerName = getThemeVar("style.banner.bannerName", )  as String
+
         setStatusBarBanner(  file = bannerName    )
 
         //---- Build the Card Logo List in the PlugIn Manager so that the GetCard Screen can use it
@@ -114,15 +115,26 @@ class ConfigurationModule : PayAppBaseModule() {
 
         setCardLogos( items = PluginManager.getInUseLogos())
 
-        // Show the default Secondary Screen
-        addSecondaryScreen(
-            node = RenderNode(
-                type = RenderType.IMAGE,
-                file = "icons/anzwl_header3.png",
-                widthMode = "BANNER",
-                heightDp = 80,
-                contentScale = ImageContentScale.FILL_WIDTH
+        // Show the default Secondary Screen: header text plus ANZ banner image.
+        val secondaryScreen = RenderNode(
+            type = RenderType.CARD,
+            header = RenderNode(
+                type = RenderType.TEXT,
+                text = "Secondary Screen"
             ),
+            rows = listOf(
+                RenderNode(
+                    type = RenderType.IMAGE,
+                    file = "icons/anzwl_header3.png",
+                    widthMode = "BANNER",
+                    heightDp = 80,
+                    contentScale = ImageContentScale.FILL_WIDTH
+                )
+            )
+        )
+
+        addSecondaryScreen(
+            node = secondaryScreen,
             removeOnExit = false
         )
         return ModuleResult.Continue

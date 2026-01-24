@@ -14,6 +14,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.material3.Text
 import androidx.compose.ui.platform.LocalContext
+import com.linkly.idlescreen.phone.PayApp.PayCfg
 import kotlinx.serialization.json.Json
 import java.io.IOException
 
@@ -27,6 +28,8 @@ class MainActivity : ComponentActivity() {
                     val context = LocalContext.current
 
                     var theme: IdleScreenLayout? by remember { mutableStateOf(null) }
+
+
           //          var payload: IdlePayload? by remember { mutableStateOf(null) }
                     var error: String? by remember { mutableStateOf(null) }
 
@@ -119,8 +122,9 @@ class MainActivity : ComponentActivity() {
                                 "config/idle_payload.json",
                                 "config/payload.json"
                             )
-
                             theme = json.decodeFromString(themeJson)
+                            PayCfg.theme = theme
+                            PayCfg.rawThemeJson = themeJson
                           //  payload = json.decodeFromString(payloadJson)
                         } catch (t: Throwable) {
                             val availableAssets = try {

@@ -1,28 +1,59 @@
 package com.linkly.idlescreen.phone.modules.bricked
 
+import com.linkly.idlescreen.phone.PayApp.PayCfg
 import com.linkly.idlescreen.phone.PayApp.TransRec
+import com.linkly.idlescreen.phone.app.ImageContentScale
+import com.linkly.idlescreen.phone.app.RenderNode
+import com.linkly.idlescreen.phone.app.RenderType
+import com.linkly.idlescreen.phone.app.WidgetSection
 import com.linkly.idlescreen.phone.plugin.PayAppBaseModule
 import com.linkly.idlescreen.phone.plugin.ModuleManifestInterface
 import com.linkly.idlescreen.phone.plugin.ModuleResult
+import com.linkly.idlescreen.phone.plugin.PluginManager
+import com.linkly.idlescreen.phone.plugin.PluginManager.getTheme
 
 class BrickedModule : PayAppBaseModule() {
 
     override val manifest: ModuleManifestInterface = BrickedManifest()
 
+    val brickedName = "bricked_widget"
+
     override fun onPowerUp(): ModuleResult {
-     //   moduleEnabled = true;
         return ModuleResult.Continue
     }
 
     override fun onModuleEnabled() {
-       updateSprites("bricks", "icons/redbrick.png", 45)
+        val brickedDisplayType  = getModuleThemeVar("displayType",) as String
+        val brickedImage        = getModuleThemeVar("displayImage",) as String
+        val brickedSpriteCount  = getModuleThemeVar("spriteCount", ) as Int
+
+        if (brickedDisplayType == "SPRITES") {
+            updateSprites(brickedName, brickedImage, brickedSpriteCount)
+        } else {
+            val node = RenderNode(
+                type = RenderType.IMAGE,
+                file = brickedImage,
+                widthMode = "BANNER",
+                heightDp = 200,
+                contentScale = ImageContentScale.FILL_BOUNDS
+            )
+            updateWidget(
+                widgetAppId = brickedName,
+                newRender = node,
+                spanColumns = -1,
+                section = WidgetSection.TOP,
+                pinToTop = true,
+            )
+        }
+
         debug("onModuleEnabled")
     }
 
     override fun onModuleDisabled() {
-       // Setting count to 0 removes this sprite set for this module
-       updateSprites("bricks", "icons/redbrick.png", 0)
-       debug("onModuleDisabled")
+        // For now we don't need displayType/dt; we just clean up sprites/widgets.
+        updateSprites(brickedName, "icons/redbrick.png", 0)
+        removeWidget(brickedName)
+        debug("onModuleDisabled")
     }
 
     override fun onTxnStart(transRec: TransRec): ModuleResult {

@@ -102,6 +102,7 @@ data class Style(
     val linkly: LinklyStyle? = null,
     // New: optional banner style (currently only heightDp) loaded from theme.style.banner
     val banner: BannerStyle? = null,
+    val secondaryScreen: SecondaryScreenStyle? = null
 )
 
 @SuppressLint("UnsafeOptInUsageError")
@@ -122,6 +123,21 @@ data class LinklyStyle(
     val poweredByImage: String? = null,
     val poweredByImageHeightDp: Int = 20,
 )
+@SuppressLint("UnsafeOptInUsageError")
+@Serializable
+data class SecondaryScreenStyle(
+    val background: String = "#26000000",
+    val borderColor: String? = null,
+    val borderWidthDp: Int = 0,
+    val cornerRadiusDp: Int = 0,
+    val heightDp: Int = 0,
+    val widthDp: Int = 0,
+    val clickable: Boolean = false,
+    val exists: Boolean = false
+
+)
+
+
 
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable

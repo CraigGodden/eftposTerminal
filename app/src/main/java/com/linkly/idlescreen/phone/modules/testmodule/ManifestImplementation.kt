@@ -1,10 +1,13 @@
 package com.linkly.idlescreen.phone.modules.testmodule
 
+import com.linkly.idlescreen.phone.modules.bricked.BrickedDisplayType
+import com.linkly.idlescreen.phone.plugin.ModuleCategory
 import com.linkly.idlescreen.phone.plugin.ModuleControlType
 import com.linkly.idlescreen.phone.plugin.ModuleVarSpec
 import com.linkly.idlescreen.phone.plugin.ModuleVarType
 import com.linkly.idlescreen.phone.plugin.ModuleEntryPoints
 import com.linkly.idlescreen.phone.plugin.ModuleManifestInterface
+import com.linkly.idlescreen.phone.plugin.ModuleTags
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
@@ -23,6 +26,25 @@ class TestModuleManifest : ModuleManifestInterface {
     override val mustHaveMerchantPassword: Boolean = false
     override val onlyLaunchIfStandalone: Boolean = false
 
+    override val version: String = "1.0"
+    override val tags: List<String> = listOf(
+        ModuleTags.demo.name, ModuleTags.other.name
+    )
+    override val category = ModuleCategory.DEMO
+    override val description: String = "Module for testing various features of the Idle Screen"
+
+    override val preview: String = "testModuleScreenShot.png"
+    override val collidesWithModules: List<String> = listOf(
+        "Blah..."   // No good way to get a module name!!!!
+    )
+    override val collidesWithTags: List<String>
+        get() = listOf(
+            ModuleTags.testModule.name
+        )
+    override val allowedCompanies: List<String>
+        get() = listOf(
+            "Linkly"
+        )
     // --- Variables that the TMS will give us and their format.
     // - defined here so that we have a source of truth for the var definitions
     @kotlinx.serialization.Transient
@@ -81,28 +103,37 @@ class TestModuleManifest : ModuleManifestInterface {
             controlType = ModuleControlType.TEXT,
             placeholder = "user@example.com",
             validationMessage = "Please enter a valid email address (e.g. user@example.com)."
-        )
-    )
+        ),
+        ModuleVarSpec(
 
-    // Optional: expose a serializable view of vars if needed without touching ModuleVarSpec
-    val serializableVars: List<Map<String, Any?>>
-        get() = moduleVars.map { spec ->
-            mapOf(
-                "name" to spec.name,
-                "type" to spec.type.name,
-                "defaultValue" to spec.defaultValue,
-                "description" to spec.description,
-                "allowedValues" to spec.allowedValues,
-                "controlType" to spec.controlType?.name,
-                "minInt" to spec.minInt,
-                "maxInt" to spec.maxInt,
-                "minDouble" to spec.minDouble,
-                "maxDouble" to spec.maxDouble,
-                "regex" to spec.regex,
-                "placeholder" to spec.placeholder,
-                "validationMessage" to spec.validationMessage
-            )
-        }
+            // Add a theme variable for this specific Module.
+            name = "displayType",
+            themePath = defaultModuleStyleThemePath(),
+            type = ModuleVarType.STRING,
+            allowedValues = BrickedDisplayType.entries.map { it.name },
+            defaultValue = BrickedDisplayType.SPRITES.name,
+            controlType = ModuleControlType.SELECT,
+            description = "Screen Display Type test"
+        ),
+        ModuleVarSpec(
+            name = "displayImage",
+            themePath = defaultModuleStyleThemePath(),
+            type = ModuleVarType.STRING,
+            defaultValue = "icons/ant.gif",
+            controlType = ModuleControlType.SELECT,
+            description = "Screen Image test"
+        ),
+        ModuleVarSpec(
+            name = "spriteCount",
+            themePath = defaultModuleStyleThemePath(),
+            type = ModuleVarType.INT,
+            defaultValue = 0,
+            minInt = 0,
+            maxInt = 100,
+            controlType = ModuleControlType.SLIDER,
+            description = "Number of Sprites on the screen"
+        ),
+    )
 
     override val registeredEntryPoints: Set<ModuleEntryPoints> = setOf(
         ModuleEntryPoints.OnPowerUp,
@@ -121,6 +152,11 @@ class TestModuleManifest : ModuleManifestInterface {
         ModuleEntryPoints.OnTxnComplete,
         ModuleEntryPoints.OnTxnRatingEnd,
         ModuleEntryPoints.OnHealthMessageBuild,
-        ModuleEntryPoints.OnHealthMessageResponse
+        ModuleEntryPoints.OnHealthMessageResponse,
+        ModuleEntryPoints.OnSystemReady,
+        ModuleEntryPoints.OnBasketData,
+        ModuleEntryPoints.OnGetTokenList,
+
+
     )
 }

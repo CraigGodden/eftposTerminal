@@ -64,19 +64,14 @@
      
 
 ## TODO:
-
-- Theme changes
-  - TMS should have a terminalType theme override that changes values in the theme sent to the terminal to suit that terminal
-
-
-- finalise theme var definitions
-
+ 
 
 - Widget enhancements
    - widget nominates to be on its own line?
        - isolateAllignment = NONE, LEFT, RIGHT, CENTER,
        - this widget is not gap-filled. it goes on its own line.
-   - 
+
+
 
    
 

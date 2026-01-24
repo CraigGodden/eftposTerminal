@@ -62,6 +62,8 @@ enum class ModuleEntryPoints {
     OnClientConnect,
     OnClientDisconnect,
 
+    OnGetTokenList,
+    OnBasketData,
 
     // --------------- POS Comms Entry Points ---------------
     // The terminal COULD be busy or not.

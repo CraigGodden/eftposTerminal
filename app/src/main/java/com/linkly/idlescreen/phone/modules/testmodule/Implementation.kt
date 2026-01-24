@@ -17,8 +17,13 @@ import com.linkly.idlescreen.phone.plugin.PluginUiLaunchable
 import com.linkly.idlescreen.phone.modules.testmodule.ui.TestModuleAppUi
 import com.linkly.idlescreen.phone.modules.testmodule.ui.TestModuleFullScreen
 import com.linkly.idlescreen.phone.modules.testmodule.ui.TestModulePowerUpScreen
+import com.linkly.idlescreen.phone.plugin.PluginManager
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 
 class TestModule : PayAppBaseModule() {
@@ -184,6 +189,44 @@ class TestModule : PayAppBaseModule() {
         addToLauncher(true)
         addGetCardButton(GetCardButton(label = "International Card", cardType = "INTERNATIONAL"))
 
+
+        // test widget column count.
+        val max_widgetColumns = getWidgetGridAutoColumns()
+        debug("max_widgetColumns=$max_widgetColumns")
+
+        // get BannerName from the theme that we defined in a Module Var
+        val bannerName = getThemeVar("style.banner.bannerName", )  as String
+        debug("bannerName=$bannerName")
+
+        // get the themes background image that we did not define
+        val bg = getThemeVar("style.background.image", )  as String
+        debug("bg=$bg")
+
+
+        // Get variable from our part of the theme
+        val DisplayType  = getModuleThemeVar("displayType",) as String
+        val spriteImage        = getModuleThemeVar("displayImage",) as String
+        val SpriteCount  = getModuleThemeVar("spriteCount", ) as Int
+
+        debug("DisplayType=$DisplayType")
+        debug("Image=$spriteImage")
+        debug("SpriteCount=$SpriteCount")
+
+        if (SpriteCount >0)
+            updateSprites("testSpriteSet", spriteImage, SpriteCount)
+
+
+
+        // test secondary Screen
+        addSecondaryScreen(
+            node = RenderNode(
+                type = RenderType.TEXT,
+                text = "TestModule stole the screen"
+            ),
+            removeOnExit = true
+        )
+
+
 //        addToSystemBar(id = "PosStatus", label = "TestModule",  icon = "icons/pay.png",  hint = "Hello from TestModule"   )
         updateInternationalCardBadge()
     //    cardsWidget();
@@ -215,6 +258,10 @@ class TestModule : PayAppBaseModule() {
         removeGetCardButton(cardType = "INTERNATIONAL")
     }
     override fun onPowerUp(): ModuleResult {
+
+        // Start the updateBasket Demo
+        scheduleIntervalTimer(id = "updateBasket", intervalMs = 3000)
+
         debug("onAfterPowerUp: currentVars=$currentVars")
         // Use composable-based showScreen helper for power-up
         return showScreen() { tr, modifier, onFinished ->
@@ -226,6 +273,14 @@ class TestModule : PayAppBaseModule() {
         }
     }
 
+    override fun onBasketData(basket: JsonObject) {
+        debug("onBasketData: basket=$basket")
+    }
+
+    override fun onGetTokenList(): JsonObject? {
+        debug("onGetTokenList: returning null")
+        return null
+    }
     override fun onNewConfiguration(config: JsonObject): ModuleResult {
         debug("onNewConfig: currentVars=$currentVars")
         return ModuleResult.Continue
@@ -256,6 +311,11 @@ class TestModule : PayAppBaseModule() {
     }
     override fun onTimedEvent(id: String): ModuleResult {
         return when (id) {
+            "updateBasket" -> {
+                debug("updateBasket")
+                drawBasketWidget()
+                ModuleResult.Continue
+            }
             "example-heartbeat" -> {
                 debug("example-heartbeat fired")
                 ModuleResult.Continue
@@ -394,4 +454,106 @@ class TestModule : PayAppBaseModule() {
                 TestModuleAppUi(onExit = onExit)
             }
         }
+
+
+    val basketWidgetAppId = "basket_demo"
+    data class Item(val qty: Int, val unitPrice: Double, val name: String)
+    var item_list = listOf(
+        Item(2, 1.99, "Bananas (kg)"),
+        Item(1, 3.49, "Wholemeal Bread"),
+        Item(6, 0.79, "Free Range Eggs"),
+        Item(1, 4.99, "Cheddar Cheese"),
+        Item(1, 4.99, "Cheddar Cheese"),
+        Item(1, 4.99, "Cheddar Cheese"),
+        Item(1, 4.99, "Cheddar Cheese"),
+        Item(1, 4.99, "Cheddar Cheese"),
+        Item(1, 4.99, "Cheddar Cheese"),
+
+        Item(3, 1.59, "Greek Yogurt")
+    )
+    var items = listOf<Item>()
+
+    private fun drawBasketWidget(basket: JsonObject? = null) {
+        val basket: JsonObject = run {
+
+            // get the first item from item_list and append it to items
+            // then remove that item from item_list
+            // if item_list is empty, return and remove widget
+
+            if (item_list.isEmpty()) {
+                removeWidget(basketWidgetAppId)
+                return
+            }
+
+            // Grow the displayed items list and shrink the remaining pool.
+            val nextItem = item_list.first()
+            items = items + nextItem
+            item_list = item_list.drop(1)
+
+            val total = items.sumOf { it.qty * it.unitPrice }
+
+            buildJsonObject {
+                put("amount", total)
+                put("items", buildJsonArray {
+                    items.forEach { item ->
+                        add(
+                            buildJsonObject {
+                                put("qty", item.qty)
+                                put("amountUnit", item.unitPrice)
+                                put("name", item.name)
+                            }
+                        )
+                    }
+                })
+            }
+        }
+
+        // Build one row per basket item from the JSON above
+        val itemsArray = basket["items"]?.jsonArray
+
+        val basket_rows: List<RenderNode> = itemsArray?.map { element ->
+            val obj = element.jsonObject
+            val name = obj["name"]?.jsonPrimitive?.content ?: ""
+            val qty = obj["qty"]?.jsonPrimitive?.content?.toIntOrNull() ?: 0
+            val unitPrice = obj["amountUnit"]?.jsonPrimitive?.content?.toDoubleOrNull() ?: 0.0
+            val lineTotal = qty * unitPrice
+
+            RenderNode(
+                type = RenderType.METRIC_ROW,
+                metricLabel = name,
+                metricValue = "${qty} x ${"%.2f".format(unitPrice)} = ${"%.2f".format(lineTotal)}"
+            )
+        } ?: emptyList()
+
+        val totalAmount = basket["amount"]?.jsonPrimitive?.content?.toDoubleOrNull() ?: 0.0
+
+        val basketWidget = RenderNode(
+            type = RenderType.CARD,
+            header = RenderNode(
+                type = RenderType.ROW,
+                children = listOf(
+                    RenderNode(
+                        type = RenderType.SECTION_HEADER,
+                        text = "Your Basket"
+                    ),
+                    RenderNode(
+                        type = RenderType.TEXT,
+                        text = "Total: ${"%.2f".format(totalAmount)}"
+                    ),
+                )
+            ),
+            rows = basket_rows
+        )
+
+        PluginManager.updateWidget(
+            appId = basketWidgetAppId,
+            newRender = basketWidget,
+            spanColumns = -1,
+            section = WidgetSection.TOP,
+            pinToBottom = false,
+            pinToTop = true,
+            onClick = null
+        )
+    }
 }
+

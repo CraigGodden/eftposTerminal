@@ -9,6 +9,7 @@ import com.linkly.idlescreen.phone.plugin.ModuleVarSpec
 import com.linkly.idlescreen.phone.plugin.ModuleEntryPoints
 import com.linkly.idlescreen.phone.plugin.ModuleManifestInterface
 import com.linkly.idlescreen.phone.plugin.ModuleVarType
+import com.linkly.idlescreen.phone.plugin.StyleSection
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -72,8 +73,8 @@ class ConfigurationManifest : ModuleManifestInterface {
             description = "Disable all Modules from being on the QuickLaunchBar"
         ),
         ModuleVarSpec(
-            name = "BannerName",
-            group = "Banner",
+            name = "bannerName",
+            themePath = StyleSection.banner.name,
             type = ModuleVarType.STRING,
             defaultValue = "icons/anzwl_header3.png",
             controlType = ModuleControlType.TEXT,
@@ -114,8 +115,8 @@ class ConfigurationManifest : ModuleManifestInterface {
             description = "Settings for the Launch Bar"
         ),
         ModuleVarSpec(
-            name = "theme.style.badgeBar.position",
-            group = "ThemeEnums",
+            name = "position",
+            themePath = "style.badgeBar",
             type = ModuleVarType.THEME,
             allowedValues = BadgeBarPosition.entries.map { it.name },
             defaultValue = BadgeBarPosition.ON_STATUS_BAR.name,
@@ -123,18 +124,18 @@ class ConfigurationManifest : ModuleManifestInterface {
             description = "Position of the Badge Bar on the Idle Screen"
         ),
         ModuleVarSpec(
-            name = "theme.style.quickLaunchBar.position",
-            group = "Theme",
-            type = ModuleVarType.THEME,
+            name = "position",
+            themePath = "style.quickLaunchBar",
+            type = ModuleVarType.STRING,
             allowedValues = QuickLaunchBarPosition.entries.map { it.name },
             defaultValue = QuickLaunchBarPosition.ON_STATUS_BAR.name,
             controlType = ModuleControlType.SELECT,
             description = "Position of the QuickLaunch Bar on the Idle Screen"
         ),
         ModuleVarSpec(
-            name = "theme.style.cardLogoBar.position",
-            group = "ThemeEnums",
-            type = ModuleVarType.THEME,
+            name = "position",
+            themePath = "style.cardLogoBar",
+            type = ModuleVarType.STRING,
             allowedValues = CardLogoPosition.entries.map { it.name },
             defaultValue = CardLogoPosition.BOTTOM_OF_SCREEN.name,
             controlType = ModuleControlType.SELECT,

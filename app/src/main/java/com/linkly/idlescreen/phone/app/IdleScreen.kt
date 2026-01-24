@@ -17,7 +17,6 @@ import com.linkly.idlescreen.phone.components.AppLauncher
 import com.linkly.idlescreen.phone.plugin.*
 import kotlinx.coroutines.delay
 import kotlinx.serialization.json.*
-import com.linkly.idlescreen.phone.app.dumpModuleManifestDebug
 
 private sealed class ActiveApp {
     object IDLE : ActiveApp()
@@ -870,6 +869,10 @@ fun IdleScreen(
                             drawCardLogoAsWidget()
                         }
 
+                        val ss = theme.style.secondaryScreen
+                        val bgColor = ss?.background ?: "#00000000"
+                        val showBorder = ss?.borderWidthDp ?: 0 > 0
+
                         // If there's an active secondary screen, render it as a widget in the SYSTEM_BAR section.
                         activeSecondaryScreen?.let { node ->
                             PluginManager.updateWidget(
@@ -880,22 +883,25 @@ fun IdleScreen(
                                 section = WidgetSection.SYSTEM_BAR,
                                 pinToTop = true,
                                 pinToBottom = false,
-                                backgroundColor = "#00000000",
-                                showBorder = false
+                                backgroundColor = bgColor,
+                                showBorder = showBorder
                             )
                         } ?: run {
+
+                            PluginManager.removeWidget("__secondary_screen__")
+
                             // No active secondary screen: ensure the widget is removed.
-                            PluginManager.updateWidget(
-                                appId = "__secondary_screen__",
-                                newRender = RenderNode(type = RenderType.TEXT, text = ""),
-                                onClick = null,
-                                spanColumns = 1,
-                                section = WidgetSection.SYSTEM_BAR,
-                                pinToTop = true,
-                                pinToBottom = false,
-                                backgroundColor = "#00000000",
-                                showBorder = false
-                            )
+//                            PluginManager.updateWidget(
+//                                appId = "__secondary_screen__",
+//                                newRender = RenderNode(type = RenderType.TEXT, text = ""),
+//                                onClick = null,
+//                                spanColumns = 1,
+//                                section = WidgetSection.SYSTEM_BAR,
+//                                pinToTop = true,
+//                                pinToBottom = false,
+//                                backgroundColor = "#00000000",
+//                                showBorder = false
+//                            )
                         }
 
 

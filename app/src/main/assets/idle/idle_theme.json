@@ -189,6 +189,16 @@
         "imageName": "icons/poweredbylinkly.png"
       }
 
+    },
+
+    "secondaryScreen": {
+      "background": "rgba(0,140,100,0.75)",
+      "borderColor": "#FFFFFFFF",
+      "borderWidthDp": 1,
+      "cornerRadiusDp": 8,
+      "heightDp": 0,
+      "widthDp": 0,
+      "exists": true
     }
   },
 
@@ -288,9 +298,6 @@
     "fontFamily": "Roboto",
     "styles": {
       "displayLarge": {
-
-        "fontFamily": "Digital",
-
         "fontSize": "34sp",
         "fontWeight": "bold",
         "lineHeight": "40sp",

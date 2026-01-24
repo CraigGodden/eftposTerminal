@@ -41,6 +41,13 @@ enum class ModuleCategory {
     DEMO,
     OTHER
 }
+enum class ModuleTags {
+    posInterface,
+    cloud,
+    demo,
+    other,
+    testModule
+}
 
 // Extended with optional constraints for TMS/config UIs
 // - For INT: use minInt/maxInt
@@ -88,6 +95,13 @@ data class ModuleVarSpec(
     val filePrivate: Boolean? = null
 )
 
+enum class StyleSection {
+    background, textStyles,statusBar,timeLine,dateLine,systemLine,banner,
+    badgeBar,quickLaunchBar,toast,cardLogoBar,launchBar,
+    widgetSectionContainer,widgets,advertising,linkly
+
+}
+
 interface ModuleManifestInterface {
     val moduleId: String
 
@@ -127,6 +141,12 @@ interface ModuleManifestInterface {
 
     fun defaultModuleStyleThemePath(moduleId: String = this.moduleId): String =
         "style.modules.$moduleId"
+
+    fun styleSection(section: String): String =
+        "style.$section"
+    fun styleSection(section: StyleSection): String =
+        "style.$section.name"
+
 
 
     //--- All of these define what the module can do.
