@@ -14,10 +14,11 @@
 - Receipt Patching system to allow modules to add or remove sections from a receipt that will be built by the payApp.
 - HostLink Custom Data - modules can add Json data to the message that will be sent to the HostLink
 - AddCard Api for modules to add card logos to be constructed into a card jpg
+- Secondary Screen API implemented for modules to use
 
 ## widgets
   - add or remove from within module at any time
-  - single width or double width or full width
+  - single, double, triple or full width
   - json render definition
     - images, text, progress bar
   - onclick to launch an app
@@ -27,6 +28,9 @@
     - Below Advertising Section
 
 ## System Bar
+  - Banner
+     - defined by TMS.
+     - drawn above the time
   - System Icons
     - app defines an icon.
     - It should go in Android system bar.
@@ -42,9 +46,7 @@
   - Quick Launch Bar
     - add or remove from within the module at any time
     - Simple Button to launch an app instead of using larger Launch Bar
-  - Banner
-    - defined by TMS.
-    - drawn above the time
+  
 
   ## Advertising Section
   - onClick option to launch an app.
@@ -54,38 +56,29 @@
 
 ## Launch Bar
   - Icons to launch apps in a traditional way.
-  - defined from TMS
+  - defined from TMS or theme
 
 ## Floating icons
   - icons that fly around the screen
   - 
-  
-    
+     
 
 ## TODO:
 
-- Modules need to access the terminal theme.
-  - allows the config module to draw the Badges and QuickLaunch bar correctly.
-
 - Theme changes
-  - button section (like the textStyles section)
-    - widgets can then choose which button theme to use etc....
-
-- Widget enhancements 
+  - TMS should have a terminalType theme override that changes values in the theme sent to the terminal to suit that terminal
 
 
-- Secondary Screen
-  
+- finalise theme var definitions
 
-Theme sections
-- BadgeBar Position
-- QuickLaunchBar Position
-- Banner
-  - height
-- CardLogo
-   - CardLogoScrollSpeed
-   - position on screen?
 
+- Widget enhancements
+   - widget nominates to be on its own line?
+       - isolateAllignment = NONE, LEFT, RIGHT, CENTER,
+       - this widget is not gap-filled. it goes on its own line.
+   - 
+
+   
 
   
 ### Modules to do:
@@ -116,11 +109,7 @@ Theme sections
 - Hardware Testing App
   - test printer, crypto, card readers etc...
 
-
-- Events
-    Events to add:
-    - ???
-
+  
 
 # Notes
 

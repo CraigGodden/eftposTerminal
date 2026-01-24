@@ -53,6 +53,18 @@ private fun buildSystemSettingsJsonGeneric(manifest: ModuleManifestInterface): J
     addSetting("onlyLaunchIfStandalone", manifest.onlyLaunchIfStandalone, "Whether this module can only be launched in standalone mode")
 }
 
+private fun JsonObjectBuilder.putStringArray(
+    key: String,
+    values: List<String>
+) {
+    put(
+        key,
+        buildJsonArray {
+            values.forEach { v -> add(JsonPrimitive(v)) }
+        }
+    )
+}
+
 /**
  * Build a full manifest JsonObject for a single module manifest, including
  * core fields, SystemSettings, moduleVars, and registeredEntryPoints.
@@ -66,10 +78,11 @@ private fun buildManifestJson(manifest: ModuleManifestInterface): JsonObject = b
     put("preview", manifest.preview)
     put("description", manifest.description)
 
-    val tagsArray = buildJsonArray {
-        manifest.tags.forEach { tag -> add(JsonPrimitive(tag)) }
-    }
-    put("tags", tagsArray)
+    putStringArray("tags", manifest.tags)
+    putStringArray("allowedCompanies", manifest.allowedCompanies)
+    putStringArray("collidesWithModules", manifest.collidesWithModules)
+    putStringArray("collidesWithTags", manifest.collidesWithTags)
+
 
     // Existing core capability fields
     put("launchIcon", manifest.launchIcon)
@@ -95,6 +108,7 @@ private fun buildManifestJson(manifest: ModuleManifestInterface): JsonObject = b
                         put("type", spec.type.name)
                         put("controlType", spec.controlType?.name ?: "UNKNOWN")
                         put("description", spec.description)
+                        put("themePath", spec.themePath ?: "")
 
                         when (val dv = spec.defaultValue) {
                             null -> { /* omit defaultValue */ }

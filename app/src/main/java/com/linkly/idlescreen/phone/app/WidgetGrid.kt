@@ -27,6 +27,17 @@ import kotlin.text.orEmpty
 
 
 @Composable
+fun rememberWidgetGridAutoColumns(
+    targetWidgetWidth: Dp = 110.dp
+): Int {
+    val configuration = LocalConfiguration.current
+    val screenWidthDp = configuration.screenWidthDp.dp
+    return (screenWidthDp / targetWidgetWidth)
+        .toInt()
+        .coerceAtLeast(1)
+}
+
+@Composable
 private fun RenderNodeView(
     node: RenderNode,
     theme: IdleScreenLayout,
@@ -51,7 +62,7 @@ private fun RenderNodeView(
                     else       -> null
                 }
 
-                val scale = when (node.contentScale) {
+                val scale = when (node.contentScale?.name?.uppercase()) {
                     "CROP"        -> ContentScale.Crop
                     "FILL_WIDTH"  -> ContentScale.FillWidth
                     "FILL_HEIGHT" -> ContentScale.FillHeight
@@ -80,7 +91,7 @@ private fun RenderNodeView(
                         contentDescription = null,
                         modifier = modifier,
                         // Default to Crop for banners when contentScale not explicitly set
-                        contentScale = if (node.contentScale == "FIT" || node.contentScale == null)
+                        contentScale = if (node.contentScale == ImageContentScale.FIT || node.contentScale == null)
                             ContentScale.Crop
                         else
                             scale
@@ -350,17 +361,7 @@ fun WidgetGrid(
     val themeBorderWidth = ws.borderWidthDp.dp
 
     // --- Dynamic columns based on screen width ---
-    val configuration = LocalConfiguration.current
-    val screenWidthDp = configuration.screenWidthDp.dp
-
-    // Target widget width; tweak this so the reference device gets ~2 widgets per row
-    val targetWidgetWidth: Dp = 180.dp
-
-    val autoColumns = (screenWidthDp / targetWidgetWidth)
-        .toInt()
-        .coerceAtLeast(1)
-
-    val columns = autoColumns
+    val columns = rememberWidgetGridAutoColumns()
 
     // Normalize spans: -1 means full-width (columns), otherwise clamp to [1, columns]
     data class NormalizedWidget(
@@ -472,4 +473,3 @@ fun WidgetGrid(
         }
     }
 }
-

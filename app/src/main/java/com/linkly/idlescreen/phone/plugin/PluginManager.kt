@@ -61,7 +61,8 @@ object PluginManager {
     // Host callbacks are set once by IdleScreen so plugins can request
     // updates to idle payload parts such as widgets.
     @Volatile
-    private var idleHostCallbacks: ModuleCallbacks? = null
+    var idleHostCallbacks: ModuleCallbacks? = null
+        private set
 
     // Timestamp (epoch millis) of the last update/remove of any status-bar badge.
     // Starts at 0L until a badge is first changed.
@@ -108,6 +109,15 @@ object PluginManager {
 
     fun registerIdleHostCallbacks(callbacks: ModuleCallbacks) {
         idleHostCallbacks = callbacks
+    }
+
+    /** Allow modules to add/remove a secondary screen via the idle host, per owner module. */
+    fun addSecondaryScreen(ownerModuleId: String, node: RenderNode, removeOnExit: Boolean = true) {
+        idleHostCallbacks?.addSecondaryScreenForOwner(ownerModuleId, node, removeOnExit)
+    }
+
+    fun removeSecondaryScreen(ownerModuleId: String) {
+        idleHostCallbacks?.removeSecondaryScreenForOwner(ownerModuleId)
     }
 
     /** Globally enable or disable all module-driven widgets on the idle screen. */
@@ -508,4 +518,7 @@ object PluginManager {
 
     /** Return the epoch millis when any status-bar badge was last updated or removed. */
     fun getLastBadgeUpdateMs(): Long = lastBadgeUpdateMs
+
+    fun getWidgetGridAutoColumns(): Int =
+        idleHostCallbacks?.getWidgetGridAutoColumns() ?: 1
 }

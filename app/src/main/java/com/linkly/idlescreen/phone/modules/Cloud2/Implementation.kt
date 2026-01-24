@@ -38,6 +38,12 @@ class Cloud2 : PayAppBaseModule() {
         // If we were, then we need to reboot?????
     }
 
+    override fun onGetTokenList(): JsonObject? {
+
+        // build your token list and return it.
+        return null
+    }
+
     override fun onPowerUp(): ModuleResult {
         return ModuleResult.Continue
     }

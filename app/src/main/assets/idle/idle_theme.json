@@ -180,7 +180,15 @@
     },
     "linkly": {
       "poweredByImage": "icons/poweredbylinkly2.png",
-      "poweredByImageHeightDp": 22
+      "poweredByImageHeightDp": 22,
+
+
+      "poweredBy": {
+        "position": "BOTTOM_CENTER",
+        "imageSizeDp": 120,
+        "imageName": "icons/poweredbylinkly.png"
+      }
+
     }
   },
 
@@ -280,6 +288,9 @@
     "fontFamily": "Roboto",
     "styles": {
       "displayLarge": {
+
+        "fontFamily": "Digital",
+
         "fontSize": "34sp",
         "fontWeight": "bold",
         "lineHeight": "40sp",

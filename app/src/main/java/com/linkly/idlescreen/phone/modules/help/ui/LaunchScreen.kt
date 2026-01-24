@@ -1,5 +1,6 @@
 package com.linkly.idlescreen.phone.modules.help.ui
 
+import android.annotation.SuppressLint
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -22,13 +23,15 @@ import coil.compose.AsyncImage
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
+@SuppressLint("UnsafeOptInUsageError")
 @Serializable
-private data class HelpFile(
+private data class HelpFile @SuppressLint("UnsafeOptInUsageError") constructor(
     val version: Int = 1,
     val retailer: HelpRetailer? = null,
     val topics: List<HelpTopic> = emptyList()
 )
 
+@SuppressLint("UnsafeOptInUsageError")
 @Serializable
 private data class HelpRetailer(
     val id: String? = null,
@@ -36,6 +39,7 @@ private data class HelpRetailer(
     val headerImage: String? = null   // path under assets/idle/help/
 )
 
+@SuppressLint("UnsafeOptInUsageError")
 @Serializable
 private data class HelpTopic(
     val id: String,
@@ -44,6 +48,7 @@ private data class HelpTopic(
     val questions: List<HelpQuestion> = emptyList()
 )
 
+@SuppressLint("UnsafeOptInUsageError")
 @Serializable
 private data class HelpQuestion(
     val id: String,
@@ -51,6 +56,7 @@ private data class HelpQuestion(
     val answer: List<HelpAnswerLine> = emptyList()
 )
 
+@SuppressLint("UnsafeOptInUsageError")
 @Serializable
 private data class HelpAnswerLine(
     val text: String,
@@ -65,6 +71,8 @@ private fun helpAssetPath(rel: String?): String? {
     // All help assets live under idle/ and can use their own subfolder (e.g. "help/")
     return "file:///android_asset/idle/" + rel.removePrefix("/")
 }
+
+private val json = Json { ignoreUnknownKeys = true }
 
 @Composable
 fun SettingsAppUi(onExit: () -> Unit) {
@@ -81,7 +89,7 @@ fun SettingsAppUi(onExit: () -> Unit) {
             // Load JSON from the help-specific asset folder under idle/help/
             ctx.assets.open("idle/help/help_retailer.json").use { input ->
                 val text = input.bufferedReader().readText()
-                val parsed = Json { ignoreUnknownKeys = true }.decodeFromString(HelpFile.serializer(), text)
+                val parsed = json.decodeFromString(HelpFile.serializer(), text)
                 helpFile = parsed
             }
         } catch (e: Exception) {

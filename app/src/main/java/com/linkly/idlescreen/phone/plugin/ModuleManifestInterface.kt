@@ -11,7 +11,7 @@ enum class ModuleVarType {
     JSON,
     // New: a file-type configuration var, whose value is a file path or handle
     FILE,
-    ENUM   // tell TMS about enums we support for a var in theme etc
+    THEME,
 }
 
 // Optional: strongly-typed control hints for UIs that care about them.
@@ -54,6 +54,7 @@ enum class ModuleCategory {
 data class ModuleVarSpec(
     val name: String,
     val type: ModuleVarType,
+    val themePath: String? = null,
     val defaultValue: Any? = null,
     val required: Boolean = false,
     val description: String? = null,
@@ -105,19 +106,28 @@ interface ModuleManifestInterface {
         get() = "1.00"
 
     // --- Arbitrary tags that can be used for search/filtering/grouping in tools.
-    // Default empty list so existing modules don’t have to change immediately.
     val tags: List<String>
         get() = emptyList()
 
-    // --- Optional preview string (e.g. short summary or preview label).
-    // Defaults to empty so existing modules don't need to change.
+    // --- Optional preview string (name of image file or URL) to demo this module
     val preview: String
         get() = ""
 
     // --- Optional longer description of the module for UIs/docs.
-    // Defaults to empty so existing modules don't need to change.
     val description: String
         get() = ""
+
+    // New Manifest Vars for TMS
+    val allowedCompanies: List<String>
+        get() = emptyList()
+    val collidesWithModules: List<String>
+        get() = emptyList()
+    val collidesWithTags: List<String>
+        get() = emptyList()
+
+    fun defaultModuleStyleThemePath(moduleId: String = this.moduleId): String =
+        "style.modules.$moduleId"
+
 
     //--- All of these define what the module can do.
     val launchIcon: String

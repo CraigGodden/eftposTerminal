@@ -95,6 +95,11 @@ interface ModuleContract {
         return mpos2 to false
     }
 
+    fun onBasketData(basket: kotlinx.serialization.json.JsonObject){ }
+    fun onGetTokenList(): JsonObject? = null
+
+
+
     // --- Only the app that called doMPOS2Request gets this event
     fun onPayAppReturn(transRec: TransRec){}
 

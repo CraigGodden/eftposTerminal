@@ -5,6 +5,7 @@ import androidx.compose.ui.Modifier
 import com.linkly.idlescreen.phone.PayApp.TransRec
 import com.linkly.idlescreen.phone.app.Action
 import com.linkly.idlescreen.phone.app.ActionType
+import com.linkly.idlescreen.phone.app.ImageContentScale
 import com.linkly.idlescreen.phone.plugin.PayAppBaseModule
 import com.linkly.idlescreen.phone.plugin.ModuleManifestInterface
 import com.linkly.idlescreen.phone.plugin.ModuleResult
@@ -12,8 +13,10 @@ import com.linkly.idlescreen.phone.plugin.PluginUiLaunchable
 import com.linkly.idlescreen.phone.app.KvItem
 import com.linkly.idlescreen.phone.app.RenderNode
 import com.linkly.idlescreen.phone.app.RenderType
+import com.linkly.idlescreen.phone.app.WidgetSection
 import com.linkly.idlescreen.phone.modules.weather.ui.WeatherAppUi
 import com.linkly.idlescreen.phone.modules.weather.ui.WeatherPowerUpScreen
+import com.linkly.idlescreen.phone.plugin.PluginManager
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
@@ -24,8 +27,23 @@ class Weather : PayAppBaseModule() {
 
     private var useCelcius = true;
     private var temp: Int = 23
+
+
+    private var flip: Boolean = true;
+
     private fun updateWeather()
     {
+        // Add a temporary secondary screen while this update runs.
+        addSecondaryScreen(
+            node = RenderNode(
+                type = RenderType.TEXT,
+                text = "Weather Module stole the screen"
+            ),
+            removeOnExit = true
+
+        )
+
+
         val key = manifest.moduleId
         temp++
         if (temp > 40) temp = 24
@@ -70,7 +88,7 @@ class Weather : PayAppBaseModule() {
                         file = manifest.launchIcon,
                         size = "SMALL",
                         shape = "ROUNDED",
-                        contentScale = "FIT",
+                        contentScale = ImageContentScale.FIT,
                         onClick = Action(
                             type = ActionType.LAUNCH_APP,
                             appId = "TestModule"
@@ -126,7 +144,7 @@ class Weather : PayAppBaseModule() {
                         KvItem(label = "High", value = "27$endText")
                     )
                 )
-                ,
+               ,
 //                RenderNode(
 //                    type = RenderType.ROW,
 //                    children = listOf(
@@ -148,9 +166,78 @@ class Weather : PayAppBaseModule() {
         updateWidget(appId = "weather", render = widgetRender, spanColumns = 1, onClick = Action( type = ActionType.LAUNCH_APP, appId = manifest.moduleId ) )
         updateWidget(appId = "weather2", render = widgetRender, spanColumns = -1, )
         updateWidget(appId = "weather3", render = widgetRender, spanColumns = 1, )
+//        updateWidget(appId = "weather4", render = widgetRender, spanColumns = 1, )
+//        updateWidget(appId = "weather5", render = widgetRender, spanColumns = 3, )
+//        updateWidget(appId = "weather6", render = widgetRender, spanColumns = 1, )
+
+
 //        updateWidget(appId = "weather4", render = widgetRender, spanColumns = 1,)
 //        updateWidget(appId = "weather5", render = widgetRender, spanColumns = -1,)
 //        updateWidget(appId = "weather6", render = widgetRender, spanColumns = 1,)
+
+
+//        var basket_rows = listOf<RenderNode>();
+//        val basket_row_count = 10;
+//
+//        // build a basket_rows list
+//        for (i in 0 until basket_row_count) {
+//            basket_rows += RenderNode(
+//                type = RenderType.KV,
+//                kvItems = listOf(
+//                    KvItem(label = "High", value = "27$endText")
+//                )
+//            )
+//        }
+//
+//        val basketWidget = RenderNode(
+//            type = RenderType.CARD,
+//            header = RenderNode(
+//                type = RenderType.ROW,
+//                children = listOf(
+//                    RenderNode(
+//                        type = RenderType.IMAGE,
+//                        file = manifest.launchIcon,
+//                        size = "SMALL",
+//                        shape = "ROUNDED",
+//                        contentScale = "FIT",
+//                        onClick = Action(
+//                            type = ActionType.LAUNCH_APP,
+//                            appId = "TestModule"
+//                        )
+//                    ),
+//                    RenderNode(
+//                        type = RenderType.TEXT,
+//                        text = "$temp$endText"
+//                    ),
+//
+//                )
+//            ),
+//            rows = basket_rows
+//        )
+//
+//        if (flip) {
+//            PluginManager.updateWidget(
+//                appId = "basket",
+//                newRender = basketWidget,
+//                spanColumns = -1,
+//                section = WidgetSection.BOTTOM,
+//                pinToBottom = false,
+//                pinToTop = true,
+//                onClick = null
+//            )
+//        }
+//        else{
+//            removeWidget("basket")
+//        }
+//        flip = !flip
+
+
+
+
+        // When the event/update completes, remove the most recent
+        // secondary screen added by this module so any underlying
+        // secondary screen (or base idle) becomes visible again.
+        removeSecondaryScreen()
     }
 
     override fun onModuleEnabled() {
@@ -165,6 +252,10 @@ class Weather : PayAppBaseModule() {
         removeWidget("weather")
         removeWidget("weather2")
         removeWidget("weather3")
+        removeWidget("weather4")
+        removeWidget("weather5")
+        removeWidget("weather6")
+
         removeStatusBarBadge(manifest.moduleId)
         removeStatusBarBadge("newWeather")
     }

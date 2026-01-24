@@ -82,9 +82,10 @@ class ConfigurationManifest : ModuleManifestInterface {
         ModuleVarSpec(
             name = "launchBarSettings",
             group = "Launch Bar",
+            themePath = "style.launchBar.items",
             type = ModuleVarType.JSON,
             defaultValue = buildJsonObject {
-                put("allowModules", true)
+                put("allowModules", false)
                 put("items", buildJsonArray {
                     add(
                         buildJsonObject {
@@ -115,7 +116,7 @@ class ConfigurationManifest : ModuleManifestInterface {
         ModuleVarSpec(
             name = "theme.style.badgeBar.position",
             group = "ThemeEnums",
-            type = ModuleVarType.ENUM,
+            type = ModuleVarType.THEME,
             allowedValues = BadgeBarPosition.entries.map { it.name },
             defaultValue = BadgeBarPosition.ON_STATUS_BAR.name,
             controlType = ModuleControlType.SELECT,
@@ -123,8 +124,8 @@ class ConfigurationManifest : ModuleManifestInterface {
         ),
         ModuleVarSpec(
             name = "theme.style.quickLaunchBar.position",
-            group = "ThemeEnums",
-            type = ModuleVarType.ENUM,
+            group = "Theme",
+            type = ModuleVarType.THEME,
             allowedValues = QuickLaunchBarPosition.entries.map { it.name },
             defaultValue = QuickLaunchBarPosition.ON_STATUS_BAR.name,
             controlType = ModuleControlType.SELECT,
@@ -133,7 +134,7 @@ class ConfigurationManifest : ModuleManifestInterface {
         ModuleVarSpec(
             name = "theme.style.cardLogoBar.position",
             group = "ThemeEnums",
-            type = ModuleVarType.ENUM,
+            type = ModuleVarType.THEME,
             allowedValues = CardLogoPosition.entries.map { it.name },
             defaultValue = CardLogoPosition.BOTTOM_OF_SCREEN.name,
             controlType = ModuleControlType.SELECT,
@@ -143,6 +144,7 @@ class ConfigurationManifest : ModuleManifestInterface {
 
     override val registeredEntryPoints: Set<ModuleEntryPoints> = setOf(
         ModuleEntryPoints.OnPowerUp,
+        ModuleEntryPoints.OnHealthMessageBuild,
         ModuleEntryPoints.OnSystemReady
     )
 }

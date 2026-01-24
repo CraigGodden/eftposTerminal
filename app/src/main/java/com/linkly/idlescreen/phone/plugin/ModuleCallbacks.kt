@@ -105,4 +105,15 @@ interface ModuleCallbacks {
 
     // Card logos for idle screen
     fun updateCardLogos(newLogos: List<CardLogo>)
+
+    // Secondary screen APIs: rendered as a widget-like area on the idle screen.
+    fun addSecondaryScreen(node: RenderNode, removeOnExit: Boolean = true)
+    fun removeSecondaryScreen()
+
+    // Owner-aware secondary screen operations
+    fun addSecondaryScreenForOwner(ownerModuleId: String, node: RenderNode, removeOnExit: Boolean = true)
+    fun removeSecondaryScreenForOwner(ownerModuleId: String)
+
+    // Allow modules to query the current autoColumns used by WidgetGrid.
+    fun getWidgetGridAutoColumns(): Int
 }

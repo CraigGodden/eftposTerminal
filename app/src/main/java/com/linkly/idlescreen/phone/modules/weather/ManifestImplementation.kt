@@ -14,8 +14,8 @@ class WeatherManifest : ModuleManifestInterface {
     override val launchIcon: String = "icons/sun-48.png"
     override val launchName: String = "Weather"
     override val supportLaunch: Boolean = true
-    override val supportWidgets: Boolean = false
-    override val supportBadges: Boolean = false
+    override val supportWidgets: Boolean = true
+    override val supportBadges: Boolean = true
     override val mustHaveMerchantPassword: Boolean = false
     override val onlyLaunchIfStandalone: Boolean = false
 

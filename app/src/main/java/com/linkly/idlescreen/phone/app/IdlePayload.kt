@@ -229,6 +229,9 @@ data class Action(
 
 @Serializable enum class RenderType { CARD, TEXT, KV, ROW, FLOWROW,  IMAGE, PROGRESS_BAR, METRIC_ROW, SECTION_HEADER, ICON_ROW, BADGE_LIST }
 
+@Serializable enum class ImageContentScale { FIT, CROP, FILL_WIDTH, FILL_HEIGHT, FILL_BOUNDS }
+
+
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable
 data class RenderNode(
@@ -251,7 +254,7 @@ data class RenderNode(
     val metricValue: String? = null,
     // For IMAGE: optional content scale and shape
     // contentScale: "FIT" (default), "CROP", "FILL_WIDTH", "FILL_HEIGHT", "FILL_BOUNDS"
-    val contentScale: String? = null,
+    val contentScale: ImageContentScale? = null,
     // shape: "SQUARE" (default), "CIRCLE", "ROUNDED"
     val shape: String? = null,
     val cornerRadiusDp: Int? = null,

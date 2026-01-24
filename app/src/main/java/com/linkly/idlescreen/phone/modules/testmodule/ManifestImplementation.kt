@@ -12,7 +12,6 @@ import kotlinx.serialization.json.put
 /**
  * Minimal manifest for the TestModule so it can be treated like a plugin.
  */
-@Serializable
 class TestModuleManifest : ModuleManifestInterface {
     override val moduleId: String = "TestModule"
     override val launchIcon: String = "icons/pay-48.png"

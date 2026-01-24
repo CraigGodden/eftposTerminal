@@ -85,6 +85,14 @@ fun IdleScreen(
     var toastsState by remember { mutableStateOf<List<IdleToast>>(emptyList()) }
     var toastsEnabled by remember { mutableStateOf(true) }
 
+    // Secondary screen state: managed via a controller, but rendered as a widget in the status-bar section.
+    var secondaryScreensState by remember { mutableStateOf<List<SecondaryScreenEntry>>(emptyList()) }
+    val secondaryScreenController = remember { SecondaryScreenController(entriesState = mutableStateOf(secondaryScreensState)) }
+
+    // Track the current autoColumns value computed by WidgetGrid so
+    // non-composable callbacks can expose it to modules.
+    var widgetGridAutoColumns by remember { mutableStateOf(1) }
+
     // Implement how the modules will get stuff to us to put on the IdleScreen
     val moduleCallbacks = remember {
         object : com.linkly.idlescreen.phone.plugin.ModuleCallbacks {
@@ -488,9 +496,31 @@ fun IdleScreen(
             override fun updateCardLogos(newLogos: List<CardLogo>) {
                 // No-op or hook for future global logo row; currently unused.
             }
+
+            // Secondary screen APIs: delegate to controller. Owner is the plugin id; here we'll
+            // use a generic id until per-plugin callbacks are introduced.
+            override fun addSecondaryScreen(node: RenderNode, removeOnExit: Boolean) {
+                secondaryScreenController.addSecondaryScreen(ownerId = "__generic__", node = node, removeOnExit = removeOnExit)
+            }
+
+            override fun removeSecondaryScreen() {
+                secondaryScreenController.removeSecondaryScreen(ownerId = "__generic__")
+            }
+
+            override fun addSecondaryScreenForOwner(ownerModuleId: String, node: RenderNode, removeOnExit: Boolean) {
+                secondaryScreenController.addSecondaryScreen(ownerId = ownerModuleId, node = node, removeOnExit = removeOnExit)
+            }
+
+            override fun removeSecondaryScreenForOwner(ownerModuleId: String) {
+                secondaryScreenController.removeSecondaryScreen(ownerId = ownerModuleId)
+            }
+
+            override fun getWidgetGridAutoColumns(): Int = widgetGridAutoColumns
         }
     }
 
+    // helper to expose current active secondary screen node for rendering
+    val activeSecondaryScreen: RenderNode? = secondaryScreenController.activeEntry?.node
 
     fun drawQuickLaunchBarAsWidget() {
 
@@ -690,6 +720,9 @@ fun IdleScreen(
                     val manifest = engine.manifest
                     if (manifest.registeredEntryPoints.contains(ModuleEntryPoints.OnHealthMessageBuild)) {
                         val entry = engine.onHealthMessage()
+                        // After the module has handled the health message, remove any
+                        // transient secondary screens it marked as removeOnExit.
+                        secondaryScreenController.removeOnExit(ownerId = manifest.moduleId)
                         if (entry != null) {
                             // Use the entry.key (pluginId) as the field name and
                             // the returned JsonObject as the value.
@@ -735,6 +768,9 @@ fun IdleScreen(
 
                 // Unified callback: module figures out which timer by id
                 module.onTimedEvent(timer.logicalId)
+                // After the timed event completes for this module, remove any
+                // secondary screens it marked as removeOnExit.
+                secondaryScreenController.removeOnExit(ownerId = module.manifest.moduleId)
             }
         }
     }
@@ -786,15 +822,18 @@ fun IdleScreen(
                 Background(theme, ::asset)
 
                 // Hack to allow the Launched App to start a new sale....
-                checkPayAppReturn();
+                checkPayAppReturn()
 
-                 Column(Modifier.fillMaxSize()) {
+                Column(Modifier.fillMaxSize()) {
                     // Partition widgets once into system-bar, top, and bottom sections based on explicit section.
                     val (systemBarWidgets, nonSystemBarWidgets) = widgetsState.partition { it.section == WidgetSection.SYSTEM_BAR }
                     val (topSectionWidgets, bottomSectionWidgets) = nonSystemBarWidgets.partition { it.section == WidgetSection.TOP }
 
                     val containerStyle = theme.style.widgetSectionContainer
                     val gap = (containerStyle.gapDp?.dp) ?: 4.dp
+
+                    // Recompute and cache the current autoColumns so modules can query it.
+                    widgetGridAutoColumns = rememberWidgetGridAutoColumns()
 
                     // --- System-bar widget section (very top, above StatusBar) ---
                     if (systemBarWidgets.isNotEmpty()) {
@@ -831,6 +870,33 @@ fun IdleScreen(
                             drawCardLogoAsWidget()
                         }
 
+                        // If there's an active secondary screen, render it as a widget in the SYSTEM_BAR section.
+                        activeSecondaryScreen?.let { node ->
+                            PluginManager.updateWidget(
+                                appId = "__secondary_screen__",
+                                newRender = node,
+                                onClick = null,
+                                spanColumns = -1,
+                                section = WidgetSection.SYSTEM_BAR,
+                                pinToTop = true,
+                                pinToBottom = false,
+                                backgroundColor = "#00000000",
+                                showBorder = false
+                            )
+                        } ?: run {
+                            // No active secondary screen: ensure the widget is removed.
+                            PluginManager.updateWidget(
+                                appId = "__secondary_screen__",
+                                newRender = RenderNode(type = RenderType.TEXT, text = ""),
+                                onClick = null,
+                                spanColumns = 1,
+                                section = WidgetSection.SYSTEM_BAR,
+                                pinToTop = true,
+                                pinToBottom = false,
+                                backgroundColor = "#00000000",
+                                showBorder = false
+                            )
+                        }
 
 
                  }
@@ -1041,6 +1107,10 @@ private fun Background(theme: IdleScreenLayout, asset: (String?) -> String?) {
         if (dim > 0f) Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = dim)))
     }
 }
+
+
+
+
 
 
 

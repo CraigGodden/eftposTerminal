@@ -160,7 +160,7 @@ abstract class BaseModule : ModuleContract {
                     ?: error("Config var '$name' in manifest for module '${manifest.moduleId}' has no defaultValue")
                 getConfigVar(spec.name, def)
             }
-            ModuleVarType.ENUM -> {
+            ModuleVarType.THEME -> {
                 // Treat ENUM similarly to STRING: the defaultValue must be a string representing one
                 // of the allowedValues; we then read the stored value (if any) as a String.
                 val def = spec.defaultValue?.toString()
@@ -170,6 +170,9 @@ abstract class BaseModule : ModuleContract {
         }
     }
 
+    /** Return the current autoColumns value used by the host's WidgetGrid. */
+    fun getWidgetGridAutoColumns(): Int = PluginManager.getWidgetGridAutoColumns()
+
     fun debug(msg: String) =
         Log.d(
             manifest.moduleId.takeIf { it.isNotBlank() }
@@ -177,6 +180,15 @@ abstract class BaseModule : ModuleContract {
                 ?: "Plugin",
             msg
         )
+
+    // Convenience: forward secondary-screen helpers to the idle host via PluginManager/module callbacks.
+    fun addSecondaryScreen(node: RenderNode, removeOnExit: Boolean = true) {
+        PluginManager.addSecondaryScreen(manifest.moduleId, node, removeOnExit)
+    }
+
+    fun removeSecondaryScreen() {
+        PluginManager.removeSecondaryScreen(manifest.moduleId)
+    }
 
     fun updatePosDialog(
         line1: String,

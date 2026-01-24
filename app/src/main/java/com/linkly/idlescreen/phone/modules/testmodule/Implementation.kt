@@ -4,6 +4,7 @@ import android.util.Log
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.linkly.idlescreen.phone.PayApp.TransRec
+import com.linkly.idlescreen.phone.app.ImageContentScale
 import com.linkly.idlescreen.phone.app.RenderNode
 import com.linkly.idlescreen.phone.app.RenderType
 import com.linkly.idlescreen.phone.app.WidgetSection
@@ -36,6 +37,9 @@ class TestModule : PayAppBaseModule() {
         updateStatusBarBadge(key2, icon, text)
     }
     fun testScreen(wechat: Boolean= false): ModuleResult {
+
+
+
         return showScreen() { tr, modifier, onFinished ->
             TestModuleFullScreen(
                 transRec = tr,
@@ -62,7 +66,7 @@ class TestModule : PayAppBaseModule() {
                         widthMode = "BANNER",
                         heightDp = 70,
                         shape = "ROUNDED",
-                        contentScale = "FILL_WIDTH"
+                        contentScale = ImageContentScale.FILL_WIDTH
                     )
                 )
             )
@@ -115,35 +119,35 @@ class TestModule : PayAppBaseModule() {
                             file = "icons/cards/visa.png",
                             size = card_size,
                             shape = "ROUNDED",
-                            contentScale = "FIT",
+                            contentScale = ImageContentScale.FIT
                         ),
-                        RenderNode(type = RenderType.IMAGE, file = "icons/cards/amex.png", size = card_size, shape = "ROUNDED", contentScale = "FIT", ),
+                        RenderNode(type = RenderType.IMAGE, file = "icons/cards/amex.png", size = card_size, shape = "ROUNDED", contentScale = ImageContentScale.FIT, ),
                         RenderNode(
                             type = RenderType.IMAGE,
                             file = "icons/cards/mastercard.png",
                             size = card_size,
                             shape = "ROUNDED",
-                            contentScale = "FIT",
+                            contentScale = ImageContentScale.FIT,
                         ),
                         RenderNode(
                             type = RenderType.IMAGE,
                             file = "icons/cards/jcb.png",
                             size = card_size,
                             shape = "ROUNDED",
-                            contentScale = "FIT",
+                            contentScale = ImageContentScale.FIT,
                         ),
                         RenderNode(
                             type = RenderType.IMAGE,
                             file = "icons/cards/applepay.png",
                             size = card_size,
                             shape = "ROUNDED",
-                            contentScale = "FIT",
+                            contentScale = ImageContentScale.FIT,
                         ),
-                        RenderNode(type = RenderType.IMAGE, file = "icons/cards/jcb.png", size = card_size, shape = "ROUNDED", contentScale = "FIT", ),
+                        RenderNode(type = RenderType.IMAGE, file = "icons/cards/jcb.png", size = card_size, shape = "ROUNDED", contentScale = ImageContentScale.FIT, ),
 //                        RenderNode(type = RenderType.IMAGE, file = "icons/cards/paypal.png", size = "SMALL", shape = "ROUNDED", contentScale = "FIT", ),
-                        RenderNode(type = RenderType.IMAGE, file = "icons/cards/eftpos.png", size = card_size, shape = "ROUNDED", contentScale = "FIT", ),
-                        RenderNode(type = RenderType.IMAGE, file = "icons/cards/alipay.png", size = card_size, shape = "ROUNDED", contentScale = "FIT", ),
-                        RenderNode(type = RenderType.IMAGE, file = "icons/cards/diners.png", size = card_size, shape = "ROUNDED", contentScale = "FIT", ),
+                        RenderNode(type = RenderType.IMAGE, file = "icons/cards/eftpos.png", size = card_size, shape = "ROUNDED", contentScale = ImageContentScale.FIT, ),
+                        RenderNode(type = RenderType.IMAGE, file = "icons/cards/alipay.png", size = card_size, shape = "ROUNDED", contentScale = ImageContentScale.FIT ),
+                        RenderNode(type = RenderType.IMAGE, file = "icons/cards/diners.png", size = card_size, shape = "ROUNDED", contentScale = ImageContentScale.FIT, ),
      //                   RenderNode(type = RenderType.IMAGE, file = "icons/cards/bitcoin.png", size = card_size, shape = "ROUNDED", contentScale = "FIT", ),
       //                  RenderNode(type = RenderType.IMAGE, file = "icons/cards/googlepay.png", size = card_size, shape = "ROUNDED", contentScale = "FIT", ),
 

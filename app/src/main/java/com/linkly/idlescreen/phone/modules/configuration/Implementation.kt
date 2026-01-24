@@ -3,7 +3,10 @@ package com.linkly.idlescreen.phone.modules.configuration
 import com.linkly.idlescreen.phone.app.Action
 import com.linkly.idlescreen.phone.app.ActionType
 import com.linkly.idlescreen.phone.app.IconText
+import com.linkly.idlescreen.phone.app.ImageContentScale
 import com.linkly.idlescreen.phone.app.LaunchBarItem
+import com.linkly.idlescreen.phone.app.RenderNode
+import com.linkly.idlescreen.phone.app.RenderType
 import com.linkly.idlescreen.phone.plugin.PayAppBaseModule
 import com.linkly.idlescreen.phone.plugin.ModuleManifestInterface
 import com.linkly.idlescreen.phone.plugin.ModuleResult
@@ -26,6 +29,10 @@ class ConfigurationModule : PayAppBaseModule() {
         debug("onModuleEnabled")
     }
     override fun onSystemReady(): ModuleResult {
+
+
+        val max_widgetColumns = getWidgetGridAutoColumns()
+        debug("max_widgetColumns=$max_widgetColumns")
 
         // Get these from TMS and configure the status bar
 
@@ -91,13 +98,13 @@ class ConfigurationModule : PayAppBaseModule() {
         setStatusBarBanner(  file = bannerName    )
 
         //---- Build the Card Logo List in the PlugIn Manager so that the GetCard Screen can use it
-        PluginManager.clearInUseLogos();
+        PluginManager.clearInUseLogos()
         PluginManager.addInUseLogo(IconText(icon = "icons/cards/visa.png"))
         PluginManager.addInUseLogo(IconText(icon = "icons/cards/mastercard.png"))
         PluginManager.addInUseLogo(IconText(icon = "icons/cards/amex.png"))
         PluginManager.addInUseLogo(IconText(icon = "icons/cards/diners.png"))
         PluginManager.addInUseLogo(IconText(icon = "icons/cards/applepay.png"))
-        //    PluginManager.addInUseLogo(IconText(icon = "icons/cards/eftpos.png"))
+        PluginManager.addInUseLogo(IconText(icon = "icons/cards/eftpos.png"))
 
         // Add the card logos from the Modules
         val cll = PluginManager.getCardLogoList()
@@ -107,7 +114,46 @@ class ConfigurationModule : PayAppBaseModule() {
 
         setCardLogos( items = PluginManager.getInUseLogos())
 
+        // Show the default Secondary Screen
+        addSecondaryScreen(
+            node = RenderNode(
+                type = RenderType.IMAGE,
+                file = "icons/anzwl_header3.png",
+                widthMode = "BANNER",
+                heightDp = 80,
+                contentScale = ImageContentScale.FILL_WIDTH
+            ),
+            removeOnExit = false
+        )
         return ModuleResult.Continue
+    }
+
+    private var removeSS = false;
+    override fun onHealthMessage(): Map.Entry<String, JsonObject>? {
+
+        return null
+
+
+        if (removeSS)
+        {
+            debug("Removing Secondary Screen")
+            removeSecondaryScreen()
+            return null
+        };
+        removeSS = true;
+
+        debug("onHealthMessage")
+        addSecondaryScreen(
+            node = RenderNode(
+                type = RenderType.TEXT,
+                text = "Health Message from Configuration Module"
+            ),
+            removeOnExit = false
+
+        )
+
+
+        return null
     }
 
 }

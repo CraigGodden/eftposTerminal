@@ -10,12 +10,12 @@ class BrickedModule : PayAppBaseModule() {
     override val manifest: ModuleManifestInterface = BrickedManifest()
 
     override fun onPowerUp(): ModuleResult {
-        moduleEnabled = true;
+     //   moduleEnabled = true;
         return ModuleResult.Continue
     }
 
     override fun onModuleEnabled() {
-       updateSprites("bricks", "icons/redbrick.png", 5)
+       updateSprites("bricks", "icons/redbrick.png", 45)
         debug("onModuleEnabled")
     }
 
