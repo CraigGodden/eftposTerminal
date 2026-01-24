@@ -68,14 +68,12 @@
 
 - Widget enhancements
    - widget nominates to be on its own line?
-       - isolateAllignment = NONE, LEFT, RIGHT, CENTER,
-       - this widget is not gap-filled. it goes on its own line.
-
-
-
-   
-
-  
+       - not sure if I like this!!!!!!! 
+       - who would need it. Its complicated and maybe not used!!
+         - isolateAllignment = NONE, LEFT, RIGHT, CENTER,
+         - this widget is not gap-filled. it goes on its own line.
+ 
+    
 ### Modules to do:
 
 

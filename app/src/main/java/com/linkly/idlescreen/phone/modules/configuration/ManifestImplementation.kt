@@ -31,121 +31,76 @@ class ConfigurationManifest : ModuleManifestInterface {
     override val category = ModuleCategory.CONFIGURATION
     override val description: String = "Module to configure global settings for the Idle Screen"
 
-    override var moduleVars: List<ModuleVarSpec> = listOf(
-        ModuleVarSpec(
-            name = "defaultLaunchModule",
-            group = "Global Module Settings",
-            type = ModuleVarType.STRING,
-            defaultValue = "purchase",
-            controlType = ModuleControlType.TEXT,
-            description = "Default App that launches on background click"
-        ),
-        ModuleVarSpec(
-            name = "disableAllToasts",
-            group = "Global Module Settings",
-            type = ModuleVarType.BOOLEAN,
-            defaultValue = false,
-            controlType = ModuleControlType.SWITCH,
-            description = "Disable all toasts from Idle Screen"
-        ),
-        ModuleVarSpec(
-            name = "disableAllWidgets",
-            group = "Global Module Settings",
-            type = ModuleVarType.BOOLEAN,
-            defaultValue = false,
-            controlType = ModuleControlType.SWITCH,
-            description = "Disable all Widgets from Idle Screen"
-        ),
-        ModuleVarSpec(
-            name = "disableAllBadges",
-            group = "Global Module Settings",
-            type = ModuleVarType.BOOLEAN,
-            defaultValue = false,
-            controlType = ModuleControlType.SWITCH,
-            description = "Disable all Badges from Idle Screen"
-        ),
-        ModuleVarSpec(
-            name = "disableQuickLaunch",
-            group = "Global Module Settings",
-            type = ModuleVarType.BOOLEAN,
-            defaultValue = false,
-            controlType = ModuleControlType.SWITCH,
-            description = "Disable all Modules from being on the QuickLaunchBar"
-        ),
-        ModuleVarSpec(
-            name = "bannerName",
-            themePath = StyleSection.banner.name,
-            type = ModuleVarType.STRING,
-            defaultValue = "icons/anzwl_header3.png",
-            controlType = ModuleControlType.TEXT,
-            description = "Banner Image to display at the top of the Status Bar"
-        ),
-        ModuleVarSpec(
-            name = "launchBarSettings",
-            group = "Launch Bar",
-            themePath = "style.launchBar.items",
-            type = ModuleVarType.JSON,
-            defaultValue = buildJsonObject {
-                put("allowModules", false)
-                put("items", buildJsonArray {
-                    add(
-                        buildJsonObject {
-                            put("id", JsonPrimitive("purchase"))
-                            put("icon", JsonPrimitive("icons/pay.png"))
-                            put("label", JsonPrimitive("Purchase"))
-                            put("onClick", buildJsonObject {
-                                put("type", JsonPrimitive("LAUNCH_APP"))
-                                put("appId", JsonPrimitive("purchase"))
-                            })
-                        }
-                    )
-                    add(
-                        buildJsonObject {
-                            put("id", JsonPrimitive("apps"))
-                            put("icon", JsonPrimitive("icons/apps.png"))
-                            put("label", JsonPrimitive("Apps"))
-                            put("onClick", buildJsonObject {
-                                put("type", JsonPrimitive("OPEN_APP_LAUNCHER"))
-                            })
-                        }
-                    )
-                })
-            },
-            controlType = ModuleControlType.LAUNCH_BAR_SETTINGS,
-            description = "Settings for the Launch Bar"
-        ),
-        ModuleVarSpec(
-            name = "position",
-            themePath = "style.badgeBar",
-            type = ModuleVarType.THEME,
-            allowedValues = BadgeBarPosition.entries.map { it.name },
-            defaultValue = BadgeBarPosition.ON_STATUS_BAR.name,
-            controlType = ModuleControlType.SELECT,
-            description = "Position of the Badge Bar on the Idle Screen"
-        ),
-        ModuleVarSpec(
-            name = "position",
-            themePath = "style.quickLaunchBar",
-            type = ModuleVarType.STRING,
-            allowedValues = QuickLaunchBarPosition.entries.map { it.name },
-            defaultValue = QuickLaunchBarPosition.ON_STATUS_BAR.name,
-            controlType = ModuleControlType.SELECT,
-            description = "Position of the QuickLaunch Bar on the Idle Screen"
-        ),
-        ModuleVarSpec(
-            name = "position",
-            themePath = "style.cardLogoBar",
-            type = ModuleVarType.STRING,
-            allowedValues = CardLogoPosition.entries.map { it.name },
-            defaultValue = CardLogoPosition.BOTTOM_OF_SCREEN.name,
-            controlType = ModuleControlType.SELECT,
-            description = "Position of the CardLogo Bar on the Idle Screen"
-        ),
-    )
+
+
+    private val globalGroup = "Global Module Settings"
+
+
+    override var moduleVars: List<ModuleVarSpec> =
+        getGlobalModuleSettingVars() +
+        getThemeModuleVars()
+
 
     override val registeredEntryPoints: Set<ModuleEntryPoints> = setOf(
         ModuleEntryPoints.OnPowerUp,
         ModuleEntryPoints.OnHealthMessageBuild,
         ModuleEntryPoints.OnSystemReady
     )
+
+    fun getGlobalModuleSettingVars(): List<ModuleVarSpec> {
+        return listOf(
+            ModuleVarSpec(
+                name = "defaultLaunchModule",
+                group = globalGroup,
+                type = ModuleVarType.STRING,
+                defaultValue = "purchase",
+                controlType = ModuleControlType.TEXT,
+                description = "Default App that launches on background click"
+            ),
+            ModuleVarSpec(
+                name = "defaultSecondaryScreen",
+                group = globalGroup,
+                type = ModuleVarType.JSON,
+                defaultValue = "",
+                controlType = ModuleControlType.TEXT,
+                description = "Default Widget for Secondary Screen. Banner is the built in default if this is empty"
+            ),
+            ModuleVarSpec(
+                name = "disableAllToasts",
+                group = globalGroup,
+                type = ModuleVarType.BOOLEAN,
+                defaultValue = false,
+                controlType = ModuleControlType.SWITCH,
+                description = "Disable all toasts from Idle Screen"
+            ),
+            ModuleVarSpec(
+                name = "disableAllWidgets",
+                group = globalGroup,
+                type = ModuleVarType.BOOLEAN,
+                defaultValue = false,
+                controlType = ModuleControlType.SWITCH,
+                description = "Disable all Widgets from Idle Screen"
+            ),
+            ModuleVarSpec(
+                name = "disableAllBadges",
+                group = globalGroup,
+                type = ModuleVarType.BOOLEAN,
+                defaultValue = false,
+                controlType = ModuleControlType.SWITCH,
+                description = "Disable all Badges from Idle Screen"
+            ),
+            ModuleVarSpec(
+                name = "disableQuickLaunch",
+                group = globalGroup,
+                type = ModuleVarType.BOOLEAN,
+                defaultValue = false,
+                controlType = ModuleControlType.SWITCH,
+                description = "Disable all Modules from being on the QuickLaunchBar"
+            ),
+
+
+        )
+    }
+
+
 }

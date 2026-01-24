@@ -179,10 +179,6 @@
       "background": "rgba(0,0,0,0.1)"
     },
     "linkly": {
-      "poweredByImage": "icons/poweredbylinkly2.png",
-      "poweredByImageHeightDp": 22,
-
-
       "poweredBy": {
         "position": "BOTTOM_CENTER",
         "imageSizeDp": 120,

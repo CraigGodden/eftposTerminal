@@ -54,6 +54,9 @@ interface ModuleContract {
     fun onTxnStart(transRec: TransRec): ModuleResult = ModuleResult.Continue
     fun onGetCard(transRec: TransRec): ModuleResult = ModuleResult.Continue
     fun onCardRead(transRec: TransRec): ModuleResult = ModuleResult.Continue
+
+    fun onFinancialCardRead(transRec: TransRec): ModuleResult = ModuleResult.Continue
+
     fun onAccountSelect(transRec: TransRec): ModuleResult = ModuleResult.Continue
     fun onAccountSelected(transRec: TransRec): ModuleResult = ModuleResult.Continue
     fun onPinEntry(transRec: TransRec): ModuleResult = ModuleResult.Continue
@@ -98,6 +101,7 @@ interface ModuleContract {
     fun onBasketData(basket: kotlinx.serialization.json.JsonObject){ }
     fun onGetTokenList(): JsonObject? = null
 
+    fun onAmountChanged(transRec: TransRec){}
 
 
     // --- Only the app that called doMPOS2Request gets this event

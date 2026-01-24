@@ -66,7 +66,7 @@ class ConfigurationModule : PayAppBaseModule() {
         val launchBarSettings = getConfigVarFromManifest("launchBarSettings") as JsonObject
         debug("launchBarSettings=$launchBarSettings")
 
-        val ams = launchBarSettings["allowModules"]
+        val ams = launchBarSettings["autoCreateLaunchBar"]
             ?.jsonPrimitive
             ?.booleanOrNull
             ?: false

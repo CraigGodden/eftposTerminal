@@ -161,13 +161,13 @@ abstract class BaseModule : ModuleContract {
                     ?: error("Config var '$name' in manifest for module '${manifest.moduleId}' has no defaultValue")
                 getConfigVar(spec.name, def)
             }
-            ModuleVarType.THEME -> {
-                // Treat ENUM similarly to STRING: the defaultValue must be a string representing one
-                // of the allowedValues; we then read the stored value (if any) as a String.
-                val def = spec.defaultValue?.toString()
-                    ?: error("Config var '$name' in manifest for module '${manifest.moduleId}' has no defaultValue for ENUM type")
-                getConfigVar(spec.name, def)
-            }
+//            ModuleVarType.THEME -> {
+//                // Treat ENUM similarly to STRING: the defaultValue must be a string representing one
+//                // of the allowedValues; we then read the stored value (if any) as a String.
+//                val def = spec.defaultValue?.toString()
+//                    ?: error("Config var '$name' in manifest for module '${manifest.moduleId}' has no defaultValue for ENUM type")
+//                getConfigVar(spec.name, def)
+//            }
         }
     }
 
@@ -239,24 +239,15 @@ abstract class BaseModule : ModuleContract {
         PluginManager.removeSecondaryScreen(manifest.moduleId)
     }
 
-    fun updatePosDialog(
-        line1: String,
-        line2: String = "",
-        okButton: Boolean = false,
-        cancelButton: Boolean = false,
-        noButton: Boolean = false,
-        yesButton: Boolean = false,
-        inputButton: Boolean = false
-    ) {
-        PluginManager.updatePosDialog(
-            line1 = line1,
-            line2 = line2,
-            okButton = okButton,
-            cancelButton = cancelButton,
-            noButton = noButton,
-            yesButton = yesButton,
-            inputButton = inputButton
-        )
+    /**
+     * Update this module's stored secondary screen RenderNode without
+     * changing whether it is currently visible. If one of this module's
+     * screens is active, it will pick up the new node on the next render;
+     * otherwise the updated node will be used when this module's screen
+     * comes to the front.
+     */
+    fun updateSecondaryScreen(node: RenderNode) {
+        PluginManager.updateSecondaryScreen(manifest.moduleId, node)
     }
 
     //--------- TODO.... Replace with a proper UI system--------------

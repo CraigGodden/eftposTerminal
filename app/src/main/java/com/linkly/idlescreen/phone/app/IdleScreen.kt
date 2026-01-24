@@ -54,11 +54,6 @@ fun IdleScreen(
         AdvertisingPayload(onClick = null, items = emptyList())
     }
 
-    // Default launch bar: empty payload, modules/host can populate it later
-    val defaultLaunchBar: LaunchBarPayload? = remember {
-        LaunchBarPayload(items = emptyList())
-    }
-
     val ctx = LocalContext.current
     var isLauncherOpen by remember { mutableStateOf(false) }
     var activeApp by remember { mutableStateOf<ActiveApp>(ActiveApp.IDLE) }
@@ -73,7 +68,7 @@ fun IdleScreen(
     // Local mutable copies so they can be updated incrementally
     var widgetsState by remember { mutableStateOf<List<WidgetPayload>>(emptyList()) }
     var widgetsEnabled by remember { mutableStateOf(true) }
-    var launchBarState by remember { mutableStateOf<LaunchBarPayload?>(defaultLaunchBar) }
+    var launchBarState by remember { mutableStateOf<LaunchBarPayload?>(LaunchBarPayload(items = emptyList())) }
     var statusBarState by remember { mutableStateOf<StatusBarPayload?>(defaultStatusBar) }
     var launcherEntries by remember { mutableStateOf<Map<String, LauncherEntry>>(emptyMap()) }
     var launchBarPluginEntries by remember { mutableStateOf<Map<String, LaunchBarItem>>(emptyMap()) }
@@ -514,6 +509,10 @@ fun IdleScreen(
                 secondaryScreenController.removeSecondaryScreen(ownerId = ownerModuleId)
             }
 
+            override fun updateSecondaryScreenForOwner(ownerModuleId: String, node: RenderNode) {
+                secondaryScreenController.updateSecondaryScreen(ownerId = ownerModuleId, node = node)
+            }
+
             override fun getWidgetGridAutoColumns(): Int = widgetGridAutoColumns
         }
     }
@@ -889,22 +888,7 @@ fun IdleScreen(
                         } ?: run {
 
                             PluginManager.removeWidget("__secondary_screen__")
-
-                            // No active secondary screen: ensure the widget is removed.
-//                            PluginManager.updateWidget(
-//                                appId = "__secondary_screen__",
-//                                newRender = RenderNode(type = RenderType.TEXT, text = ""),
-//                                onClick = null,
-//                                spanColumns = 1,
-//                                section = WidgetSection.SYSTEM_BAR,
-//                                pinToTop = true,
-//                                pinToBottom = false,
-//                                backgroundColor = "#00000000",
-//                                showBorder = false
-//                            )
                         }
-
-
                  }
 
                     // --- Top widget section (above advertising) ---
@@ -962,9 +946,14 @@ fun IdleScreen(
                         }
 
                         launchBarState?.let { baseLaunchBar ->
-                            val pluginItems = launchBarPluginEntries.values.toList()
-                            val merged = if (pluginItems.isNotEmpty()) {
-                                baseLaunchBar.copy(items = pluginItems + baseLaunchBar.items)
+
+
+                            // TODO..... Get the default launchBar items from the theme
+                            val launchBarItems = launchBarPluginEntries.values.toList()
+
+
+                            val merged = if (launchBarItems.isNotEmpty()) {
+                                baseLaunchBar.copy(items = launchBarItems + baseLaunchBar.items)
                             } else {
                                 baseLaunchBar
                             }
@@ -1111,13 +1100,28 @@ private fun Background(theme: IdleScreenLayout, asset: (String?) -> String?) {
         AsyncImage(model = asset(theme.style.background.image), contentDescription = null, modifier = Modifier.fillMaxSize())
         val dim = theme.style.background.dimOverlay.toFloat().coerceIn(0f, 0.85f)
         if (dim > 0f) Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = dim)))
+
+        // Render powered-by logo from theme.style.linkly if configured.
+        val linkly = theme.style.linkly
+        val poweredByImage = linkly?.poweredByImage
+        if (poweredByImage != null) {
+            val sizeDp = (linkly.poweredByImageHeightDp ?: 22).dp
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(8.dp),
+                contentAlignment = Alignment.BottomCenter
+            ) {
+                AsyncImage(
+                    model = asset(poweredByImage),
+                    contentDescription = null,
+                    modifier = Modifier.height(sizeDp),
+                    contentScale = androidx.compose.ui.layout.ContentScale.Fit
+                )
+            }
+        }
     }
 }
-
-
-
-
-
 
 
 

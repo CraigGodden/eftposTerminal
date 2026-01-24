@@ -18,6 +18,7 @@ import com.linkly.idlescreen.phone.modules.testmodule.ui.TestModuleAppUi
 import com.linkly.idlescreen.phone.modules.testmodule.ui.TestModuleFullScreen
 import com.linkly.idlescreen.phone.modules.testmodule.ui.TestModulePowerUpScreen
 import com.linkly.idlescreen.phone.plugin.PluginManager
+import com.linkly.idlescreen.phone.plugin.PluginManager.updatePosDialog
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject

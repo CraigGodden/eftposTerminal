@@ -542,4 +542,8 @@ object PluginManager {
         }
         return null
     }
+
+    fun updateSecondaryScreen(ownerModuleId: String, node: RenderNode) {
+        idleHostCallbacks?.updateSecondaryScreenForOwner(ownerModuleId, node)
+    }
 }

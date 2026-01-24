@@ -10,8 +10,7 @@ enum class ModuleVarType {
     DOUBLE,
     JSON,
     // New: a file-type configuration var, whose value is a file path or handle
-    FILE,
-    THEME,
+    FILE
 }
 
 // Optional: strongly-typed control hints for UIs that care about them.

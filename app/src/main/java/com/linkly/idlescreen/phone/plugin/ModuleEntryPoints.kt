@@ -32,6 +32,7 @@ enum class ModuleEntryPoints {
 
     OnGetCard,
     OnCardRead,
+    OnFinancialCardRead,
     OnAccountSelect,
     OnAccountSelected,
     OnPinEntry,
@@ -65,6 +66,7 @@ enum class ModuleEntryPoints {
     OnGetTokenList,
     OnBasketData,
 
+    OnAmountChanged,
     // --------------- POS Comms Entry Points ---------------
     // The terminal COULD be busy or not.
     /** Called when a POS message is received inbound. */

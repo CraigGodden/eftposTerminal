@@ -114,6 +114,13 @@ interface ModuleCallbacks {
     fun addSecondaryScreenForOwner(ownerModuleId: String, node: RenderNode, removeOnExit: Boolean = true)
     fun removeSecondaryScreenForOwner(ownerModuleId: String)
 
+    /**
+     * Update the stored secondary-screen RenderNode for this owner without
+     * changing which entry is active. Useful when preparing the next view
+     * while another module’s screen is on top.
+     */
+    fun updateSecondaryScreenForOwner(ownerModuleId: String, node: RenderNode)
+
     // Allow modules to query the current autoColumns used by WidgetGrid.
     fun getWidgetGridAutoColumns(): Int
 }
