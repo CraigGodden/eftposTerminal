@@ -2,6 +2,7 @@ package com.linkly.idlescreen.phone.components
 
 import androidx.compose.ui.graphics.Color
 import com.linkly.idlescreen.phone.app.FontWeight
+import com.linkly.idlescreen.phone.app.IdleScreenLayout
 
 fun String.toColor(): Color {
     val s = trim()
@@ -33,4 +34,25 @@ fun FontWeight.toCompose() = when (this) {
     FontWeight.Medium -> androidx.compose.ui.text.font.FontWeight.Medium
     FontWeight.SemiBold -> androidx.compose.ui.text.font.FontWeight.SemiBold
     FontWeight.Bold -> androidx.compose.ui.text.font.FontWeight.Bold
+}
+
+/**
+ * Resolve a color string that may be either a literal (e.g. "#RRGGBB", "rgba(...)"),
+ * or a palette key from IdleScreenLayout.modes[mode].colors (e.g. "secondary").
+ */
+fun IdleScreenLayout.resolveThemeColor(raw: String?, mode: String = "light"): Color? {
+    if (raw.isNullOrBlank()) return null
+
+    // First, see if this raw string is a key in the current mode palette.
+    val palette = modes?.get(mode)?.colors.orEmpty()
+    val fromPalette = palette[raw]
+
+    return try {
+        when {
+            fromPalette != null -> fromPalette.toColor()
+            else                -> raw.toColor()
+        }
+    } catch (_: IllegalArgumentException) {
+        null
+    }
 }

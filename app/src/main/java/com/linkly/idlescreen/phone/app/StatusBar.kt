@@ -23,6 +23,7 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.linkly.idlescreen.phone.components.resolveThemeColor
 import com.linkly.idlescreen.phone.components.toColor
 import com.linkly.idlescreen.phone.components.toCompose
 import com.linkly.idlescreen.phone.plugin.CardLogo
@@ -45,7 +46,8 @@ fun StatusBar(
     val qlBarStyle = theme.style.quickLaunchBar
     val badgeBarStyle = theme.style.badgeBar
     val cardLogoBarStyle = theme.style.cardLogoBar
-    val bg = sb.background.toColor()
+    val bgColor = theme.resolveThemeColor(theme.style.statusBar.background)
+        ?: theme.style.statusBar.background.toColor()
 
     // Base icon size for generic system icons and other non-card-logo icons.
     // Card logo size is controlled separately in CardLogoBar.kt by cardLogoBar.iconSizeDp.
@@ -76,7 +78,7 @@ fun StatusBar(
                     base.border(borderWidth, borderColor, shape)
                 } else base
             }
-            .background(bg)
+            .background(bgColor)
             .padding(padding)
     ) {
 

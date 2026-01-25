@@ -10,6 +10,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.linkly.idlescreen.phone.components.resolveThemeColor
 import com.linkly.idlescreen.phone.components.toColor
 
 /**
@@ -60,7 +61,8 @@ fun BadgeBarSection(
             val badgeBorderColor = badgeBarStyle.borderColor?.toColor()
             val badgeBorderWidth = badgeBarStyle.borderWidthDp.dp
             val badgeShape = RoundedCornerShape(badgeBarStyle.cornerRadiusDp.dp)
-            val badgeBackgroundColor = badgeBarStyle.background?.toColor()
+            val badgeBackgroundColor = badgeBarStyle.background
+                ?.let { raw -> theme.resolveThemeColor(raw) ?: raw.toColor() }
 
             Box(
                 modifier = Modifier

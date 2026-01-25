@@ -16,8 +16,7 @@ import androidx.compose.ui.layout.ContentScale
 import coil.compose.AsyncImage
 import com.linkly.idlescreen.phone.components.toColor
 import com.linkly.idlescreen.phone.components.toCompose
-
-
+import com.linkly.idlescreen.phone.components.resolveThemeColor
 
 @Composable
 fun LaunchBar(
@@ -27,7 +26,12 @@ fun LaunchBar(
     dispatch: (Action?) -> Unit
 ) {
     val lb = theme.style.launchBar
-    val bg = lb.background.toColor()
+
+    // Resolve background via the theme’s palette first, then fall back to treating
+    // the string as a literal color. This allows launchBarBackground to be a key
+    // in modes.*.colors while preserving older literal-based themes.
+    val bg = theme.resolveThemeColor(lb.background) ?: lb.background.toColor()
+
     val iconSize = lb.iconSizeDp.dp
 
     // Height comes from style.launchBar.heightDp; if it's not set or not positive,
@@ -46,13 +50,17 @@ fun LaunchBar(
         bottomEnd = bottomRadius
     )
 
-    val borderColor = lb.borderColor?.toColor()
+    // Resolve border color through the palette as well, falling back to literal.
+    val borderColor = lb.borderColor
+        ?.let { raw -> theme.resolveThemeColor(raw) ?: raw.toColor() }
     val borderWidth = lb.borderWidthDp.dp
 
     // Read powered-by settings from the theme's linkly section
     val linkly = theme.style.linkly
-    val poweredByImage = linkly?.poweredByImage
-    val poweredByHeight = (linkly?.poweredByImageHeightDp ?: 22).dp
+    val poweredBy = linkly?.poweredBy
+    val poweredByImage = poweredBy?.imageName
+    val poweredByHeight = (poweredBy?.imageSizeDp ?: 20).dp
+
 
     Column(
         modifier = Modifier

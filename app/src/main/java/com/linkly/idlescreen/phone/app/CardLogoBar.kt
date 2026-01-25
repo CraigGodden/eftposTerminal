@@ -16,6 +16,8 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.wrapContentHeight
+import com.linkly.idlescreen.phone.components.resolveThemeColor
+import com.linkly.idlescreen.phone.components.toColor
 
 /**
  * Standalone composables for rendering card logos inside the status bar, in specific
@@ -158,4 +160,8 @@ fun CardLogoSection(
             }
         }
     }
+
+    // Resolve optional background color for the card-logo bar if configured in theme.
+    val barBackgroundColor = cardLogoBarStyle?.background
+        ?.let { raw -> theme.resolveThemeColor(raw) ?: raw.toColor() }
 }

@@ -14,6 +14,8 @@ import coil.compose.AsyncImage
 import com.linkly.idlescreen.phone.PayApp.Mpos2ToTransRec
 import com.linkly.idlescreen.phone.PayApp.TransRec
 import com.linkly.idlescreen.phone.components.AppLauncher
+import com.linkly.idlescreen.phone.components.resolveThemeColor
+import com.linkly.idlescreen.phone.components.toColor
 import com.linkly.idlescreen.phone.plugin.*
 import kotlinx.coroutines.delay
 import kotlinx.serialization.json.*
@@ -599,19 +601,21 @@ fun IdleScreen(
         val logoSize = theme.style.cardLogoBar?.iconSizeDp ?: 0
         val iconRowSizeDp = if (logoSize > 0) logoSize else null
 
-        val logos = statusBarState?.cardLogos?.items;
+        val logos = statusBarState?.cardLogos?.items
 
         val widgetRender = RenderNode(
             type = RenderType.CARD,
             header = RenderNode(
                 type = RenderType.ICON_ROW,
-                iconRowItems = logos,
-                iconRowIconSizeDp = iconRowSizeDp,
-                iconRowHorizontalGapDp = 4,
-                iconRowVerticalGapDp = 4,
-                iconRowScrollIfOverflow = true,
-                iconRowScrollSpeedMs = 30000,
-                iconRowCenter = true,
+                iconRow = RenderIconRowConfig(
+                    items = logos,
+                    iconSizeDp = iconRowSizeDp,
+                    horizontalGapDp = 4,
+                    verticalGapDp = 4,
+                    scrollIfOverflow = true,
+                    scrollSpeedMs = 30000,
+                    center = true,
+                ),
             ),
         )
 
@@ -869,7 +873,10 @@ fun IdleScreen(
                         }
 
                         val ss = theme.style.secondaryScreen
-                        val bgColor = ss?.background ?: "#00000000"
+                        // Use the configured background key (e.g. "secondaryScreenBackground") as the
+                        // widget backgroundColor string. WidgetGrid will resolve it via resolveThemeColor
+                        // when drawing, keeping behaviour consistent with other widgets.
+                        val bgColorKey = ss?.background ?: "secondaryScreenBackground"
                         val showBorder = ss?.borderWidthDp ?: 0 > 0
 
                         // If there's an active secondary screen, render it as a widget in the SYSTEM_BAR section.
@@ -882,11 +889,10 @@ fun IdleScreen(
                                 section = WidgetSection.SYSTEM_BAR,
                                 pinToTop = true,
                                 pinToBottom = false,
-                                backgroundColor = bgColor,
+                                backgroundColor = bgColorKey,
                                 showBorder = showBorder
                             )
                         } ?: run {
-
                             PluginManager.removeWidget("__secondary_screen__")
                         }
                  }
@@ -960,25 +966,6 @@ fun IdleScreen(
                             // Only draw the LaunchBar if there are any items to show.
                             if (merged.items.isNotEmpty()) {
                                 LaunchBar(theme, merged, ::asset, dispatch)
-                            } else {
-                                // No launch bar items: show powered-by image from theme.linkly at the bottom (if configured).
-                                val linkly = theme.style.linkly
-                                val poweredByImage = linkly?.poweredByImage
-                                val poweredByHeight = (linkly?.poweredByImageHeightDp ?: 20).dp
-
-                                if (poweredByImage != null) {
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.Center
-                                    ) {
-                                        AsyncImage(
-                                            model = asset(poweredByImage),
-                                            contentDescription = null,
-                                            modifier = Modifier.height(poweredByHeight),
-                                            contentScale = androidx.compose.ui.layout.ContentScale.Fit
-                                        )
-                                    }
-                                }
                             }
                         }
                     }
@@ -1097,15 +1084,26 @@ fun IdleScreen(
 @Composable
 private fun Background(theme: IdleScreenLayout, asset: (String?) -> String?) {
     Box(Modifier.fillMaxSize()) {
-        AsyncImage(model = asset(theme.style.background.image), contentDescription = null, modifier = Modifier.fillMaxSize())
-        val dim = theme.style.background.dimOverlay.toFloat().coerceIn(0f, 0.85f)
-        if (dim > 0f) Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = dim)))
+        val bgImage = theme.style.background.image
+        val bgColor = theme.resolveThemeColor(bgImage) ?: bgImage.toColor()
 
-        // Render powered-by logo from theme.style.linkly if configured.
+        // Draw background image
+        AsyncImage(
+            model = asset(bgImage),
+            contentDescription = null,
+            modifier = Modifier.fillMaxSize()
+        )
+        val dim = theme.style.background.dimOverlay.toFloat().coerceIn(0f, 0.85f)
+        if (dim > 0f) {
+            Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = dim)))
+        }
+
+        // Render powered-by logo from theme.style.linkly.poweredBy if configured.
         val linkly = theme.style.linkly
-        val poweredByImage = linkly?.poweredByImage
+        val poweredBy = linkly?.poweredBy
+        val poweredByImage = poweredBy?.imageName
         if (poweredByImage != null) {
-            val sizeDp = (linkly.poweredByImageHeightDp ?: 22).dp
+            val sizeDp = (poweredBy.imageSizeDp).dp
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -1122,7 +1120,5 @@ private fun Background(theme: IdleScreenLayout, asset: (String?) -> String?) {
         }
     }
 }
-
-
 
 

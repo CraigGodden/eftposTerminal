@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.linkly.idlescreen.phone.components.toColor
+import com.linkly.idlescreen.phone.components.resolveThemeColor
 import kotlinx.coroutines.delay
 
 @Composable
@@ -35,9 +36,15 @@ fun Advertising(
     val style = theme.style.advertising
     val cornerRadius = style.cornerRadiusDp.dp
     val shape = RoundedCornerShape(cornerRadius)
-    val borderColor = style.borderColor?.toColor()
+
+    // Resolve border/background through the theme palette first; this allows
+    // advertisingBorder/advertisingBackground to be keys in modes.*.colors.
+    val borderColor = style.borderColor
+        ?.let { raw -> theme.resolveThemeColor(raw) ?: raw.toColor() }
     val borderWidth = style.borderWidthDp.dp
-    val bgColor = style.background?.toColor() ?: Color.Transparent
+    val bgColor = style.background
+        ?.let { raw -> theme.resolveThemeColor(raw) ?: raw.toColor() }
+        ?: Color.Transparent
 
     var index by remember { mutableStateOf(0) }
 

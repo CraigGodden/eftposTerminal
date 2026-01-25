@@ -6,7 +6,10 @@ import androidx.compose.ui.Modifier
 import com.linkly.idlescreen.phone.PayApp.TransRec
 import com.linkly.idlescreen.phone.app.ImageContentScale
 import com.linkly.idlescreen.phone.app.RenderNode
+import com.linkly.idlescreen.phone.app.RenderTableConfig
 import com.linkly.idlescreen.phone.app.RenderType
+import com.linkly.idlescreen.phone.app.TextStyleKey
+import com.linkly.idlescreen.phone.app.TextStyles
 import com.linkly.idlescreen.phone.app.WidgetSection
 import com.linkly.idlescreen.phone.plugin.GetCardButton
 import com.linkly.idlescreen.phone.plugin.PayAppBaseModule
@@ -476,13 +479,25 @@ class TestModule : PayAppBaseModule() {
         Item(2, 1.99, "Bananas (kg)"),
         Item(1, 3.49, "Wholemeal Bread"),
         Item(6, 0.79, "Free Range Eggs"),
-        Item(1, 4.99, "Cheddar Cheese with a really long title that should never be this long"),
         Item(1, 4.99, "Cheddar Cheese"),
+        Item(1, 4.99, "Wholemeal Cheese"),
         Item(1, 4.99, "Cheddar Cheese"),
+        Item(1, 4.99, "Egg Cheese"),
         Item(1, 4.99, "Cheddar Cheese"),
-        Item(1, 4.99, "Cheddar Cheese"),
-        Item(1, 4.99, "Cheddar Cheese"),
-        Item(3, 1.59, "Greek Yogurt")
+        Item(1, 4.99, "Yogurt Cheese"),
+        Item(3, 1.59, "Greek Yogurt"),
+
+                Item(2, 1.99, "Bananas (kg)"),
+    Item(1, 3.49, "Wholemeal Bread"),
+    Item(6, 0.79, "Free Range Eggs"),
+    Item(1, 4.99, "Cheddar Cheese"),
+    Item(1, 4.99, "Wholemeal Cheese"),
+    Item(1, 4.99, "Cheddar Cheese"),
+    Item(1, 4.99, "Egg Cheese"),
+    Item(1, 4.99, "Cheddar Cheese"),
+    Item(1, 4.99, "Yogurt Cheese"),
+    Item(3, 1.59, "Greek Yogurt")
+
     )
 
     var items = listOf<Item>()
@@ -540,10 +555,27 @@ class TestModule : PayAppBaseModule() {
         // Sliding window behavior: only keep the last N rows so that once
         // tableMaxBodyRows is reached, the top row disappears and new ones
         // appear at the bottom.
-        val maxRows = 4
-        val tableRows = if (allRows.size > maxRows) allRows.takeLast(maxRows) else allRows
+
+
+//        val maxRows = 25
+//        val tableRows = if (allRows.size > maxRows) allRows.takeLast(maxRows) else allRows
 
         val totalAmount = basketJson["amount"]?.jsonPrimitive?.content?.toDoubleOrNull() ?: 0.0
+
+        val tableConfig = RenderTableConfig(
+            headers = listOf("Item", "Qty", "Unit", "Total"),
+            rows = allRows,
+            columnWeights = listOf(3f, 1f, 1.5f, 1.5f),
+            maxBodyRows = 8,
+            showBorders = true,
+            headerTextStyleRef = null,
+            bodyTextStyleRef = null,
+        )
+
+        val tableNode = RenderNode(
+            type = RenderType.TABLE,
+            table = tableConfig
+        )
 
         val basketWidget = RenderNode(
             type = RenderType.CARD,
@@ -556,24 +588,13 @@ class TestModule : PayAppBaseModule() {
                     ),
                     RenderNode(
                         type = RenderType.TEXT,
+                        textStyleRef = TextStyleKey.toRef(TextStyleKey.HEADER),
                         text = "Total: ${"%.2f".format(totalAmount)} Item Count: ${items.size}"
                     )
                 )
             ),
             rows = listOf(
-                RenderNode(
-                    type = RenderType.TABLE,
-                    tableHeaders = listOf("Item", "Qty", "Unit", "Total"),
-                    // tableColumnWeights: optional per-column width hints for TABLE.
-                    // - One float per header; values are relative weights used in Modifier.weight(..).
-                    // - Example: listOf(3f, 1f, 1.5f, 1.5f) makes the first column widest, second narrow,
-                    //   and the last two medium.
-                    // - If null or size doesn’t match tableHeaders, all columns default to equal width (1f).
-                    tableColumnWeights = listOf(3f, 1f, 1.5f, 1.5f),
-                    tableRows = tableRows,
-                    tableShowBorders = true,
-                    tableMaxBodyRows = 8
-                )
+                tableNode
             )
         )
 

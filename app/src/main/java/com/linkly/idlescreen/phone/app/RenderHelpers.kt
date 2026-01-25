@@ -23,6 +23,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.shape.RoundedCornerShape
 import com.linkly.idlescreen.phone.components.toCompose
 import com.linkly.idlescreen.phone.components.toColor
+import java.io.File
 
 /**
  * Shared small rendering helpers used across IdleRenderer, StatusBar, WidgetGrid, Toasts, etc.
@@ -115,20 +116,22 @@ fun IconRowRenderer(
     node: RenderNode,
     asset: (String?) -> String?
 ) {
-    val items: List<IconText> = node.iconRowItems.orEmpty()
+
+    val cfg = node.iconRow ?: return
+    val items: List<IconText> = cfg.items.orEmpty()
     if (items.isEmpty()) return
 
-    val hGap = (node.iconRowHorizontalGapDp ?: 6).dp
-    val vGap = (node.iconRowVerticalGapDp ?: 4).dp
-    val scrollIfOverflow = node.iconRowScrollIfOverflow ?: false
-    val baseSpeedMs = (node.iconRowScrollSpeedMs ?: 12000).coerceIn(2000, 60000)
-    val centerIcons = node.iconRowCenter ?: false
+    val hGap = (cfg.horizontalGapDp ?: 6).dp
+    val vGap = (cfg.verticalGapDp ?: 4).dp
+    val scrollIfOverflow = cfg.scrollIfOverflow ?: false
+    val baseSpeedMs = (cfg.scrollSpeedMs ?: 12000).coerceIn(2000, 60000)
+    val centerIcons = cfg.center ?: false
 
     BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
         val maxWidth = maxWidth
         val count = items.size
 
-        val requestedSize = node.iconRowIconSizeDp
+        val requestedSize = cfg.iconSizeDp
         val baseIconSize: Dp = if ((requestedSize == null || requestedSize == 0) && count > 0) {
             val totalGap = if (count > 1) hGap * (count - 1) else 0.dp
             val candidate = (maxWidth - totalGap) / count
@@ -171,13 +174,13 @@ fun IconRowRenderer(
             ) {
                 Row(
                     modifier = Modifier.horizontalScroll(scrollState),
-                    horizontalArrangement = androidx.compose.foundation.layout.Arrangement.Start,
+                    horizontalArrangement = Arrangement.Start,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     // First copy: measured for width
                     Row(
                         modifier = Modifier.onSizeChanged { singleSetWidthPx = it.width },
-                        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.Start,
+                        horizontalArrangement = Arrangement.Start,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         items.forEachIndexed { index, iconText ->
@@ -187,12 +190,11 @@ fun IconRowRenderer(
                     }
                     // Second copy
                     Row(
-                        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.Start,
+                        horizontalArrangement = Arrangement.Start,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         items.forEachIndexed { index, iconText ->
                             if (index > 0) Spacer(Modifier.width(hGap))
-
                             SimpleSquareImage(asset(iconText.icon), baseIconSize)
                         }
                     }
@@ -217,4 +219,29 @@ fun IconRowRenderer(
             }
         }
     }
+}
+
+/**
+ * Safely render a square image only if the asset actually exists under assets/idle.
+ * If [model] is null or the underlying file is missing, nothing is drawn.
+ */
+@Composable
+fun SafeSquareImage(model: String?, size: Dp, contentScale: ContentScale = ContentScale.Fit, clipShape: Shape? = null) {
+    if (model == null) return
+
+    // model is of the form "file:///android_asset/idle/relPath"; extract relPath
+    val relPath = model.removePrefix("file:///android_asset/idle/")
+    if (relPath.isBlank()) return
+
+    // Best-effort existence check using the same relative path structure as assets/idle
+    val ctx = LocalContext.current
+    val assetManager = ctx.assets
+    try {
+        assetManager.open("idle/$relPath").close()
+    } catch (e: Exception) {
+        // Asset not found; skip drawing
+        return
+    }
+
+    SimpleSquareImage(model, size, contentScale = contentScale, clipShape = clipShape)
 }

@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.unit.sp
+import com.linkly.idlescreen.phone.components.resolveThemeColor
 import com.linkly.idlescreen.phone.components.toColor
 import com.linkly.idlescreen.phone.components.toCompose
 import kotlinx.coroutines.delay
@@ -86,7 +87,8 @@ fun TimeDateBlock(
                         annotated,
                         fontSize = ts.fontSizeSp.sp,
                         fontWeight = ts.fontWeight.toCompose(),
-                        color = ts.color.toColor().copy(alpha = ts.alpha.toFloat())
+                        color = (theme.resolveThemeColor(ts.color) ?: ts.color.toColor())
+                            .copy(alpha = ts.alpha.toFloat())
                     )
                 }
             }
@@ -115,7 +117,8 @@ fun TimeDateBlock(
                         currentDate,
                         fontSize = ts.fontSizeSp.sp,
                         fontWeight = ts.fontWeight.toCompose(),
-                        color = ts.color.toColor().copy(alpha = ts.alpha.toFloat())
+                        color = (theme.resolveThemeColor(ts.color) ?: ts.color.toColor())
+                            .copy(alpha = ts.alpha.toFloat())
                     )
                 }
             }

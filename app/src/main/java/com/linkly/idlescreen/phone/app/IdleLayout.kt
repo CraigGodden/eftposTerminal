@@ -125,9 +125,17 @@ data class BannerStyle(
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable
 data class LinklyStyle(
-    val poweredByImage: String? = null,
-    val poweredByImageHeightDp: Int = 20,
+    val poweredBy: PoweredByStyle? = null,
 )
+
+@SuppressLint("UnsafeOptInUsageError")
+@Serializable
+data class PoweredByStyle(
+    val position: String? = null,
+    val imageSizeDp: Int = 20,
+    val imageName: String? = null,
+)
+
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable
 data class SecondaryScreenStyle(
@@ -209,7 +217,7 @@ data class LaunchBarStyle(
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable
 data class WidgetsStyle(
-    val cardBackground: String,
+    val background: String,
     val cornerRadiusDp: Int = 16,
     val topCornerRadiusDp: Int? = null,
     val bottomCornerRadiusDp: Int? = null,
@@ -388,6 +396,16 @@ enum class TextStyleKey {
             "launchBarLabel" -> LAUNCH_BAR_LABEL
             "header"         -> HEADER
             else               -> DEFAULT
+        }
+        fun toRef(key: TextStyleKey): String = when (key) {
+            DEFAULT          -> "default"
+            TIME_TEXT        -> "timeText"
+            DATE_TEXT        -> "dateText"
+            STATUS_VALUE     -> "statusValue"
+            MUTED            -> "muted"
+            ERROR_TEXT      -> "errorText"
+            LAUNCH_BAR_LABEL -> "launchBarLabel"
+            HEADER           -> "header"
         }
     }
 }

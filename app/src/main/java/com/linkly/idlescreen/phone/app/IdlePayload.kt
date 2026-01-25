@@ -231,6 +231,52 @@ data class Action(
 
 @Serializable enum class ImageContentScale { FIT, CROP, FILL_WIDTH, FILL_HEIGHT, FILL_BOUNDS }
 
+@SuppressLint("UnsafeOptInUsageError")
+@Serializable
+data class RenderMetricConfig(
+    // Optional icon shown on the left for METRIC_ROW
+    val icon: String? = null,
+    // Label text (left side)
+    val label: String? = null,
+    // Value text (right side)
+    val value: String? = null,
+)
+
+@SuppressLint("UnsafeOptInUsageError")
+@Serializable
+data class RenderIconRowConfig(
+    // The list of icons (with optional text) to display in the row
+    val items: List<IconText>? = null,
+    // Optional explicit icon size in dp; null/0 means auto-size like status bar logos
+    val iconSizeDp: Int? = null,
+    // Horizontal gap between icons in dp
+    val horizontalGapDp: Int? = null,
+    // Vertical gap above/below the row in dp
+    val verticalGapDp: Int? = null,
+    // If true and icons overflow, use marquee-style horizontal scrolling instead of wrapping
+    val scrollIfOverflow: Boolean? = null,
+    // Optional duration in ms to scroll one full icon set when marquee is enabled
+    val scrollSpeedMs: Int? = null,
+    // When true (and not scrolling), center the icon row within its container
+    val center: Boolean? = null,
+)
+
+@SuppressLint("UnsafeOptInUsageError")
+@Serializable
+data class RenderTableConfig(
+    // Header labels and rows of cell strings
+    val headers: List<String>? = null,
+    val rows: List<List<String>>? = null,
+    // Optional per-column weights; if null or size mismatch, columns share equal width.
+    val columnWeights: List<Float>? = null,
+    // Optional max number of visible body rows before scrolling kicks in.
+    val maxBodyRows: Int? = null,
+    // Optional flag: when true, draw cell borders around the table.
+    val showBorders: Boolean? = null,
+    // Optional text style keys for header and body cells, mapping into theme.style.textStyles.
+    val headerTextStyleRef: String? = null,
+    val bodyTextStyleRef: String? = null,
+)
 
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable
@@ -241,6 +287,9 @@ data class RenderNode(
     val footer: RenderNode? = null,
     val style: String? = null,
     val text: String? = null,
+    // Optional text style reference name for this node (e.g. "default", "header").
+    // When null, renderers fall back to theme.style.textStyles.default.
+    val textStyleRef: String? = null,
     // Optional numeric value, used e.g. for PROGRESS_BAR
     val value: Double? = null,
     // Optional min/max for numeric types like PROGRESS_BAR; defaults used when null
@@ -248,63 +297,28 @@ data class RenderNode(
     val maxValue: Double? = null,
     // For PROGRESS_BAR: whether to show min/value/max labels under the bar (default true)
     val showRangeLabels: Boolean? = null,
-    // For METRIC_ROW: optional icon + label + value
-    val metricIcon: String? = null,
-    val metricLabel: String? = null,
-    val metricValue: String? = null,
+    // METRIC_ROW config: icon + label + value
+    val metric: RenderMetricConfig? = null,
     // For IMAGE: optional content scale and shape
-    // contentScale: "FIT" (default), "CROP", "FILL_WIDTH", "FILL_HEIGHT", "FILL_BOUNDS"
     val contentScale: ImageContentScale? = null,
     // shape: "SQUARE" (default), "CIRCLE", "ROUNDED"
     val shape: String? = null,
     val cornerRadiusDp: Int? = null,
-    // For IMAGE: optional layout hints. When widthMode is "ICON" or null, `size` is
-    // interpreted as an icon size (SMALL/MEDIUM/LARGE). When widthMode is "BANNER" or
-    // "FULL_WIDTH", the image will stretch to fill the available width and use
-    // heightDp (or a sensible default) as its height.
-    // widthMode: "ICON" (default), "BANNER", "FULL_WIDTH"
+    // For IMAGE: optional layout hints.
     val widthMode: String? = null,
-    // Explicit height in dp when widthMode != ICON; ignored for pure icon usage.
     val heightDp: Int? = null,
     @SerialName("kvItems") val kvItems: List<KvItem>? = null,
     @SerialName("children") val children: List<RenderNode>? = null,
     val file: String? = null,
     val size: String? = null,
-    // Optional per-node click action (primarily for IMAGE icons inside widgets)
     val onClick: Action? = null,
-    // New: for ICON_ROW, an array of icons plus layout and marquee hints
-    val iconRowItems: List<IconText>? = null,
-    // Optional explicit icon size in dp for ICON_ROW; null/0 means auto-size like status bar logos
-    val iconRowIconSizeDp: Int? = null,
-    // Horizontal gap between icons in ICON_ROW (dp)
-    val iconRowHorizontalGapDp: Int? = null,
-    // Vertical gap above/below ICON_ROW (dp)
-    val iconRowVerticalGapDp: Int? = null,
-    // If true and icons overflow, use marquee-style horizontal scrolling instead of wrapping
-    val iconRowScrollIfOverflow: Boolean? = null,
-    // Optional duration in ms to scroll one full icon set for ICON_ROW marquee
-    val iconRowScrollSpeedMs: Int? = null,
-    // New: when true (and not scrolling), center the icon row within its container
-    val iconRowCenter: Boolean? = null,
+    // ICON_ROW config now grouped under a single optional object.
+    val iconRow: RenderIconRowConfig? = null,
     // For BADGE_LIST: an optional list of badges to render inside a widget.
     val badges: List<AppLineBadge>? = null,
-    // For TABLE: header labels and rows of cell strings
-    val tableHeaders: List<String>? = null,
-    val tableRows: List<List<String>>? = null,
-    // Optional per-column weights for TABLE; if null or size mismatch, columns share equal width.
-    val tableColumnWeights: List<Float>? = null,
-    // Optional max number of visible body rows for TABLE. If set and the
-    // number of rows exceeds this, the body becomes vertically scrollable
-    // while the header stays fixed.
-    val tableMaxBodyRows: Int? = null,
-    // Optional flag: when true, draw cell borders around the table
-    val tableShowBorders: Boolean? = null,
-    // Optional text style keys (from theme.style.textStyles) for TABLE
-    // header cells and body cells. If null, a default small white style
-    // is used as today.
-    val tableHeaderTextStyleRef: String? = null,
-    val tableBodyTextStyleRef: String? = null,
- )
+    // TABLE config now grouped under a single optional object.
+    val table: RenderTableConfig? = null,
+)
 
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable data class KvItem(val label: String, val value: String)

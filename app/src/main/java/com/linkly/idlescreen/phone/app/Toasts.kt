@@ -16,6 +16,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.linkly.idlescreen.phone.components.resolveThemeColor
 import com.linkly.idlescreen.phone.components.toColor
 import com.linkly.idlescreen.phone.components.toCompose
 import com.linkly.idlescreen.phone.plugin.IdleToast
@@ -46,8 +47,6 @@ fun ToastCard(
     val elevation = (toastStyle?.elevationDp ?: 6).dp
     val paddingH = (toastStyle?.paddingHorizontalDp ?: 12).dp
     val paddingV = (toastStyle?.paddingVerticalDp ?: 10).dp
-    val bgColor = toastStyle?.background?.let { Color(android.graphics.Color.parseColor(it)) }
-        ?: Color(0xEE222222)
     val iconSize = (toastStyle?.iconSizeDp ?: 20).dp
 
     // Resolve text style: use textStyleRef if provided, otherwise MaterialTheme.bodySmall
@@ -72,6 +71,10 @@ fun ToastCard(
     val textFontWeight = textStyle?.fontWeight?.toCompose() ?: MaterialTheme.typography.bodySmall.fontWeight
     val textColor = textStyle?.color?.toColor()?.copy(alpha = (textStyle.alpha).toFloat())
         ?: Color.White
+
+    val bgColor = toastStyle?.background
+        ?.let { raw -> theme?.resolveThemeColor(raw) ?: raw.let { Color(android.graphics.Color.parseColor(it)) } }
+        ?: Color(0xEE222222)
 
     Card(
         modifier = Modifier

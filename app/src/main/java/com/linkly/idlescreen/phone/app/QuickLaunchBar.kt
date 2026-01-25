@@ -14,6 +14,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.linkly.idlescreen.phone.components.resolveThemeColor
 import com.linkly.idlescreen.phone.components.toColor
 import com.linkly.idlescreen.phone.components.toCompose
 
@@ -50,7 +51,8 @@ fun QuickLaunchSection(
         val qlBorderColor = qlBarStyle.borderColor?.toColor()
         val qlBorderWidth = qlBarStyle.borderWidthDp.dp
         val qlShape = RoundedCornerShape(qlBarStyle.cornerRadiusDp.dp)
-        val qlBackgroundColor = qlBarStyle.background?.toColor()
+        val qlBackgroundColor = qlBarStyle.background
+            ?.let { raw -> theme.resolveThemeColor(raw) ?: raw.toColor() }
 
         Box(
             modifier = Modifier
@@ -90,7 +92,8 @@ fun QuickLaunchRow(
     val buttonCornerRadius = (buttonStyle?.cornerRadiusDp ?: 16).dp
     val buttonPaddingH = (buttonStyle?.paddingHorizontalDp ?: 12).dp
     val buttonPaddingV = (buttonStyle?.paddingVerticalDp ?: 6).dp
-    val buttonBackgroundColor = buttonStyle?.background?.toColor()
+    val buttonBackgroundColor = buttonStyle?.background
+        ?.let { raw -> theme.resolveThemeColor(raw) ?: raw.toColor() }
     val buttonBorderColor = buttonStyle?.borderColor?.toColor()
     val buttonBorderWidth = (buttonStyle?.borderWidthDp ?: 0).dp
     val buttonElevated = buttonStyle?.elevated ?: false

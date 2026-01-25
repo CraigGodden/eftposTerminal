@@ -67,10 +67,10 @@
       }
     },
     "statusBar": {
-      "background": "rgba(40,60,120,0.75)",
+      "background": "statusBarBackground",
       "afterBannerPaddingDp": 0,
       "rowGapDp": 8,
-      "borderColor": "#60FFFFFF",
+      "borderColor": "statusBarBorder",
       "borderWidthDp": 1,
       "paddingDp": 12,
       "topCornerRadiusDp": 0,
@@ -104,82 +104,84 @@
     },
     "badgeBar": {
       "position": "ON_STATUS_BAR",
-      "borderColor": "#60FFFFFF",
+      "borderColor": "badgeBarBorder",
       "borderWidthDp": 1,
       "cornerRadiusDp": 0,
-      "background": null,
+      "background": "badgeBarBackground",
       "iconSizeDp": 32,
       "textStyleRef": "default"
     },
     "quickLaunchBar": {
-      "borderColor": "#60FFFFFF",
+      "borderColor": "quickLaunchBarBorder",
       "position": "ON_STATUS_BAR",
       "borderWidthDp": 1,
       "cornerRadiusDp": 0,
-      "background": "rgba(0,0,0,0.2)",
+      "background": "quickLaunchBarBackground",
       "iconSizeDp": 32,
       "textStyleRef": "statusValue",
       "button": {
         "cornerRadiusDp": 0,
         "paddingHorizontalDp": 2,
         "paddingVerticalDp": 1,
-        "background": "rgba(10,10,255,0.5)",
-        "borderColor": "rgba(255,255,255,0.4)",
+        "background": "quickLaunchBarBackground",
+        "borderColor": "quickLaunchBarBorder",
         "borderWidthDp": 1,
         "elevated": true,
         "elevationDp": 8
       }
     },
     "toast": {
-      "background": "#CC000000",
+      "background": "toastBackground",
       "cornerRadiusDp": 20,
       "elevationDp": 10,
       "paddingHorizontalDp": 16,
       "paddingVerticalDp": 12,
       "iconSizeDp": 24,
       "textStyleRef": "statusValue",
+      "borderColor": "toastBorder",
+      "borderWidthDp": 0,
       "dismissIcon": "icons/cancel.png"
     },
     "cardLogoBar": {
       "iconSizeDp": 48,
       "position": "BEFORE_BANNER",
       "scrollSpeed": 30000,
-      "borderColor": null,
+      "borderColor": "cardLogoBarBorder",
       "borderWidthDp": 0,
       "cornerRadiusDp": 0,
-      "background": null
+      "background": "cardLogoBarBackground"
     },
     "launchBar": {
-      "background": "rgba(88,0,136,0.85)",
+      "background": "launchBarBackground",
       "iconSizeDp": 32,
       "labelTextStyleRef": "launchBarLabel",
       "cornerRadiusDp": 16,
       "topCornerRadiusDp": 16,
       "bottomCornerRadiusDp": 0,
-      "borderColor": "#40FFFFFF",
+      "borderColor": "launchBarBorder",
       "borderWidthDp": 1,
       "heightDp": 92
     },
     "widgetSectionContainer": {
-      "background": "rgba(0,0,0,0.1)",
+      "background": "widgetSectionBackground",
       "cornerRadiusDp": 0,
       "topCornerRadiusDp": 0,
       "bottomCornerRadiusDp": 20,
-      "borderColor": "#2080FFFFFF",
+      "borderColor": "widgetSectionBorder",
       "borderWidthDp": 0,
       "gapDp": 2,
       "paddingDp": 2
     },
     "widgets": {
-      "cardBackground": "rgba(0,96,100,0.75)",
+      "background": "widgetBackground",
       "cornerRadiusDp": 16,
       "topCornerRadiusDp": 16,
       "bottomCornerRadiusDp": 16,
-      "titleTextStyleRef": "statusValue",
-      "valueTextStyleRef": "statusValue",
+      "titleTextStyleRef": "header",
+      "valueTextStyleRef": "default",
       "mutedTextStyleRef": "muted",
       "sectionHeaderTextStyleRef": "statusValue",
-      "borderColor": "#2080FFFFFF",
+      "borderColor": "widgetBorder",
       "borderWidthDp": 1
     },
     "advertising": {
@@ -188,22 +190,22 @@
       "bottomCornerRadiusDp": 0,
       "transition": "FADE",
       "transitionMs": 400,
-      "borderColor": "#2080FFFFFF",
+      "borderColor": "advertisingBorder",
       "borderWidthDp": 0,
-      "background": "rgba(0,0,0,0.1)"
+      "background": "advertisingBackground"
     },
     "linkly": {
       "poweredBy": {
         "position": "BOTTOM_CENTER",
-        "imageSizeDp": 120,
-        "imageName": "icons/poweredbylinkly.png"
+        "imageSizeDp": 24,
+        "imageName": "icons/poweredbylinkly2.png"
       }
 
     },
 
     "secondaryScreen": {
-      "background": "rgba(0,140,100,0.75)",
-      "borderColor": "#FFFFFFFF",
+      "background": "secondaryScreenBackground",
+      "borderColor": "secondaryScreenBorder",
       "borderWidthDp": 1,
       "cornerRadiusDp": 8,
       "heightDp": 0,
@@ -255,7 +257,27 @@
         "cancelled": "#888888",
         "onCancelled": "#FFFFFF",
         "timeout": "#FF8800",
-        "onTimeout": "#FFFFFF"
+        "onTimeout": "#FFFFFF",
+        "widgetBackground": "rgba(0,96,100,0.75)",
+        "widgetBorder": "#2080FFFFFF",
+        "widgetSectionBackground": "rgba(0,0,0,0.1)",
+        "widgetSectionBorder": "#2080FFFFFF",
+        "launchBarBackground": "rgba(88,0,136,0.85)",
+        "launchBarBorder": "#40FFFFFF",
+        "toastBackground": "#CC000000",
+        "toastBorder": "#00000000",
+        "statusBarBackground": "rgba(40,60,120,0.75)",
+        "statusBarBorder": "#60FFFFFF",
+        "badgeBarBackground": "rgba(0,0,0,0.0)",
+        "badgeBarBorder": "#60FFFFFF",
+        "quickLaunchBarBackground": "rgba(0,0,0,0.2)",
+        "quickLaunchBarBorder": "#60FFFFFF",
+        "cardLogoBarBackground": "#00000000",
+        "cardLogoBarBorder": "#00000000",
+        "advertisingBackground": "#00000000",
+        "advertisingBorder": "#2080FFFFFF",
+        "secondaryScreenBackground": "rgba(0,140,100,0.75)",
+        "secondaryScreenBorder": "#FFFFFFFF"
       }
     },
     "dark": {
@@ -300,7 +322,27 @@
         "cancelled": "#888888",
         "onCancelled": "#FFFFFF",
         "timeout": "#FF8800",
-        "onTimeout": "#FFFFFF"
+        "onTimeout": "#FFFFFF",
+        "widgetBackground": "rgba(0,96,100,0.75)",
+        "widgetBorder": "#2080FFFFFF",
+        "widgetSectionBackground": "rgba(0,0,0,0.1)",
+        "widgetSectionBorder": "#2080FFFFFF",
+        "launchBarBackground": "rgba(88,0,136,0.85)",
+        "launchBarBorder": "#40FFFFFF",
+        "toastBackground": "#CC000000",
+        "toastBorder": "#00000000",
+        "statusBarBackground": "rgba(40,60,120,0.75)",
+        "statusBarBorder": "#60FFFFFF",
+        "badgeBarBackground": "rgba(0,0,0,0.0)",
+        "badgeBarBorder": "#60FFFFFF",
+        "quickLaunchBarBackground": "rgba(0,0,0,0.2)",
+        "quickLaunchBarBorder": "#60FFFFFF",
+        "cardLogoBarBackground": "#00000000",
+        "cardLogoBarBorder": "#00000000",
+        "advertisingBackground": "rgba(0,0,0,0.1)",
+        "advertisingBorder": "#2080FFFFFF",
+        "secondaryScreenBackground": "rgba(0,140,100,0.75)",
+        "secondaryScreenBorder": "#FFFFFFFF"
       }
     }
   },

@@ -9,6 +9,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -20,6 +21,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
+import com.linkly.idlescreen.phone.components.resolveThemeColor
 import com.linkly.idlescreen.phone.components.toColor
 import com.linkly.idlescreen.phone.components.toCompose
 import kotlin.collections.forEach
@@ -46,13 +48,26 @@ private fun RenderNodeView(
     asset: (String?) -> String?,
     dispatch: (Action?) -> Unit
 ) {
+    fun resolveNodeTextStyle(node: RenderNode): TextStyle {
+        val ref = node.textStyleRef
+        val styles = theme.style.textStyles
+        return if (ref == null) {
+            styles.default
+        } else {
+            val key = TextStyleKey.fromRef(ref)
+            styles.forKey(key)
+        }
+    }
+
     when (node.type) {
         RenderType.TEXT -> {
+            val ts = resolveNodeTextStyle(node)
             Text(
                 node.text.orEmpty(),
-                fontSize = 14.sp,
-                fontWeight = FontWeight.Normal,
-                color = Color.White
+                fontSize = ts.fontSizeSp.sp,
+                fontWeight = ts.fontWeight.toCompose(),
+                color = (theme.resolveThemeColor(ts.color) ?: ts.color.toColor())
+                    .copy(alpha = ts.alpha.toFloat())
             )
         }
         RenderType.IMAGE -> {
@@ -260,12 +275,15 @@ private fun RenderNodeView(
             }
         }
         RenderType.METRIC_ROW -> {
+            val metricCfg = node.metric
+            // Allow per-node override for metric rows; otherwise, fall back to default style.
+            val ts = resolveNodeTextStyle(node)
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 // Optional icon on the left
-                node.metricIcon?.let { iconPath ->
+                metricCfg?.icon?.let { iconPath ->
                     val resolved = asset(iconPath)
                     if (resolved != null) {
                         SimpleSquareImage(resolved, 24.dp)
@@ -274,45 +292,59 @@ private fun RenderNodeView(
                 }
 
                 // Label on the left
-                node.metricLabel?.let { label ->
+                metricCfg?.label?.let { label ->
                     Text(
                         text = label,
-                        color = Color.White,
-                        fontSize = 12.sp
+                        fontSize = ts.fontSizeSp.sp,
+                        fontWeight = ts.fontWeight.toCompose(),
+                        color = (theme.resolveThemeColor(ts.color) ?: ts.color.toColor())
+                            .copy(alpha = ts.alpha.toFloat())
                     )
                 }
 
                 Spacer(Modifier.weight(1f))
 
                 // Value on the right
-                node.metricValue?.let { v ->
+                metricCfg?.value?.let { v ->
                     Text(
                         text = v,
-                        color = Color.White,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.SemiBold
+                        fontSize = ts.fontSizeSp.sp,
+                        fontWeight = ts.fontWeight.toCompose(),
+                        color = (theme.resolveThemeColor(ts.color) ?: ts.color.toColor())
+                            .copy(alpha = ts.alpha.toFloat())
                     )
                 }
             }
         }
         RenderType.SECTION_HEADER -> {
-            val ws = theme.style.widgets
-            val tsRef = ws.sectionHeaderTextStyleRef
-            val ts = tsRef
-                ?.let { TextStyleKey.fromRef(it) }
-                ?.let { key -> theme.style.textStyles.forKey(key) }
-                ?: theme.style.textStyles.default
+            // If the node provides its own textStyleRef, use that; otherwise fall back
+            // to the widget-level sectionHeaderTextStyleRef as before.
+            val explicit = node.textStyleRef
+            val ts = if (explicit != null) {
+                val key = TextStyleKey.fromRef(explicit)
+                theme.style.textStyles.forKey(key)
+            } else {
+                val ws = theme.style.widgets
+                val tsRef = ws.sectionHeaderTextStyleRef
+                tsRef
+                    ?.let { TextStyleKey.fromRef(it) }
+                    ?.let { key -> theme.style.textStyles.forKey(key) }
+                    ?: theme.style.textStyles.default
+            }
 
             Text(
                 text = node.text.orEmpty(),
                 fontSize = ts.fontSizeSp.sp,
                 fontWeight = ts.fontWeight.toCompose(),
-                color = ts.color.toColor().copy(alpha = ts.alpha.toFloat())
+                color = (theme.resolveThemeColor(ts.color) ?: ts.color.toColor())
+                    .copy(alpha = ts.alpha.toFloat())
             )
             Spacer(Modifier.height(4.dp))
         }
         RenderType.ICON_ROW -> {
             // Reuse the shared IconRowRenderer from RenderHelpers for consistency.
+            // IconRowRenderer has been updated to read from node.iconRow (RenderIconRowConfig),
+            // so we can pass the node directly without adapting flat iconRow* fields.
             IconRowRenderer(node) { iconPath -> asset(iconPath) }
         }
         RenderType.BADGE_LIST -> {
@@ -328,17 +360,18 @@ private fun RenderNodeView(
             }
         }
         RenderType.TABLE -> {
-            val headers = node.tableHeaders.orEmpty()
-            val rows = node.tableRows.orEmpty()
-            val showBorders = node.tableShowBorders == true
+            val cfg = node.table ?: return
+            val headers = cfg.headers.orEmpty()
+            val rows = cfg.rows.orEmpty()
+            val showBorders = cfg.showBorders == true
 
             if (headers.isEmpty()) {
                 return
             }
 
-            // Compute column weights: use tableColumnWeights if provided and sized correctly,
+            // Compute column weights: use columnWeights if provided and sized correctly,
             // otherwise default to equal weights (1f) for all columns.
-            val weights: List<Float> = node.tableColumnWeights
+            val weights: List<Float> = cfg.columnWeights
                 ?.takeIf { it.size == headers.size }
                 ?.map { w -> if (w > 0f) w else 1f }
                 ?: List(headers.size) { 1f }
@@ -347,14 +380,23 @@ private fun RenderNodeView(
             val cellBorderWidth = 0.5.dp
 
             // Optional max visible body rows before we start scrolling the body.
-            val maxBodyRows = node.tableMaxBodyRows?.takeIf { it > 0 }
+            val maxBodyRows = cfg.maxBodyRows?.takeIf { it > 0 }
 
             // Resolve text styles from theme using optional refs. We reuse the same
             // mapping as SECTION_HEADER, falling back to statusValue when unknown.
             fun resolveTextStyleRef(ref: String?) = theme.style.textStyles.forKey(TextStyleKey.fromRef(ref))
 
-            val headerStyleCfg = resolveTextStyleRef(node.tableHeaderTextStyleRef)
-            val bodyStyleCfg = resolveTextStyleRef(node.tableBodyTextStyleRef)
+            val headerStyleCfg = resolveTextStyleRef(cfg.headerTextStyleRef)
+            val bodyStyleCfg = resolveTextStyleRef(cfg.bodyTextStyleRef)
+
+            // If maxBodyRows is set, keep only the last N logical rows. This ensures that
+            // as new rows are appended by the module, older ones drop off the top. When
+            // combined with bottom-anchored scrolling, the newest rows stay in view.
+            val effectiveRows: List<List<String>> = if (maxBodyRows != null && rows.size > maxBodyRows) {
+                rows.takeLast(maxBodyRows)
+            } else {
+                rows
+            }
 
             Column(modifier = Modifier.fillMaxWidth()) {
                 // Header row
@@ -379,7 +421,8 @@ private fun RenderNodeView(
                             text = h,
                             fontSize = headerStyleCfg.fontSizeSp.sp,
                             fontWeight = headerStyleCfg.fontWeight.toCompose(),
-                            color = headerStyleCfg.color.toColor().copy(alpha = headerStyleCfg.alpha.toFloat()),
+                            color = (theme.resolveThemeColor(headerStyleCfg.color) ?: headerStyleCfg.color.toColor())
+                                .copy(alpha = headerStyleCfg.alpha.toFloat()),
                             modifier = cellModifier
                         )
                     }
@@ -409,7 +452,8 @@ private fun RenderNodeView(
                                     text = cellText,
                                     fontSize = bodyStyleCfg.fontSizeSp.sp,
                                     fontWeight = bodyStyleCfg.fontWeight.toCompose(),
-                                    color = bodyStyleCfg.color.toColor().copy(alpha = bodyStyleCfg.alpha.toFloat()),
+                                    color = (theme.resolveThemeColor(bodyStyleCfg.color) ?: bodyStyleCfg.color.toColor())
+                                        .copy(alpha = bodyStyleCfg.alpha.toFloat()),
                                     modifier = cellModifier
                                 )
                             }
@@ -417,19 +461,24 @@ private fun RenderNodeView(
                     }
                 }
 
-                if (maxBodyRows != null && rows.size > maxBodyRows) {
+                if (maxBodyRows != null && effectiveRows.size >= maxBodyRows) {
                     val scrollState = rememberScrollState()
+
+                    LaunchedEffect(effectiveRows.size) {
+                        scrollState.scrollTo(Int.MAX_VALUE)
+                    }
+
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
                             .verticalScroll(scrollState)
                     ) {
                         Column {
-                            TableBody(rows)
+                            TableBody(effectiveRows)
                         }
                     }
                 } else {
-                    TableBody(rows)
+                    TableBody(effectiveRows)
                 }
             }
         }
@@ -449,7 +498,8 @@ fun WidgetGrid(
 
     // Use widget card style from theme so cards stand out
     val ws = theme.style.widgets
-    val defaultCardBg = ws.cardBackground.toColor()
+    val defaultCardBg = ws.background?.let { raw -> theme.resolveThemeColor(raw) ?: raw.toColor() }
+        ?: ws.background.let { raw -> theme.resolveThemeColor(raw) ?: raw.toColor() }
     val cardTopRadius = (ws.topCornerRadiusDp ?: ws.cornerRadiusDp).dp
     val cardBottomRadius = (ws.bottomCornerRadiusDp ?: ws.cornerRadiusDp).dp
     val cardShape = RoundedCornerShape(
@@ -532,7 +582,9 @@ fun WidgetGrid(
                 rowWidgets.forEach { item ->
                     val widget = item.payload
                     val span = item.span
-                    val cardBg = widget.backgroundColor?.toColor() ?: defaultCardBg
+                    val cardBg = widget.backgroundColor
+                        ?.let { raw -> theme.resolveThemeColor(raw) ?: raw.toColor() }
+                        ?: defaultCardBg
 
                     // Decide border visibility per widget:
                     // null  -> use theme default

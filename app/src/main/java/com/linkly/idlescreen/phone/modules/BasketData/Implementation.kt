@@ -1,6 +1,7 @@
 package com.linkly.idlescreen.phone.modules.BasketData
 
 import com.linkly.idlescreen.phone.PayApp.TransRec
+import com.linkly.idlescreen.phone.app.RenderMetricConfig
 import com.linkly.idlescreen.phone.app.RenderNode
 import com.linkly.idlescreen.phone.app.RenderType
 import com.linkly.idlescreen.phone.app.WidgetSection
@@ -55,8 +56,10 @@ class BasketData : PayAppBaseModule() {
 
             RenderNode(
                 type = RenderType.METRIC_ROW,
-                metricLabel = name,
-                metricValue = "${qty} x ${"%.2f".format(unitPrice)} = ${"%.2f".format(lineTotal)}"
+                metric = RenderMetricConfig(
+                    label = name,
+                    value = "${qty} x ${"%.2f".format(unitPrice)} = ${"%.2f".format(lineTotal)}"
+                )
             )
         } ?: emptyList()
 
