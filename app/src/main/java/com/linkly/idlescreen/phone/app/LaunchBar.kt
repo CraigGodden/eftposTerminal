@@ -84,6 +84,9 @@ fun LaunchBar(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
+            // Resolve label text style once per bar using the theme’s mapping.
+            val labelTextStyle = theme.resolveTextStyle(lb.labelTextStyleRef) ?: theme.style.textStyles.body
+
             launchBar.items.forEachIndexed { idx, item ->
                 Box(
                     modifier = Modifier.weight(1f),
@@ -101,7 +104,7 @@ fun LaunchBar(
                             item.badge?.let { BadgeDot(it.toString()) }
                         }
                         item.label?.let {
-                            val ts = theme.style.textStyles.launchBarLabel
+                            val ts = labelTextStyle
                             Text(
                                 it,
                                 fontSize = ts.fontSizeSp.sp,

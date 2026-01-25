@@ -42,7 +42,8 @@ fun TimeDateBlock(
     ) {
         val timeRow: @Composable () -> Unit = {
             systemLine.time?.takeIf { it.show }?.let {
-                val ts = theme.resolveTextStyle(timeLineStyle.timeTextStyleRef) ?: theme.style.textStyles.default
+                val ts = theme.resolveTextStyle(timeLineStyle.timeTextStyleRef)
+                    ?: theme.style.textStyles.body
                 var currentTime by remember { mutableStateOf("") }
 
                 LaunchedEffect(Unit) {
@@ -96,7 +97,8 @@ fun TimeDateBlock(
 
         val dateRow: @Composable () -> Unit = {
             systemLine.date?.takeIf { it.show }?.let {
-                val ts = theme.resolveTextStyle(dateLineStyle.dateTextStyleRef) ?: theme.style.textStyles.default
+                val ts = theme.resolveTextStyle(dateLineStyle.dateTextStyleRef)
+                    ?: theme.style.textStyles.body
                 val formatter = remember {
                     java.text.SimpleDateFormat(
                         dateLineStyle.dateFormat,

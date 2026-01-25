@@ -7,6 +7,7 @@ import com.linkly.idlescreen.phone.PayApp.TransRec
 import com.linkly.idlescreen.phone.app.ImageContentScale
 import com.linkly.idlescreen.phone.app.RenderNode
 import com.linkly.idlescreen.phone.app.RenderTableConfig
+import com.linkly.idlescreen.phone.app.RenderTextConfig
 import com.linkly.idlescreen.phone.app.RenderType
 import com.linkly.idlescreen.phone.app.TextStyleKey
 import com.linkly.idlescreen.phone.app.TextStyles
@@ -588,8 +589,10 @@ class TestModule : PayAppBaseModule() {
                     ),
                     RenderNode(
                         type = RenderType.TEXT,
-                        textStyleRef = TextStyleKey.toRef(TextStyleKey.HEADER),
-                        text = "Total: ${"%.2f".format(totalAmount)} Item Count: ${items.size}"
+                        textConfig = RenderTextConfig(
+                            textStyleRef = TextStyleKey.toRef(TextStyleKey.HEADER),
+                            text = "Total: ${"%.2f".format(totalAmount)} Item Count: ${items.size}"
+                        ),
                     )
                 )
             ),

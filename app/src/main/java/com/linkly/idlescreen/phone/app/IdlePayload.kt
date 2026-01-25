@@ -280,16 +280,29 @@ data class RenderTableConfig(
 
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable
+data class RenderTextConfig(
+    val text: String? = null,
+    // Optional text style reference name for this node (e.g. "default", "header").
+    val textStyleRef: String? = null,
+    // Optional text alignment for TEXT-like nodes: START, CENTER, or END. Defaults to START when null.
+    val textAlignment: TextAlignment? = null,
+    // Optional per-node overrides for decoration; when null, use the style’s underline/strikethrough.
+    val underlineOverride: Boolean? = null,
+    val strikethroughOverride: Boolean? = null,
+)
+
+@SuppressLint("UnsafeOptInUsageError")
+@Serializable
 data class RenderNode(
     val type: RenderType,
     val header: RenderNode? = null,
     val rows: List<RenderNode>? = null,
     val footer: RenderNode? = null,
     val style: String? = null,
+    // Simple text content for this node. When textConfig is also provided, textConfig.text takes precedence in renderers that support it.
     val text: String? = null,
-    // Optional text style reference name for this node (e.g. "default", "header").
-    // When null, renderers fall back to theme.style.textStyles.default.
-    val textStyleRef: String? = null,
+    // Group all text-specific options (style, alignment, decoration) under a single config object.
+    val textConfig: RenderTextConfig? = null,
     // Optional numeric value, used e.g. for PROGRESS_BAR
     val value: Double? = null,
     // Optional min/max for numeric types like PROGRESS_BAR; defaults used when null
@@ -322,3 +335,5 @@ data class RenderNode(
 
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable data class KvItem(val label: String, val value: String)
+@SuppressLint("UnsafeOptInUsageError")
+@Serializable enum class TextAlignment { START, CENTER, END }

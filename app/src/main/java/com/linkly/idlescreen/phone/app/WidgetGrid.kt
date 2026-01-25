@@ -17,6 +17,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -49,7 +50,7 @@ private fun RenderNodeView(
     dispatch: (Action?) -> Unit
 ) {
     fun resolveNodeTextStyle(node: RenderNode): TextStyle {
-        val ref = node.textStyleRef
+        val ref = node.textConfig?.textStyleRef
         val styles = theme.style.textStyles
         return if (ref == null) {
             styles.default
@@ -61,13 +62,33 @@ private fun RenderNodeView(
 
     when (node.type) {
         RenderType.TEXT -> {
-            val ts = resolveNodeTextStyle(node)
+            val cfg = node.textConfig
+            val ts = theme.resolveTextStyle(cfg?.textStyleRef) ?: theme.style.textStyles.default
+            val align = when (cfg?.textAlignment ?: TextAlignment.START) {
+                TextAlignment.START  -> androidx.compose.ui.text.style.TextAlign.Start
+                TextAlignment.CENTER -> androidx.compose.ui.text.style.TextAlign.Center
+                TextAlignment.END    -> androidx.compose.ui.text.style.TextAlign.End
+            }
+            // Compute effective decoration from style + optional per-node overrides.
+            val effectiveUnderline = cfg?.underlineOverride ?: ts.underline
+            val effectiveStrike    = cfg?.strikethroughOverride ?: ts.strikethrough
+            val decoration = when {
+                effectiveUnderline && effectiveStrike -> TextDecoration.combine(
+                    listOf(TextDecoration.Underline, TextDecoration.LineThrough)
+                )
+                effectiveUnderline -> TextDecoration.Underline
+                effectiveStrike    -> TextDecoration.LineThrough
+                else               -> TextDecoration.None
+            }
+            val textValue = cfg?.text ?: node.text.orEmpty()
             Text(
-                node.text.orEmpty(),
+                text = textValue,
                 fontSize = ts.fontSizeSp.sp,
                 fontWeight = ts.fontWeight.toCompose(),
-                color = (theme.resolveThemeColor(ts.color) ?: ts.color.toColor())
-                    .copy(alpha = ts.alpha.toFloat())
+                color = ts.color.toColor().copy(alpha = ts.alpha.toFloat()),
+                textAlign = align,
+                textDecoration = decoration,
+                modifier = Modifier.fillMaxWidth()
             )
         }
         RenderType.IMAGE -> {
@@ -216,7 +237,8 @@ private fun RenderNodeView(
 
             Column {
                 // Main label above the bar (optional)
-                node.text?.takeIf { it.isNotBlank() }?.let { label ->
+                val labelText = node.textConfig?.text ?: node.text
+                labelText?.takeIf { it.isNotBlank() }?.let { label ->
                     Text(
                         label,
                         color = Color.White,
@@ -317,11 +339,10 @@ private fun RenderNodeView(
             }
         }
         RenderType.SECTION_HEADER -> {
-            // If the node provides its own textStyleRef, use that; otherwise fall back
-            // to the widget-level sectionHeaderTextStyleRef as before.
-            val explicit = node.textStyleRef
-            val ts = if (explicit != null) {
-                val key = TextStyleKey.fromRef(explicit)
+            val cfg = node.textConfig
+            val explicitRef = cfg?.textStyleRef
+            val ts = if (explicitRef != null) {
+                val key = TextStyleKey.fromRef(explicitRef)
                 theme.style.textStyles.forKey(key)
             } else {
                 val ws = theme.style.widgets
@@ -332,12 +353,24 @@ private fun RenderNodeView(
                     ?: theme.style.textStyles.default
             }
 
+            val effectiveUnderline = cfg?.underlineOverride ?: ts.underline
+            val effectiveStrike    = cfg?.strikethroughOverride ?: ts.strikethrough
+            val decoration = when {
+                effectiveUnderline && effectiveStrike -> TextDecoration.combine(
+                    listOf(TextDecoration.Underline, TextDecoration.LineThrough)
+                )
+                effectiveUnderline -> TextDecoration.Underline
+                effectiveStrike    -> TextDecoration.LineThrough
+                else               -> TextDecoration.None
+            }
+
             Text(
-                text = node.text.orEmpty(),
+                text = cfg?.text.orEmpty(),
                 fontSize = ts.fontSizeSp.sp,
                 fontWeight = ts.fontWeight.toCompose(),
                 color = (theme.resolveThemeColor(ts.color) ?: ts.color.toColor())
-                    .copy(alpha = ts.alpha.toFloat())
+                    .copy(alpha = ts.alpha.toFloat()),
+                textDecoration = decoration
             )
             Spacer(Modifier.height(4.dp))
         }

@@ -6,7 +6,10 @@ import com.linkly.idlescreen.phone.app.IconText
 import com.linkly.idlescreen.phone.app.ImageContentScale
 import com.linkly.idlescreen.phone.app.LaunchBarItem
 import com.linkly.idlescreen.phone.app.RenderNode
+import com.linkly.idlescreen.phone.app.RenderTextConfig
 import com.linkly.idlescreen.phone.app.RenderType
+import com.linkly.idlescreen.phone.app.TextAlignment
+import com.linkly.idlescreen.phone.app.TextStyleKey
 import com.linkly.idlescreen.phone.plugin.PayAppBaseModule
 import com.linkly.idlescreen.phone.plugin.ModuleManifestInterface
 import com.linkly.idlescreen.phone.plugin.ModuleResult
@@ -120,7 +123,18 @@ class ConfigurationModule : PayAppBaseModule() {
             type = RenderType.CARD,
             header = RenderNode(
                 type = RenderType.TEXT,
-                text = "Secondary Screen"
+                textConfig = RenderTextConfig(
+                    text = "Secondary Screen",
+                    textStyleRef = TextStyleKey.toRef(TextStyleKey.HEADER),
+                    textAlignment = TextAlignment.CENTER,
+                    underlineOverride = true,
+                    strikethroughOverride = false
+                )
+//                textStyleRef = TextStyleKey.toRef(TextStyleKey.HEADER),
+//                textAlignment = TextAlignment.CENTER,
+//                underlineOverride = true,
+//                strikethroughOverride = false,
+//                text = "Secondary Screen"
             ),
             rows = listOf(
                 RenderNode(

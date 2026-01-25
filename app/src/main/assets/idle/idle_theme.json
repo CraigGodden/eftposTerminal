@@ -58,12 +58,55 @@
         "color": "#FFFFFF",
         "alpha": 0.98
       },
+      "value": {
+        "fontFamily": "System",
+        "fontSizeSp": 14,
+        "fontWeight": "Medium",
+        "color": "#FFE082",
+        "alpha": 1.0
+      },
+      "bodyMuted": {
+        "fontFamily": "System",
+        "fontSizeSp": 12,
+        "fontWeight": "Normal",
+        "color": "#FFCC80",
+        "alpha": 0.9
+      },
+      "labelSmall": {
+        "fontFamily": "System",
+        "fontSizeSp": 12,
+        "fontWeight": "Medium",
+        "color": "#FFFFFF",
+        "alpha": 0.98
+      },
+
       "header": {
+        "fontFamily": "System",
+        "fontSizeSp": 32,
+        "fontWeight": "Bold",
+        "color": "#FFFFFF",
+        "alpha": 1.0
+      },
+      "body": {
+        "fontFamily": "System",
+        "fontSizeSp": 14,
+        "fontWeight": "Medium",
+        "color": "#FFFFFF",
+        "alpha": 1.0
+      },
+      "title": {
         "fontFamily": "System",
         "fontSizeSp": 20,
         "fontWeight": "Bold",
         "color": "#FFFFFF",
         "alpha": 1.0
+      },
+      "subtitle": {
+        "fontFamily": "System",
+        "fontSizeSp": 16,
+        "fontWeight": "Medium",
+        "color": "#FFFFFF",
+        "alpha": 0.95
       }
     },
     "statusBar": {

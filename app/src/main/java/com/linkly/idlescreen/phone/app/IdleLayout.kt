@@ -162,7 +162,14 @@ data class TextStyles(
     val muted: TextStyle,
     val errorText: TextStyle,
     val launchBarLabel: TextStyle,
-    val header: TextStyle
+    val header: TextStyle,
+    // Semantic aliases to keep newer JSON flexible
+    val body: TextStyle,
+    val value: TextStyle,
+    val bodyMuted: TextStyle,
+    val labelSmall: TextStyle,
+    val title: TextStyle,
+    val subtitle: TextStyle
 )
 
 @SuppressLint("UnsafeOptInUsageError")
@@ -173,7 +180,9 @@ data class TextStyle(
     val fontWeight: FontWeight,
     val color: String,
     val alpha: Double,
-    val letterSpacingSp: Double? = null
+    val letterSpacingSp: Double? = null,
+    val underline: Boolean = false,
+    val strikethrough: Boolean = false
 )
 
 @SuppressLint("UnsafeOptInUsageError")
@@ -364,14 +373,20 @@ data class DateLineStyle(
 
 // Helper to fetch a TextStyle from TextStyles given a TextStyleKey.
 fun TextStyles.forKey(key: TextStyleKey): TextStyle = when (key) {
-    TextStyleKey.DEFAULT          -> default
-    TextStyleKey.TIME_TEXT        -> timeText
-    TextStyleKey.DATE_TEXT        -> dateText
-    TextStyleKey.STATUS_VALUE     -> statusValue
-    TextStyleKey.MUTED            -> muted
-    TextStyleKey.ERROR_TEXT       -> errorText
-    TextStyleKey.LAUNCH_BAR_LABEL -> launchBarLabel
-    TextStyleKey.HEADER           -> header
+    TextStyleKey.DEFAULT        -> default
+    TextStyleKey.TIME_TEXT      -> timeText
+    TextStyleKey.DATE_TEXT      -> dateText
+    TextStyleKey.STATUS_VALUE   -> statusValue
+    TextStyleKey.MUTED          -> muted
+    TextStyleKey.ERROR_TEXT     -> errorText
+    TextStyleKey.LAUNCH_LABEL   -> launchBarLabel
+    TextStyleKey.HEADER         -> header
+    TextStyleKey.BODY           -> body
+    TextStyleKey.VALUE          -> value
+    TextStyleKey.BODY_MUTED     -> bodyMuted
+    TextStyleKey.LABEL_SMALL    -> labelSmall
+    TextStyleKey.TITLE          -> title
+    TextStyleKey.SUBTITLE       -> subtitle
 }
 
 @Serializable
@@ -382,30 +397,44 @@ enum class TextStyleKey {
     STATUS_VALUE,
     MUTED,
     ERROR_TEXT,
-    LAUNCH_BAR_LABEL,
-    HEADER;
+    LAUNCH_LABEL,
+    HEADER,
+    BODY,
+    VALUE,
+    BODY_MUTED,
+    LABEL_SMALL,
+    TITLE,
+    SUBTITLE;
 
     companion object {
         fun fromRef(ref: String?): TextStyleKey = when (ref) {
-            "default"        -> DEFAULT
-            "timeText"       -> TIME_TEXT
-            "dateText"       -> DATE_TEXT
-            "statusValue"    -> STATUS_VALUE
-            "muted"          -> MUTED
-            "errorText"      -> ERROR_TEXT
-            "launchBarLabel" -> LAUNCH_BAR_LABEL
-            "header"         -> HEADER
-            else               -> DEFAULT
+            "default", "body"                 -> DEFAULT
+            "timeText"                         -> TIME_TEXT
+            "dateText"                         -> DATE_TEXT
+            "statusValue", "value"            -> STATUS_VALUE
+            "muted", "bodyMuted"              -> MUTED
+            "errorText"                        -> ERROR_TEXT
+            "launchBarLabel", "labelSmall"    -> LAUNCH_LABEL
+            "header", "title"                 -> HEADER
+            "subtitle"                         -> SUBTITLE
+            else                                -> DEFAULT
         }
+
         fun toRef(key: TextStyleKey): String = when (key) {
-            DEFAULT          -> "default"
-            TIME_TEXT        -> "timeText"
-            DATE_TEXT        -> "dateText"
-            STATUS_VALUE     -> "statusValue"
-            MUTED            -> "muted"
-            ERROR_TEXT      -> "errorText"
-            LAUNCH_BAR_LABEL -> "launchBarLabel"
-            HEADER           -> "header"
+            DEFAULT      -> "default"
+            TIME_TEXT    -> "timeText"
+            DATE_TEXT    -> "dateText"
+            STATUS_VALUE -> "statusValue"
+            MUTED        -> "muted"
+            ERROR_TEXT   -> "errorText"
+            LAUNCH_LABEL -> "launchBarLabel"
+            HEADER       -> "header"
+            BODY         -> "body"
+            VALUE        -> "value"
+            BODY_MUTED   -> "bodyMuted"
+            LABEL_SMALL  -> "labelSmall"
+            TITLE        -> "title"
+            SUBTITLE     -> "subtitle"
         }
     }
 }
