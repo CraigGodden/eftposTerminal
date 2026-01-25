@@ -15,7 +15,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.linkly.idlescreen.phone.components.toColor
 import com.linkly.idlescreen.phone.components.toCompose
@@ -42,17 +41,7 @@ fun TimeDateBlock(
     ) {
         val timeRow: @Composable () -> Unit = {
             systemLine.time?.takeIf { it.show }?.let {
-                val ts = theme.style.textStyles.run {
-                    when (timeLineStyle.timeTextStyleRef) {
-                        "timeText"       -> timeText
-                        "dateText"       -> dateText
-                        "statusValue"    -> statusValue
-                        "muted"          -> muted
-                        "errorText"      -> errorText
-                        "launchBarLabel" -> launchBarLabel
-                        else             -> timeText
-                    }
-                }
+                val ts = theme.resolveTextStyle(timeLineStyle.timeTextStyleRef) ?: theme.style.textStyles.default
                 var currentTime by remember { mutableStateOf("") }
 
                 LaunchedEffect(Unit) {
@@ -105,17 +94,7 @@ fun TimeDateBlock(
 
         val dateRow: @Composable () -> Unit = {
             systemLine.date?.takeIf { it.show }?.let {
-                val ts = theme.style.textStyles.run {
-                    when (dateLineStyle.dateTextStyleRef) {
-                        "timeText"       -> timeText
-                        "dateText"       -> dateText
-                        "statusValue"    -> statusValue
-                        "muted"          -> muted
-                        "errorText"      -> errorText
-                        "launchBarLabel" -> launchBarLabel
-                        else             -> dateText
-                    }
-                }
+                val ts = theme.resolveTextStyle(dateLineStyle.dateTextStyleRef) ?: theme.style.textStyles.default
                 val formatter = remember {
                     java.text.SimpleDateFormat(
                         dateLineStyle.dateFormat,

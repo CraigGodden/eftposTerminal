@@ -26,6 +26,7 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
+import kotlin.text.get
 
 class TestModule : PayAppBaseModule() {
 
@@ -372,6 +373,14 @@ class TestModule : PayAppBaseModule() {
         return ModuleResult.Continue;
     }
 
+    override fun onFinancialCardRead(transRec: TransRec): ModuleResult {
+        return super.onFinancialCardRead(transRec)
+    }
+
+    override fun onAmountChanged(transRec: TransRec) {
+
+    }
+
     override fun onAccountSelect(transRec: TransRec): ModuleResult {
         debug( "onSelectAccount called")
         return ModuleResult.Continue
@@ -457,30 +466,30 @@ class TestModule : PayAppBaseModule() {
         }
 
 
+//
+
     val basketWidgetAppId = "basket_demo"
+
     data class Item(val qty: Int, val unitPrice: Double, val name: String)
+
     var item_list = listOf(
         Item(2, 1.99, "Bananas (kg)"),
         Item(1, 3.49, "Wholemeal Bread"),
         Item(6, 0.79, "Free Range Eggs"),
+        Item(1, 4.99, "Cheddar Cheese with a really long title that should never be this long"),
         Item(1, 4.99, "Cheddar Cheese"),
         Item(1, 4.99, "Cheddar Cheese"),
         Item(1, 4.99, "Cheddar Cheese"),
         Item(1, 4.99, "Cheddar Cheese"),
         Item(1, 4.99, "Cheddar Cheese"),
-        Item(1, 4.99, "Cheddar Cheese"),
-
         Item(3, 1.59, "Greek Yogurt")
     )
+
     var items = listOf<Item>()
 
     private fun drawBasketWidget(basket: JsonObject? = null) {
-        val basket: JsonObject = run {
-
-            // get the first item from item_list and append it to items
-            // then remove that item from item_list
-            // if item_list is empty, return and remove widget
-
+        val basketJson: JsonObject = run {
+            // If no more demo items, remove the widget and stop.
             if (item_list.isEmpty()) {
                 removeWidget(basketWidgetAppId)
                 return
@@ -509,24 +518,32 @@ class TestModule : PayAppBaseModule() {
             }
         }
 
-        // Build one row per basket item from the JSON above
-        val itemsArray = basket["items"]?.jsonArray
+        // Build table data from the JSON: headers + rows
+        val itemsArray = basketJson["items"]?.jsonArray
 
-        val basket_rows: List<RenderNode> = itemsArray?.map { element ->
+        // Build all rows from the JSON
+        val allRows: List<List<String>> = itemsArray?.map { element ->
             val obj = element.jsonObject
             val name = obj["name"]?.jsonPrimitive?.content ?: ""
             val qty = obj["qty"]?.jsonPrimitive?.content?.toIntOrNull() ?: 0
             val unitPrice = obj["amountUnit"]?.jsonPrimitive?.content?.toDoubleOrNull() ?: 0.0
             val lineTotal = qty * unitPrice
 
-            RenderNode(
-                type = RenderType.METRIC_ROW,
-                metricLabel = name,
-                metricValue = "${qty} x ${"%.2f".format(unitPrice)} = ${"%.2f".format(lineTotal)}"
+            listOf(
+                name,
+                qty.toString(),
+                "%.2f".format(unitPrice),
+                "%.2f".format(lineTotal)
             )
         } ?: emptyList()
 
-        val totalAmount = basket["amount"]?.jsonPrimitive?.content?.toDoubleOrNull() ?: 0.0
+        // Sliding window behavior: only keep the last N rows so that once
+        // tableMaxBodyRows is reached, the top row disappears and new ones
+        // appear at the bottom.
+        val maxRows = 4
+        val tableRows = if (allRows.size > maxRows) allRows.takeLast(maxRows) else allRows
+
+        val totalAmount = basketJson["amount"]?.jsonPrimitive?.content?.toDoubleOrNull() ?: 0.0
 
         val basketWidget = RenderNode(
             type = RenderType.CARD,
@@ -539,11 +556,25 @@ class TestModule : PayAppBaseModule() {
                     ),
                     RenderNode(
                         type = RenderType.TEXT,
-                        text = "Total: ${"%.2f".format(totalAmount)}"
-                    ),
+                        text = "Total: ${"%.2f".format(totalAmount)} Item Count: ${items.size}"
+                    )
                 )
             ),
-            rows = basket_rows
+            rows = listOf(
+                RenderNode(
+                    type = RenderType.TABLE,
+                    tableHeaders = listOf("Item", "Qty", "Unit", "Total"),
+                    // tableColumnWeights: optional per-column width hints for TABLE.
+                    // - One float per header; values are relative weights used in Modifier.weight(..).
+                    // - Example: listOf(3f, 1f, 1.5f, 1.5f) makes the first column widest, second narrow,
+                    //   and the last two medium.
+                    // - If null or size doesn’t match tableHeaders, all columns default to equal width (1f).
+                    tableColumnWeights = listOf(3f, 1f, 1.5f, 1.5f),
+                    tableRows = tableRows,
+                    tableShowBorders = true,
+                    tableMaxBodyRows = 8
+                )
+            )
         )
 
         PluginManager.updateWidget(
@@ -556,5 +587,5 @@ class TestModule : PayAppBaseModule() {
             onClick = null
         )
     }
-}
 
+}

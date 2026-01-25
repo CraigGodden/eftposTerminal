@@ -806,11 +806,11 @@ fun IdleScreen(
             sendHealthMessage();
         }
     }
-    // 10-second resolution timer dispatcher for modules
+    // 3-second resolution timer dispatcher for modules
     LaunchedEffect(modules) {
         while (true) {
             checkPeriodicTimers();
-            delay(10_000L)
+            delay(3_000L)
         }
     }
 

@@ -8,7 +8,6 @@ import com.linkly.idlescreen.phone.plugin.ModuleVarType
 import com.linkly.idlescreen.phone.plugin.ModuleEntryPoints
 import com.linkly.idlescreen.phone.plugin.ModuleManifestInterface
 import com.linkly.idlescreen.phone.plugin.ModuleTags
-import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
@@ -108,7 +107,7 @@ class TestModuleManifest : ModuleManifestInterface {
 
             // Add a theme variable for this specific Module.
             name = "displayType",
-            themePath = defaultModuleStyleThemePath(),
+            themePath = moduleStyleThemePath(),
             type = ModuleVarType.STRING,
             allowedValues = BrickedDisplayType.entries.map { it.name },
             defaultValue = BrickedDisplayType.SPRITES.name,
@@ -117,7 +116,7 @@ class TestModuleManifest : ModuleManifestInterface {
         ),
         ModuleVarSpec(
             name = "displayImage",
-            themePath = defaultModuleStyleThemePath(),
+            themePath = moduleStyleThemePath(),
             type = ModuleVarType.STRING,
             defaultValue = "icons/ant.gif",
             controlType = ModuleControlType.SELECT,
@@ -125,7 +124,7 @@ class TestModuleManifest : ModuleManifestInterface {
         ),
         ModuleVarSpec(
             name = "spriteCount",
-            themePath = defaultModuleStyleThemePath(),
+            themePath = moduleStyleThemePath(),
             type = ModuleVarType.INT,
             defaultValue = 0,
             minInt = 0,
@@ -156,6 +155,8 @@ class TestModuleManifest : ModuleManifestInterface {
         ModuleEntryPoints.OnSystemReady,
         ModuleEntryPoints.OnBasketData,
         ModuleEntryPoints.OnGetTokenList,
+        ModuleEntryPoints.OnAmountChanged,
+        ModuleEntryPoints.OnFinancialCardRead
 
 
     )

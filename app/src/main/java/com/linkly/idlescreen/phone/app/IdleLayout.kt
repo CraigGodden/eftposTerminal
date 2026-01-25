@@ -1,6 +1,10 @@
 package com.linkly.idlescreen.phone.app
 
 import android.annotation.SuppressLint
+import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.Typography as MaterialTypography
+import androidx.compose.material3.lightColorScheme
+import androidx.compose.ui.graphics.Color
 import kotlinx.serialization.Serializable
 
 @SuppressLint("UnsafeOptInUsageError")
@@ -18,7 +22,8 @@ data class IdleScreenLayout(
     val name: String,
     val style: Style,
     val modes: Map<String, ThemeMode>? = null,
-    val typography: Typography? = null,
+    // Use a serializable theme-typography model instead of Compose Typography
+    val typography: ThemeTypography? = null,
     val branding: Branding? = null,
 )
 
@@ -30,7 +35,7 @@ data class ThemeMode(
 
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable
-data class Typography(
+data class ThemeTypography(
     val fontFamily: String,
     val styles: Map<String, TypographyStyle>
 )
@@ -142,12 +147,14 @@ data class SecondaryScreenStyle(
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable
 data class TextStyles(
+    val default: TextStyle,
     val timeText: TextStyle,
     val dateText: TextStyle,
     val statusValue: TextStyle,
     val muted: TextStyle,
     val errorText: TextStyle,
-    val launchBarLabel: TextStyle
+    val launchBarLabel: TextStyle,
+    val header: TextStyle
 )
 
 @SuppressLint("UnsafeOptInUsageError")
@@ -346,3 +353,75 @@ data class DateLineStyle(
     // When true (default), render the date above the time; when false, render it below.
     val aboveTime: Boolean = true,
 )
+
+// Helper to fetch a TextStyle from TextStyles given a TextStyleKey.
+fun TextStyles.forKey(key: TextStyleKey): TextStyle = when (key) {
+    TextStyleKey.DEFAULT          -> default
+    TextStyleKey.TIME_TEXT        -> timeText
+    TextStyleKey.DATE_TEXT        -> dateText
+    TextStyleKey.STATUS_VALUE     -> statusValue
+    TextStyleKey.MUTED            -> muted
+    TextStyleKey.ERROR_TEXT       -> errorText
+    TextStyleKey.LAUNCH_BAR_LABEL -> launchBarLabel
+    TextStyleKey.HEADER           -> header
+}
+
+@Serializable
+enum class TextStyleKey {
+    DEFAULT,
+    TIME_TEXT,
+    DATE_TEXT,
+    STATUS_VALUE,
+    MUTED,
+    ERROR_TEXT,
+    LAUNCH_BAR_LABEL,
+    HEADER;
+
+    companion object {
+        fun fromRef(ref: String?): TextStyleKey = when (ref) {
+            "default"        -> DEFAULT
+            "timeText"       -> TIME_TEXT
+            "dateText"       -> DATE_TEXT
+            "statusValue"    -> STATUS_VALUE
+            "muted"          -> MUTED
+            "errorText"      -> ERROR_TEXT
+            "launchBarLabel" -> LAUNCH_BAR_LABEL
+            "header"         -> HEADER
+            else               -> DEFAULT
+        }
+    }
+}
+
+private fun String.toComposeColor(): Color =
+    Color(android.graphics.Color.parseColor(this))
+
+fun IdleScreenLayout.toMaterialColorScheme(mode: String = "light"): ColorScheme {
+    val colors = modes?.get(mode)?.colors.orEmpty()
+    return lightColorScheme(
+        primary      = colors["primary"]?.toComposeColor()      ?: Color(0xFF017DB9),
+        onPrimary    = colors["onPrimary"]?.toComposeColor()    ?: Color.White,
+        secondary    = colors["secondary"]?.toComposeColor()    ?: Color(0xFF45BCAA),
+        onSecondary  = colors["onSecondary"]?.toComposeColor()  ?: Color.White,
+        background   = colors["background"]?.toComposeColor()   ?: Color(0xFFD7DDE6),
+        onBackground = colors["onBackground"]?.toComposeColor() ?: Color(0xFF2E2E2E),
+        surface      = colors["surface"]?.toComposeColor()      ?: Color.White,
+        onSurface    = colors["onSurface"]?.toComposeColor()    ?: Color.Black,
+        error        = colors["error"]?.toComposeColor()        ?: Color(0xFFB00020),
+        onError      = colors["onError"]?.toComposeColor()      ?: Color.White,
+    )
+}
+
+fun IdleScreenLayout.toMaterialTypography(): MaterialTypography {
+    // For now, just return the default Material3 typography.
+    // You can later map `typography?.styles` into a real MaterialTypography.
+    return MaterialTypography()
+}
+
+// Common helper: resolve a TextStyle from this layout's textStyles using a string ref.
+// This centralizes the mapping logic (default/timeText/dateText/statusValue/muted/errorText/
+// launchBarLabel/header) so call sites don't repeat it.
+fun IdleScreenLayout.resolveTextStyle(ref: String?): TextStyle? =
+    ref?.let { textStylesKey ->
+        val key = TextStyleKey.fromRef(textStylesKey)
+        style.textStyles.forKey(key)
+    }

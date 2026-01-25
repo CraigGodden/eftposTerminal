@@ -18,19 +18,21 @@ import com.linkly.idlescreen.phone.PayApp.PayCfg
 import kotlinx.serialization.json.Json
 import java.io.IOException
 
+import com.linkly.idlescreen.phone.app.toMaterialColorScheme
+import com.linkly.idlescreen.phone.app.toMaterialTypography
+
+
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         setContent {
+            // Outer default MaterialTheme just to have something while loading.
             MaterialTheme {
                 Surface {
                     val context = LocalContext.current
 
                     var theme: IdleScreenLayout? by remember { mutableStateOf(null) }
-
-
-          //          var payload: IdlePayload? by remember { mutableStateOf(null) }
                     var error: String? by remember { mutableStateOf(null) }
 
                     LaunchedEffect(Unit) {
@@ -125,7 +127,6 @@ class MainActivity : ComponentActivity() {
                             theme = json.decodeFromString(themeJson)
                             PayCfg.theme = theme
                             PayCfg.rawThemeJson = themeJson
-                          //  payload = json.decodeFromString(payloadJson)
                         } catch (t: Throwable) {
                             val availableAssets = try {
                                 context.assets.list("")?.toList().orEmpty()
@@ -139,7 +140,24 @@ class MainActivity : ComponentActivity() {
 
                     when {
                         error != null -> Text("Failed to load IdleScreen assets:\n$error")
-                        theme != null  -> IdleScreen(theme = theme!!,)
+
+                        theme != null -> {
+                            val idleTheme = theme!!
+                            val colorScheme = idleTheme.toMaterialColorScheme(mode = "light")
+                            val typography = idleTheme.toMaterialTypography()
+
+                            // Re-wrap IdleScreen in a MaterialTheme that reflects the
+                            // colors/typography defined in idle_theme.json.
+                            MaterialTheme(
+                                colorScheme = colorScheme,
+                                typography = typography
+                            ) {
+                                Surface {
+                                    IdleScreen(theme = idleTheme)
+                                }
+                            }
+                        }
+
                         else -> Text("Loading…")
                     }
                 }

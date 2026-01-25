@@ -24,7 +24,6 @@ fun BadgeBarSection(
     dispatch: (Action?) -> Unit,
 ) {
     val badgeBarStyle = theme.style.badgeBar
-    val cardLogoBarStyle = theme.style.cardLogoBar
 
     if (!statusBar.showBadges) return
 
@@ -39,19 +38,23 @@ fun BadgeBarSection(
         // Choose icon size: badgeBar.iconSizeDp if > 0 else fall back to a default
         val badgeIconSize = ((badgeBarStyle?.iconSizeDp ?: 0).takeIf { it > 0 } ?: 24).dp
 
-        // Resolve badge text style from theme if specified, else null
-        val badgeTextStyle = badgeBarStyle?.textStyleRef?.let { refName ->
-            val styles = theme.style.textStyles
-            when (refName) {
-                "timeText"       -> styles.timeText
-                "dateText"       -> styles.dateText
-                "statusValue"    -> styles.statusValue
-                "muted"          -> styles.muted
-                "errorText"      -> styles.errorText
-                "launchBarLabel" -> styles.launchBarLabel
-                else              -> null
-            }
-        }
+        // Resolve idle text style from theme.style.textStyles using textStyleRef only.
+//        val badgeIdleTextStyle: TextStyle? = badgeBarStyle?.textStyleRef?.let { refName ->
+//            val styles = theme.style.textStyles
+//            when (refName) {
+//                "default"        -> styles.default
+//                "timeText"       -> styles.timeText
+//                "dateText"       -> styles.dateText
+//                "statusValue"    -> styles.statusValue
+//                "muted"          -> styles.muted
+//                "errorText"      -> styles.errorText
+//                "launchBarLabel" -> styles.launchBarLabel
+//                "header"         -> styles.header
+//                else              -> null
+//            }
+//        }
+        val badgeIdleTextStyle: TextStyle? =
+            badgeBarStyle?.textStyleRef?.let { ref -> theme.resolveTextStyle(ref) }
 
         if (badgeBarStyle != null && (badgeBarStyle.borderWidthDp > 0 || !badgeBarStyle.borderColor.isNullOrBlank())) {
             val badgeBorderColor = badgeBarStyle.borderColor?.toColor()
@@ -74,10 +77,22 @@ fun BadgeBarSection(
                     }
                     .padding(horizontal = 8.dp, vertical = 4.dp)
             ) {
-                FlowingBadgeColumn(app.badges, badgeIconSize, asset, dispatch, badgeTextStyle)
+                FlowingBadgeColumn(
+                    badges = app.badges,
+                    iconSize = badgeIconSize,
+                    asset = asset,
+                    dispatch = dispatch,
+                    idleTextStyle = badgeIdleTextStyle
+                )
             }
         } else {
-            FlowingBadgeColumn(app.badges, badgeIconSize, asset, dispatch, badgeTextStyle)
+            FlowingBadgeColumn(
+                badges = app.badges,
+                iconSize = badgeIconSize,
+                asset = asset,
+                dispatch = dispatch,
+                idleTextStyle = badgeIdleTextStyle
+            )
         }
     }
 }
@@ -88,9 +103,9 @@ fun FlowingBadgeColumn(
     iconSize: Dp,
     asset: (String?) -> String?,
     dispatch: (Action?) -> Unit,
-    textStyle: TextStyle? = null,
+    idleTextStyle: TextStyle? = null,
 ) {
-    androidx.compose.foundation.layout.BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+    BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
         val maxWidthDp = maxWidth
         val targetBadgeWidth = 110.dp
         val minBadgeWidth = 80.dp
@@ -118,19 +133,24 @@ fun FlowingBadgeColumn(
                                 .weight(1f)
                                 .wrapContentHeight()
                         }
-                        Box(
-                            modifier = clickableModifier
-                        ) {
-                            val ts = textStyle
-                            if (ts != null) {
+                        Box(modifier = clickableModifier) {
+                            val style = idleTextStyle
+                            if (style != null) {
+                                // Use the resolved idle TextStyle from theme.style.textStyles.
                                 IconWithText(
                                     iconPath = asset(badge.icon),
                                     text = badge.text,
                                     iconSize = iconSize,
-                                    textStyle = ts,
+                                    textStyle = style
                                 )
                             } else {
-                                IconWithText(asset(badge.icon), badge.text, iconSize)
+                                // No explicit idle style; let IconWithText fall back to its own default
+                                // by omitting the textStyle parameter.
+                                IconWithText(
+                                    iconPath = asset(badge.icon),
+                                    text = badge.text,
+                                    iconSize = iconSize
+                                )
                             }
                         }
                     }

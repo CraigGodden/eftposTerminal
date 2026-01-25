@@ -4,6 +4,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -296,17 +298,10 @@ private fun RenderNodeView(
         RenderType.SECTION_HEADER -> {
             val ws = theme.style.widgets
             val tsRef = ws.sectionHeaderTextStyleRef
-            val ts = tsRef?.let { ref -> theme.style.textStyles.run {
-                // Map by property name; current textStyles has fixed fields, so fall back to statusValue/muted.
-                when (ref) {
-                    "timeText" -> timeText
-                    "dateText" -> dateText
-                    "statusValue" -> statusValue
-                    "muted" -> muted
-                    "launchBarLabel" -> launchBarLabel
-                    else -> statusValue
-                }
-            } } ?: theme.style.textStyles.statusValue
+            val ts = tsRef
+                ?.let { TextStyleKey.fromRef(it) }
+                ?.let { key -> theme.style.textStyles.forKey(key) }
+                ?: theme.style.textStyles.default
 
             Text(
                 text = node.text.orEmpty(),
@@ -330,6 +325,112 @@ private fun RenderNodeView(
                     asset = asset,
                     dispatch = dispatch
                 )
+            }
+        }
+        RenderType.TABLE -> {
+            val headers = node.tableHeaders.orEmpty()
+            val rows = node.tableRows.orEmpty()
+            val showBorders = node.tableShowBorders == true
+
+            if (headers.isEmpty()) {
+                return
+            }
+
+            // Compute column weights: use tableColumnWeights if provided and sized correctly,
+            // otherwise default to equal weights (1f) for all columns.
+            val weights: List<Float> = node.tableColumnWeights
+                ?.takeIf { it.size == headers.size }
+                ?.map { w -> if (w > 0f) w else 1f }
+                ?: List(headers.size) { 1f }
+
+            val cellBorderColor = Color.White.copy(alpha = 0.4f)
+            val cellBorderWidth = 0.5.dp
+
+            // Optional max visible body rows before we start scrolling the body.
+            val maxBodyRows = node.tableMaxBodyRows?.takeIf { it > 0 }
+
+            // Resolve text styles from theme using optional refs. We reuse the same
+            // mapping as SECTION_HEADER, falling back to statusValue when unknown.
+            fun resolveTextStyleRef(ref: String?) = theme.style.textStyles.forKey(TextStyleKey.fromRef(ref))
+
+            val headerStyleCfg = resolveTextStyleRef(node.tableHeaderTextStyleRef)
+            val bodyStyleCfg = resolveTextStyleRef(node.tableBodyTextStyleRef)
+
+            Column(modifier = Modifier.fillMaxWidth()) {
+                // Header row
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(Color.White.copy(alpha = 0.15f))
+                        .padding(vertical = 2.dp, horizontal = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    headers.forEachIndexed { index, h ->
+                        val baseModifier = Modifier.weight(weights[index])
+                        val cellModifier = if (showBorders) {
+                            baseModifier
+                                .border(cellBorderWidth, cellBorderColor)
+                                .padding(2.dp)
+                        } else {
+                            baseModifier
+                        }
+
+                        Text(
+                            text = h,
+                            fontSize = headerStyleCfg.fontSizeSp.sp,
+                            fontWeight = headerStyleCfg.fontWeight.toCompose(),
+                            color = headerStyleCfg.color.toColor().copy(alpha = headerStyleCfg.alpha.toFloat()),
+                            modifier = cellModifier
+                        )
+                    }
+                }
+
+                @Composable
+                fun TableBody(bodyRows: List<List<String>>) {
+                    bodyRows.forEach { rowValues ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 2.dp, horizontal = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            headers.forEachIndexed { index, _ ->
+                                val cellText = if (index < rowValues.size) rowValues[index] else ""
+                                val baseModifier = Modifier.weight(weights[index])
+                                val cellModifier = if (showBorders) {
+                                    baseModifier
+                                        .border(cellBorderWidth, cellBorderColor)
+                                        .padding(2.dp)
+                                } else {
+                                    baseModifier
+                                }
+
+                                Text(
+                                    text = cellText,
+                                    fontSize = bodyStyleCfg.fontSizeSp.sp,
+                                    fontWeight = bodyStyleCfg.fontWeight.toCompose(),
+                                    color = bodyStyleCfg.color.toColor().copy(alpha = bodyStyleCfg.alpha.toFloat()),
+                                    modifier = cellModifier
+                                )
+                            }
+                        }
+                    }
+                }
+
+                if (maxBodyRows != null && rows.size > maxBodyRows) {
+                    val scrollState = rememberScrollState()
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .verticalScroll(scrollState)
+                    ) {
+                        Column {
+                            TableBody(rows)
+                        }
+                    }
+                } else {
+                    TableBody(rows)
+                }
             }
         }
     }

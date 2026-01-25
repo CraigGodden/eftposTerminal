@@ -227,7 +227,7 @@ data class Action(
 
 @Serializable enum class ActionType { OPEN_APP_LAUNCHER, LAUNCH_APP }
 
-@Serializable enum class RenderType { CARD, TEXT, KV, ROW, FLOWROW,  IMAGE, PROGRESS_BAR, METRIC_ROW, SECTION_HEADER, ICON_ROW, BADGE_LIST }
+@Serializable enum class RenderType { CARD, TEXT, KV, ROW, FLOWROW,  IMAGE, PROGRESS_BAR, METRIC_ROW, SECTION_HEADER, ICON_ROW, BADGE_LIST, TABLE }
 
 @Serializable enum class ImageContentScale { FIT, CROP, FILL_WIDTH, FILL_HEIGHT, FILL_BOUNDS }
 
@@ -287,8 +287,24 @@ data class RenderNode(
     // New: when true (and not scrolling), center the icon row within its container
     val iconRowCenter: Boolean? = null,
     // For BADGE_LIST: an optional list of badges to render inside a widget.
-    val badges: List<AppLineBadge>? = null
-)
+    val badges: List<AppLineBadge>? = null,
+    // For TABLE: header labels and rows of cell strings
+    val tableHeaders: List<String>? = null,
+    val tableRows: List<List<String>>? = null,
+    // Optional per-column weights for TABLE; if null or size mismatch, columns share equal width.
+    val tableColumnWeights: List<Float>? = null,
+    // Optional max number of visible body rows for TABLE. If set and the
+    // number of rows exceeds this, the body becomes vertically scrollable
+    // while the header stays fixed.
+    val tableMaxBodyRows: Int? = null,
+    // Optional flag: when true, draw cell borders around the table
+    val tableShowBorders: Boolean? = null,
+    // Optional text style keys (from theme.style.textStyles) for TABLE
+    // header cells and body cells. If null, a default small white style
+    // is used as today.
+    val tableHeaderTextStyleRef: String? = null,
+    val tableBodyTextStyleRef: String? = null,
+ )
 
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable data class KvItem(val label: String, val value: String)

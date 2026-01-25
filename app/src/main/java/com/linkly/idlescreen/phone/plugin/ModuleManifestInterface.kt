@@ -138,7 +138,7 @@ interface ModuleManifestInterface {
     val collidesWithTags: List<String>
         get() = emptyList()
 
-    fun defaultModuleStyleThemePath(moduleId: String = this.moduleId): String =
+    fun moduleStyleThemePath(moduleId: String = this.moduleId): String =
         "style.modules.$moduleId"
 
     fun styleSection(section: String): String =

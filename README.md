@@ -46,7 +46,6 @@
   - Quick Launch Bar
     - add or remove from within the module at any time
     - Simple Button to launch an app instead of using larger Launch Bar
-  
 
   ## Advertising Section
   - onClick option to launch an app.
@@ -60,11 +59,15 @@
 
 ## Floating icons
   - icons that fly around the screen
-  - 
-     
 
 ## TODO:
  
+- 
+    - 
+- secondary screen option to ads app
+   - if its one ad, then just set the default widget from the config module.
+   - if its multiple, then we need a widget carousel.
+
 
 - Widget enhancements
    - widget nominates to be on its own line?
@@ -72,7 +75,11 @@
        - who would need it. Its complicated and maybe not used!!
          - isolateAllignment = NONE, LEFT, RIGHT, CENTER,
          - this widget is not gap-filled. it goes on its own line.
- 
+
+- New Render Types
+  - Title
+  - 
+
     
 ### Modules to do:
 
@@ -102,6 +109,10 @@
 - Hardware Testing App
   - test printer, crypto, card readers etc...
 
+- News Headlines Module.
+   - draw widget with latest headlines from THS
+   - click show a QR code with a link to the article.
+   - vert similar to the offers module.
   
 
 # Notes
@@ -125,7 +136,7 @@
   - UI in a module is close to how it should be.
 - modules can update the IdleScreen on the fly.
 - modules auto handle new config and it defines the IdleScren info automatically.
-- the idleScreen is mostly re-usable.
+- the idleScreen is broken into many re-usable parts
 
 
 

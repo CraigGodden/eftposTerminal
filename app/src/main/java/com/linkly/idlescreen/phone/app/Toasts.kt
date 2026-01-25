@@ -53,16 +53,19 @@ fun ToastCard(
     // Resolve text style: use textStyleRef if provided, otherwise MaterialTheme.bodySmall
     val textStyle = toastStyle?.textStyleRef?.let { refName ->
         val styles = theme?.style?.textStyles
-        val ts = when (refName) {
-            "timeText"       -> styles?.timeText
-            "dateText"       -> styles?.dateText
-            "statusValue"    -> styles?.statusValue
-            "muted"          -> styles?.muted
-            "errorText"      -> styles?.errorText
-            "launchBarLabel" -> styles?.launchBarLabel
-            else              -> null
+        styles?.run {
+            when (refName) {
+                "default"        -> default
+                "timeText"       -> timeText
+                "dateText"       -> dateText
+                "statusValue"    -> statusValue
+                "muted"          -> muted
+                "errorText"      -> errorText
+                "launchBarLabel" -> launchBarLabel
+                "header"         -> header
+                else              -> null
+            }
         }
-        ts
     }
 
     val textFontSize = textStyle?.fontSizeSp?.sp ?: MaterialTheme.typography.bodySmall.fontSize

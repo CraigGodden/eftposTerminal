@@ -3,6 +3,7 @@ package com.linkly.idlescreen.phone.modules.advertising
 import com.linkly.idlescreen.phone.plugin.ModuleVarSpec
 import com.linkly.idlescreen.phone.plugin.ModuleEntryPoints
 import com.linkly.idlescreen.phone.plugin.ModuleManifestInterface
+import com.linkly.idlescreen.phone.plugin.ModuleVarType
 
 class AdvertisingManifest : ModuleManifestInterface {
     override val moduleId: String = "Advertising"
@@ -14,7 +15,9 @@ class AdvertisingManifest : ModuleManifestInterface {
     override val mustHaveMerchantPassword: Boolean = false
     override val onlyLaunchIfStandalone: Boolean = false
 
-    override var moduleVars: List<ModuleVarSpec> = listOf()
+    override var moduleVars: List<ModuleVarSpec> = listOf(
+
+    )
 
     override val registeredEntryPoints: Set<ModuleEntryPoints> = setOf(
         ModuleEntryPoints.OnPowerUp,

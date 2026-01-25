@@ -1,7 +1,6 @@
 package com.linkly.idlescreen.phone.modules.bricked
 
 import android.annotation.SuppressLint
-import com.linkly.idlescreen.phone.app.QuickLaunchBarPosition
 import com.linkly.idlescreen.phone.plugin.ModuleControlType
 import com.linkly.idlescreen.phone.plugin.ModuleVarSpec
 import com.linkly.idlescreen.phone.plugin.ModuleEntryPoints
@@ -34,7 +33,7 @@ class BrickedManifest : ModuleManifestInterface {
 
             // Add a theme variable for this specific Module.
             name = "displayType",
-            themePath = defaultModuleStyleThemePath(),
+            themePath = moduleStyleThemePath(),
             type = ModuleVarType.STRING,
             allowedValues = BrickedDisplayType.entries.map { it.name },
             defaultValue = BrickedDisplayType.SPRITES.name,
@@ -43,7 +42,7 @@ class BrickedManifest : ModuleManifestInterface {
         ),
         ModuleVarSpec(
             name = "displayImage",
-            themePath = defaultModuleStyleThemePath(),
+            themePath = moduleStyleThemePath(),
             type = ModuleVarType.STRING,
             defaultValue = "icons/redbrick.png",
             controlType = ModuleControlType.SELECT,
@@ -51,7 +50,7 @@ class BrickedManifest : ModuleManifestInterface {
         ),
         ModuleVarSpec(
             name = "spriteCount",
-            themePath = defaultModuleStyleThemePath(),
+            themePath = moduleStyleThemePath(),
             type = ModuleVarType.INT,
             defaultValue = 30,
             minInt = 1,

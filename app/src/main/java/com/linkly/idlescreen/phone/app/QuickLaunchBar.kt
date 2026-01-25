@@ -102,12 +102,14 @@ fun QuickLaunchRow(
     val labelTextStyle = qlBarStyle?.textStyleRef?.let { refName ->
         val styles = theme.style.textStyles
         when (refName) {
+            "default"        -> styles.default
             "timeText"       -> styles.timeText
             "dateText"       -> styles.dateText
             "statusValue"    -> styles.statusValue
             "muted"          -> styles.muted
             "errorText"      -> styles.errorText
             "launchBarLabel" -> styles.launchBarLabel
+            "header"         -> styles.header
             else              -> null
         }
     }

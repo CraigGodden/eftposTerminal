@@ -61,4 +61,8 @@ dependencies {
     // Coil image loading
     implementation("io.coil-kt:coil-compose:2.6.0")
     implementation("io.coil-kt:coil-gif:2.6.0") // enable GIF decoding/animation
+
+    // ZXing core and Android Embedded for QR code generation
+    implementation("com.journeyapps:zxing-android-embedded:4.3.0")
+    implementation("com.google.zxing:core:3.5.1")
 }
