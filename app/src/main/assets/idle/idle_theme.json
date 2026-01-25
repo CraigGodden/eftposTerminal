@@ -158,10 +158,10 @@
       "borderColor": "quickLaunchBarBorder",
       "position": "ON_STATUS_BAR",
       "borderWidthDp": 1,
-      "cornerRadiusDp": 0,
+      "cornerRadiusDp": 16,
       "background": "quickLaunchBarBackground",
       "iconSizeDp": 32,
-      "textStyleRef": "statusValue",
+      "textStyleRef": null,
       "button": {
         "cornerRadiusDp": 0,
         "paddingHorizontalDp": 2,

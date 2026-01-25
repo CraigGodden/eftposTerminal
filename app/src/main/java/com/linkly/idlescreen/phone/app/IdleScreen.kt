@@ -522,7 +522,7 @@ fun IdleScreen(
     // helper to expose current active secondary screen node for rendering
     val activeSecondaryScreen: RenderNode? = secondaryScreenController.activeEntry?.node
 
-    fun drawQuickLaunchBarAsWidget() {
+    fun drawQuickLaunchBarAsWidget( iconSizeDp: Int = 48) {
 
         val qlList = mutableListOf<AppLineBadge>()
         val items = statusBarState!!.quickLaunch
@@ -541,7 +541,8 @@ fun IdleScreen(
             type = RenderType.CARD,
             header = RenderNode(
                 type = RenderType.BADGE_LIST,
-                badges = qlList
+                badges = qlList,
+                badgeIconSizeDp = iconSizeDp
             )
         )
 
@@ -846,10 +847,10 @@ fun IdleScreen(
                     statusBarState?.let {
                         StatusBar(theme, it, ::asset, dispatch)
                         if (statusBarState!!.showQuickLaunch) {
-                            if (theme.style.quickLaunchBar?.position == QuickLaunchBarPosition.BOTTOM_OF_SCREEN.name &&
-                                theme.style.quickLaunchBar.position == QuickLaunchBarPosition.NONE.name
+                            if (theme.style.quickLaunchBar?.position == QuickLaunchBarPosition.BOTTOM_OF_SCREEN.name
+                                &&  theme.style.quickLaunchBar.position != QuickLaunchBarPosition.NONE.name
                             ) {
-                                drawQuickLaunchBarAsWidget()
+                                drawQuickLaunchBarAsWidget(theme.style.quickLaunchBar.iconSizeDp)
                             }
                         }
 

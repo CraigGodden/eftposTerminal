@@ -70,8 +70,8 @@ private fun RenderNodeView(
                 TextAlignment.END    -> androidx.compose.ui.text.style.TextAlign.End
             }
             // Compute effective decoration from style + optional per-node overrides.
-            val effectiveUnderline = cfg?.underlineOverride ?: ts.underline
-            val effectiveStrike    = cfg?.strikethroughOverride ?: ts.strikethrough
+            val effectiveUnderline = cfg?.underline ?: ts.underline
+            val effectiveStrike    = cfg?.strikethrough ?: ts.strikethrough
             val decoration = when {
                 effectiveUnderline && effectiveStrike -> TextDecoration.combine(
                     listOf(TextDecoration.Underline, TextDecoration.LineThrough)
@@ -81,15 +81,34 @@ private fun RenderNodeView(
                 else               -> TextDecoration.None
             }
             val textValue = cfg?.text ?: node.text.orEmpty()
-            Text(
-                text = textValue,
-                fontSize = ts.fontSizeSp.sp,
-                fontWeight = ts.fontWeight.toCompose(),
-                color = ts.color.toColor().copy(alpha = ts.alpha.toFloat()),
-                textAlign = align,
-                textDecoration = decoration,
-                modifier = Modifier.fillMaxWidth()
-            )
+
+            val requestedSizeSp = cfg?.fontSizeSp ?: ts.fontSizeSp
+            val minSizeSp = cfg?.minFontSizeSp ?: requestedSizeSp
+            val useAutoShrink = cfg?.autoShrink == true
+
+            if (useAutoShrink) {
+                AutoShrinkText(
+                    text = textValue,
+                    baseFontSizeSp = requestedSizeSp,
+                    minFontSizeSp = minSizeSp,
+                    color = ts.color.toColor().copy(alpha = ts.alpha.toFloat()),
+                    fontWeight = ts.fontWeight.toCompose(),
+                    textAlign = align,
+                    textDecoration = decoration,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            } else {
+                val fontSizeSp = requestedSizeSp.sp
+                Text(
+                    text = textValue,
+                    fontSize = fontSizeSp,
+                    fontWeight = ts.fontWeight.toCompose(),
+                    color = ts.color.toColor().copy(alpha = ts.alpha.toFloat()),
+                    textAlign = align,
+                    textDecoration = decoration,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
         }
         RenderType.IMAGE -> {
             val path = asset(node.file)
@@ -353,8 +372,8 @@ private fun RenderNodeView(
                     ?: theme.style.textStyles.default
             }
 
-            val effectiveUnderline = cfg?.underlineOverride ?: ts.underline
-            val effectiveStrike    = cfg?.strikethroughOverride ?: ts.strikethrough
+            val effectiveUnderline = cfg?.underline ?: ts.underline
+            val effectiveStrike    = cfg?.strikethrough ?: ts.strikethrough
             val decoration = when {
                 effectiveUnderline && effectiveStrike -> TextDecoration.combine(
                     listOf(TextDecoration.Underline, TextDecoration.LineThrough)
@@ -364,14 +383,39 @@ private fun RenderNodeView(
                 else               -> TextDecoration.None
             }
 
-            Text(
-                text = cfg?.text.orEmpty(),
-                fontSize = ts.fontSizeSp.sp,
-                fontWeight = ts.fontWeight.toCompose(),
-                color = (theme.resolveThemeColor(ts.color) ?: ts.color.toColor())
-                    .copy(alpha = ts.alpha.toFloat()),
-                textDecoration = decoration
-            )
+            val baseColor = if (!cfg?.color.isNullOrBlank()) {
+                cfg!!.color!!.toColor()
+            } else {
+                (theme.resolveThemeColor(ts.color) ?: ts.color.toColor())
+                    .copy(alpha = ts.alpha.toFloat())
+            }
+
+            val requestedSizeSp = cfg?.fontSizeSp ?: ts.fontSizeSp
+            val minSizeSp = cfg?.minFontSizeSp ?: requestedSizeSp
+            val useAutoShrink = cfg?.autoShrink == true
+
+            val headerText = cfg?.text.orEmpty()
+
+            if (useAutoShrink) {
+                AutoShrinkText(
+                    text = headerText,
+                    baseFontSizeSp = requestedSizeSp,
+                    minFontSizeSp = minSizeSp,
+                    color = baseColor,
+                    fontWeight = ts.fontWeight.toCompose(),
+                    textDecoration = decoration,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            } else {
+                Text(
+                    text = headerText,
+                    fontSize = requestedSizeSp.sp,
+                    fontWeight = ts.fontWeight.toCompose(),
+                    color = baseColor,
+                    textDecoration = decoration
+                )
+            }
+
             Spacer(Modifier.height(4.dp))
         }
         RenderType.ICON_ROW -> {
@@ -384,9 +428,11 @@ private fun RenderNodeView(
             // Render a list of AppLineBadge entries inside a widget using the shared FlowingBadgeColumn.
             val badges = node.badges.orEmpty()
             if (badges.isNotEmpty()) {
+                // If node.badgeIconSizeDp is provided, use it; otherwise fall back to 24.dp.
+                val iconSizeDp = (node.badgeIconSizeDp ?: 24).dp
                 FlowingBadgeColumn(
                     badges = badges,
-                    iconSize = 24.dp,
+                    iconSize = iconSizeDp,
                     asset = asset,
                     dispatch = dispatch
                 )

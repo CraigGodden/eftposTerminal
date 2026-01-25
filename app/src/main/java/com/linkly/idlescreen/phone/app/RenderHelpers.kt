@@ -17,6 +17,9 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.TextStyle as ComposeTextStyle
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -245,4 +248,57 @@ fun SafeSquareImage(model: String?, size: Dp, contentScale: ContentScale = Conte
     }
 
     SimpleSquareImage(model, size, contentScale = contentScale, clipShape = clipShape)
+}
+
+@SuppressLint("UnusedBoxWithConstraintsScope")
+@Composable
+fun AutoShrinkText(
+    text: String,
+    baseFontSizeSp: Int,
+    minFontSizeSp: Int,
+    color: Color,
+    fontWeight: FontWeight,
+    textAlign: TextAlign? = null,
+    textDecoration: androidx.compose.ui.text.style.TextDecoration? = null,
+    modifier: Modifier = Modifier
+) {
+    var currentSize by remember(text) { mutableStateOf(baseFontSizeSp.toFloat()) }
+    var settled    by remember(text) { mutableStateOf(false) }
+
+    BoxWithConstraints(modifier = modifier) {
+        val maxWidth = constraints.maxWidth
+
+        if (!settled && maxWidth > 0) {
+            Text(
+                text = text,
+                fontSize = currentSize.sp,
+                fontWeight = fontWeight,
+                color = color,
+                textAlign = textAlign,
+                textDecoration = textDecoration,
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Clip,
+                onTextLayout = { result ->
+                    if (result.didOverflowWidth && currentSize > minFontSizeSp) {
+                        currentSize -= 1f
+                    } else {
+                        settled = true
+                    }
+                }
+            )
+        } else {
+            Text(
+                text = text,
+                fontSize = currentSize.sp,
+                fontWeight = fontWeight,
+                color = color,
+                textAlign = textAlign,
+                textDecoration = textDecoration,
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Clip
+            )
+        }
+    }
 }

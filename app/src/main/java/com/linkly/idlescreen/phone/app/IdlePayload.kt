@@ -287,8 +287,20 @@ data class RenderTextConfig(
     // Optional text alignment for TEXT-like nodes: START, CENTER, or END. Defaults to START when null.
     val textAlignment: TextAlignment? = null,
     // Optional per-node overrides for decoration; when null, use the style’s underline/strikethrough.
-    val underlineOverride: Boolean? = null,
-    val strikethroughOverride: Boolean? = null,
+    val underline: Boolean? = null,
+    val strikethrough: Boolean? = null,
+    // Optional per-node color override. When non-null, renderers can resolve this
+    // (either as a hex color like "#RRGGBB" or a theme color token) instead of
+    // using the color from the referenced text style.
+    val color: String? = null,
+    // Optional per-node font size override, in sp. When null, use the size from
+    // the resolved text style (theme.style.textStyles).
+    val fontSizeSp: Int? = null,
+    // Optional auto-shrink behaviour: when true, renderers may reduce the
+    // effective font size down to [minFontSizeSp] so that the text fits on
+    // a single line without wrapping.
+    val autoShrink: Boolean? = null,
+    val minFontSizeSp: Int? = null,
 )
 
 @SuppressLint("UnsafeOptInUsageError")
@@ -329,6 +341,8 @@ data class RenderNode(
     val iconRow: RenderIconRowConfig? = null,
     // For BADGE_LIST: an optional list of badges to render inside a widget.
     val badges: List<AppLineBadge>? = null,
+    // Optional explicit icon size in dp for BADGE_LIST widgets; when null, a theme/default size is used.
+    val badgeIconSizeDp: Int? = null,
     // TABLE config now grouped under a single optional object.
     val table: RenderTableConfig? = null,
 )

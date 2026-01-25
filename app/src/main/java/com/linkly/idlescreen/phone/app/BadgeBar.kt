@@ -1,5 +1,6 @@
 package com.linkly.idlescreen.phone.app
 
+import android.annotation.SuppressLint
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -99,6 +100,7 @@ fun BadgeBarSection(
     }
 }
 
+@SuppressLint("UnusedBoxWithConstraintsScope")
 @Composable
 fun FlowingBadgeColumn(
     badges: List<AppLineBadge>,
@@ -136,23 +138,24 @@ fun FlowingBadgeColumn(
                                 .wrapContentHeight()
                         }
                         Box(modifier = clickableModifier) {
-                            val style = idleTextStyle
-                            if (style != null) {
-                                // Use the resolved idle TextStyle from theme.style.textStyles.
-                                IconWithText(
-                                    iconPath = asset(badge.icon),
-                                    text = badge.text,
-                                    iconSize = iconSize,
-                                    textStyle = style
-                                )
-                            } else {
-                                // No explicit idle style; let IconWithText fall back to its own default
-                                // by omitting the textStyle parameter.
-                                IconWithText(
-                                    iconPath = asset(badge.icon),
-                                    text = badge.text,
-                                    iconSize = iconSize
-                                )
+                            val iconPath = asset(badge.icon)
+                            if (iconPath != null) {
+                                if (idleTextStyle != null && badge.text.isNotBlank()) {
+                                    // Use the resolved idle TextStyle from theme.style.textStyles.
+                                    IconWithText(
+                                        iconPath = iconPath,
+                                        text = badge.text,
+                                        iconSize = iconSize,
+                                        textStyle = idleTextStyle
+                                    )
+                                } else {
+                                    // No idle text style provided: draw only the icon, no label.
+                                    IconWithText(
+                                        iconPath = iconPath,
+                                        text = null,
+                                        iconSize = iconSize
+                                    )
+                                }
                             }
                         }
                     }

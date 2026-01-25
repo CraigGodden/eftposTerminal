@@ -9,8 +9,8 @@ import com.linkly.idlescreen.phone.app.RenderNode
 import com.linkly.idlescreen.phone.app.RenderTableConfig
 import com.linkly.idlescreen.phone.app.RenderTextConfig
 import com.linkly.idlescreen.phone.app.RenderType
+import com.linkly.idlescreen.phone.app.TextAlignment
 import com.linkly.idlescreen.phone.app.TextStyleKey
-import com.linkly.idlescreen.phone.app.TextStyles
 import com.linkly.idlescreen.phone.app.WidgetSection
 import com.linkly.idlescreen.phone.plugin.GetCardButton
 import com.linkly.idlescreen.phone.plugin.PayAppBaseModule
@@ -30,7 +30,6 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
-import kotlin.text.get
 
 class TestModule : PayAppBaseModule() {
 
@@ -44,8 +43,8 @@ class TestModule : PayAppBaseModule() {
         val icon = "icons/pay-48.png"
         val text = "Intl cards: $internationalCardReadCount"
         updateStatusBarBadge(key, icon, text)
-        val key2 = "intlCards2"
-        updateStatusBarBadge(key2, icon, text)
+//        val key2 = "intlCards2"
+//        updateStatusBarBadge(key2, icon, text)
     }
     fun testScreen(wechat: Boolean= false): ModuleResult {
 
@@ -585,12 +584,23 @@ class TestModule : PayAppBaseModule() {
                 children = listOf(
                     RenderNode(
                         type = RenderType.SECTION_HEADER,
-                        text = "Your Basket"
+                        textConfig = RenderTextConfig(
+                            text = "Basket",
+                            textStyleRef = TextStyleKey.toRef(TextStyleKey.TITLE),
+                            textAlignment = TextAlignment.START,
+                            underline = true,
+                            strikethrough = false,
+                            color = "#FFCC00",
+                            fontSizeSp = 18
+                        )
                     ),
                     RenderNode(
                         type = RenderType.TEXT,
                         textConfig = RenderTextConfig(
                             textStyleRef = TextStyleKey.toRef(TextStyleKey.HEADER),
+           //                 fontSizeSp = 42,
+                            minFontSizeSp = 14,
+                            autoShrink = true,
                             text = "Total: ${"%.2f".format(totalAmount)} Item Count: ${items.size}"
                         ),
                     )

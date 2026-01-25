@@ -139,21 +139,19 @@ fun QuickLaunchRow(
                     val iconPath = asset(ql.icon)
                     if (iconPath != null) {
                         SimpleSquareImage(iconPath, quickLaunchIconSize)
-                        Spacer(Modifier.width(8.dp))
+                        // Only reserve spacing for a label if we will draw one
+                        if (labelTextStyle != null && ql.label.isNotBlank()) {
+                            Spacer(Modifier.width(8.dp))
+                        }
                     }
-                    if (labelTextStyle != null) {
+
+                    // If labelTextStyle is null, do not draw any label text at all.
+                    if (labelTextStyle != null && ql.label.isNotBlank()) {
                         Text(
-                            ql.label,
+                            text = ql.label,
                             fontSize = labelTextStyle.fontSizeSp.sp,
                             fontWeight = labelTextStyle.fontWeight.toCompose(),
                             color = labelTextStyle.color.toColor().copy(alpha = labelTextStyle.alpha.toFloat())
-                        )
-                    } else {
-                        Text(
-                            ql.label,
-                            fontSize = 14.sp,
-                            fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
-                            color = Color.White
                         )
                     }
                 }

@@ -127,14 +127,9 @@ class ConfigurationModule : PayAppBaseModule() {
                     text = "Secondary Screen",
                     textStyleRef = TextStyleKey.toRef(TextStyleKey.HEADER),
                     textAlignment = TextAlignment.CENTER,
-                    underlineOverride = true,
-                    strikethroughOverride = false
+                    underline = true,
+                    strikethrough = false
                 )
-//                textStyleRef = TextStyleKey.toRef(TextStyleKey.HEADER),
-//                textAlignment = TextAlignment.CENTER,
-//                underlineOverride = true,
-//                strikethroughOverride = false,
-//                text = "Secondary Screen"
             ),
             rows = listOf(
                 RenderNode(
