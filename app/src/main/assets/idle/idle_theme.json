@@ -99,6 +99,20 @@
         "color": "#FFFFFF",
         "alpha": 0.95
       },
+      "badgeBarTextStyle": {
+        "typographyRef": "body",
+        "colorRef": "statusBarText"
+      },
+      "toastTextStyle": {
+        "typographyRef": "body",
+        "colorRef": "toastFont"
+      },
+      "launchBarTextStyle": {
+        "typographyRef": "body",
+        "colorRef": "launchBarFont"
+      },
+
+
       "testStyle": {
         "typographyRef": "header",
         "underline": true,
@@ -151,7 +165,7 @@
       "cornerRadiusDp": 0,
       "background": "badgeBarBackground",
       "iconSizeDp": 32,
-      "textStyleRef": "default"
+      "textStyleRef": "badgeBarTextStyle"
     },
     "quickLaunchBar": {
       "borderColor": "quickLaunchBarBorder",
@@ -179,7 +193,7 @@
       "paddingHorizontalDp": 16,
       "paddingVerticalDp": 12,
       "iconSizeDp": 24,
-      "textStyleRef": "default",
+      "textStyleRef": "toastTextStyle",
       "borderColor": "toastBorder",
       "borderWidthDp": 0,
       "dismissIcon": "icons/cancel.png"
@@ -196,7 +210,7 @@
     "launchBar": {
       "background": "launchBarBackground",
       "iconSizeDp": 32,
-      "labelTextStyleRef": "bodySmall",
+      "labelTextStyleRef": "launchBarTextStyle",
       "cornerRadiusDp": 16,
       "topCornerRadiusDp": 16,
       "bottomCornerRadiusDp": 0,
@@ -220,9 +234,9 @@
       "topCornerRadiusDp": 16,
       "bottomCornerRadiusDp": 16,
       "titleTextStyleRef": "header",
-      "valueTextStyleRef": "default",
+      "valueTextStyleRef": "value",
       "mutedTextStyleRef": "muted",
-      "sectionHeaderTextStyleRef": "value",
+      "sectionHeaderTextStyleRef": "subtitle",
       "borderColor": "widgetBorder",
       "borderWidthDp": 1
     },
@@ -306,8 +320,10 @@
         "widgetSectionBorder": "#2080FFFFFF",
         "launchBarBackground": "rgba(88,0,136,0.85)",
         "launchBarBorder": "#40FFFFFF",
+        "launchBarFont": "white",
         "toastBackground": "#CC000000",
         "toastBorder": "#00000000",
+        "toastFont": "white",
         "statusBarBackground": "rgba(40,60,120,0.75)",
         "statusBarBorder": "#60FFFFFF",
         "badgeBarBackground": "rgba(0,0,0,0.0)",
@@ -383,8 +399,10 @@
         "widgetSectionBorder": "#2080FFFFFF",
         "launchBarBackground": "rgba(88,0,136,0.85)",
         "launchBarBorder": "#40FFFFFF",
+        "launchBarFont": "white",
         "toastBackground": "#CC000000",
         "toastBorder": "#00000000",
+        "toastFont": "black",
         "statusBarBackground": "rgba(40,60,120,0.75)",
         "statusBarBorder": "#60FFFFFF",
         "badgeBarBackground": "rgba(0,0,0,0.0)",

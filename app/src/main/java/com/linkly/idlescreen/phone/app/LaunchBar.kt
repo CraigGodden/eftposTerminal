@@ -17,6 +17,7 @@ import coil.compose.AsyncImage
 import com.linkly.idlescreen.phone.components.toColor
 import com.linkly.idlescreen.phone.components.toCompose
 import com.linkly.idlescreen.phone.components.resolveThemeColor
+import kotlin.text.toFloat
 
 @Composable
 fun LaunchBar(
@@ -105,11 +106,14 @@ fun LaunchBar(
                         }
                         item.label?.let {
                             val ts = labelTextStyle
+
+                            val labelColor = (theme.resolveThemeColor(ts.color) ?: ts.color.toColor())
+                                .copy(alpha = ts.alpha.toFloat())
                             Text(
                                 it,
                                 fontSize = ts.fontSizeSp.sp,
                                 fontWeight = ts.fontWeight.toCompose(),
-                                color = ts.color.toColor().copy(alpha = ts.alpha.toFloat())
+                                color = labelColor
                             )
                         }
                     }
