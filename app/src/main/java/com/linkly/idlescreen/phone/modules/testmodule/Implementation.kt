@@ -61,38 +61,46 @@ class TestModule : PayAppBaseModule() {
         }
     }
 
-    fun BannerWidget()
-    {
-        val widgetRender = RenderNode(
-            type = RenderType.CARD,
+    fun ShowTextStylesWidget() {
+        // Build a full-screen demo widget that shows one line per text style.
+        val styleLines = listOf(
+            "default"    to "This is DEFAULT textStyle",
+          //  "timeText"   to "This is timeText",
+            "dateText"   to "This is dateText",
+            "body"       to "This is body",
+            "value"      to "This is value",
+            "labelSmall" to "This is labelSmall",
+            "muted"      to "This is muted",
+            "header"     to "This is header",
+            "header2"     to "This is header2",
+            "header3"     to "This is header3",
+           // "title"      to "This is title",
+           // "subtitle"   to "This is subtitle",
+        )
 
-            header = RenderNode(
-                type = RenderType.ROW,
-                children = listOf(
-                    RenderNode(
-                        type = RenderType.IMAGE,
-                        file = "icons/anzwl.png",
-                        // Use the new layout hints to render this as a wide banner
-                        widthMode = "BANNER",
-                        heightDp = 70,
-                        shape = "ROUNDED",
-                        contentScale = ImageContentScale.FILL_WIDTH
-                    )
+        val rows = styleLines.map { (ref, label) ->
+            RenderNode(
+                type = RenderType.TEXT,
+                textConfig = RenderTextConfig(
+                    text = "$ref: $label",
+                    textStyleRef = ref
                 )
             )
+        }
+
+        val widgetRender = RenderNode(
+            type = RenderType.CARD,
+            // No special header/footer; just stack the text rows.
+            rows = rows
         )
 
         updateWidget(
-            widgetAppId = "banner",
+            widgetAppId = "banner", // reuse the same ID so this replaces the banner demo
             newRender = widgetRender,
-            spanColumns = 2,
-            section = WidgetSection.SYSTEM_BAR,
-           // section = WidgetSection.BOTTOM,
-                pinToTop = true,
-           // pinToBottom = true,
-
-             backgroundColor = "#00000000",
-         //   backgroundColor = "#FFFFFF",
+            spanColumns = -1,                // full width (auto-columns)
+            section = WidgetSection.TOP,    // put it in the main/top section so it can fill the screen
+            pinToTop = true,
+            backgroundColor = "#00000000",
             showBorder = false
         )
     }
@@ -194,6 +202,7 @@ class TestModule : PayAppBaseModule() {
         addToLauncher(true)
         addGetCardButton(GetCardButton(label = "International Card", cardType = "INTERNATIONAL"))
 
+      //  ShowTextStylesWidget()
 
         // test widget column count.
         val max_widgetColumns = getWidgetGridAutoColumns()
@@ -477,7 +486,7 @@ class TestModule : PayAppBaseModule() {
 
     var item_list = listOf(
         Item(2, 1.99, "Bananas (kg)"),
-        Item(1, 3.49, "Wholemeal Bread"),
+        Item(1, 0.49, "Wholemeal Bread that has gone stale "),
         Item(6, 0.79, "Free Range Eggs"),
         Item(1, 4.99, "Cheddar Cheese"),
         Item(1, 4.99, "Wholemeal Cheese"),
@@ -566,10 +575,12 @@ class TestModule : PayAppBaseModule() {
             headers = listOf("Item", "Qty", "Unit", "Total"),
             rows = allRows,
             columnWeights = listOf(3f, 1f, 1.5f, 1.5f),
+            columnAlignment = listOf(TextAlignment.START,TextAlignment.CENTER,TextAlignment.CENTER,TextAlignment.CENTER),
+            headerAlignment = listOf(TextAlignment.CENTER,TextAlignment.CENTER,TextAlignment.CENTER,TextAlignment.CENTER),
             maxBodyRows = 8,
-            showBorders = true,
-            headerTextStyleRef = null,
-            bodyTextStyleRef = null,
+            showBorders = false,
+            headerTextStyleRef = "bodyWhite",
+            bodyTextStyleRef = "bodyWhite"//TextStyleKey.toRef(TextStyleKey.BODY),
         )
 
         val tableNode = RenderNode(
@@ -586,12 +597,13 @@ class TestModule : PayAppBaseModule() {
                         type = RenderType.SECTION_HEADER,
                         textConfig = RenderTextConfig(
                             text = "Basket",
-                            textStyleRef = TextStyleKey.toRef(TextStyleKey.TITLE),
+                           // textStyleRef = TextStyleKey.toRef(TextStyleKey.TITLE),
+                            textStyleRef = "testStyle",
                             textAlignment = TextAlignment.START,
-                            underline = true,
-                            strikethrough = false,
-                            color = "#FFCC00",
-                            fontSizeSp = 18
+                        //    underline = true,
+                        //    strikethrough = false,
+                        //    color = "#FFCC00",
+                        //    fontSizeSp = 18
                         )
                     ),
                     RenderNode(

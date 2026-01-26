@@ -51,19 +51,14 @@ private fun RenderNodeView(
 ) {
     fun resolveNodeTextStyle(node: RenderNode): TextStyle {
         val ref = node.textConfig?.textStyleRef
-        val styles = theme.style.textStyles
-        return if (ref == null) {
-            styles.default
-        } else {
-            val key = TextStyleKey.fromRef(ref)
-            styles.forKey(key)
-        }
+        // Prefer the alias-aware resolver and fall back to the default style.
+        return theme.resolveTextStyle(ref) ?: theme.style.textStyles.body
     }
 
     when (node.type) {
         RenderType.TEXT -> {
             val cfg = node.textConfig
-            val ts = theme.resolveTextStyle(cfg?.textStyleRef) ?: theme.style.textStyles.default
+            val ts = theme.resolveTextStyle(cfg?.textStyleRef) ?: theme.style.textStyles.body
             val align = when (cfg?.textAlignment ?: TextAlignment.START) {
                 TextAlignment.START  -> androidx.compose.ui.text.style.TextAlign.Start
                 TextAlignment.CENTER -> androidx.compose.ui.text.style.TextAlign.Center
@@ -85,6 +80,7 @@ private fun RenderNodeView(
             val requestedSizeSp = cfg?.fontSizeSp ?: ts.fontSizeSp
             val minSizeSp = cfg?.minFontSizeSp ?: requestedSizeSp
             val useAutoShrink = cfg?.autoShrink == true
+            val letterSpacing = (ts.letterSpacingSp ?: 0.0).sp
 
             if (useAutoShrink) {
                 AutoShrinkText(
@@ -106,6 +102,7 @@ private fun RenderNodeView(
                     color = ts.color.toColor().copy(alpha = ts.alpha.toFloat()),
                     textAlign = align,
                     textDecoration = decoration,
+                    letterSpacing = letterSpacing,
                     modifier = Modifier.fillMaxWidth()
                 )
             }
@@ -360,16 +357,22 @@ private fun RenderNodeView(
         RenderType.SECTION_HEADER -> {
             val cfg = node.textConfig
             val explicitRef = cfg?.textStyleRef
-            val ts = if (explicitRef != null) {
-                val key = TextStyleKey.fromRef(explicitRef)
-                theme.style.textStyles.forKey(key)
-            } else {
-                val ws = theme.style.widgets
-                val tsRef = ws.sectionHeaderTextStyleRef
-                tsRef
-                    ?.let { TextStyleKey.fromRef(it) }
-                    ?.let { key -> theme.style.textStyles.forKey(key) }
-                    ?: theme.style.textStyles.default
+
+            // Resolve style: prefer an explicit ref (which may be an alias like bodyOnLight),
+            // otherwise fall back to widgets.sectionHeaderTextStyleRef, then default.
+            val ts = when {
+                !explicitRef.isNullOrBlank() ->
+                    theme.resolveTextStyle(explicitRef) ?: theme.style.textStyles.body
+
+                else -> {
+                    val ws = theme.style.widgets
+                    val ref = ws.sectionHeaderTextStyleRef
+                    if (!ref.isNullOrBlank()) {
+                        theme.resolveTextStyle(ref) ?: theme.style.textStyles.body
+                    } else {
+                        theme.style.textStyles.body
+                    }
+                }
             }
 
             val effectiveUnderline = cfg?.underline ?: ts.underline
@@ -384,7 +387,7 @@ private fun RenderNodeView(
             }
 
             val baseColor = if (!cfg?.color.isNullOrBlank()) {
-                cfg!!.color!!.toColor()
+                cfg.color!!.toColor()
             } else {
                 (theme.resolveThemeColor(ts.color) ?: ts.color.toColor())
                     .copy(alpha = ts.alpha.toFloat())
@@ -395,6 +398,7 @@ private fun RenderNodeView(
             val useAutoShrink = cfg?.autoShrink == true
 
             val headerText = cfg?.text.orEmpty()
+            val letterSpacing = (ts.letterSpacingSp ?: 0.0).sp
 
             if (useAutoShrink) {
                 AutoShrinkText(
@@ -412,7 +416,8 @@ private fun RenderNodeView(
                     fontSize = requestedSizeSp.sp,
                     fontWeight = ts.fontWeight.toCompose(),
                     color = baseColor,
-                    textDecoration = decoration
+                    textDecoration = decoration,
+                    letterSpacing = letterSpacing,
                 )
             }
 
@@ -463,10 +468,24 @@ private fun RenderNodeView(
 
             // Resolve text styles from theme using optional refs. We reuse the same
             // mapping as SECTION_HEADER, falling back to statusValue when unknown.
-            fun resolveTextStyleRef(ref: String?) = theme.style.textStyles.forKey(TextStyleKey.fromRef(ref))
+//            fun resolveTextStyleRef(ref: String?) = theme.style.textStyles.forKey(TextStyleKey.fromRef(ref))
+//
+//            val headerStyleCfg = resolveTextStyleRef(cfg.headerTextStyleRef)
+//            val bodyStyleCfg = resolveTextStyleRef(cfg.bodyTextStyleRef)
 
-            val headerStyleCfg = resolveTextStyleRef(cfg.headerTextStyleRef)
-            val bodyStyleCfg = resolveTextStyleRef(cfg.bodyTextStyleRef)
+            fun resolveTextStyleRef(ref: String?, fallbackKey: TextStyleKey): TextStyle {
+                // Try full resolver (built-ins + aliases), fall back to a core key if null.
+                return theme.resolveTextStyle(ref) ?: theme.style.textStyles.forKey(fallbackKey)
+            }
+
+            val headerStyleCfg = resolveTextStyleRef(
+                cfg.headerTextStyleRef,
+                fallbackKey = TextStyleKey.HEADER
+            )
+            val bodyStyleCfg = resolveTextStyleRef(
+                cfg.bodyTextStyleRef,
+                fallbackKey = TextStyleKey.BODY
+            )
 
             // If maxBodyRows is set, keep only the last N logical rows. This ensures that
             // as new rows are appended by the module, older ones drop off the top. When
@@ -476,6 +495,20 @@ private fun RenderNodeView(
             } else {
                 rows
             }
+
+            // Determine whether to allow wrapping for cells; default is true (wrap enabled).
+            val allowWrap = cfg.cellSoftWrap != false
+
+            // Optional per-column text alignment for body cells.
+            // If provided and sized correctly, use these; otherwise default to START.
+            val bodyAlignments: List<TextAlignment> = cfg.columnAlignment
+                ?.takeIf { it.size == headers.size }
+                ?: List(headers.size) { TextAlignment.START }
+
+            // Optional per-column text alignment for header cells; falls back to START.
+            val headerAlignments: List<TextAlignment> = cfg.headerAlignment
+                ?.takeIf { it.size == headers.size }
+                ?: List(headers.size) { TextAlignment.START }
 
             Column(modifier = Modifier.fillMaxWidth()) {
                 // Header row
@@ -496,13 +529,22 @@ private fun RenderNodeView(
                             baseModifier
                         }
 
+                        val headerTextAlign = when (headerAlignments[index]) {
+                            TextAlignment.START  -> androidx.compose.ui.text.style.TextAlign.Start
+                            TextAlignment.CENTER -> androidx.compose.ui.text.style.TextAlign.Center
+                            TextAlignment.END    -> androidx.compose.ui.text.style.TextAlign.End
+                        }
+
                         Text(
                             text = h,
                             fontSize = headerStyleCfg.fontSizeSp.sp,
                             fontWeight = headerStyleCfg.fontWeight.toCompose(),
                             color = (theme.resolveThemeColor(headerStyleCfg.color) ?: headerStyleCfg.color.toColor())
                                 .copy(alpha = headerStyleCfg.alpha.toFloat()),
-                            modifier = cellModifier
+                            modifier = cellModifier,
+                            maxLines = if (allowWrap) Int.MAX_VALUE else 1,
+                            softWrap = allowWrap,
+                            textAlign = headerTextAlign,
                         )
                     }
                 }
@@ -527,13 +569,22 @@ private fun RenderNodeView(
                                     baseModifier
                                 }
 
+                                val textAlign = when (bodyAlignments[index]) {
+                                    TextAlignment.START  -> androidx.compose.ui.text.style.TextAlign.Start
+                                    TextAlignment.CENTER -> androidx.compose.ui.text.style.TextAlign.Center
+                                    TextAlignment.END    -> androidx.compose.ui.text.style.TextAlign.End
+                                }
+
                                 Text(
                                     text = cellText,
                                     fontSize = bodyStyleCfg.fontSizeSp.sp,
                                     fontWeight = bodyStyleCfg.fontWeight.toCompose(),
                                     color = (theme.resolveThemeColor(bodyStyleCfg.color) ?: bodyStyleCfg.color.toColor())
                                         .copy(alpha = bodyStyleCfg.alpha.toFloat()),
-                                    modifier = cellModifier
+                                    modifier = cellModifier,
+                                    maxLines = if (allowWrap) Int.MAX_VALUE else 1,
+                                    softWrap = allowWrap,
+                                    textAlign = textAlign,
                                 )
                             }
                         }

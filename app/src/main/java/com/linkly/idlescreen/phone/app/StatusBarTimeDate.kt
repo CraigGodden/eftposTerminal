@@ -75,7 +75,8 @@ fun TimeDateBlock(
                                     SpanStyle(
                                         fontSize = (ts.fontSizeSp * 0.5f).sp,
                                         fontWeight = ts.fontWeight.toCompose(),
-                                        color = ts.color.toColor().copy(alpha = ts.alpha.toFloat())
+                                        color = (theme.resolveThemeColor(ts.color) ?: ts.color.toColor())
+                                            .copy(alpha = ts.alpha.toFloat())
                                     )
                                 )
                                 append(timeSuffix)

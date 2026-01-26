@@ -40,21 +40,6 @@ fun BadgeBarSection(
         // Choose icon size: badgeBar.iconSizeDp if > 0 else fall back to a default
         val badgeIconSize = ((badgeBarStyle?.iconSizeDp ?: 0).takeIf { it > 0 } ?: 24).dp
 
-        // Resolve idle text style from theme.style.textStyles using textStyleRef only.
-//        val badgeIdleTextStyle: TextStyle? = badgeBarStyle?.textStyleRef?.let { refName ->
-//            val styles = theme.style.textStyles
-//            when (refName) {
-//                "default"        -> styles.default
-//                "timeText"       -> styles.timeText
-//                "dateText"       -> styles.dateText
-//                "statusValue"    -> styles.statusValue
-//                "muted"          -> styles.muted
-//                "errorText"      -> styles.errorText
-//                "launchBarLabel" -> styles.launchBarLabel
-//                "header"         -> styles.header
-//                else              -> null
-//            }
-//        }
         val badgeIdleTextStyle: TextStyle? =
             badgeBarStyle?.textStyleRef?.let { ref -> theme.resolveTextStyle(ref) }
 

@@ -8,105 +8,104 @@
       "dimOverlay": 0.15
     },
     "textStyles": {
-      "default": {
-        "fontFamily": "System",
-        "fontSizeSp": 14,
-        "fontWeight": "Medium",
-        "color": "#FFFFFF",
-        "alpha": 1.0
-      },
+      "fontFamily": "System",
       "timeText": {
-        "fontFamily": "System",
         "fontSizeSp": 64,
         "fontWeight": "SemiBold",
-        "color": "#FFFFFF",
+        "color": "statusBarText",
         "alpha": 0.98,
         "letterSpacingSp": 0.2
       },
       "dateText": {
-        "fontFamily": "System",
         "fontSizeSp": 14,
         "fontWeight": "Normal",
-        "color": "#FFCC80",
+        "color": "statusBarText",
         "alpha": 0.9
-      },
-      "statusValue": {
-        "fontFamily": "System",
-        "fontSizeSp": 14,
-        "fontWeight": "Medium",
-        "color": "#FFE082",
-        "alpha": 1.0
-      },
-      "muted": {
-        "fontFamily": "System",
-        "fontSizeSp": 12,
-        "fontWeight": "Normal",
-        "color": "#FFCC80",
-        "alpha": 0.9
-      },
-      "errorText": {
-        "fontFamily": "System",
-        "fontSizeSp": 12,
-        "fontWeight": "Medium",
-        "color": "#FF5252",
-        "alpha": 1.0
-      },
-      "launchBarLabel": {
-        "fontFamily": "System",
-        "fontSizeSp": 12,
-        "fontWeight": "Medium",
-        "color": "#FFFFFF",
-        "alpha": 0.98
-      },
-      "value": {
-        "fontFamily": "System",
-        "fontSizeSp": 14,
-        "fontWeight": "Medium",
-        "color": "#FFE082",
-        "alpha": 1.0
-      },
-      "bodyMuted": {
-        "fontFamily": "System",
-        "fontSizeSp": 12,
-        "fontWeight": "Normal",
-        "color": "#FFCC80",
-        "alpha": 0.9
-      },
-      "labelSmall": {
-        "fontFamily": "System",
-        "fontSizeSp": 12,
-        "fontWeight": "Medium",
-        "color": "#FFFFFF",
-        "alpha": 0.98
-      },
-
-      "header": {
-        "fontFamily": "System",
-        "fontSizeSp": 32,
-        "fontWeight": "Bold",
-        "color": "#FFFFFF",
-        "alpha": 1.0
       },
       "body": {
-        "fontFamily": "System",
         "fontSizeSp": 14,
         "fontWeight": "Medium",
-        "color": "#FFFFFF",
+        "color": "primary",
         "alpha": 1.0
       },
+      "header": {
+        "fontSizeSp": 32,
+        "fontWeight": "Bold",
+        "color": "onPrimary",
+        "alpha": 1.0
+      }
+    },
+    "textStyleAliases": {
+      "default": {
+        "typographyRef": "body"
+      },
+      "bodyBlack": {
+        "typographyRef": "body",
+        "colorRef": "onBackground",
+        "fontSizeSp": 14,
+        "fontWeight": "Medium",
+        "alpha": 1.0
+      },
+      "bodyWhite": {
+        "typographyRef": "body",
+        "colorRef": "white",
+        "alpha": 1.0
+      },
+      "bodySmall": {
+        "typographyRef": "body",
+        "fontSizeSp": 12
+      },
+      "muted": {
+        "typographyRef": "body",
+        "fontSizeSp": 12,
+        "fontWeight": "Normal",
+        "color": "#FFCC80",
+        "alpha": 0.9
+      },
+      "value": {
+        "typographyRef": "body",
+        "fontSizeSp": 14,
+        "fontWeight": "Medium",
+        "color": "#FFE082",
+        "alpha": 1.0
+      },
+      "header1": {
+        "typographyRef": "header"
+      },
+      "header2": {
+        "typographyRef": "header",
+
+        "fontSizeSp": 28
+      },
+      "header3": {
+        "typographyRef": "header",
+        "fontSizeSp": 26
+      },
+      "header4": {
+        "typographyRef": "header",
+        "fontSizeSp": 24
+      },
       "title": {
-        "fontFamily": "System",
+        "typographyRef": "header",
         "fontSizeSp": 20,
         "fontWeight": "Bold",
         "color": "#FFFFFF",
         "alpha": 1.0
       },
       "subtitle": {
-        "fontFamily": "System",
+        "typographyRef": "header",
         "fontSizeSp": 16,
         "fontWeight": "Medium",
         "color": "#FFFFFF",
         "alpha": 0.95
+      },
+      "testStyle": {
+        "typographyRef": "header",
+        "underline": true,
+        "colorRef": "green",
+        "strikethrough": true,
+        "fontSizeSp": 28,
+        "letterSpacingSp": 4.5
       }
     },
     "statusBar": {
@@ -180,7 +179,7 @@
       "paddingHorizontalDp": 16,
       "paddingVerticalDp": 12,
       "iconSizeDp": 24,
-      "textStyleRef": "statusValue",
+      "textStyleRef": "default",
       "borderColor": "toastBorder",
       "borderWidthDp": 0,
       "dismissIcon": "icons/cancel.png"
@@ -197,7 +196,7 @@
     "launchBar": {
       "background": "launchBarBackground",
       "iconSizeDp": 32,
-      "labelTextStyleRef": "launchBarLabel",
+      "labelTextStyleRef": "bodySmall",
       "cornerRadiusDp": 16,
       "topCornerRadiusDp": 16,
       "bottomCornerRadiusDp": 0,
@@ -223,7 +222,7 @@
       "titleTextStyleRef": "header",
       "valueTextStyleRef": "default",
       "mutedTextStyleRef": "muted",
-      "sectionHeaderTextStyleRef": "statusValue",
+      "sectionHeaderTextStyleRef": "value",
       "borderColor": "widgetBorder",
       "borderWidthDp": 1
     },
@@ -320,7 +319,19 @@
         "advertisingBackground": "#00000000",
         "advertisingBorder": "#2080FFFFFF",
         "secondaryScreenBackground": "rgba(0,140,100,0.75)",
-        "secondaryScreenBorder": "#FFFFFFFF"
+        "secondaryScreenBorder": "#FFFFFFFF",
+
+        "red": "#FF4444",
+        "green": "#00C851",
+        "blue": "#2196F3",
+        "navy": "#0D47A1",
+        "teal": "#00897B",
+        "purple": "#6A1B9A",
+        "orange": "#FB8C00",
+        "yellow": "#FBC02D",
+        "white": "#FFFFFF",
+        "black": "#000000"
+
       }
     },
     "dark": {
@@ -385,7 +396,19 @@
         "advertisingBackground": "rgba(0,0,0,0.1)",
         "advertisingBorder": "#2080FFFFFF",
         "secondaryScreenBackground": "rgba(0,140,100,0.75)",
-        "secondaryScreenBorder": "#FFFFFFFF"
+        "secondaryScreenBorder": "#FFFFFFFF",
+
+        "red": "#FF4444",
+        "green": "#00C851",
+        "blue": "#2196F3",
+        "navy": "#0D47A1",
+        "teal": "#00897B",
+        "purple": "#6A1B9A",
+        "orange": "#FB8C00",
+        "yellow": "#FBC02D",
+        "white": "#FFFFFF",
+        "black": "#000000"
+
       }
     }
   },

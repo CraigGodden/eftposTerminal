@@ -276,6 +276,14 @@ data class RenderTableConfig(
     // Optional text style keys for header and body cells, mapping into theme.style.textStyles.
     val headerTextStyleRef: String? = null,
     val bodyTextStyleRef: String? = null,
+    // Optional flag controlling whether cell text may wrap onto multiple lines.
+    // null (default) preserves existing behaviour (wrapping enabled). When false,
+    // cells will be drawn with maxLines = 1 and softWrap = false.
+    val cellSoftWrap: Boolean? = null,
+
+    val columnAlignment: List<TextAlignment>? = null,
+    val headerAlignment: List<TextAlignment>? = null,
+
 )
 
 @SuppressLint("UnsafeOptInUsageError")
@@ -301,6 +309,10 @@ data class RenderTextConfig(
     // a single line without wrapping.
     val autoShrink: Boolean? = null,
     val minFontSizeSp: Int? = null,
+    // Optional maximum line count for this text node. When null, renderers use
+    // their default (usually unlimited or layout-specific). When set, renderers
+    // may clamp to this many lines and apply ellipsis/clip as appropriate.
+    val maxLines: Int? = null,
 )
 
 @SuppressLint("UnsafeOptInUsageError")
