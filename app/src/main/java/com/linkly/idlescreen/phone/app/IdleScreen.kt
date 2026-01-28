@@ -797,6 +797,14 @@ fun IdleScreen(
                      //       Toast.makeText(ctx, "Launch appId=${action.appId}", Toast.LENGTH_SHORT).show()
                         }
             }
+            ActionType.CALL_MODULE -> {
+                modules.forEach { module ->
+                    if (module.enginePlugin?.manifest?.moduleId == action.appId) {
+                        module.enginePlugin?.onActionClicked(action.reason);
+                        return@forEach
+                    }
+                }
+            }
             null -> {}
         }
     }
@@ -829,8 +837,19 @@ fun IdleScreen(
 
                 Column(Modifier.fillMaxSize()) {
                     // Partition widgets once into system-bar, top, and bottom sections based on explicit section.
-                    val (systemBarWidgets, nonSystemBarWidgets) = widgetsState.partition { it.section == WidgetSection.SYSTEM_BAR }
-                    val (topSectionWidgets, bottomSectionWidgets) = nonSystemBarWidgets.partition { it.section == WidgetSection.TOP }
+                    val (systemBarWidgets, nonSystemBarWidgets) = widgetsState.partition {
+                        it.section == WidgetSection.SYSTEM_BAR
+                        // test.. draw SS in system Bar for now
+                        //        ||  it.section == WidgetSection.SECONDARY_SCREEN
+                    }
+                   // val (topSectionWidgets, bottomSectionWidgets) = nonSystemBarWidgets.partition { it.section == WidgetSection.TOP }
+
+                    val (topSectionWidgets, bottomSectionWidgets1) = nonSystemBarWidgets.partition { it.section == WidgetSection.TOP }
+                    val (bottomSectionWidgets, other) = bottomSectionWidgets1.partition { it.section == WidgetSection.BOTTOM }
+
+                    val (secondaryScreenSectionWidgets, none) = other.partition { it.section == WidgetSection.SECONDARY_SCREEN }
+
+
 
                     val containerStyle = theme.style.widgetSectionContainer
                     val gap = (containerStyle.gapDp?.dp) ?: 4.dp
@@ -882,17 +901,26 @@ fun IdleScreen(
 
                         // If there's an active secondary screen, render it as a widget in the SYSTEM_BAR section.
                         activeSecondaryScreen?.let { node ->
+
+
+                            // The Demo renders it as a widget above the Status Bar
+                            // - a real terminal would render it on the actual SS
+
+
                             PluginManager.updateWidget(
                                 appId = "__secondary_screen__",
                                 newRender = node,
                                 onClick = null,
                                 spanColumns = -1,
-                                section = WidgetSection.SYSTEM_BAR,
+                                section = WidgetSection.SECONDARY_SCREEN,
                                 pinToTop = true,
                                 pinToBottom = false,
                                 backgroundColor = bgColorKey,
                                 showBorder = showBorder
                             )
+
+
+
                         } ?: run {
                             PluginManager.removeWidget("__secondary_screen__")
                         }
@@ -1066,6 +1094,7 @@ fun IdleScreen(
                                                 }
                                             }
                                         }
+                                        ActionType.CALL_MODULE -> {  }
                                         ActionType.OPEN_APP_LAUNCHER -> {
                                             isLauncherOpen = true
                                         }

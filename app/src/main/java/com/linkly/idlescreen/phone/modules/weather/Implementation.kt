@@ -72,8 +72,9 @@ class Weather : PayAppBaseModule() {
             icon,
             text,
             onClick = Action(
-                type = ActionType.LAUNCH_APP,
-                appId = manifest.moduleId
+                type = ActionType.CALL_MODULE,
+                appId = manifest.moduleId,
+                reason = "fromWeather",
             )
         )
 
@@ -90,8 +91,11 @@ class Weather : PayAppBaseModule() {
                         shape = "ROUNDED",
                         contentScale = ImageContentScale.FIT,
                         onClick = Action(
-                            type = ActionType.LAUNCH_APP,
-                            appId = "TestModule"
+                           // type = ActionType.LAUNCH_APP,
+                            type = ActionType.CALL_MODULE,
+                            appId = manifest.moduleId,
+                            reason = "fromWeather",
+                        //    appId = "TestModule"
                         )
                     ),
 //                    RenderNode(
@@ -164,8 +168,8 @@ class Weather : PayAppBaseModule() {
 
         // test that widgets fill the gaps!
         updateWidget(appId = "weather", render = widgetRender, spanColumns = 1, onClick = Action( type = ActionType.LAUNCH_APP, appId = manifest.moduleId ) )
-        updateWidget(appId = "weather2", render = widgetRender, spanColumns = -1, )
-        updateWidget(appId = "weather3", render = widgetRender, spanColumns = 1, )
+//        updateWidget(appId = "weather2", render = widgetRender, spanColumns = -1, )
+//        updateWidget(appId = "weather3", render = widgetRender, spanColumns = 1, )
 //        updateWidget(appId = "weather4", render = widgetRender, spanColumns = 1, )
 //        updateWidget(appId = "weather5", render = widgetRender, spanColumns = 3, )
 //        updateWidget(appId = "weather6", render = widgetRender, spanColumns = 1, )
@@ -260,6 +264,7 @@ class Weather : PayAppBaseModule() {
         removeStatusBarBadge("newWeather")
     }
 
+
     override fun onPowerUp(): ModuleResult {
         if (moduleEnabled) {
             // show a full screen on Power up for no good reason.
@@ -313,6 +318,14 @@ class Weather : PayAppBaseModule() {
         val value = buildJsonObject { put("temp", temp) }
         return buildHealthEntry(value)
     }
+
+    override fun onActionClicked(reason: String?) {
+
+        updateWeather()
+        debug("onActionClicked: reason=$reason")
+
+    }
+
 
     // --- Launchable UI from the app launcher or App Launch Bar ---
     override val pluginUiLaunchable: PluginUiLaunchable?

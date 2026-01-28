@@ -4,6 +4,8 @@ import android.util.Log
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.linkly.idlescreen.phone.PayApp.TransRec
+import com.linkly.idlescreen.phone.app.Action
+import com.linkly.idlescreen.phone.app.ActionType
 import com.linkly.idlescreen.phone.app.ImageContentScale
 import com.linkly.idlescreen.phone.app.RenderNode
 import com.linkly.idlescreen.phone.app.RenderTableConfig
@@ -42,9 +44,36 @@ class TestModule : PayAppBaseModule() {
         val key = "intlCards"
         val icon = "icons/pay-48.png"
         val text = "Intl cards: $internationalCardReadCount"
-        updateStatusBarBadge(key, icon, text)
+        val action = Action(
+            type = ActionType.CALL_MODULE,
+            appId = manifest.moduleId,
+            reason = "fromTestModule",
+        )
+        updateStatusBarBadge(key, icon, text, action)
 //        val key2 = "intlCards2"
 //        updateStatusBarBadge(key2, icon, text)
+    }
+    fun showBasketDemoBadge() {
+        val key = "basketDemo"
+        val icon = "icons/red-brick.png"
+        val text = "Start Basket Demo"
+        val action = Action(
+            type = ActionType.CALL_MODULE,
+            appId = manifest.moduleId,
+            reason = "startBasketDemo",
+        )
+        updateStatusBarBadge(key, icon, text, action)
+    }
+    fun showTextStylesDenoBadge() {
+        val key = "TextStyles"
+        val icon = "icons/red-brick.png"
+        val text = "TextStyles"
+        val action = Action(
+            type = ActionType.CALL_MODULE,
+            appId = manifest.moduleId,
+            reason = "showTextStyles",
+        )
+        updateStatusBarBadge(key, icon, text, action)
     }
     fun testScreen(wechat: Boolean= false): ModuleResult {
 
@@ -61,7 +90,17 @@ class TestModule : PayAppBaseModule() {
         }
     }
 
+    var showingStyles = false;
+
     fun ShowTextStylesWidget() {
+
+        showingStyles = !showingStyles
+        if (!showingStyles)
+        {
+            removeWidget("banner");
+            return
+        }
+
         // Build a full-screen demo widget that shows one line per text style.
         val styleLines = listOf(
             "default"    to "This is DEFAULT textStyle",
@@ -202,6 +241,9 @@ class TestModule : PayAppBaseModule() {
         addToLauncher(true)
         addGetCardButton(GetCardButton(label = "International Card", cardType = "INTERNATIONAL"))
 
+
+        showBasketDemoBadge()
+        showTextStylesDenoBadge()
       //  ShowTextStylesWidget()
 
         // test widget column count.
@@ -254,7 +296,7 @@ class TestModule : PayAppBaseModule() {
             enabled = true
         )
 
-      //  updateSprites("cardsSpriteSet", "icons/ant.gif", 40)
+        updateSprites("cardsSpriteSet", "icons/ant.gif", 0)
       //  updateSprites("bricks", "icons/redbrick.png", 5)
 
 //        updateSprites("cardsSpriteSet", "icons/ant.gif", internationalCardReadCount)
@@ -274,7 +316,7 @@ class TestModule : PayAppBaseModule() {
     override fun onPowerUp(): ModuleResult {
 
         // Start the updateBasket Demo
-        scheduleIntervalTimer(id = "updateBasket", intervalMs = 3000)
+  //      scheduleIntervalTimer(id = "updateBasket", intervalMs = 3000)
 
         debug("onAfterPowerUp: currentVars=$currentVars")
         // Use composable-based showScreen helper for power-up
@@ -467,6 +509,17 @@ class TestModule : PayAppBaseModule() {
         }
     }
 
+    override fun onActionClicked(reason: String?) {
+
+        if (reason == "startBasketDemo") {
+            scheduleIntervalTimer(id = "updateBasket", intervalMs = 3000)
+        }
+        else if (reason == "showTextStyles")
+            ShowTextStylesWidget()
+
+
+        debug("onActionClicked: reason=$reason")
+    }
 
     // Launchable UI from AppLauncher/LaunchBar
     override val pluginUiLaunchable: PluginUiLaunchable?
@@ -496,16 +549,16 @@ class TestModule : PayAppBaseModule() {
         Item(1, 4.99, "Yogurt Cheese"),
         Item(3, 1.59, "Greek Yogurt"),
 
-                Item(2, 1.99, "Bananas (kg)"),
-    Item(1, 3.49, "Wholemeal Bread"),
-    Item(6, 0.79, "Free Range Eggs"),
-    Item(1, 4.99, "Cheddar Cheese"),
-    Item(1, 4.99, "Wholemeal Cheese"),
-    Item(1, 4.99, "Cheddar Cheese"),
-    Item(1, 4.99, "Egg Cheese"),
-    Item(1, 4.99, "Cheddar Cheese"),
-    Item(1, 4.99, "Yogurt Cheese"),
-    Item(3, 1.59, "Greek Yogurt")
+        Item(2, 1.99, "Bananas (kg)"),
+        Item(1, 3.49, "Wholemeal Bread"),
+        Item(6, 0.79, "Free Range Eggs"),
+        Item(1, 4.99, "Cheddar Cheese"),
+        Item(1, 4.99, "Wholemeal Cheese"),
+        Item(1, 4.99, "Cheddar Cheese"),
+        Item(1, 4.99, "Egg Cheese"),
+        Item(1, 4.99, "Cheddar Cheese"),
+        Item(1, 4.99, "Yogurt Cheese"),
+        Item(3, 1.59, "Greek Yogurt")
 
     )
 
@@ -516,6 +569,7 @@ class TestModule : PayAppBaseModule() {
             // If no more demo items, remove the widget and stop.
             if (item_list.isEmpty()) {
                 removeWidget(basketWidgetAppId)
+                cancelTimer("updateBasket")
                 return
             }
 
@@ -577,10 +631,10 @@ class TestModule : PayAppBaseModule() {
             columnWeights = listOf(3f, 1f, 1.5f, 1.5f),
             columnAlignment = listOf(TextAlignment.START,TextAlignment.CENTER,TextAlignment.CENTER,TextAlignment.CENTER),
             headerAlignment = listOf(TextAlignment.CENTER,TextAlignment.CENTER,TextAlignment.CENTER,TextAlignment.CENTER),
-            maxBodyRows = 8,
-            showBorders = false,
+            maxBodyRows = 5,
+            showBorders = true,
             headerTextStyleRef = "bodyWhite",
-            bodyTextStyleRef = "bodyWhite"//TextStyleKey.toRef(TextStyleKey.BODY),
+            bodyTextStyleRef = "bodyWhite"
         )
 
         val tableNode = RenderNode(
@@ -588,6 +642,7 @@ class TestModule : PayAppBaseModule() {
             table = tableConfig
         )
 
+        val serverName = "Bob"
         val basketWidget = RenderNode(
             type = RenderType.CARD,
             header = RenderNode(
@@ -597,20 +652,14 @@ class TestModule : PayAppBaseModule() {
                         type = RenderType.SECTION_HEADER,
                         textConfig = RenderTextConfig(
                             text = "Basket",
-                           // textStyleRef = TextStyleKey.toRef(TextStyleKey.TITLE),
                             textStyleRef = "testStyle",
                             textAlignment = TextAlignment.START,
-                        //    underline = true,
-                        //    strikethrough = false,
-                        //    color = "#FFCC00",
-                        //    fontSizeSp = 18
                         )
                     ),
                     RenderNode(
                         type = RenderType.TEXT,
                         textConfig = RenderTextConfig(
                             textStyleRef = TextStyleKey.toRef(TextStyleKey.HEADER),
-           //                 fontSizeSp = 42,
                             minFontSizeSp = 14,
                             autoShrink = true,
                             text = "Total: ${"%.2f".format(totalAmount)} Item Count: ${items.size}"
@@ -619,6 +668,14 @@ class TestModule : PayAppBaseModule() {
                 )
             ),
             rows = listOf(
+                RenderNode(
+                    type = RenderType.TEXT,
+                    textConfig = RenderTextConfig(
+                        text = "You are being served by: $serverName",
+                        textStyleRef = "header4",
+                        textAlignment = TextAlignment.START
+                    )
+                ),
                 tableNode
             )
         )

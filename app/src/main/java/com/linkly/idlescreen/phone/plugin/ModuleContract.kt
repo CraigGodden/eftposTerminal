@@ -103,6 +103,7 @@ interface ModuleContract {
 
     fun onAmountChanged(transRec: TransRec){}
 
+    fun onActionClicked(reason: String?){}
 
     // --- Only the app that called doMPOS2Request gets this event
     fun onPayAppReturn(transRec: TransRec){}

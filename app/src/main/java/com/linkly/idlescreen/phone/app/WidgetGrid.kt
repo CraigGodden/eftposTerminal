@@ -653,6 +653,8 @@ fun WidgetGrid(
     val normalized = widgets.map { w ->
         val requested = if (w.spanColumns == -1) columns else w.spanColumns
         val span = requested.coerceIn(1, columns)
+
+
         NormalizedWidget(
             payload = if (span != w.spanColumns) w.copy(spanColumns = span) else w,
             span = span

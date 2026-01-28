@@ -41,9 +41,7 @@
       },
       "bodyBlack": {
         "typographyRef": "body",
-        "colorRef": "onBackground",
-        "fontSizeSp": 14,
-        "fontWeight": "Medium",
+        "colorRef": "black",
         "alpha": 1.0
       },
       "bodyWhite": {
@@ -74,7 +72,6 @@
       },
       "header2": {
         "typographyRef": "header",
-
         "fontSizeSp": 28
       },
       "header3": {

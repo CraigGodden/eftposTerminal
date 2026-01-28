@@ -197,7 +197,9 @@ data class WidgetPayload(
 enum class WidgetSection {
     SYSTEM_BAR, // Widgets drawn in a dedicated strip above the system bar/time row
     TOP,        // Widgets between system bar and advertising
-    BOTTOM      // Widgets between advertising and launch bar
+    BOTTOM,     // Widgets between advertising and launch bar
+    SECONDARY_SCREEN,
+    NONE
 }
 
 @SuppressLint("UnsafeOptInUsageError")
@@ -222,10 +224,12 @@ data class AdItem(
 @Serializable
 data class Action(
     val type: ActionType,
-    val appId: String? = null
+    val appId: String? = null,
+    val reason: String? = null,
+    val node:RenderNode? = null
 )
 
-@Serializable enum class ActionType { OPEN_APP_LAUNCHER, LAUNCH_APP }
+@Serializable enum class ActionType { OPEN_APP_LAUNCHER, LAUNCH_APP, CALL_MODULE }
 
 @Serializable enum class RenderType { CARD, TEXT, KV, ROW, FLOWROW,  IMAGE, PROGRESS_BAR, METRIC_ROW, SECTION_HEADER, ICON_ROW, BADGE_LIST, TABLE }
 

@@ -76,5 +76,8 @@ enum class ModuleEntryPoints {
 
     // --------------- Health Server Points ---------------
     OnHealthMessageBuild,
-    OnHealthMessageResponse
+    OnHealthMessageResponse,
+
+    OnActionClicked
+
 }
