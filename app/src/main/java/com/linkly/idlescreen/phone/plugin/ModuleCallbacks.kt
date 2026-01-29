@@ -34,7 +34,7 @@ interface ModuleCallbacks {
     fun removeWidget(appId: String)
 
 //    fun updateBadge(appId: String, badge: Int?)
-    fun updateStatusBarBadge(key: String, icon: String?, text: String?, onClick: Action? = null)
+    fun updateStatusBarBadge(key: String, icon: String?, text: String?, onClick: Action? = null, badgeValue: Int? = null)
     fun removeStatusBarBadge(key: String)
 
     /** Enable or disable rendering of status-bar badges globally. */

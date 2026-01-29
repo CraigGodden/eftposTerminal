@@ -1,6 +1,10 @@
 {
   "themeVersion": "1.0",
   "name": "orbit-default",
+  "fontsSupported": [
+    "System",
+    "Roboto"
+  ],
   "style": {
     "background": {
       "image": "themes/orbit/background.jpg",
@@ -8,8 +12,11 @@
       "dimOverlay": 0.15
     },
     "textStyles": {
+
       "fontFamily": "System",
+
       "timeText": {
+        "fontFamily": "Digital",
         "fontSizeSp": 64,
         "fontWeight": "SemiBold",
         "color": "statusBarText",
@@ -41,8 +48,7 @@
       },
       "bodyBlack": {
         "typographyRef": "body",
-        "colorRef": "black",
-        "alpha": 1.0
+        "colorRef": "black"
       },
       "bodyWhite": {
         "typographyRef": "body",
@@ -158,11 +164,23 @@
     "badgeBar": {
       "position": "ON_STATUS_BAR",
       "borderColor": "badgeBarBorder",
-      "borderWidthDp": 1,
+      "borderWidthDp": 0,
       "cornerRadiusDp": 0,
       "background": "badgeBarBackground",
-      "iconSizeDp": 32,
-      "textStyleRef": "badgeBarTextStyle"
+      "badge": {
+        "textStyleRef": "badgeBarTextStyle",
+        "iconSizeDp": 30,
+        "borderWidthDp": 1,
+        "borderColor": "badgeBarBorder",
+        "cornerRadiusDp": 0,
+        "background": "badgeBarBackground"
+      },
+      "badgeDot": {
+        "background": "red",
+        "textColor": "white",
+        "sizeDp": 18,
+        "fontSizeSp": 15
+      }
     },
     "quickLaunchBar": {
       "borderColor": "quickLaunchBarBorder",
@@ -255,6 +273,21 @@
       }
 
     },
+
+    "eftpos":
+    {
+      "background": "primary",
+      "cardScreen": {
+      }
+    },
+    "modules": {
+      "bricked": {
+        "displayType": "SPRITES",
+        "background": "brickedBackground"
+      }
+
+    },
+
 
     "secondaryScreen": {
       "background": "secondaryScreenBackground",

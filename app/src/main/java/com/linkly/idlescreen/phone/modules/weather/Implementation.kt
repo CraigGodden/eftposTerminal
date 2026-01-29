@@ -48,29 +48,41 @@ class Weather : PayAppBaseModule() {
         temp++
         if (temp > 40) temp = 24
 
-        var icon = manifest.launchIcon
+        var icon = ""// manifest.launchIcon
         var text = ""
         val endText = "\u00b0C"
         if (temp in 26..<28) {
-            icon = "icons/rain.jpeg"
-            text = "$temp${endText} Rainy"
+            icon = ""//""icons/rain.jpeg"
+            text = "☔️ $temp${endText} Rainy"
         } else {
-            text = "$temp${endText} Sunny"
+            text = "☀️ $temp${endText} Sunny"
         }
 
-        updateStatusBarBadge(
-            key,
-            icon,
-            text,
-            onClick = Action(
-                type = ActionType.LAUNCH_APP,
-                appId = manifest.moduleId
-            )
-        )
+//        updateStatusBarBadge(
+//            key,
+//            icon,
+//            text,
+//            onClick = Action(
+//                type = ActionType.LAUNCH_APP,
+//                appId = manifest.moduleId
+//            )
+//        )
         updateStatusBarBadge(
             "newWeather",
-            icon,
-            text,
+            icon = "☀️",//icon,
+            text = " $temp${endText}\nSunny",
+            onClick = Action(
+                type = ActionType.CALL_MODULE,
+                appId = manifest.moduleId,
+                reason = "fromWeather",
+            )
+        )
+
+        updateStatusBarBadge(
+            "newWeather2",
+            icon = "icons/rain.jpeg",
+         //   text = "  ☀️\nSunny",
+            text = "Rain",
             onClick = Action(
                 type = ActionType.CALL_MODULE,
                 appId = manifest.moduleId,
@@ -319,10 +331,10 @@ class Weather : PayAppBaseModule() {
         return buildHealthEntry(value)
     }
 
-    override fun onActionClicked(reason: String?) {
+    override fun onActionClicked(action: Action?) {
 
         updateWeather()
-        debug("onActionClicked: reason=$reason")
+        debug("onActionClicked: action=$action")
 
     }
 

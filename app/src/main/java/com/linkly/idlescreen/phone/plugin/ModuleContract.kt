@@ -103,7 +103,7 @@ interface ModuleContract {
 
     fun onAmountChanged(transRec: TransRec){}
 
-    fun onActionClicked(reason: String?){}
+    fun onActionClicked(action: IdleAction?){}
 
     // --- Only the app that called doMPOS2Request gets this event
     fun onPayAppReturn(transRec: TransRec){}
@@ -179,8 +179,8 @@ interface ModuleContract {
         PluginManager.removeWidget(widgetAppId)
     }
 
-    fun updateStatusBarBadge(key: String, icon: String?, text: String?, onClick: IdleAction? = null) {
-        PluginManager.updateStatusBarBadge(key, icon, text, onClick)
+    fun updateStatusBarBadge(key: String, icon: String?, text: String?, onClick: IdleAction? = null, badgeValue: Int? = null) {
+        PluginManager.updateStatusBarBadge(key, icon, text, onClick, badgeValue)
     }
 
     fun removeStatusBarBadge(key: String) {

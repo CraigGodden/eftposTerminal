@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -17,7 +18,6 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.TextStyle as ComposeTextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -28,6 +28,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.shape.RoundedCornerShape
 import com.linkly.idlescreen.phone.components.toCompose
 import com.linkly.idlescreen.phone.components.toColor
+import kotlin.compareTo
+import kotlin.div
+import kotlin.text.toInt
+import kotlin.times
 
 /**
  * Shared small rendering helpers used across IdleRenderer, StatusBar, WidgetGrid, Toasts, etc.
@@ -76,23 +80,92 @@ fun IconWithText(
     iconSize: Dp,
     textStyle: TextStyle
 ) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        if (iconPath != null) {
-            SimpleSquareImage(iconPath, iconSize)
-            if (!text.isNullOrBlank()) {
-                Spacer(Modifier.width(4.dp))
+    IconWithText(
+        iconPath = iconPath,
+        text = text,
+        iconSize = iconSize,
+        textStyle = textStyle,
+        textBelowIcon = false,
+        badgeDotCount = null,
+    )
+}
+
+@Composable
+fun IconWithText(
+    iconPath: String?,
+    text: String?,
+    iconSize: Dp,
+    textStyle: TextStyle?,
+    textBelowIcon: Boolean = false,
+    badgeDotCount: Int? = null,
+    dotStyle: DotStyle = DotStyle(),
+) {
+    val hasIcon = iconPath != null
+    val hasText = !text.isNullOrBlank()
+
+    if (!hasIcon && !hasText) return
+
+    // Derive safe Compose text styling from our nullable theme TextStyle.
+    val resolvedFontSize = (textStyle?.fontSizeSp ?: 12).sp
+    val resolvedFontWeight = textStyle?.fontWeight?.toCompose() ?: FontWeight.Normal
+    val resolvedColor = textStyle?.color?.toColor()?.copy(alpha = (textStyle.alpha).toFloat()) ?: Color.White
+
+    val iconWithBadge: @Composable () -> Unit = {
+        Box(contentAlignment = Alignment.TopEnd) {
+            // Use iconPath if it’s a real path, or treat it as an emoji
+            SimpleIconOrEmoji(iconValue = iconPath, size = iconSize)
+
+            val count = badgeDotCount ?: 0
+            if (count > 0) {
+                BadgeDotStyled(
+                    text = count.toString(),
+                    style = dotStyle,
+                )
             }
         }
-        if (!text.isNullOrBlank()) {
-            Text(
-                text,
-                fontSize = textStyle.fontSizeSp.sp,
-                fontWeight = textStyle.fontWeight.toCompose(),
-                color = textStyle.color.toColor().copy(alpha = textStyle.alpha.toFloat())
-            )
+    }
+
+    if (!textBelowIcon) {
+        // Icon left, text to the right (row)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            if (hasIcon) {
+                iconWithBadge()
+                if (hasText) {
+                    Spacer(Modifier.width(4.dp))
+                }
+            }
+            if (hasText) {
+                Text(
+                    text = text!!,
+                    fontSize = resolvedFontSize,
+                    fontWeight = resolvedFontWeight,
+                    color = resolvedColor,
+                )
+            }
+        }
+    } else {
+        // Icon on top, text below (column), icon pinned, text grows downward
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Top,
+            modifier = Modifier.wrapContentHeight()
+        ) {
+            if (hasIcon) {
+                iconWithBadge()
+            }
+            if (hasText) {
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = text!!,
+                    fontSize = resolvedFontSize,
+                    fontWeight = resolvedFontWeight,
+                    color = resolvedColor,
+                )
+            }
         }
     }
 }
+
 
 @Composable
 fun BadgeDot(text: String) {
@@ -112,6 +185,45 @@ fun BadgeDot(text: String) {
     }
 }
 
+
+@Composable
+fun BadgeDotStyled(
+    text: String,
+    style: DotStyle = DotStyle(),
+    modifier: Modifier = Modifier
+) {
+    val bgColor = style.backgroundColor ?: Color.Red
+    val textColor = style.textColor ?: Color.White
+    // Tune for ~30dp icon: 18dp dot with ~9sp text works well
+    val size = style.sizeDp ?: 18.dp
+    val fontSize = style.fontSizeSp?.sp ?: 9.sp
+
+    Box(
+        modifier = modifier
+            .size(size)
+            .clip(RoundedCornerShape(size / 2))
+            .background(bgColor)
+            // Nudge the dot up a bit so its center sits nicely over the icon
+            .offset(y = (-4).dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = text,
+            color = textColor,
+            fontSize = fontSize,
+            fontWeight = style.fontWeight ?: FontWeight.Bold
+        )
+    }
+}
+
+
+data class DotStyle(
+    val backgroundColor: Color? = null,
+    val textColor: Color? = null,
+    val fontSizeSp: Int? = null,
+    val sizeDp: Dp? = null,
+    val fontWeight: FontWeight? = null,
+)
 
 @SuppressLint("UnusedBoxWithConstraintsScope")
 @OptIn(ExperimentalLayoutApi::class)
@@ -298,6 +410,119 @@ fun AutoShrinkText(
                 maxLines = 1,
                 softWrap = false,
                 overflow = TextOverflow.Clip
+            )
+        }
+    }
+}
+
+@SuppressLint("UnusedBoxWithConstraintsScope")
+@Composable
+fun BadgeIconGrid(
+    badges: List<AppLineBadge>,
+    iconSize: Dp,
+    asset: (String?) -> String?,
+    dispatch: (Action?) -> Unit,
+    idleTextStyle: TextStyle? = null,
+    badgeDotStyle: DotStyle = DotStyle(),
+) {
+    BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+        val maxWidthDp = maxWidth
+        val gap = 8.dp
+        // Estimate how many badges per row based on iconSize and a rough label width.
+        val approxBadgeWidth = iconSize * 2   // icon + label
+        val rawPerRow = maxWidthDp / (approxBadgeWidth + gap)
+        val maxPerRow = rawPerRow.toInt().coerceAtLeast(1)
+
+        Column(modifier = Modifier.fillMaxWidth()) {
+            badges.chunked(maxPerRow).forEachIndexed { rowIndex, rowBadges ->
+                if (rowIndex > 0) Spacer(Modifier.height(8.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(gap),
+                    verticalAlignment = Alignment.Top
+                ) {
+                    // Real badges: each gets an equal-width slot via weight(1f)
+                    rowBadges.forEach { badge ->
+                        val clickableModifier = if (badge.onClick != null) {
+                            Modifier
+                                .weight(1f)
+                                .wrapContentHeight()
+                                .clickable { dispatch(badge.onClick) }
+                        } else {
+                            Modifier
+                                .weight(1f)
+                                .wrapContentHeight()
+                        }
+
+                        // Resolve icon: if it looks like a path, run through asset(); otherwise, treat as emoji/text.
+                        val rawIcon = badge.icon
+                        val iconValue =
+                            if (rawIcon.contains('/') || rawIcon.contains('.')) {
+                                asset(rawIcon) ?: rawIcon
+                            } else {
+                                rawIcon
+                            }
+
+                        val hasText = badge.text.isNotBlank()
+
+                        Box(
+                            modifier = clickableModifier,
+                            contentAlignment = Alignment.TopCenter
+                        ) {
+                            IconWithText(
+                                iconPath = iconValue,
+                                text = if (hasText) badge.text else null,
+                                iconSize = iconSize,
+                                textStyle = idleTextStyle,
+                                textBelowIcon = true,
+                                badgeDotCount =  badge.badgeDotValue,
+                                dotStyle = badgeDotStyle,
+                            )
+                        }
+                    }
+
+                    // If the last row has fewer badges than maxPerRow, add empty slots so columns line up.
+                    val missing = (maxPerRow - rowBadges.size).coerceAtLeast(0)
+                    repeat(missing) {
+                        Spacer(
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(0.dp)
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+
+@Composable
+fun SimpleIconOrEmoji(
+    iconValue: String?,
+    size: Dp,
+) {
+    if (iconValue.isNullOrBlank()) return
+
+    // Heuristic: if it looks like a file path (has a slash or dot), treat as image.
+    val looksLikePath = iconValue.contains('/') || iconValue.contains('.')
+
+    if (looksLikePath) {
+        // Normal asset icon
+        SimpleSquareImage(path = iconValue, size = size)
+    } else {
+        // Treat as emoji / text icon. Use a font size slightly smaller than the box height
+        // so the glyph is large but not clipped.
+        val fontSize = (size.value * 0.85f).sp
+
+        Box(
+            modifier = Modifier.size(size),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = iconValue,
+                fontSize = fontSize,
+                color = Color.White,
             )
         }
     }

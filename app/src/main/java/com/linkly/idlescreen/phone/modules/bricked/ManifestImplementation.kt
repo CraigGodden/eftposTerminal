@@ -28,9 +28,11 @@ class BrickedManifest : ModuleManifestInterface {
 
     override val collidesWithTags: List<String> = emptyList()
 
+
+    override val enabled: Boolean = true
+
     override var moduleVars: List<ModuleVarSpec> = listOf(
         ModuleVarSpec(
-
             // Add a theme variable for this specific Module.
             name = "displayType",
             themePath = moduleStyleThemePath(),
@@ -59,22 +61,13 @@ class BrickedManifest : ModuleManifestInterface {
             description = "Number of Sprites on the screen"
         ),
 
-        ModuleVarSpec(
-
-            //---- Modify a part of the core theme
-
-            name = "position",
-            themePath = styleSection(StyleSection.linkly) + ".poweredBy",
-            type = ModuleVarType.STRING,
-            allowedValues =listOf("BOTTOM_CENTER", "NONE"),
-            defaultValue = "BOTTOM_CENTER",
-            controlType = ModuleControlType.SELECT,
-            description = "Powered By Logo Position"
-        ),
     )
 
     override val registeredEntryPoints: Set<ModuleEntryPoints> = setOf(
         ModuleEntryPoints.OnPowerUp,
         ModuleEntryPoints.OnTxnStart
     )
+
+
+
 }

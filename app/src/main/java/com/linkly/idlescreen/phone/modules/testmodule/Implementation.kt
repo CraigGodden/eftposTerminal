@@ -42,38 +42,68 @@ class TestModule : PayAppBaseModule() {
 
     fun updateInternationalCardBadge() {
         val key = "intlCards"
-        val icon = "icons/pay-48.png"
-        val text = "Intl cards: $internationalCardReadCount"
+        val icon = "💳"//""icons/pay-48.png"
+        val text = "cards"
+
         val action = Action(
-            type = ActionType.CALL_MODULE,
+            type = ActionType.LAUNCH_APP,
             appId = manifest.moduleId,
             reason = "fromTestModule",
+           // node = RenderNode(type = RenderType.TEXT, text = "intlCards")
         )
-        updateStatusBarBadge(key, icon, text, action)
+        updateStatusBarBadge(key, icon, text, action, badgeValue = internationalCardReadCount)
 //        val key2 = "intlCards2"
 //        updateStatusBarBadge(key2, icon, text)
     }
     fun showBasketDemoBadge() {
+
         val key = "basketDemo"
-        val icon = "icons/red-brick.png"
-        val text = "Start Basket Demo"
+        val icon = "🧺"
+        val text = "Basket\nDemo"
+
+
         val action = Action(
             type = ActionType.CALL_MODULE,
             appId = manifest.moduleId,
             reason = "startBasketDemo",
         )
-        updateStatusBarBadge(key, icon, text, action)
+//        themeoverrideList = mapOf(
+//            "badgedot.colour" to  "black",
+//        )
+        updateStatusBarBadge(key, icon, text, action,badgeValue = 1)
     }
     fun showTextStylesDenoBadge() {
-        val key = "TextStyles"
-        val icon = "icons/red-brick.png"
-        val text = "TextStyles"
+        val key = "TextStyles2"
+        val icon = "📗"//"icons/ant.gif"
+
+        var text = "Show\nStyles"
+        if (showingStyles) {
+            text = "Hide\nStyles"
+        }
         val action = Action(
             type = ActionType.CALL_MODULE,
             appId = manifest.moduleId,
             reason = "showTextStyles",
         )
         updateStatusBarBadge(key, icon, text, action)
+    }
+    fun showTextStylesDenoBadge2() {
+        val key = "TextStyles"
+        val icon = "❤️"//"icons/ant.gif"
+        val text = "Text"
+        val action = Action(
+            type = ActionType.CALL_MODULE,
+            appId = manifest.moduleId,
+            reason = "showTextStyles",
+        )
+        updateStatusBarBadge(key, icon, text, action)
+        updateStatusBarBadge("3", "👮🏽", "police", action)
+        updateStatusBarBadge("4", "😎", "sunnys", action)
+
+        updateStatusBarBadge("5", "💀", "skull", action)
+
+        updateStatusBarBadge("6", "🚗", "car", action)
+
     }
     fun testScreen(wechat: Boolean= false): ModuleResult {
 
@@ -95,6 +125,7 @@ class TestModule : PayAppBaseModule() {
     fun ShowTextStylesWidget() {
 
         showingStyles = !showingStyles
+        showTextStylesDenoBadge()
         if (!showingStyles)
         {
             removeWidget("banner");
@@ -244,6 +275,7 @@ class TestModule : PayAppBaseModule() {
 
         showBasketDemoBadge()
         showTextStylesDenoBadge()
+     //   showTextStylesDenoBadge2()
       //  ShowTextStylesWidget()
 
         // test widget column count.
@@ -509,16 +541,15 @@ class TestModule : PayAppBaseModule() {
         }
     }
 
-    override fun onActionClicked(reason: String?) {
+    override fun onActionClicked(action: Action?) {
 
-        if (reason == "startBasketDemo") {
+        if (action?.reason == "startBasketDemo") {
             scheduleIntervalTimer(id = "updateBasket", intervalMs = 3000)
         }
-        else if (reason == "showTextStyles")
+        else if (action?.reason == "showTextStyles")
             ShowTextStylesWidget()
 
-
-        debug("onActionClicked: reason=$reason")
+        debug("onActionClicked: action=$action")
     }
 
     // Launchable UI from AppLauncher/LaunchBar
@@ -647,25 +678,25 @@ class TestModule : PayAppBaseModule() {
             type = RenderType.CARD,
             header = RenderNode(
                 type = RenderType.ROW,
-                children = listOf(
-                    RenderNode(
-                        type = RenderType.SECTION_HEADER,
-                        textConfig = RenderTextConfig(
-                            text = "Basket",
-                            textStyleRef = "testStyle",
-                            textAlignment = TextAlignment.START,
-                        )
-                    ),
-                    RenderNode(
-                        type = RenderType.TEXT,
-                        textConfig = RenderTextConfig(
-                            textStyleRef = TextStyleKey.toRef(TextStyleKey.HEADER),
-                            minFontSizeSp = 14,
-                            autoShrink = true,
-                            text = "Total: ${"%.2f".format(totalAmount)} Item Count: ${items.size}"
-                        ),
-                    )
-                )
+//                children = listOf(
+//                    RenderNode(
+//                        type = RenderType.TEXT,
+//                        textConfig = RenderTextConfig(
+//                            text = "Basket",
+//                            textStyleRef = "testStyle",
+//                            textAlignment = TextAlignment.START,
+//                        )
+//                    ),
+//                    RenderNode(
+//                        type = RenderType.TEXT,
+//                        textConfig = RenderTextConfig(
+//                         //   textStyleRef = TextStyleKey.toRef(TextStyleKey.BODY),
+//                          // minFontSizeSp = 14,
+//                        //    autoShrink = true,
+//                            text = "Total: ${"%.2f".format(totalAmount)}"
+//                        ),
+//                    )
+//                )
             ),
             rows = listOf(
                 RenderNode(
@@ -675,6 +706,15 @@ class TestModule : PayAppBaseModule() {
                         textStyleRef = "header4",
                         textAlignment = TextAlignment.START
                     )
+                ),
+                RenderNode(
+                    type = RenderType.TEXT,
+                    textConfig = RenderTextConfig(
+                        textStyleRef = TextStyleKey.toRef(TextStyleKey.HEADER),
+                        minFontSizeSp = 14,
+                        autoShrink = true,
+                        text = "Total: ${"$%.2f".format(totalAmount)} Item Count: ${items.size}"
+                    ),
                 ),
                 tableNode
             )

@@ -19,17 +19,37 @@ import kotlinx.serialization.json.JsonPrimitive
  */
 
 // Standard ModuleVar for a theme.position Var.
-private fun baseThemePosition(themePath: String,allowedVals: List<String> = emptyList(),
-                              defaultVal: String? = null,description: String? = null,): ModuleVarSpec =
+private fun baseThemePosition(themePath: String,
+                              allowedVals: List<String> = emptyList(),
+                              defaultVal: String? = null,
+                              description: String? = null,): ModuleVarSpec =
     ModuleVarSpec(
-        name = "position",
-        description = description,
+        "position",
         type = ModuleVarType.STRING,
+        controlType = ModuleControlType.SELECT,
+        themePath = themePath,
         allowedValues = allowedVals,
         defaultValue = defaultVal,
-        themePath = themePath,
-        controlType = ModuleControlType.SELECT,
+        description = description
     )
+
+
+//private fun baseTheme(name: String,
+//                      type: ModuleVarType,
+//                      controlType: ModuleControlType,
+//                      themePath: String,allowedValues: List<String> = emptyList(),
+//                      defaultValue: Any? = null,description: String? = null,): ModuleVarSpec =
+//    ModuleVarSpec(
+//        name = name,
+//        description = description,
+//        type = type,
+//        allowedValues = allowedValues,
+//        defaultValue = defaultVal,
+//        themePath = themePath,
+//        controlType = controlType
+//    )
+
+
 
 
 fun getThemeModuleVars(): List<ModuleVarSpec> = listOf(
@@ -62,8 +82,42 @@ fun getThemeModuleVars(): List<ModuleVarSpec> = listOf(
         defaultVal = CardLogoPosition.BOTTOM_OF_SCREEN.name,
         description = "Position of the CardLogo Bar on the Idle Screen"
     ),
+    baseThemePosition(
+        themePath = StyleSection.cardLogoBar.name,
+        allowedVals = CardLogoPosition.entries.map { it.name },
+        defaultVal = CardLogoPosition.BOTTOM_OF_SCREEN.name,
+        description = "Position of the CardLogo Bar on the Idle Screen"
+    ),
 
-    // LaunchBar in the theme???
+
+    // "imageSizeDp": 24,
+    //        "imageName": "icons/poweredbylinkly2.png"
+
+
+    ModuleVarSpec(
+        name = "position",
+        themePath = StyleSection.linkly.name + ".poweredBy",
+        allowedValues = listOf("BOTTOM_CENTER", "NONE"),
+        defaultValue = "BOTTOM_CENTER",
+        type = ModuleVarType.STRING,
+        controlType = ModuleControlType.SELECT,
+        description = "Position of the Linkly Powered By Logo on the Idle Screen"
+    ),
+    ModuleVarSpec(
+        name = "imageSizeDp",
+        themePath = StyleSection.linkly.name + ".poweredBy",
+        allowedValues = listOf("BOTTOM_CENTER", "NONE"),
+        defaultValue = 24,
+        type = ModuleVarType.STRING,
+        controlType = ModuleControlType.SELECT,
+        description = "Position of the Linkly Powered By Logo on the Idle Screen"
+    ),
+
+
+
+
+
+    // LaunchBar in the theme
     ModuleVarSpec(
         name = "launchBarSettings",
         group = "Launch Bar",
@@ -97,7 +151,8 @@ fun getThemeModuleVars(): List<ModuleVarSpec> = listOf(
         },
         controlType = ModuleControlType.LAUNCH_BAR_SETTINGS,
         description = "Settings for the Launch Bar"
-    ),
+    )
+
 
 
 )

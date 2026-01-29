@@ -332,16 +332,34 @@ data class QuickLaunchButtonStyle(
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable
 data class BadgeBarStyle(
+    val position: String? = null,
     val borderColor: String? = null,
     val borderWidthDp: Int = 0,
     val cornerRadiusDp: Int = 0,
     val background: String? = null,
-    // New: dedicated icon size for badges; if 0, fall back to StatusBarStyle.iconSizeDp
-    val iconSizeDp: Int = 0,
-    // Optional text style reference for badge text
+    // Optional per-badge style block loaded from theme.style.badgeBar.badge
+    val badge: BadgeStyle? = null,
+    val badgeDot: BadgeDotStyle? = null,
+)
+
+@SuppressLint("UnsafeOptInUsageError")
+@Serializable
+data class BadgeStyle(
     val textStyleRef: String? = null,
-    // New: theme-driven position for the badge bar (e.g. "ON_STATUS_BAR", "NONE", "BOTTOM_OF_SCREEN")
-    val position: String? = null,
+    val iconSizeDp: Int = 0,
+    val borderWidthDp: Int = 0,
+    val borderColor: String? = null,
+    val cornerRadiusDp: Int = 0,
+    val background: String? = null,
+)
+
+@SuppressLint("UnsafeOptInUsageError")
+@Serializable
+data class BadgeDotStyle(
+    val background: String? = null,
+    val textColor: String? = null,
+    val sizeDp: Int? = null,
+    val fontSizeSp: Int? = null,
 )
 
 @SuppressLint("UnsafeOptInUsageError")
@@ -485,6 +503,7 @@ fun IdleScreenLayout.resolveTextStyle(ref: String?): TextStyle? {
     // 2. Try alias: bodyBlack, bodyWhite, header2, etc.
     val alias = style.textStyleAliases?.get(ref) ?: return null
     val baseKey = TextStyleKey.fromRef(alias.typographyRef)
+
     val base = styles.forKey(baseKey)
 
     // Resolve semantic colorRef via the active mode if provided; fall back to literal color, then base.color.

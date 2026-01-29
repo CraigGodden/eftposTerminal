@@ -19,6 +19,9 @@ import com.linkly.idlescreen.phone.components.toColor
 import com.linkly.idlescreen.phone.plugin.*
 import kotlinx.coroutines.delay
 import kotlinx.serialization.json.*
+import kotlin.text.any
+import kotlin.text.map
+import kotlin.text.orEmpty
 
 private sealed class ActiveApp {
     object IDLE : ActiveApp()
@@ -143,17 +146,21 @@ fun IdleScreen(
             override fun removeWidget(appId: String) {
                 widgetsState = widgetsState.filterNot { widget: WidgetPayload -> widget.appId == appId }
             }
-            override fun updateStatusBarBadge( key: String,icon: String?,text: String?, onClick: Action?) {
+            override fun updateStatusBarBadge(key: String, icon: String?, text: String?, onClick: Action?, badgeValue: Int? ) {
                 statusBarState = statusBarState?.let { sb ->
                     val current = sb.appLine
                     val existingBadges = current?.badges.orEmpty()
 
+                    // Treat blank icon strings as "no icon" at render time; store as empty string.
+                    val normalizedIcon: String = icon?.takeIf { it.isNotBlank() } ?: ""
+
                     val updatedBadges = existingBadges.map { badge ->
                         if (badge.name == key) {
                             badge.copy(
-                                icon = icon ?: badge.icon,
-                                text = text ?: badge.text,
-                                onClick = onClick ?: badge.onClick
+                                icon = normalizedIcon.ifBlank { badge.icon },
+                                text  = text ?: badge.text,
+                                onClick = onClick ?: badge.onClick,
+                                badgeDotValue = badgeValue ?: badge.badgeDotValue,
                             )
                         } else badge
                     }
@@ -162,9 +169,10 @@ fun IdleScreen(
                     val finalBadges = if (!hasMatch) {
                         updatedBadges + AppLineBadge(
                             name = key,
-                            icon = icon ?: "icons/apps.png",
+                            icon = normalizedIcon,
                             text = text ?: key,
-                            onClick = onClick
+                            onClick = onClick,
+                            badgeDotValue = badgeValue,
                         )
                     } else {
                         updatedBadges
@@ -173,7 +181,6 @@ fun IdleScreen(
                     sb.copy(appLine = AppLine(badges = finalBadges))
                 }
             }
-
             override fun removeStatusBarBadge(key: String) {
                 statusBarState = statusBarState?.let { sb ->
                     val current = sb.appLine
@@ -588,7 +595,7 @@ fun IdleScreen(
                 section = widgetSection,
                 pinToBottom = true,
                 // Transparent background to let theme show through
-                backgroundColor = "rgba(40,60,120,0.75)",
+                backgroundColor = theme.style.badgeBar?.background,//"rgba(0,0,0,0.0)",
                 // No border so it feels like part of the bar
                 showBorder = false,
                 onClick = null
@@ -800,7 +807,7 @@ fun IdleScreen(
             ActionType.CALL_MODULE -> {
                 modules.forEach { module ->
                     if (module.enginePlugin?.manifest?.moduleId == action.appId) {
-                        module.enginePlugin?.onActionClicked(action.reason);
+                        module.enginePlugin?.onActionClicked(action);
                         return@forEach
                     }
                 }
@@ -912,7 +919,7 @@ fun IdleScreen(
                                 newRender = node,
                                 onClick = null,
                                 spanColumns = -1,
-                                section = WidgetSection.SECONDARY_SCREEN,
+                                section = WidgetSection.NONE,
                                 pinToTop = true,
                                 pinToBottom = false,
                                 backgroundColor = bgColorKey,
@@ -1150,5 +1157,7 @@ private fun Background(theme: IdleScreenLayout, asset: (String?) -> String?) {
         }
     }
 }
+
+
 
 

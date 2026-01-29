@@ -9,6 +9,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.linkly.idlescreen.phone.components.resolveThemeColor
@@ -36,12 +38,39 @@ fun BadgeBarSection(
         return
     }
 
+    // Resolve dot style from theme.style.badgeBar.badgeDot
+    val themeDot = badgeBarStyle?.badgeDot
+    val badgeDotStyle = DotStyle(
+        backgroundColor = themeDot?.background?.let { raw -> theme.resolveThemeColor(raw) ?: raw.toColor() }
+            ?: Color.Red,
+        textColor = themeDot?.textColor?.let { raw -> theme.resolveThemeColor(raw) ?: raw.toColor() }
+            ?: Color.White,
+        sizeDp = themeDot?.sizeDp?.dp,
+        fontSizeSp = themeDot?.fontSizeSp,
+        fontWeight = FontWeight.Bold,
+    )
+
     statusBar.appLine?.let { app ->
         // Choose icon size: badgeBar.iconSizeDp if > 0 else fall back to a default
-        val badgeIconSize = ((badgeBarStyle?.iconSizeDp ?: 0).takeIf { it > 0 } ?: 24).dp
+      //  val badgeIconSize = ((badgeBarStyle?.iconSizeDp ?: 0).takeIf { it > 0 } ?: 24).dp
+
+        val perBadgeStyle = badgeBarStyle?.badge
+        val badgeIconSize = ((perBadgeStyle?.iconSizeDp ?: 0).takeIf { it > 0 } ?: 24).dp
+
+//        val badgeIdleTextStyle: TextStyle? =
+//            badgeBarStyle?.textStyleRef?.let { ref -> theme.resolveTextStyle(ref) }
 
         val badgeIdleTextStyle: TextStyle? =
-            badgeBarStyle?.textStyleRef?.let { ref -> theme.resolveTextStyle(ref) }
+            perBadgeStyle?.textStyleRef?.let { ref -> theme.resolveTextStyle(ref) }
+
+
+        val perBadgeBorderWidth = perBadgeStyle?.borderWidthDp?.takeIf { it > 0 }?.dp
+        val perBadgeCornerRadius = perBadgeStyle?.cornerRadiusDp ?: 0
+        val perBadgeShape = RoundedCornerShape(perBadgeCornerRadius.dp)
+        val perBadgeBackgroundColor = perBadgeStyle?.background
+            ?.let { raw -> theme.resolveThemeColor(raw) ?: raw.toColor() }
+        val perBadgeBorderColor = perBadgeStyle?.borderColor
+            ?.let { raw -> theme.resolveThemeColor(raw) ?: raw.toColor() }
 
         if (badgeBarStyle != null && (badgeBarStyle.borderWidthDp > 0 || !badgeBarStyle.borderColor.isNullOrBlank())) {
             val badgeBorderColor = badgeBarStyle.borderColor?.toColor()
@@ -65,13 +94,28 @@ fun BadgeBarSection(
                     }
                     .padding(horizontal = 8.dp, vertical = 4.dp)
             ) {
-                FlowingBadgeColumn(
+
+                BadgeIconGrid(
                     badges = app.badges,
                     iconSize = badgeIconSize,
                     asset = asset,
                     dispatch = dispatch,
-                    idleTextStyle = badgeIdleTextStyle
+                    idleTextStyle = badgeIdleTextStyle,
+                    badgeDotStyle = badgeDotStyle,
                 )
+
+
+//                FlowingBadgeColumn(
+//                    badges = app.badges,
+//                    iconSize = badgeIconSize,
+//                    asset = asset,
+//                    dispatch = dispatch,
+//                    idleTextStyle = badgeIdleTextStyle,
+//                    perBadgeBorderWidth = perBadgeBorderWidth,
+//                    perBadgeShape = perBadgeShape,
+//                    perBadgeBackgroundColor = perBadgeBackgroundColor,
+//                    perBadgeBorderColor = perBadgeBorderColor
+//                )
             }
         } else {
             FlowingBadgeColumn(
@@ -79,7 +123,11 @@ fun BadgeBarSection(
                 iconSize = badgeIconSize,
                 asset = asset,
                 dispatch = dispatch,
-                idleTextStyle = badgeIdleTextStyle
+                idleTextStyle = badgeIdleTextStyle,
+                perBadgeBorderWidth = perBadgeBorderWidth,
+                perBadgeShape = perBadgeShape,
+                perBadgeBackgroundColor = perBadgeBackgroundColor,
+                perBadgeBorderColor = perBadgeBorderColor
             )
         }
     }
@@ -93,6 +141,10 @@ fun FlowingBadgeColumn(
     asset: (String?) -> String?,
     dispatch: (Action?) -> Unit,
     idleTextStyle: TextStyle? = null,
+    perBadgeBorderWidth: Dp? = null,
+    perBadgeShape: RoundedCornerShape? = null,
+    perBadgeBackgroundColor: Color? = null,
+    perBadgeBorderColor: Color? = null,
 ) {
     BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
         val maxWidthDp = maxWidth
@@ -122,28 +174,44 @@ fun FlowingBadgeColumn(
                                 .weight(1f)
                                 .wrapContentHeight()
                         }
-                        Box(modifier = clickableModifier) {
-                            val iconPath = asset(badge.icon)
-                            if (iconPath != null) {
-                                if (idleTextStyle != null && badge.text.isNotBlank()) {
-                                    // Use the resolved idle TextStyle from theme.style.textStyles.
-                                    IconWithText(
-                                        iconPath = iconPath,
-                                        text = badge.text,
-                                        iconSize = iconSize,
-                                        textStyle = idleTextStyle
-                                    )
-                                } else {
-                                    // No idle text style provided: draw only the icon, no label.
-                                    IconWithText(
-                                        iconPath = iconPath,
-                                        text = null,
-                                        iconSize = iconSize
-                                    )
-                                }
+
+                        // Normalize the icon field: treat blank as "no icon" so text-only badges don't leave a gap.
+                  //      val normalizedIconRef = badge.icon.takeIf { it.isNotBlank() }
+                      //  val iconPath = normalizedIconRef?.let { asset(it) }?.takeIf { !it.isNullOrBlank() }
+
+                        val iconPath = asset(badge.icon)
+
+
+                        val badgeContainerModifier = clickableModifier
+                            .let { base ->
+                                if (
+                                    perBadgeBorderWidth != null &&
+                                    perBadgeBorderWidth > 0.dp &&
+                                    perBadgeShape != null &&
+                                    perBadgeBorderColor != null
+                                ) {
+                                    base.border(perBadgeBorderWidth, perBadgeBorderColor, perBadgeShape)
+                                } else base
                             }
+                            .let { base ->
+                                if (perBadgeBackgroundColor != null && perBadgeShape != null) {
+                                    base.background(perBadgeBackgroundColor, perBadgeShape)
+                                } else base
+                            }
+                            .padding(horizontal = 4.dp, vertical = 2.dp)
+
+                        Box(modifier = badgeContainerModifier) {
+                            IconWithText(
+                                iconPath = iconPath,
+                                text = badge.text,
+                                iconSize = iconSize,
+                                textStyle = idleTextStyle,
+                                textBelowIcon = badge.badgeBelowIcon,
+                                badgeDotCount = badge.badgeDotValue,
+                            )
                         }
                     }
+
                     val missing = (maxPerRow - rowBadges.size).coerceAtLeast(0)
                     repeat(missing) { Spacer(Modifier.weight(1f)) }
                 }

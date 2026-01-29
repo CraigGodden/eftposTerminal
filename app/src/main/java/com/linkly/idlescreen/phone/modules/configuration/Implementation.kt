@@ -146,6 +146,19 @@ class ConfigurationModule : PayAppBaseModule() {
             node = secondaryScreen,
             removeOnExit = false
         )
+
+        addSecondaryScreen(
+            node = RenderNode(
+                type = RenderType.DATE_TIME,
+                textConfig = RenderTextConfig(
+                    textStyleRef = "timeText",             // or header/body alias
+                    textAlignment = TextAlignment.CENTER
+                )
+            ),
+            removeOnExit = false
+        )
+
+
         return ModuleResult.Continue
     }
 

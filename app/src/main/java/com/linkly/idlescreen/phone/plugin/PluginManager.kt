@@ -194,9 +194,9 @@ object PluginManager {
      * Generic appLine update: key is the appLine entry name (e.g. "weather",
      * "quickLaunch"), icon/text are the new values to apply.
      */
-    fun updateStatusBarBadge(key: String, icon: String?, text: String?, onClick: IdleAction? = null) {
+    fun updateStatusBarBadge(key: String, icon: String?, text: String?, onClick: IdleAction? = null, badgeValue: Int? = null) {
         lastBadgeUpdateMs = System.currentTimeMillis()
-        idleHostCallbacks?.updateStatusBarBadge(key, icon, text, onClick)
+        idleHostCallbacks?.updateStatusBarBadge(key, icon, text, onClick, badgeValue)
     }
 
     /**

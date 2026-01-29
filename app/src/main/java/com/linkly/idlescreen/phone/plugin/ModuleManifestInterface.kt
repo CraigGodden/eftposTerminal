@@ -104,6 +104,10 @@ enum class StyleSection {
 interface ModuleManifestInterface {
     val moduleId: String
 
+
+    val enabled: Boolean
+        get() = true
+
     // Human-readable name for the module. Defaults to moduleId to keep
     // existing manifests working without change.
     val name: String

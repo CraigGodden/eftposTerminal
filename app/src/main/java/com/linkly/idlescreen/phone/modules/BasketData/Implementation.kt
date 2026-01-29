@@ -71,7 +71,7 @@ class BasketData : PayAppBaseModule() {
                 type = RenderType.ROW,
                 children = listOf(
                     RenderNode(
-                        type = RenderType.SECTION_HEADER,
+                        type = RenderType.TEXT,
                         text = "Your Basket"
                     ),
                     RenderNode(

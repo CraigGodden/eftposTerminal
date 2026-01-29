@@ -146,6 +146,8 @@ data class AppLineBadge(
     val name: String,
     val icon: String,
     val text: String,
+    val badgeDotValue: Int? = null,
+    val badgeBelowIcon: Boolean = false,
     // Optional click action when the badge is tapped on the status bar.
     val onClick: Action? = null
 )
@@ -231,7 +233,7 @@ data class Action(
 
 @Serializable enum class ActionType { OPEN_APP_LAUNCHER, LAUNCH_APP, CALL_MODULE }
 
-@Serializable enum class RenderType { CARD, TEXT, KV, ROW, FLOWROW,  IMAGE, PROGRESS_BAR, METRIC_ROW, SECTION_HEADER, ICON_ROW, BADGE_LIST, TABLE }
+@Serializable enum class RenderType { CARD, TEXT, KV, ROW, FLOWROW,  IMAGE, PROGRESS_BAR, METRIC_ROW, ICON_ROW, BADGE_LIST, TABLE, DATE_TIME}
 
 @Serializable enum class ImageContentScale { FIT, CROP, FILL_WIDTH, FILL_HEIGHT, FILL_BOUNDS }
 
