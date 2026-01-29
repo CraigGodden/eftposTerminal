@@ -33,7 +33,6 @@ import kotlin.collections.forEach
 import kotlin.collections.forEachIndexed
 import kotlin.collections.orEmpty
 import kotlin.text.orEmpty
-import kotlin.text.toFloat
 
 
 @Composable
@@ -57,13 +56,13 @@ private fun RenderNodeView(
     fun resolveNodeTextStyle(node: RenderNode): TextStyle {
         val ref = node.textConfig?.textStyleRef
         // Prefer the alias-aware resolver and fall back to the default style.
-        return theme.resolveTextStyle(ref) ?: theme.style.textStyles.body
+        return theme.resolveTextStyle(ref) ?: getDefaultTextStyle()
     }
 
     @Composable
     fun renderTextNode(node: RenderNode) {
         val cfg = node.textConfig
-        val ts = theme.resolveTextStyle(cfg?.textStyleRef) ?: theme.style.textStyles.body
+        val ts = theme.resolveTextStyle(cfg?.textStyleRef) ?: getDefaultTextStyle()
         val align = when (cfg?.textAlignment ?: TextAlignment.START) {
             TextAlignment.START  -> androidx.compose.ui.text.style.TextAlign.Start
             TextAlignment.CENTER -> androidx.compose.ui.text.style.TextAlign.Center
@@ -82,10 +81,10 @@ private fun RenderNodeView(
         }
         val textValue = cfg?.text ?: node.text.orEmpty()
 
-        val requestedSizeSp = cfg?.fontSizeSp ?: ts.fontSizeSp
+        val requestedSizeSp = cfg?.fontSizeSp ?: parseSpToInt(ts.fontSize, 14)
         val minSizeSp = cfg?.minFontSizeSp ?: requestedSizeSp
         val useAutoShrink = cfg?.autoShrink == true
-        val letterSpacing = (ts.letterSpacingSp ?: 0.0).sp
+        val letterSpacing = parseSpToDouble(ts.letterSpacing, 0.0).sp
 
         if (useAutoShrink) {
             AutoShrinkText(
@@ -102,7 +101,7 @@ private fun RenderNodeView(
             val fontSizeSp = requestedSizeSp.sp
             Text(
                 text = textValue,
-                fontSize = fontSizeSp,
+                fontSize = requestedSizeSp.sp,
                 fontWeight = ts.fontWeight.toCompose(),
                 color = ts.color.toColor().copy(alpha = ts.alpha.toFloat()),
                 textAlign = align,
@@ -116,13 +115,13 @@ private fun RenderNodeView(
     @Composable
     fun renderDateTimeNode(cfg: RenderTextConfig?) {
         // Time text style: default to theme's timeLine style if no explicit ref is provided.
-        val timeStyleRef = cfg?.textStyleRef ?: theme.style.timeLine.timeTextStyleRef
-        val timeStyle = theme.resolveTextStyle(timeStyleRef) ?: theme.style.textStyles.timeText
+        val timeStyleRef = cfg?.textStyleRef ?: theme.style.timeLine.textStyleRef
+        val timeStyle = theme.resolveTextStyle(timeStyleRef) ?: getDefaultTextStyle()
 
         // Date text style: use theme's dateLine style.
         val dateLineStyle = theme.style.dateLine
-        val dateStyleRef = dateLineStyle.dateTextStyleRef
-        val dateStyle = theme.resolveTextStyle(dateStyleRef) ?: theme.style.textStyles.dateText
+        val dateStyleRef = dateLineStyle.textStyleRef
+        val dateStyle = theme.resolveTextStyle(dateStyleRef) ?: getDefaultTextStyle()
 
         // Alignment for the whole block: from cfg, default CENTER.
         val align = when (cfg?.textAlignment ?: TextAlignment.CENTER) {
@@ -153,7 +152,7 @@ private fun RenderNodeView(
             // Date above time (single style)
             Text(
                 text = currentDate,
-                fontSize = dateStyle.fontSizeSp.sp,
+                fontSize = parseSpToInt(dateStyle.fontSize, 14).sp,
                 fontWeight = dateStyle.fontWeight.toCompose(),
                 color = (theme.resolveThemeColor(dateStyle.color) ?: dateStyle.color.toColor())
                     .copy(alpha = dateStyle.alpha.toFloat()),
@@ -162,10 +161,13 @@ private fun RenderNodeView(
             )
 
             // Time with optional smaller suffix (e.g. AM/PM)
-            val annotatedTime = remember(currentTime, timeStyle.fontSizeSp, timeStyle.color, timeStyle.alpha, timeStyle.fontWeight) {
+            val annotatedTime = remember(currentTime, timeStyle.fontSize, timeStyle.color, timeStyle.alpha, timeStyle.fontWeight) {
                 val trimmed = currentTime.trim()
                 val lastSpace = trimmed.lastIndexOf(' ')
                 val builder = androidx.compose.ui.text.AnnotatedString.Builder()
+
+                val mainSizeSp = parseSpToInt(timeStyle.fontSize, 32)
+                val suffixSizeSp = (mainSizeSp * 0.5f)
 
                 if (lastSpace > 0 && lastSpace < trimmed.lastIndex) {
                     val head = trimmed.substring(0, lastSpace)
@@ -176,7 +178,7 @@ private fun RenderNodeView(
                         builder.append(" ")
                         builder.pushStyle(
                             androidx.compose.ui.text.SpanStyle(
-                                fontSize = (timeStyle.fontSizeSp * 0.5f).sp,
+                                fontSize = suffixSizeSp.sp,
                                 fontWeight = timeStyle.fontWeight.toCompose(),
                                 color = (theme.resolveThemeColor(timeStyle.color) ?: timeStyle.color.toColor())
                                     .copy(alpha = timeStyle.alpha.toFloat())
@@ -196,7 +198,7 @@ private fun RenderNodeView(
 
             Text(
                 text = annotatedTime,
-                fontSize = timeStyle.fontSizeSp.sp,
+                fontSize = parseSpToInt(timeStyle.fontSize, 32).sp,
                 fontWeight = timeStyle.fontWeight.toCompose(),
                 color = (theme.resolveThemeColor(timeStyle.color) ?: timeStyle.color.toColor())
                     .copy(alpha = timeStyle.alpha.toFloat()),
@@ -228,18 +230,16 @@ private fun RenderNodeView(
         // Optional max visible body rows before we start scrolling the body.
         val maxBodyRows = cfg.maxBodyRows?.takeIf { it > 0 }
 
-        fun resolveTextStyleRef(ref: String?, fallbackKey: TextStyleKey): TextStyle {
+        fun resolveTextStyleRef(ref: String?): TextStyle {
             // Try full resolver (built-ins + aliases), fall back to a core key if null.
-            return theme.resolveTextStyle(ref) ?: theme.style.textStyles.forKey(fallbackKey)
+            return theme.resolveTextStyle(ref) ?: getDefaultTextStyle()
         }
 
         val headerStyleCfg = resolveTextStyleRef(
-            cfg.headerTextStyleRef,
-            fallbackKey = TextStyleKey.HEADER
+            cfg.headerTextStyleRef
         )
         val bodyStyleCfg = resolveTextStyleRef(
-            cfg.bodyTextStyleRef,
-            fallbackKey = TextStyleKey.BODY
+            cfg.bodyTextStyleRef
         )
 
         // If maxBodyRows is set, keep only the last N logical rows.
@@ -289,7 +289,7 @@ private fun RenderNodeView(
 
                     Text(
                         text = h,
-                        fontSize = headerStyleCfg.fontSizeSp.sp,
+                        fontSize = parseSpToInt(headerStyleCfg.fontSize, 14).sp,
                         fontWeight = headerStyleCfg.fontWeight.toCompose(),
                         color = (theme.resolveThemeColor(headerStyleCfg.color) ?: headerStyleCfg.color.toColor())
                             .copy(alpha = headerStyleCfg.alpha.toFloat()),
@@ -329,7 +329,7 @@ private fun RenderNodeView(
 
                             Text(
                                 text = cellText,
-                                fontSize = bodyStyleCfg.fontSizeSp.sp,
+                                fontSize = parseSpToInt(bodyStyleCfg.fontSize, 14).sp,
                                 fontWeight = bodyStyleCfg.fontWeight.toCompose(),
                                 color = (theme.resolveThemeColor(bodyStyleCfg.color) ?: bodyStyleCfg.color.toColor())
                                     .copy(alpha = bodyStyleCfg.alpha.toFloat()),
@@ -518,7 +518,7 @@ private fun RenderNodeView(
             metricCfg?.label?.let { label ->
                 Text(
                     text = label,
-                    fontSize = ts.fontSizeSp.sp,
+                    fontSize = parseSpToInt(ts.fontSize, 14).sp,
                     fontWeight = ts.fontWeight.toCompose(),
                     color = (theme.resolveThemeColor(ts.color) ?: ts.color.toColor())
                         .copy(alpha = ts.alpha.toFloat())
@@ -531,7 +531,7 @@ private fun RenderNodeView(
             metricCfg?.value?.let { v ->
                 Text(
                     text = v,
-                    fontSize = ts.fontSizeSp.sp,
+                    fontSize = parseSpToInt(ts.fontSize, 14).sp,
                     fontWeight = ts.fontWeight.toCompose(),
                     color = (theme.resolveThemeColor(ts.color) ?: ts.color.toColor())
                         .copy(alpha = ts.alpha.toFloat())

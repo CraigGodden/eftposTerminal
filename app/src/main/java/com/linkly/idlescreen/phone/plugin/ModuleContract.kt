@@ -25,7 +25,7 @@ interface ModuleContract {
     var allowLaunch: Boolean
     var allowWidget: Boolean
     var allowBadge: Boolean
-    var allowQuickLaunch: Boolean
+
     var allowToasts: Boolean
     var requiresMerchantPassword: Boolean
     var onlyLaunchIfStandalone: Boolean

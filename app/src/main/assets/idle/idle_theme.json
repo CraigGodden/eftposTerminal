@@ -12,92 +12,87 @@
       "dimOverlay": 0.15
     },
     "textStyles": {
-
-      "fontFamily": "System",
-
-      "timeText": {
-        "fontFamily": "Digital",
-        "fontSizeSp": 64,
+      "default": {
+        "typographyRef": "bodyMedium"
+      },
+      "body": {
+        "typographyRef": "bodyMedium"
+      },
+      "time": {
+        "typographyRef": "bodyMedium",
+        "fontSize": "64sp",
         "fontWeight": "SemiBold",
         "color": "statusBarText",
         "alpha": 0.98,
-        "letterSpacingSp": 0.2
+        "letterSpacing": "0.2sp"
       },
-      "dateText": {
-        "fontSizeSp": 14,
+      "date": {
+        "typographyRef": "bodyMedium",
+        "fontSize": "14sp",
         "fontWeight": "Normal",
         "color": "statusBarText",
         "alpha": 0.9
       },
-      "body": {
-        "fontSizeSp": 14,
-        "fontWeight": "Medium",
-        "color": "primary",
-        "alpha": 1.0
-      },
       "header": {
-        "fontSizeSp": 32,
+        "typographyRef": "headlineLarge",
+        "fontSize": "32sp",
         "fontWeight": "Bold",
         "color": "onPrimary",
         "alpha": 1.0
-      }
-    },
-    "textStyleAliases": {
-      "default": {
-        "typographyRef": "body"
       },
       "bodyBlack": {
-        "typographyRef": "body",
+        "typographyRef": "bodyMedium",
         "colorRef": "black"
       },
       "bodyWhite": {
-        "typographyRef": "body",
+        "typographyRef": "bodyMedium",
         "colorRef": "white",
         "alpha": 1.0
       },
       "bodySmall": {
-        "typographyRef": "body",
-        "fontSizeSp": 12
+        "typographyRef": "bodyMedium",
+        "fontSize": "-2"
       },
       "muted": {
         "typographyRef": "body",
-        "fontSizeSp": 12,
+        "fontSize": "12sp",
         "fontWeight": "Normal",
         "color": "#FFCC80",
         "alpha": 0.9
       },
       "value": {
         "typographyRef": "body",
-        "fontSizeSp": 14,
+        "fontSize": "14sp",
         "fontWeight": "Medium",
         "color": "#FFE082",
         "alpha": 1.0
       },
       "header1": {
-        "typographyRef": "header"
+        "typographyRef": "header",
+        "fontSize": "-4"
       },
       "header2": {
-        "typographyRef": "header",
-        "fontSizeSp": 28
+        "typographyRef": "header1",
+        "fontSize": "-4"
       },
       "header3": {
-        "typographyRef": "header",
-        "fontSizeSp": 26
+        "typographyRef": "header2",
+        "fontSize": "-4"
       },
       "header4": {
-        "typographyRef": "header",
-        "fontSizeSp": 24
+        "typographyRef": "header3",
+        "fontSize": "-2"
       },
       "title": {
         "typographyRef": "header",
-        "fontSizeSp": 20,
+        "fontSize": "20sp",
         "fontWeight": "Bold",
         "color": "#FFFFFF",
         "alpha": 1.0
       },
       "subtitle": {
         "typographyRef": "header",
-        "fontSizeSp": 16,
+        "fontSize": "16sp",
         "fontWeight": "Medium",
         "color": "#FFFFFF",
         "alpha": 0.95
@@ -121,8 +116,8 @@
         "underline": true,
         "colorRef": "green",
         "strikethrough": true,
-        "fontSizeSp": 28,
-        "letterSpacingSp": 4.5
+        "fontSize": "28sp",
+        "letterSpacing": "4.5sp"
       }
     },
     "statusBar": {
@@ -137,12 +132,12 @@
     },
     "timeLine": {
       "alignment": "CENTER",
-      "timeTextStyleRef": "timeText",
+      "textStyleRef": "time",
       "timeFormat": "HH:mm a"
     },
     "dateLine": {
       "alignment": "CENTER",
-      "dateTextStyleRef": "dateText",
+      "textStyleRef": "date",
       "dateFormat": "dd MMM yyyy",
       "aboveTime": true
     },
@@ -180,25 +175,6 @@
         "textColor": "white",
         "sizeDp": 18,
         "fontSizeSp": 15
-      }
-    },
-    "quickLaunchBar": {
-      "borderColor": "quickLaunchBarBorder",
-      "position": "ON_STATUS_BAR",
-      "borderWidthDp": 1,
-      "cornerRadiusDp": 16,
-      "background": "quickLaunchBarBackground",
-      "iconSizeDp": 32,
-      "textStyleRef": null,
-      "button": {
-        "cornerRadiusDp": 0,
-        "paddingHorizontalDp": 2,
-        "paddingVerticalDp": 1,
-        "background": "quickLaunchBarBackground",
-        "borderColor": "quickLaunchBarBorder",
-        "borderWidthDp": 1,
-        "elevated": true,
-        "elevationDp": 8
       }
     },
     "toast": {
@@ -248,10 +224,6 @@
       "cornerRadiusDp": 16,
       "topCornerRadiusDp": 16,
       "bottomCornerRadiusDp": 16,
-      "titleTextStyleRef": "header",
-      "valueTextStyleRef": "value",
-      "mutedTextStyleRef": "muted",
-      "sectionHeaderTextStyleRef": "subtitle",
       "borderColor": "widgetBorder",
       "borderWidthDp": 1
     },

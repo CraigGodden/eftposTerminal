@@ -77,7 +77,7 @@ fun IdleScreen(
     var statusBarState by remember { mutableStateOf<StatusBarPayload?>(defaultStatusBar) }
     var launcherEntries by remember { mutableStateOf<Map<String, LauncherEntry>>(emptyMap()) }
     var launchBarPluginEntries by remember { mutableStateOf<Map<String, LaunchBarItem>>(emptyMap()) }
-    var statusBarQuickLaunchPlugins by remember { mutableStateOf<Map<String, QuickLaunch>>(emptyMap()) }
+
     var advertisingState by remember { mutableStateOf<AdvertisingPayload?>(defaultAdvertising) }
 
     // list of active toasts from modules
@@ -370,34 +370,6 @@ fun IdleScreen(
                 launchBarPluginEntries = emptyMap()
             }
 
-            override fun setStatusBarQuickLaunchEnabled(id: String, label: String, icon: String, enabled: Boolean) {
-                statusBarState = statusBarState?.let { sb ->
-                    val baseList = sb.quickLaunch
-                    val pluginEntry = QuickLaunch(
-                        icon = icon,
-                        label = label,
-                        action = Action(type = ActionType.LAUNCH_APP, appId = id)
-                    )
-
-                    val newList = if (enabled) {
-                        // Add or replace this id's entry
-                        val filtered = baseList.filterNot { it.label.equals(label, ignoreCase = true) }
-                        filtered + pluginEntry
-                    } else {
-                        baseList.filterNot { it.label.equals(label, ignoreCase = true) }
-                    }
-
-                    sb.copy(quickLaunch = newList)
-                }
-            }
-
-            override fun setStatusBarQuickLaunchVisible(visible: Boolean) {
-                statusBarState = statusBarState?.copy(showQuickLaunch = visible)
-            }
-
-            override fun getStatusBarQuickLaunchItems(): List<QuickLaunch> {
-                return statusBarState?.quickLaunch ?: emptyList()
-            }
 
             override fun doMpos2Request(mpos2Request: JsonObject, id: String) {
                 Log.d("IdleHostCallbacks", "doMpos2Request: $mpos2Request")
@@ -529,42 +501,6 @@ fun IdleScreen(
     // helper to expose current active secondary screen node for rendering
     val activeSecondaryScreen: RenderNode? = secondaryScreenController.activeEntry?.node
 
-    fun drawQuickLaunchBarAsWidget( iconSizeDp: Int = 48) {
-
-        val qlList = mutableListOf<AppLineBadge>()
-        val items = statusBarState!!.quickLaunch
-        items?.forEach { ql ->
-            qlList.add(
-                AppLineBadge(
-                    name = ql.label,
-                    icon = ql.icon,
-                    text = ql.label,
-                    onClick = ql.action
-                )
-            )
-        }
-
-        val widgetRender = RenderNode(
-            type = RenderType.CARD,
-            header = RenderNode(
-                type = RenderType.BADGE_LIST,
-                badges = qlList,
-                badgeIconSizeDp = iconSizeDp
-            )
-        )
-
-
-        PluginManager.updateWidget(
-            appId = "quicklaunchWidget",
-            newRender = widgetRender,
-            spanColumns = -1,
-            section = WidgetSection.BOTTOM,
-            pinToBottom = true,
-            backgroundColor = "#00000000",
-            showBorder = false,
-            onClick = null                                     )
-
-    }
     fun drawBadgesAsWidget() {
         val badges = moduleCallbacks.getStatusBarBadges()
         val badgeBarPosition = BadgeBarPosition.valueOf(theme.style.badgeBar?.position?:"ON_STATUS_BAR")
@@ -872,13 +808,6 @@ fun IdleScreen(
 
                     statusBarState?.let {
                         StatusBar(theme, it, ::asset, dispatch)
-                        if (statusBarState!!.showQuickLaunch) {
-                            if (theme.style.quickLaunchBar?.position == QuickLaunchBarPosition.BOTTOM_OF_SCREEN.name
-                                &&  theme.style.quickLaunchBar.position != QuickLaunchBarPosition.NONE.name
-                            ) {
-                                drawQuickLaunchBarAsWidget(theme.style.quickLaunchBar.iconSizeDp)
-                            }
-                        }
 
                         if (statusBarState!!.showBadges) {
                             if (theme.style.badgeBar?.position != BadgeBarPosition.ON_STATUS_BAR.name &&

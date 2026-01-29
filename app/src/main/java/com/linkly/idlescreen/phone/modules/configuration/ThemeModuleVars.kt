@@ -2,7 +2,6 @@ package com.linkly.idlescreen.phone.modules.configuration
 
 import com.linkly.idlescreen.phone.app.BadgeBarPosition
 import com.linkly.idlescreen.phone.app.CardLogoPosition
-import com.linkly.idlescreen.phone.app.QuickLaunchBarPosition
 import com.linkly.idlescreen.phone.plugin.ModuleControlType
 import com.linkly.idlescreen.phone.plugin.ModuleVarSpec
 import com.linkly.idlescreen.phone.plugin.ModuleVarType
@@ -70,12 +69,12 @@ fun getThemeModuleVars(): List<ModuleVarSpec> = listOf(
         defaultVal = BadgeBarPosition.ON_STATUS_BAR.name,
         description = "Position of the Badge Bar on the Idle Screen"
     ),
-    baseThemePosition(
-        themePath = StyleSection.quickLaunchBar.name,
-        allowedVals = QuickLaunchBarPosition.entries.map { it.name },
-        defaultVal = QuickLaunchBarPosition.ON_STATUS_BAR.name,
-        description = "Position of the QuickLaunch Bar on the Idle Screen"
-    ),
+//    baseThemePosition(
+//        themePath = StyleSection.quickLaunchBar.name,
+//        allowedVals = QuickLaunchBarPosition.entries.map { it.name },
+//        defaultVal = QuickLaunchBarPosition.ON_STATUS_BAR.name,
+//        description = "Position of the QuickLaunch Bar on the Idle Screen"
+//    ),
     baseThemePosition(
         themePath = StyleSection.cardLogoBar.name,
         allowedVals = CardLogoPosition.entries.map { it.name },

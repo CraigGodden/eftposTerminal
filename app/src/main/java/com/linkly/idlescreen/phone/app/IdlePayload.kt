@@ -40,7 +40,7 @@ data class ModuleUiConfig(
 data class StatusBarPayload(
     val systemLine: SystemLine? = null,
     /** Quick-launch strip now lives directly under statusBar instead of inside AppLine */
-    val quickLaunch: List<QuickLaunch> = emptyList(),
+  //  val quickLaunch: List<QuickLaunch> = emptyList(),
     val appLine: AppLine? = null,
     // Optional banner at the very top of the status bar.
     val topBanner: StatusBarBanner? = null,
@@ -49,7 +49,7 @@ data class StatusBarPayload(
     // If false, badges from appLine will not be rendered.
     val showBadges: Boolean = true,
     // If false, the quick-launch bar will not be rendered at all.
-    val showQuickLaunch: Boolean = true,
+   // val showQuickLaunch: Boolean = true,
 )
 
 @SuppressLint("UnsafeOptInUsageError")
@@ -84,13 +84,13 @@ enum class BadgeBarPosition {
     AFTER_STATUS_BAR,
     BOTTOM_OF_SCREEN
 }
-@SuppressLint("UnsafeOptInUsageError")
-@Serializable
-enum class QuickLaunchBarPosition {
-    NONE,
-    ON_STATUS_BAR,
-    BOTTOM_OF_SCREEN
-}
+//@SuppressLint("UnsafeOptInUsageError")
+//@Serializable
+//enum class QuickLaunchBarPosition {
+//    NONE,
+//    ON_STATUS_BAR,
+//    BOTTOM_OF_SCREEN
+//}
 
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable
@@ -158,8 +158,8 @@ data class AppLineBadge(
 @Serializable data class IconText(val icon: String, val text: String?="")
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable data class MenuButton(val icon: String, val action: Action)
-@SuppressLint("UnsafeOptInUsageError")
-@Serializable data class QuickLaunch(val icon: String, val label: String, val action: Action)
+//@SuppressLint("UnsafeOptInUsageError")
+//@Serializable data class QuickLaunch(val icon: String, val label: String, val action: Action)
 
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable data class LaunchBarPayload(val items: List<LaunchBarItem>)

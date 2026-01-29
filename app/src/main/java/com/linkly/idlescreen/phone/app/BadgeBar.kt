@@ -51,18 +51,13 @@ fun BadgeBarSection(
     )
 
     statusBar.appLine?.let { app ->
-        // Choose icon size: badgeBar.iconSizeDp if > 0 else fall back to a default
-      //  val badgeIconSize = ((badgeBarStyle?.iconSizeDp ?: 0).takeIf { it > 0 } ?: 24).dp
-
         val perBadgeStyle = badgeBarStyle?.badge
         val badgeIconSize = ((perBadgeStyle?.iconSizeDp ?: 0).takeIf { it > 0 } ?: 24).dp
 
-//        val badgeIdleTextStyle: TextStyle? =
-//            badgeBarStyle?.textStyleRef?.let { ref -> theme.resolveTextStyle(ref) }
-
-        val badgeIdleTextStyle: TextStyle? =
-            perBadgeStyle?.textStyleRef?.let { ref -> theme.resolveTextStyle(ref) }
-
+        // Resolve per-badge text style via theme.
+        val badgeIdleTextStyle: TextStyle? = perBadgeStyle
+            ?.textStyleRef
+            ?.let { ref: String -> theme.resolveTextStyle(ref) }
 
         val perBadgeBorderWidth = perBadgeStyle?.borderWidthDp?.takeIf { it > 0 }?.dp
         val perBadgeCornerRadius = perBadgeStyle?.cornerRadiusDp ?: 0
@@ -94,7 +89,6 @@ fun BadgeBarSection(
                     }
                     .padding(horizontal = 8.dp, vertical = 4.dp)
             ) {
-
                 BadgeIconGrid(
                     badges = app.badges,
                     iconSize = badgeIconSize,
@@ -103,119 +97,101 @@ fun BadgeBarSection(
                     idleTextStyle = badgeIdleTextStyle,
                     badgeDotStyle = badgeDotStyle,
                 )
-
-
-//                FlowingBadgeColumn(
-//                    badges = app.badges,
-//                    iconSize = badgeIconSize,
-//                    asset = asset,
-//                    dispatch = dispatch,
-//                    idleTextStyle = badgeIdleTextStyle,
-//                    perBadgeBorderWidth = perBadgeBorderWidth,
-//                    perBadgeShape = perBadgeShape,
-//                    perBadgeBackgroundColor = perBadgeBackgroundColor,
-//                    perBadgeBorderColor = perBadgeBorderColor
-//                )
             }
         } else {
-            FlowingBadgeColumn(
-                badges = app.badges,
-                iconSize = badgeIconSize,
-                asset = asset,
-                dispatch = dispatch,
-                idleTextStyle = badgeIdleTextStyle,
-                perBadgeBorderWidth = perBadgeBorderWidth,
-                perBadgeShape = perBadgeShape,
-                perBadgeBackgroundColor = perBadgeBackgroundColor,
-                perBadgeBorderColor = perBadgeBorderColor
-            )
+//            FlowingBadgeColumn(
+//                badges = app.badges,
+//                iconSize = badgeIconSize,
+//                asset = asset,
+//                dispatch = dispatch,
+//                idleTextStyle = badgeIdleTextStyle,
+//                perBadgeBorderWidth = perBadgeBorderWidth,
+//                perBadgeShape = perBadgeShape,
+//                perBadgeBackgroundColor = perBadgeBackgroundColor,
+//                perBadgeBorderColor = perBadgeBorderColor
+//            )
         }
     }
 }
 
-@SuppressLint("UnusedBoxWithConstraintsScope")
-@Composable
-fun FlowingBadgeColumn(
-    badges: List<AppLineBadge>,
-    iconSize: Dp,
-    asset: (String?) -> String?,
-    dispatch: (Action?) -> Unit,
-    idleTextStyle: TextStyle? = null,
-    perBadgeBorderWidth: Dp? = null,
-    perBadgeShape: RoundedCornerShape? = null,
-    perBadgeBackgroundColor: Color? = null,
-    perBadgeBorderColor: Color? = null,
-) {
-    BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-        val maxWidthDp = maxWidth
-        val targetBadgeWidth = 110.dp
-        val minBadgeWidth = 80.dp
-        val gap = 4.dp
-        val rawPerRow = maxWidthDp / (targetBadgeWidth + gap)
-        val maxPerRow = rawPerRow.toInt().coerceAtLeast(1)
-
-        Column(modifier = Modifier.fillMaxWidth()) {
-            badges.chunked(maxPerRow).forEachIndexed { rowIndex, rowBadges ->
-                if (rowIndex > 0) Spacer(Modifier.height(4.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    rowBadges.forEach { badge ->
-                        val clickableModifier = if (badge.onClick != null) {
-                            Modifier
-                                .widthIn(min = minBadgeWidth)
-                                .weight(1f)
-                                .wrapContentHeight()
-                                .clickable { dispatch(badge.onClick) }
-                        } else {
-                            Modifier
-                                .widthIn(min = minBadgeWidth)
-                                .weight(1f)
-                                .wrapContentHeight()
-                        }
-
-                        // Normalize the icon field: treat blank as "no icon" so text-only badges don't leave a gap.
-                  //      val normalizedIconRef = badge.icon.takeIf { it.isNotBlank() }
-                      //  val iconPath = normalizedIconRef?.let { asset(it) }?.takeIf { !it.isNullOrBlank() }
-
-                        val iconPath = asset(badge.icon)
-
-
-                        val badgeContainerModifier = clickableModifier
-                            .let { base ->
-                                if (
-                                    perBadgeBorderWidth != null &&
-                                    perBadgeBorderWidth > 0.dp &&
-                                    perBadgeShape != null &&
-                                    perBadgeBorderColor != null
-                                ) {
-                                    base.border(perBadgeBorderWidth, perBadgeBorderColor, perBadgeShape)
-                                } else base
-                            }
-                            .let { base ->
-                                if (perBadgeBackgroundColor != null && perBadgeShape != null) {
-                                    base.background(perBadgeBackgroundColor, perBadgeShape)
-                                } else base
-                            }
-                            .padding(horizontal = 4.dp, vertical = 2.dp)
-
-                        Box(modifier = badgeContainerModifier) {
-                            IconWithText(
-                                iconPath = iconPath,
-                                text = badge.text,
-                                iconSize = iconSize,
-                                textStyle = idleTextStyle,
-                                textBelowIcon = badge.badgeBelowIcon,
-                                badgeDotCount = badge.badgeDotValue,
-                            )
-                        }
-                    }
-
-                    val missing = (maxPerRow - rowBadges.size).coerceAtLeast(0)
-                    repeat(missing) { Spacer(Modifier.weight(1f)) }
-                }
-            }
-        }
-    }
-}
+//@SuppressLint("UnusedBoxWithConstraintsScope")
+//@Composable
+//fun FlowingBadgeColumn(
+//    badges: List<AppLineBadge>,
+//    iconSize: Dp,
+//    asset: (String?) -> String?,
+//    dispatch: (Action?) -> Unit,
+//    idleTextStyle: TextStyle? = null,
+//    perBadgeBorderWidth: Dp? = null,
+//    perBadgeShape: RoundedCornerShape? = null,
+//    perBadgeBackgroundColor: Color? = null,
+//    perBadgeBorderColor: Color? = null,
+//) {
+//    BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+//        val maxWidthDp = maxWidth
+//        val targetBadgeWidth = 110.dp
+//        val minBadgeWidth = 80.dp
+//        val gap = 4.dp
+//        val rawPerRow = maxWidthDp / (targetBadgeWidth + gap)
+//        val maxPerRow = rawPerRow.toInt().coerceAtLeast(1)
+//
+//        Column(modifier = Modifier.fillMaxWidth()) {
+//            badges.chunked(maxPerRow).forEachIndexed { rowIndex, rowBadges ->
+//                if (rowIndex > 0) Spacer(Modifier.height(4.dp))
+//                Row(
+//                    modifier = Modifier.fillMaxWidth(),
+//                    verticalAlignment = Alignment.CenterVertically
+//                ) {
+//                    rowBadges.forEach { badge ->
+//                        val clickableModifier = if (badge.onClick != null) {
+//                            Modifier
+//                                .widthIn(min = minBadgeWidth)
+//                                .weight(1f)
+//                                .wrapContentHeight()
+//                                .clickable { dispatch(badge.onClick) }
+//                        } else {
+//                            Modifier
+//                                .widthIn(min = minBadgeWidth)
+//                                .weight(1f)
+//                                .wrapContentHeight()
+//                        }
+//
+//                        val iconPath = asset(badge.icon)
+//
+//                        val badgeContainerModifier = clickableModifier
+//                            .let { base ->
+//                                if (
+//                                    perBadgeBorderWidth != null &&
+//                                    perBadgeBorderWidth > 0.dp &&
+//                                    perBadgeShape != null &&
+//                                    perBadgeBorderColor != null
+//                                ) {
+//                                    base.border(perBadgeBorderWidth, perBadgeBorderColor, perBadgeShape)
+//                                } else base
+//                            }
+//                            .let { base ->
+//                                if (perBadgeBackgroundColor != null && perBadgeShape != null) {
+//                                    base.background(perBadgeBackgroundColor, perBadgeShape)
+//                                } else base
+//                            }
+//                            .padding(horizontal = 4.dp, vertical = 2.dp)
+//
+//                        Box(modifier = badgeContainerModifier) {
+//                            IconWithText(
+//                                iconPath = iconPath,
+//                                text = badge.text,
+//                                iconSize = iconSize,
+//                                textStyle = idleTextStyle,
+//                                textBelowIcon = badge.badgeBelowIcon,
+//                                badgeDotCount = badge.badgeDotValue,
+//                            )
+//                        }
+//                    }
+//
+//                    val missing = (maxPerRow - rowBadges.size).coerceAtLeast(0)
+//                    repeat(missing) { Spacer(Modifier.weight(1f)) }
+//                }
+//            }
+//        }
+//    }
+//}

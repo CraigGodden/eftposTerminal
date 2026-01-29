@@ -1,11 +1,21 @@
 package com.linkly.idlescreen.phone.app
 
 import android.annotation.SuppressLint
+import android.util.Log
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.Typography as MaterialTypography
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.sp
 import kotlinx.serialization.Serializable
+
+// Helper to parse Material-style "Nsp" strings into Int or Double.
+fun parseSpToInt(value: String?, default: Int): Int =
+    value?.trim()?.removeSuffix("sp")?.toIntOrNull() ?: default
+
+fun parseSpToDouble(value: String?, default: Double): Double =
+    value?.trim()?.removeSuffix("sp")?.toDoubleOrNull() ?: default.toDouble()
 
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable enum class Scale { FILL, FIT, CROP }
@@ -90,13 +100,12 @@ data class Background(val image: String, val scale: Scale, val dimOverlay: Doubl
 @Serializable
 data class Style(
     val background: Background,
-    val textStyles: TextStyles,
+   // val textStyles: TextStyles,
     val statusBar: StatusBarStyle,
     val launchBar: LaunchBarStyle,
     val widgets: WidgetsStyle,
     val advertising: AdvertisingStyle,
     val widgetSectionContainer: WidgetSectionContainerStyle = WidgetSectionContainerStyle(),
-    val quickLaunchBar: QuickLaunchBarStyle? = null,
     val badgeBar: BadgeBarStyle? = null,
     val cardLogoBar: CardLogoBarStyle? = null,
     val systemLine: SystemLineStyle? = null,
@@ -109,7 +118,7 @@ data class Style(
     val banner: BannerStyle? = null,
     val secondaryScreen: SecondaryScreenStyle? = null,
     // NEW: alias styles like bodyOnLight/bodyOnDark that reuse base typography with overrides
-    val textStyleAliases: Map<String, TextStyleAlias>? = null,
+    val textStyles: Map<String, TextStyleAlias>? = null,
 )
 
 @SuppressLint("UnsafeOptInUsageError")
@@ -156,30 +165,17 @@ data class SecondaryScreenStyle(
 
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable
-data class TextStyles(
-    // Optional default font family applied when a specific style omits fontFamily.
-    val fontFamily: String? = null,
-  // val default: TextStyle,   // default and body are the same.
-    val timeText: TextStyle,
-    val dateText: TextStyle,
-//    val muted: TextStyle,
-    val header: TextStyle,
-    // Semantic aliases to keep newer JSON flexible
-    val body: TextStyle,
-  //  val value: TextStyle,
-)
-
-@SuppressLint("UnsafeOptInUsageError")
-@Serializable
 data class TextStyle(
     val fontFamily: String? = null,
-    val fontSizeSp: Int,
+    // Material-style string values from JSON, e.g. "16sp", "20sp", "0.25sp".
+    val fontSize: String,
     val fontWeight: FontWeight,
     val color: String,
     val alpha: Double,
-    val letterSpacingSp: Double? = null,
+    val lineHeight: String? = null,
+    val letterSpacing: String? = null,
     val underline: Boolean = false,
-    val strikethrough: Boolean = false
+    val strikethrough: Boolean = false,
 )
 
 @SuppressLint("UnsafeOptInUsageError")
@@ -188,35 +184,21 @@ data class TextStyleAlias(
     val typographyRef: String,
     val color: String? = null,
     val alpha: Double? = null,
-    // Optional typography overrides: if provided, they replace the base style's values.
-    val fontSizeSp: Int? = null,
+    // Optional typography overrides: Material-style string values like "14sp".
+    val fontSize: String? = null,
     val fontWeight: FontWeight? = null,
     // Optional decoration overrides: if set, they replace the base style's flags.
     val underline: Boolean? = null,
     val strikethrough: Boolean? = null,
     // Optional semantic color token, resolved via modes.*.colors (e.g. "primary", "warning").
     val colorRef: String? = null,
-    // Optional letter spacing override (in sp), applied on top of the base style.
-    val letterSpacingSp: Double? = null,
+    // Optional line height override (e.g. "20sp").
+    val lineHeight: String? = null,
+    // Optional letter spacing override (e.g. "0.2sp").
+    val letterSpacing: String? = null,
     // Optional font family override; when provided, this replaces the base style's fontFamily.
     val fontFamily: String? = null,
 )
-
-// Helper to fetch a TextStyle from TextStyles given a TextStyleKey.
-fun TextStyles.forKey(key: TextStyleKey): TextStyle {
-    val base = when (key) {
-    //    TextStyleKey.DEFAULT      -> default
-        TextStyleKey.TIME_TEXT    -> timeText
-        TextStyleKey.DATE_TEXT    -> dateText
-//        TextStyleKey.MUTED        -> muted
-        TextStyleKey.HEADER       -> header
-        TextStyleKey.BODY         -> body
-       // TextStyleKey.VALUE        -> value
-    }
-    // If this style does not specify a fontFamily, fall back to the collection-level default.
-    val family = base.fontFamily ?: this.fontFamily ?: "System"
-    return if (base.fontFamily == family) base else base.copy(fontFamily = family)
-}
 
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable
@@ -263,11 +245,6 @@ data class WidgetsStyle(
     val cornerRadiusDp: Int = 16,
     val topCornerRadiusDp: Int? = null,
     val bottomCornerRadiusDp: Int? = null,
-    val titleTextStyleRef: String? = null,
-    val valueTextStyleRef: String? = null,
-    val mutedTextStyleRef: String? = null,
-    // New: text style reference for SECTION_HEADER rows inside widgets
-    val sectionHeaderTextStyleRef: String? = null,
     val borderColor: String? = null,
     val borderWidthDp: Int = 0
 )
@@ -300,34 +277,6 @@ data class WidgetSectionContainerStyle(
 
 )
 
-@SuppressLint("UnsafeOptInUsageError")
-@Serializable
-data class QuickLaunchBarStyle(
-    val borderColor: String? = null,
-    val borderWidthDp: Int = 0,
-    val cornerRadiusDp: Int = 0,
-    val background: String? = null,
-    // New: dedicated icon size for quick-launch icons; if 0, fall back to StatusBarStyle.iconSizeDp
-    val iconSizeDp: Int = 0,
-    val button: QuickLaunchButtonStyle? = null,
-    // Optional text style reference for quick-launch labels
-    val textStyleRef: String? = null,
-    // New: theme-driven position of the quick launch bar (e.g. "ON_STATUS_BAR", "NONE", etc.)
-    val position: String? = null,
-)
-
-@SuppressLint("UnsafeOptInUsageError")
-@Serializable
-data class QuickLaunchButtonStyle(
-    val cornerRadiusDp: Int = 16,
-    val paddingHorizontalDp: Int = 12,
-    val paddingVerticalDp: Int = 6,
-    val background: String? = null,
-    val borderColor: String? = null,
-    val borderWidthDp: Int = 0,
-    val elevated: Boolean = false,
-    val elevationDp: Int = 4,
-)
 
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable
@@ -406,8 +355,7 @@ data class ToastStyle(
 @Serializable
 data class TimeLineStyle(
     val alignment: IdleAlignment,
-    val timeTextStyleRef: String,
-    // Default time format used when StatusBarPayload.TimeConfig.format is null
+    val textStyleRef: String,
     val timeFormat: String = "HH:mm a",
 )
 
@@ -415,47 +363,11 @@ data class TimeLineStyle(
 @Serializable
 data class DateLineStyle(
     val alignment: IdleAlignment,
-    val dateTextStyleRef: String,
-    // Default date format used when StatusBarPayload.DateConfig.format is null
+    val textStyleRef: String,
     val dateFormat: String = "dd MMM yyyy",
     // When true (default), render the date above the time; when false, render it below.
     val aboveTime: Boolean = true,
 )
-
-
-@Serializable
-enum class TextStyleKey {
-  //  DEFAULT,
-    TIME_TEXT,
-    DATE_TEXT,
-  //  MUTED,
-    HEADER,
-    BODY;
-//    VALUE;
-
-    companion object {
-        fun fromRef(ref: String?): TextStyleKey = when (ref) {
-            "body" -> BODY
-            "timeText"         -> TIME_TEXT
-            "dateText"         -> DATE_TEXT
-          //  "value"            -> VALUE
-      //      "muted"            -> MUTED
-            "header"           -> HEADER
-            else                -> BODY
-        }
-
-        fun toRef(key: TextStyleKey): String = when (key) {
-          //  DEFAULT      -> "default"
-            TIME_TEXT    -> "timeText"
-            DATE_TEXT    -> "dateText"
-        //    MUTED        -> "muted"
-            HEADER       -> "header"
-            BODY         -> "body"
-         //   VALUE        -> "value"
-        }
-    }
-}
-
 
 
 private fun String.toComposeColor(): Color =
@@ -483,53 +395,109 @@ fun IdleScreenLayout.toMaterialTypography(): MaterialTypography {
     return MaterialTypography()
 }
 
-// Common helper: resolve a TextStyle from this layout's textStyles using a string ref.
+// Helper: resolve a base TextStyle from either typography.styles or a chain of aliases.
+private fun IdleScreenLayout.resolveBaseTextStyleFromRef(ref: String): TextStyle {
+    // 1. If ref points to a typography.styles entry, map it directly.
+    val typo = typography?.styles?.get(ref)
+    if (typo != null) {
+        val fw = when (typo.fontWeight.lowercase()) {
+            "bold"   -> FontWeight.Bold
+            "medium" -> FontWeight.Medium
+            "semibold", "semi_bold", "semi-bold" -> FontWeight.SemiBold
+            else      -> FontWeight.Normal
+        }
+        return TextStyle(
+            fontFamily = typography.fontFamily,
+            fontSize   = typo.fontSize,
+            fontWeight = fw,
+            color      = "onBackground", // semantic default; aliases can override via color/colorRef
+            alpha      = 1.0,
+            lineHeight = typo.lineHeight,
+            letterSpacing = typo.letterSpacing,
+            underline  = false,
+            strikethrough = false,
+        )
+    }
+
+    // 2. If ref matches a named alias in style.textStyles (map of TextStyleAlias), follow its typographyRef.
+    val alias = style.textStyles?.get(ref)
+    if (alias != null) {
+        // Recursively resolve the typographyRef to a base TextStyle, then apply overrides.
+        val base = resolveBaseTextStyleFromRef(alias.typographyRef)
+
+        val paletteColor = alias.colorRef?.let { key ->
+            modes?.get("light")?.colors?.get(key)
+                ?: modes?.values?.firstOrNull()?.colors?.get(key)
+        }
+        val resolvedColorToken = paletteColor ?: alias.color ?: base.color
+
+        // Support relative fontSize overrides like "+2", "-4", or absolute values like "14sp".
+        fun resolveFontSizeSp(baseSize: String, override: String?): String {
+            fun parseSp(value: String?): Float? {
+                if (value.isNullOrBlank()) return null
+                val s = value.trim().lowercase()
+                val numeric = s.removeSuffix("sp")
+                return numeric.toFloatOrNull()
+            }
+
+            val baseSp = parseSp(baseSize) ?: return baseSize
+            if (override.isNullOrBlank()) return "${baseSp}sp"
+
+            val o = override.trim()
+            val resolvedSp: Float? = when {
+                o.startsWith("+") -> o.drop(1).toFloatOrNull()?.let { baseSp + it }
+                o.startsWith("-") -> o.drop(1).toFloatOrNull()?.let { baseSp - it }
+                else               -> parseSp(o) // absolute, supports "14" or "14sp"
+            }
+
+            val finalSp = resolvedSp ?: baseSp
+            val clamped = finalSp.coerceIn(8f, 120f)
+            val out = if (clamped % 1f == 0f) clamped.toInt().toString() else clamped.toString()
+            return "${out}sp"
+        }
+
+        val overrideFontSize      = resolveFontSizeSp(base.fontSize, alias.fontSize)
+        val overrideWeight        = alias.fontWeight     ?: base.fontWeight
+        val overrideUnderline     = alias.underline      ?: base.underline
+        val overrideStrikethrough = alias.strikethrough  ?: base.strikethrough
+        val overrideLetterSpacing = alias.letterSpacing  ?: base.letterSpacing
+        val overrideLineHeight    = alias.lineHeight     ?: base.lineHeight
+        val overrideFontFamily    = alias.fontFamily     ?: base.fontFamily
+        val overrideAlpha         = alias.alpha          ?: base.alpha
+
+        return base.copy(
+            fontFamily    = overrideFontFamily,
+            color         = resolvedColorToken,
+            alpha         = overrideAlpha,
+            fontSize      = overrideFontSize,
+            fontWeight    = overrideWeight,
+            underline     = overrideUnderline,
+            strikethrough = overrideStrikethrough,
+            letterSpacing = overrideLetterSpacing,
+            lineHeight    = overrideLineHeight,
+        )
+    }
+
+    // 3. Fallback: return a reasonable default body-like style.
+    return getDefaultTextStyle()
+}
+
+// Public resolver used by the rest of the app.
 fun IdleScreenLayout.resolveTextStyle(ref: String?): TextStyle? {
     if (ref == null) return null
+    return resolveBaseTextStyleFromRef(ref)
+}
 
-    val styles = style.textStyles
-
-    // 1. Try direct key mapping via TextStyleKey and known refs.
-    val directKey = TextStyleKey.fromRef(ref)
-    val isKnownDirect = when (ref) {
-        "default", "body", "timeText", "dateText",
-         "header"-> true
-        else     -> false
-    }
-    if (isKnownDirect) {
-        return styles.forKey(directKey)
-    }
-
-    // 2. Try alias: bodyBlack, bodyWhite, header2, etc.
-    val alias = style.textStyleAliases?.get(ref) ?: return null
-    val baseKey = TextStyleKey.fromRef(alias.typographyRef)
-
-    val base = styles.forKey(baseKey)
-
-    // Resolve semantic colorRef via the active mode if provided; fall back to literal color, then base.color.
-    val paletteColor = alias.colorRef?.let { key ->
-        modes?.get("light")?.colors?.get(key)
-            ?: modes?.values?.firstOrNull()?.colors?.get(key)
-    }
-    val resolvedColorToken = paletteColor ?: alias.color ?: base.color
-
-    val overrideAlpha         = alias.alpha          ?: base.alpha
-    val overrideFontSize      = alias.fontSizeSp     ?: base.fontSizeSp
-    val overrideWeight        = alias.fontWeight     ?: base.fontWeight
-    val overrideUnderline     = alias.underline      ?: base.underline
-    val overrideStrikethrough = alias.strikethrough  ?: base.strikethrough
-    val overrideLetterSpacing = alias.letterSpacingSp ?: base.letterSpacingSp
-    // Prefer alias fontFamily when provided; otherwise inherit base/fontStyles defaulting.
-    val overrideFontFamily    = alias.fontFamily     ?: base.fontFamily
-
-    return base.copy(
-        fontFamily      = overrideFontFamily,
-        color           = resolvedColorToken,
-        alpha           = overrideAlpha,
-        fontSizeSp      = overrideFontSize,
-        fontWeight      = overrideWeight,
-        underline       = overrideUnderline,
-        strikethrough   = overrideStrikethrough,
-        letterSpacingSp = overrideLetterSpacing,
+// If we cant find a TextStyle, we return on e that resembles bodyMedium
+fun getDefaultTextStyle(): TextStyle {
+    return TextStyle(
+        fontFamily = "System",
+        fontSize   = "14sp",
+        fontWeight = FontWeight.Medium,
+        color      = "onBackground",
+        alpha      = 1.0,
+        lineHeight = "20sp",
+        letterSpacing = "0.25sp",
+        underline  = false,
     )
 }

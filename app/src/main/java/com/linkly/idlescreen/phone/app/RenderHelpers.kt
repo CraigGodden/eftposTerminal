@@ -106,7 +106,7 @@ fun IconWithText(
     if (!hasIcon && !hasText) return
 
     // Derive safe Compose text styling from our nullable theme TextStyle.
-    val resolvedFontSize = (textStyle?.fontSizeSp ?: 12).sp
+    val resolvedFontSize = parseSpToInt(textStyle?.fontSize, 12).sp
     val resolvedFontWeight = textStyle?.fontWeight?.toCompose() ?: FontWeight.Normal
     val resolvedColor = textStyle?.color?.toColor()?.copy(alpha = (textStyle.alpha).toFloat()) ?: Color.White
 

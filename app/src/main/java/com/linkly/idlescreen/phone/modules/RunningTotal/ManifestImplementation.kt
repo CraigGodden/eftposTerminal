@@ -1,13 +1,9 @@
 package com.linkly.idlescreen.phone.modules.RunningTotal
 
 import android.annotation.SuppressLint
-import com.linkly.idlescreen.phone.app.QuickLaunchBarPosition
-import com.linkly.idlescreen.phone.plugin.ModuleControlType
 import com.linkly.idlescreen.phone.plugin.ModuleVarSpec
 import com.linkly.idlescreen.phone.plugin.ModuleEntryPoints
 import com.linkly.idlescreen.phone.plugin.ModuleManifestInterface
-import com.linkly.idlescreen.phone.plugin.ModuleVarType
-import com.linkly.idlescreen.phone.plugin.StyleSection
 import kotlinx.serialization.Serializable
 
 @SuppressLint("UnsafeOptInUsageError")

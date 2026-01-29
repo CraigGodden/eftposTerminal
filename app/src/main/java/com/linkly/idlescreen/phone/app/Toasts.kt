@@ -53,7 +53,7 @@ fun ToastCard(
     val textStyle = toastStyle?.textStyleRef
         ?.let { refName -> theme?.resolveTextStyle(refName) }
 
-    val textFontSize = textStyle?.fontSizeSp?.sp ?: MaterialTheme.typography.bodySmall.fontSize
+    val textFontSize = textStyle?.let { parseSpToInt(it.fontSize, 14).sp } ?: MaterialTheme.typography.bodySmall.fontSize
     val textFontWeight = textStyle?.fontWeight?.toCompose() ?: MaterialTheme.typography.bodySmall.fontWeight
     val textColor = textStyle?.color?.toColor()?.copy(alpha = (textStyle.alpha).toFloat())
         ?: Color.White

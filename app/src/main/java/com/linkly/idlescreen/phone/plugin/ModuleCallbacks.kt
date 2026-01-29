@@ -3,7 +3,6 @@ package com.linkly.idlescreen.phone.plugin
 import com.linkly.idlescreen.phone.app.Action
 import com.linkly.idlescreen.phone.app.AdItem
 import com.linkly.idlescreen.phone.app.AppLineBadge
-import com.linkly.idlescreen.phone.app.QuickLaunch
 import com.linkly.idlescreen.phone.app.RenderNode
 import com.linkly.idlescreen.phone.app.StatusBarBanner
 import com.linkly.idlescreen.phone.app.StatusBarCardLogos
@@ -60,14 +59,6 @@ interface ModuleCallbacks {
 
     /** Clear all plugin-driven entries from the launch bar. */
     fun clearLaunchBarEntries()
-
-    fun setStatusBarQuickLaunchEnabled(id: String, label: String, icon: String, enabled: Boolean)
-
-    /** Enable or disable the entire quick-launch bar on the status bar. */
-    fun setStatusBarQuickLaunchVisible(visible: Boolean)
-
-    /** Return the current list of quick-launch items on the status bar. */
-    fun getStatusBarQuickLaunchItems(): List<QuickLaunch>
 
     fun doMpos2Request(mpos2Request: JsonObject, id: String="")
 

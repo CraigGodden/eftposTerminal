@@ -9,7 +9,6 @@ import com.linkly.idlescreen.phone.app.RenderNode
 import com.linkly.idlescreen.phone.app.RenderTextConfig
 import com.linkly.idlescreen.phone.app.RenderType
 import com.linkly.idlescreen.phone.app.TextAlignment
-import com.linkly.idlescreen.phone.app.TextStyleKey
 import com.linkly.idlescreen.phone.plugin.PayAppBaseModule
 import com.linkly.idlescreen.phone.plugin.ModuleManifestInterface
 import com.linkly.idlescreen.phone.plugin.ModuleResult
@@ -50,10 +49,10 @@ class ConfigurationModule : PayAppBaseModule() {
         val disableAllToasts = getConfigVarFromManifest("disableAllToasts") as Boolean
         val disableAllWidgets = getConfigVarFromManifest("disableAllWidgets") as Boolean
         val disableAllBadges = getConfigVarFromManifest("disableAllBadges") as Boolean
-        val disableQuickLaunch = getConfigVarFromManifest("disableQuickLaunch") as Boolean
-        if (disableQuickLaunch) {
-            PluginManager.setStatusBarQuickLaunchVisible(false)
-        }
+//        val disableQuickLaunch = getConfigVarFromManifest("disableQuickLaunch") as Boolean
+//        if (disableQuickLaunch) {
+//            PluginManager.setStatusBarQuickLaunchVisible(false)
+//        }
         if (disableAllToasts) {
             PluginManager.setToastsEnabled(false)
         }
@@ -125,7 +124,7 @@ class ConfigurationModule : PayAppBaseModule() {
                 type = RenderType.TEXT,
                 textConfig = RenderTextConfig(
                     text = "Secondary Screen",
-                    textStyleRef = TextStyleKey.toRef(TextStyleKey.HEADER),
+                    textStyleRef = "body",
                     textAlignment = TextAlignment.CENTER,
                     underline = true,
                     strikethrough = false
@@ -151,7 +150,7 @@ class ConfigurationModule : PayAppBaseModule() {
             node = RenderNode(
                 type = RenderType.DATE_TIME,
                 textConfig = RenderTextConfig(
-                    textStyleRef = "timeText",             // or header/body alias
+                    textStyleRef = "time",             // or header/body alias
                     textAlignment = TextAlignment.CENTER
                 )
             ),

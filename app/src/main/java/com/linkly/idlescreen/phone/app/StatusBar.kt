@@ -23,9 +23,6 @@ fun StatusBar(
     dispatch: (Action?) -> Unit,
 ) {
     val sb = theme.style.statusBar
-    val qlBarStyle = theme.style.quickLaunchBar
-    val badgeBarStyle = theme.style.badgeBar
-    val cardLogoBarStyle = theme.style.cardLogoBar
     val bgColor = theme.resolveThemeColor(theme.style.statusBar.background)
         ?: theme.style.statusBar.background.toColor()
 
@@ -119,7 +116,7 @@ fun StatusBar(
 
         // AFTER_BADGES slot
         CardLogoSection(theme = theme, statusBar = statusBar, asset = asset, position = CardLogoPosition.AFTER_BADGES, padding = padding)
-        QuickLaunchSection(theme = theme, statusBar = statusBar, asset = asset, dispatch = dispatch)
+
 
         CardLogoSection(theme = theme, statusBar = statusBar, asset = asset, position = CardLogoPosition.END_OF_STATUS_BAR, padding = padding)
 

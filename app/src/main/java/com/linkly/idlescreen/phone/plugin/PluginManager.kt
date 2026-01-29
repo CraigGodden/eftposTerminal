@@ -7,7 +7,6 @@ import com.linkly.idlescreen.phone.app.AdItem
 import com.linkly.idlescreen.phone.app.AppLineBadge
 import com.linkly.idlescreen.phone.app.IconText
 import com.linkly.idlescreen.phone.app.IdleScreenLayout
-import com.linkly.idlescreen.phone.app.QuickLaunch
 import com.linkly.idlescreen.phone.app.StatusBarBanner
 import com.linkly.idlescreen.phone.app.StatusBarCardLogos
 import com.linkly.idlescreen.phone.app.WidgetSection
@@ -192,7 +191,7 @@ object PluginManager {
     }
     /**
      * Generic appLine update: key is the appLine entry name (e.g. "weather",
-     * "quickLaunch"), icon/text are the new values to apply.
+     * ), icon/text are the new values to apply.
      */
     fun updateStatusBarBadge(key: String, icon: String?, text: String?, onClick: IdleAction? = null, badgeValue: Int? = null) {
         lastBadgeUpdateMs = System.currentTimeMillis()
@@ -245,23 +244,6 @@ object PluginManager {
      */
     fun getLaunchableUi(appId: String): PluginUiLaunchable? =
         uiLaunchable[appId.lowercase()]
-
-    /**
-     * Request that the IdleScreen add or remove this plugin from the
-     * status-bar quickLaunch strip.
-     */
-    fun setStatusBarQuickLaunchEnabled(pluginId: String, label: String, icon: String, enabled: Boolean) {
-        idleHostCallbacks?.setStatusBarQuickLaunchEnabled(pluginId, label, icon, enabled)
-    }
-
-    /** Enable or disable the entire quick-launch bar on the status bar. */
-    fun setStatusBarQuickLaunchVisible(visible: Boolean) {
-        idleHostCallbacks?.setStatusBarQuickLaunchVisible(visible)
-    }
-
-    /** Return the current list of quick-launch items on the status bar. */
-    fun getStatusBarQuickLaunchItems(): List<QuickLaunch> =
-        idleHostCallbacks?.getStatusBarQuickLaunchItems() ?: emptyList()
 
     /**
      * Add or update a system-line icon (systemLine.systemIcons) for this appId.

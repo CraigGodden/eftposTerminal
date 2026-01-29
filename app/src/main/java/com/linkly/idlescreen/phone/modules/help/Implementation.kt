@@ -18,9 +18,6 @@ class Help : PayAppBaseModule() {
 
         // Ensure Help appears in the app launcher whenever the module is enabled.
         addToLauncher(true)
-        // No quick-launch button by default.
-        allowQuickLaunch = false
-        addToStatusBarQuickLaunch(allowQuickLaunch)
 
         saveVars()
     }

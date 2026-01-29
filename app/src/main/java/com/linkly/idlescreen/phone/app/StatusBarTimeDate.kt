@@ -42,8 +42,8 @@ fun TimeDateBlock(
     ) {
         val timeRow: @Composable () -> Unit = {
             systemLine.time?.takeIf { it.show }?.let {
-                val ts = theme.resolveTextStyle(timeLineStyle.timeTextStyleRef)
-                    ?: theme.style.textStyles.body
+                val ts = theme.resolveTextStyle(timeLineStyle.textStyleRef)
+                    ?: getDefaultTextStyle()
                 var currentTime by remember { mutableStateOf("") }
 
                 LaunchedEffect(Unit) {
@@ -66,14 +66,17 @@ fun TimeDateBlock(
                         } else trimmed to ""
                     }
 
-                    val annotated = remember(timeMain, timeSuffix, ts.fontSizeSp, ts.color, ts.alpha, ts.fontWeight) {
+                    val annotated = remember(timeMain, timeSuffix, ts.fontSize, ts.color, ts.alpha, ts.fontWeight) {
+                        // parse main style font size from Material-style string (e.g. "64sp")
+                        val mainSizeSp = parseSpToInt(ts.fontSize, 32).toFloat()
+                        val suffixSizeSp = mainSizeSp * 0.5f
                         AnnotatedString.Builder().apply {
                             append(timeMain)
                             if (timeSuffix.isNotEmpty()) {
                                 append(" ")
                                 pushStyle(
                                     SpanStyle(
-                                        fontSize = (ts.fontSizeSp * 0.5f).sp,
+                                        fontSize = suffixSizeSp.sp,
                                         fontWeight = ts.fontWeight.toCompose(),
                                         color = (theme.resolveThemeColor(ts.color) ?: ts.color.toColor())
                                             .copy(alpha = ts.alpha.toFloat())
@@ -86,8 +89,8 @@ fun TimeDateBlock(
                     }
 
                     Text(
-                        annotated,
-                        fontSize = ts.fontSizeSp.sp,
+                        text = annotated,
+                        fontSize = parseSpToInt(ts.fontSize, 32).sp,
                         fontWeight = ts.fontWeight.toCompose(),
                         color = (theme.resolveThemeColor(ts.color) ?: ts.color.toColor())
                             .copy(alpha = ts.alpha.toFloat())
@@ -98,8 +101,8 @@ fun TimeDateBlock(
 
         val dateRow: @Composable () -> Unit = {
             systemLine.date?.takeIf { it.show }?.let {
-                val ts = theme.resolveTextStyle(dateLineStyle.dateTextStyleRef)
-                    ?: theme.style.textStyles.body
+                val ts = theme.resolveTextStyle(dateLineStyle.textStyleRef)
+                    ?: getDefaultTextStyle()
                 val formatter = remember {
                     java.text.SimpleDateFormat(
                         dateLineStyle.dateFormat,
@@ -117,8 +120,8 @@ fun TimeDateBlock(
                     }
                 ) {
                     Text(
-                        currentDate,
-                        fontSize = ts.fontSizeSp.sp,
+                        text = currentDate,
+                        fontSize = parseSpToInt(ts.fontSize, 14).sp,
                         fontWeight = ts.fontWeight.toCompose(),
                         color = (theme.resolveThemeColor(ts.color) ?: ts.color.toColor())
                             .copy(alpha = ts.alpha.toFloat())

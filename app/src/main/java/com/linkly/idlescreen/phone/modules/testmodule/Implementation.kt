@@ -12,7 +12,6 @@ import com.linkly.idlescreen.phone.app.RenderTableConfig
 import com.linkly.idlescreen.phone.app.RenderTextConfig
 import com.linkly.idlescreen.phone.app.RenderType
 import com.linkly.idlescreen.phone.app.TextAlignment
-import com.linkly.idlescreen.phone.app.TextStyleKey
 import com.linkly.idlescreen.phone.app.WidgetSection
 import com.linkly.idlescreen.phone.plugin.GetCardButton
 import com.linkly.idlescreen.phone.plugin.PayAppBaseModule
@@ -142,8 +141,13 @@ class TestModule : PayAppBaseModule() {
             "labelSmall" to "This is labelSmall",
             "muted"      to "This is muted",
             "header"     to "This is header",
+            "header1"     to "This is header1",
             "header2"     to "This is header2",
             "header3"     to "This is header3",
+            "header4"     to "This is header4",
+            "bodyMedium" to "This is bodyMedium",
+            "bodyBlack"  to "This is bodyBlack",
+
            // "title"      to "This is title",
            // "subtitle"   to "This is subtitle",
         )
@@ -710,7 +714,7 @@ class TestModule : PayAppBaseModule() {
                 RenderNode(
                     type = RenderType.TEXT,
                     textConfig = RenderTextConfig(
-                        textStyleRef = TextStyleKey.toRef(TextStyleKey.HEADER),
+                        textStyleRef = "body",
                         minFontSizeSp = 14,
                         autoShrink = true,
                         text = "Total: ${"$%.2f".format(totalAmount)} Item Count: ${items.size}"

@@ -96,7 +96,7 @@ data class ModuleVarSpec(
 
 enum class StyleSection {
     background, textStyles,statusBar,timeLine,dateLine,systemLine,banner,
-    badgeBar,quickLaunchBar,toast,cardLogoBar,launchBar,
+    badgeBar,toast,cardLogoBar,launchBar,
     widgetSectionContainer,widgets,advertising,linkly
 
 }

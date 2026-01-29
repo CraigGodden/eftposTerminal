@@ -23,7 +23,6 @@ abstract class BaseModule : ModuleContract {
     final override var allowLaunch: Boolean = false
     final override var allowWidget: Boolean = false
     final override var allowBadge: Boolean = false
-    final override var allowQuickLaunch: Boolean = false
     final override var allowToasts: Boolean = false
     final override var requiresMerchantPassword: Boolean = false
     final override var onlyLaunchIfStandalone: Boolean = false
@@ -326,7 +325,6 @@ abstract class BaseModule : ModuleContract {
         allowLaunch = currentVars?.get("allowLaunch")?.jsonPrimitive?.boolean ?: false
         allowWidget = currentVars?.get("allowWidget")?.jsonPrimitive?.boolean ?: false
         allowBadge = currentVars?.get("allowBadge")?.jsonPrimitive?.boolean ?: false
-        allowQuickLaunch = currentVars?.get("allowQuickLaunch")?.jsonPrimitive?.boolean ?: false
         requiresMerchantPassword = currentVars?.get("requiresMerchantPassword")?.jsonPrimitive?.boolean ?: false
         onlyLaunchIfStandalone = currentVars?.get("onlyLaunchIfStandalone")?.jsonPrimitive?.boolean ?: false
         widgetNodeName = currentVars?.get("widgetNodeName")?.jsonPrimitive?.content ?: ""
@@ -349,12 +347,6 @@ abstract class BaseModule : ModuleContract {
             allowLaunch = false
         }
         addToLauncher(allowLaunch)
-
-        // Status-bar quickLaunch
-        if (allowQuickLaunch && !manifest.supportLaunch) {
-            allowQuickLaunch = false
-        }
-        addToStatusBarQuickLaunch(allowQuickLaunch)
 
         // Widgets
         if (allowWidget && !manifest.supportWidgets) {
@@ -423,22 +415,6 @@ abstract class BaseModule : ModuleContract {
         PluginManager.setLauncherEntryEnabled(manifest.moduleId, label, icon, enabled)
     }
 
-    /** Add or remove this plugin from the status-bar quickLaunch strip. */
-    fun addToStatusBarQuickLaunch(enabled: Boolean) {
-        if (!manifest.supportLaunch && enabled) return
-
-        val id = manifest.moduleId
-        val label = manifest.launchName
-        val icon = manifest.launchIcon.ifBlank { "icons/apps.png" }
-        PluginManager.setStatusBarQuickLaunchEnabled(id, label, icon, enabled)
-    }
-
-    /** Convenience helper: explicitly remove this plugin from the status-bar quickLaunch strip. */
-    fun removeFromStatusBarQuickLaunch() {
-        val id = manifest.moduleId
-        // Passing enabled = false removes the quickLaunch entry for this plugin.
-        PluginManager.setStatusBarQuickLaunchEnabled(id, manifest.launchName, manifest.launchIcon.ifBlank { "icons/apps.png" }, false)
-    }
 
     /**
      * Update or create an idle widget for this plugin and attach an optional

@@ -17,10 +17,7 @@ class Settings : PayAppBaseModule() {
         moduleEnabled = true
 
         addToLauncher(allowLaunch)
-        allowQuickLaunch = false
-        addToStatusBarQuickLaunch(allowQuickLaunch);
-
-        saveVars();
+       saveVars();
     }
 
     override fun onPowerUp(): ModuleResult {
