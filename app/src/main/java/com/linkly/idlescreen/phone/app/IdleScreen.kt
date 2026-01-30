@@ -19,9 +19,7 @@ import com.linkly.idlescreen.phone.components.toColor
 import com.linkly.idlescreen.phone.plugin.*
 import kotlinx.coroutines.delay
 import kotlinx.serialization.json.*
-import kotlin.text.any
-import kotlin.text.map
-import kotlin.text.orEmpty
+import com.linkly.idlescreen.phone.app.BadgeDotStyle
 
 private sealed class ActiveApp {
     object IDLE : ActiveApp()
@@ -94,7 +92,7 @@ fun IdleScreen(
 
     // Implement how the modules will get stuff to us to put on the IdleScreen
     val moduleCallbacks = remember {
-        object : com.linkly.idlescreen.phone.plugin.ModuleCallbacks {
+        object : ModuleCallbacks {
 
             override fun setWidgetsEnabled(enabled: Boolean) {
                 widgetsEnabled = enabled
@@ -146,7 +144,14 @@ fun IdleScreen(
             override fun removeWidget(appId: String) {
                 widgetsState = widgetsState.filterNot { widget: WidgetPayload -> widget.appId == appId }
             }
-            override fun updateStatusBarBadge(key: String, icon: String?, text: String?, onClick: Action?, badgeValue: Int? ) {
+            override fun updateStatusBarBadge(
+                key: String,
+                icon: String?,
+                text: String?,
+                onClick: Action?,
+                badgeValue: Int?,
+                badgeDotStyleOverride: BadgeDotStyle?,
+            ) {
                 statusBarState = statusBarState?.let { sb ->
                     val current = sb.appLine
                     val existingBadges = current?.badges.orEmpty()
@@ -161,6 +166,9 @@ fun IdleScreen(
                                 text  = text ?: badge.text,
                                 onClick = onClick ?: badge.onClick,
                                 badgeDotValue = badgeValue ?: badge.badgeDotValue,
+                                // Only override the dot style when a new override is provided;
+                                // otherwise keep the existing per-badge override.
+                                badgeDotStyleOverride = badgeDotStyleOverride ?: badge.badgeDotStyleOverride,
                             )
                         } else badge
                     }
@@ -173,6 +181,8 @@ fun IdleScreen(
                             text = text ?: key,
                             onClick = onClick,
                             badgeDotValue = badgeValue,
+                            badgeBelowIcon = false,
+                            badgeDotStyleOverride = badgeDotStyleOverride,
                         )
                     } else {
                         updatedBadges
@@ -918,17 +928,61 @@ fun IdleScreen(
 
                         launchBarState?.let { baseLaunchBar ->
 
+                            val themeLaunchBarStyle = theme.style.launchBar
+                            val autoBuild = themeLaunchBarStyle.autoBuild ?: true
 
-                            // TODO..... Get the default launchBar items from the theme
-                            val launchBarItems = launchBarPluginEntries.values.toList()
+                            val merged: LaunchBarPayload = if (!autoBuild) {
+                                // Theme-driven mode: build items from theme.style.launchBar.items
+                                val themeItems: List<LaunchBarItem> =
+                                    themeLaunchBarStyle.items?.mapIndexed { index, cfg ->
+                                        val idFromCfg = cfg.label ?: cfg.icon ?: "themeItem$index"
 
+                                        // Try to resolve a module whose moduleId matches this idFromCfg.
+                                        val module = modules.find { it.enginePlugin?.manifest?.moduleId == idFromCfg }
+                                        val manifest = module?.enginePlugin?.manifest
 
-                            val merged = if (launchBarItems.isNotEmpty()) {
-                                baseLaunchBar.copy(items = launchBarItems + baseLaunchBar.items)
+                                        val resolvedId = manifest?.moduleId ?: idFromCfg
+
+                                        val action = when (cfg.action) {
+                                            "launch" -> Action(
+                                                type = ActionType.LAUNCH_APP,
+                                                appId = resolvedId
+                                            )
+                                            "openLauncher" -> Action(type = ActionType.OPEN_APP_LAUNCHER)
+                                            else -> null
+                                        } ?: Action(type = ActionType.LAUNCH_APP, appId = resolvedId)
+
+                                        // Resolve icon: prefer theme icon, then module manifest's launchIcon, then default.
+                                        val launchIcon: String =
+                                            manifest?.launchIcon
+                                            ?: "icons/apps.png"
+
+                                        // Resolve label: prefer theme label, then module manifest's launchName, then id.
+                                        val label: String =
+                                            manifest?.launchName
+                                            ?: resolvedId
+
+                                        LaunchBarItem(
+                                            id = resolvedId,
+                                            appId = action.appId ?: resolvedId,
+                                            icon = launchIcon,
+                                            label = label,
+                                            badge = null,
+                                            onClick = action
+                                        )
+                                    } ?: emptyList()
+
+                                // In theme-driven mode, we use only theme items; modules can still
+                                // contribute via theme if desired, but we do not auto-add pluginItems.
+                                baseLaunchBar.copy(items = themeItems)
                             } else {
-                                baseLaunchBar
+                                // Auto-build mode: ignore theme.items, let modules populate via callbacks.
+                                // Combine plugin-provided entries with any existing baseLaunchBar items.
+                                val pluginItems = launchBarPluginEntries.values.toList()
+                                val combinedItems = pluginItems + baseLaunchBar.items
+                                baseLaunchBar.copy(items = combinedItems)
                             }
-                            // Only draw the LaunchBar if there are any items to show.
+
                             if (merged.items.isNotEmpty()) {
                                 LaunchBar(theme, merged, ::asset, dispatch)
                             }
@@ -1051,7 +1105,7 @@ fun IdleScreen(
 private fun Background(theme: IdleScreenLayout, asset: (String?) -> String?) {
     Box(Modifier.fillMaxSize()) {
         val bgImage = theme.style.background.image
-        val bgColor = theme.resolveThemeColor(bgImage) ?: bgImage.toColor()
+        val bgColor = theme.resolveThemeColor(bgImage)
 
         // Draw background image
         AsyncImage(
@@ -1086,6 +1140,10 @@ private fun Background(theme: IdleScreenLayout, asset: (String?) -> String?) {
         }
     }
 }
+
+
+
+
 
 
 

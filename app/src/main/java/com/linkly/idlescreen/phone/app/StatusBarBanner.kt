@@ -1,14 +1,13 @@
 package com.linkly.idlescreen.phone.app
 
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 @Composable
@@ -19,6 +18,8 @@ fun StatusBarBanner(
     dispatch: (Action?) -> Unit,
 ) {
     val resolved = asset(banner.file) ?: return
+
+    val menuButtonPosition = theme.style.statusBar.menuButtonPosition
 
     val cs = when (banner.contentScale.uppercase()) {
         "CROP"        -> androidx.compose.ui.layout.ContentScale.Crop
@@ -35,7 +36,7 @@ fun StatusBarBanner(
     val boxModifierBase = Modifier
         .fillMaxWidth()
         .let { m -> if (hasExplicitHeight) m.height(bannerHeightDp.dp) else m }
-        .padding(bottom = 4.dp)
+        .padding(bottom = 0.dp)
         .let { base ->
             if (banner.clickable && banner.action != null) {
                 base.clickable { dispatch(banner.action) }
@@ -52,11 +53,60 @@ fun StatusBarBanner(
             // No explicit height: fill width and let height be intrinsic
             Modifier.fillMaxWidth()
         }
-        coil.compose.AsyncImage(
-            model = resolved,
-            contentDescription = null,
-            modifier = imageModifier,
-            contentScale = cs
-        )
+
+        if (menuButtonPosition == MenuIconPosition.RIGHT_OF_BANNER) {
+            // Banner image with menu button to the right
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                coil.compose.AsyncImage(
+                    model = resolved,
+                    contentDescription = null,
+                    modifier = imageModifier.weight(1f),
+                    contentScale = cs
+                )
+
+                // Reuse existing menu button composable if available; otherwise, draw nothing.
+                val mb = theme.style.buttons?.menuButton
+                if (mb != null) {
+//                    Spacer(Modifier.width(4.dp))
+
+                    val menuIconPath = asset(mb.icon)
+                    if (menuIconPath != null) {
+                        val buttonSize = mb.iconSizeDp.dp + (mb.paddingDp.dp * 2)
+                        Box(
+                            modifier = Modifier
+                                .size(buttonSize)
+                                .clip(RoundedCornerShape(mb.cornerRadiusDp.dp))
+                                .clickable {
+                                    dispatch(
+                                        Action(
+                                            type = ActionType.OPEN_APP_LAUNCHER,
+                                            reason = "menuFromBanner",
+                                        )
+                                    )
+                                },
+                            contentAlignment = Alignment.Center
+                        ) {
+                            coil.compose.AsyncImage(
+                                model = menuIconPath,
+                                contentDescription = null,
+                                modifier = Modifier.size(mb.iconSizeDp.dp),
+                                contentScale = androidx.compose.ui.layout.ContentScale.Fit
+                            )
+                        }
+                    }
+                }
+            }
+        } else {
+            // Original centered banner behavior
+            coil.compose.AsyncImage(
+                model = resolved,
+                contentDescription = null,
+                modifier = imageModifier,
+                contentScale = cs
+            )
+        }
     }
 }

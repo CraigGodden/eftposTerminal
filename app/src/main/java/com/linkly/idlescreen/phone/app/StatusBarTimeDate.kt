@@ -42,8 +42,7 @@ fun TimeDateBlock(
     ) {
         val timeRow: @Composable () -> Unit = {
             systemLine.time?.takeIf { it.show }?.let {
-                val ts = theme.resolveTextStyle(timeLineStyle.textStyleRef)
-                    ?: getDefaultTextStyle()
+                val ts = theme.resolveTextStyle(timeLineStyle.textStyleRef) ?: getDefaultTextStyle()
                 var currentTime by remember { mutableStateOf("") }
 
                 LaunchedEffect(Unit) {
@@ -130,12 +129,13 @@ fun TimeDateBlock(
             }
         }
 
-        if (dateLineStyle.aboveTime) {
+        if (dateLineStyle.aboveTime == true) {
             dateRow()
             timeRow()
         } else {
             timeRow()
-            dateRow()
+            if (dateLineStyle.aboveTime == false)
+                dateRow()
         }
     }
 }

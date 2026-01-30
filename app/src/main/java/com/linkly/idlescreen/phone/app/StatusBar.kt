@@ -109,7 +109,7 @@ fun StatusBar(
         // AFTER_DATE slot
         CardLogoSection(theme = theme, statusBar = statusBar, asset = asset, position = CardLogoPosition.AFTER_DATE, padding = padding)
 
-        Spacer(Modifier.height(rowGap))
+    //    Spacer(Modifier.height(rowGap))
 
         // --- Badges (from appLine), now delegated to BadgeBarSection ---
         BadgeBarSection(theme = theme, statusBar = statusBar, asset = asset, dispatch = dispatch)

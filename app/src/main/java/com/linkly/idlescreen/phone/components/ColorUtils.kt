@@ -25,7 +25,18 @@ fun String.toColor(): Color {
             val a = parts.getOrNull(3)?.toFloatOrNull() ?: 1f
             Color(r, g, b, (a * 255).toInt().coerceIn(0, 255))
         }
-        else -> Color.Black
+        else -> {
+            // Basic named colors for convenience in themes and overrides.
+            when (s.lowercase()) {
+                "black" -> Color.Black
+                "white" -> Color.White
+                "red"   -> Color(0xFFFF0000)
+                "green" -> Color(0xFF00FF00)
+                "blue"  -> Color(0xFF0000FF)
+                "yellow"-> Color(0xFFFFFF00)
+                else     -> Color.Black
+            }
+        }
     }
 }
 
@@ -37,22 +48,45 @@ fun FontWeight.toCompose() = when (this) {
 }
 
 /**
- * Resolve a color string that may be either a literal (e.g. "#RRGGBB", "rgba(...)"),
- * or a palette key from IdleScreenLayout.modes[mode].colors (e.g. "secondary").
+ * Resolve a theme color token through the active mode's palette, following chained
+ * mappings until a concrete color string (hex/rgb/rgba) is reached.
+ *
+ * Examples with the attached idle_theme.json:
+ * - "widgetBackground" -> "background" -> "teal" -> "#00897B"
+ * - "toastBackground"  -> "secondary"  -> "#45BCAA"
  */
 fun IdleScreenLayout.resolveThemeColor(raw: String?, mode: String = "light"): Color? {
     if (raw.isNullOrBlank()) return null
 
-    // First, see if this raw string is a key in the current mode palette.
-    val palette = modes?.get(mode)?.colors.orEmpty()
-    val fromPalette = palette[raw]
+    val colors = modes?.get(mode)?.colors ?: emptyMap()
+    val visited = mutableSetOf<String>()
 
-    return try {
-        when {
-            fromPalette != null -> fromPalette.toColor()
-            else                -> raw.toColor()
+    fun resolveToken(token: String): String {
+        var current = token.trim()
+        while (true) {
+            if (!visited.add(current)) {
+                // Cycle detected (e.g., a -> b -> a). Bail out with the last token.
+                return current
+            }
+
+            val mapped = colors[current] ?: return current
+            val trimmed = mapped.trim()
+
+            // If the mapped value already looks like a concrete color, stop here.
+            if (trimmed.startsWith("#") ||
+                trimmed.startsWith("rgb", ignoreCase = true)) {
+                return trimmed
+            }
+
+            // Otherwise, treat it as another symbolic token and continue.
+            current = trimmed
         }
-    } catch (_: IllegalArgumentException) {
+    }
+
+    val finalToken = resolveToken(raw)
+    return try {
+        finalToken.toColor()
+    } catch (_: Exception) {
         null
     }
 }

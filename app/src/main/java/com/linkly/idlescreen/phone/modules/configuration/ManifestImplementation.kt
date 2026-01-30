@@ -58,6 +58,14 @@ class ConfigurationManifest : ModuleManifestInterface {
                 description = "Default Widget for Secondary Screen. Banner is the built in default if this is empty"
             ),
             ModuleVarSpec(
+                name = "defaultFontFamily",
+                group = globalGroup,
+                type = ModuleVarType.STRING,
+                defaultValue = "",
+                controlType = ModuleControlType.TEXT,
+                description = "the terminal can override the FontFamily with this value. Empty uses the theme settings"
+            ),
+            ModuleVarSpec(
                 name = "disableAllToasts",
                 group = globalGroup,
                 type = ModuleVarType.BOOLEAN,

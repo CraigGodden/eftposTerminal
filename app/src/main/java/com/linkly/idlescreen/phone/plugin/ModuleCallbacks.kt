@@ -7,6 +7,7 @@ import com.linkly.idlescreen.phone.app.RenderNode
 import com.linkly.idlescreen.phone.app.StatusBarBanner
 import com.linkly.idlescreen.phone.app.StatusBarCardLogos
 import com.linkly.idlescreen.phone.app.WidgetSection
+import com.linkly.idlescreen.phone.app.BadgeDotStyle
 import kotlinx.serialization.json.JsonObject
 
 /**
@@ -33,7 +34,14 @@ interface ModuleCallbacks {
     fun removeWidget(appId: String)
 
 //    fun updateBadge(appId: String, badge: Int?)
-    fun updateStatusBarBadge(key: String, icon: String?, text: String?, onClick: Action? = null, badgeValue: Int? = null)
+    fun updateStatusBarBadge(
+        key: String,
+        icon: String?,
+        text: String?,
+        onClick: Action? = null,
+        badgeValue: Int? = null,
+        badgeDotStyleOverride: BadgeDotStyle? = null,
+    )
     fun removeStatusBarBadge(key: String)
 
     /** Enable or disable rendering of status-bar badges globally. */

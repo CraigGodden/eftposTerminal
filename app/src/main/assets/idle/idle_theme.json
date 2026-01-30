@@ -1,10 +1,6 @@
 {
   "themeVersion": "1.0",
   "name": "orbit-default",
-  "fontsSupported": [
-    "System",
-    "Roboto"
-  ],
   "style": {
     "background": {
       "image": "themes/orbit/background.jpg",
@@ -16,11 +12,13 @@
         "typographyRef": "bodyMedium"
       },
       "body": {
-        "typographyRef": "bodyMedium"
+        "typographyRef": "bodyMedium",
+        "color": "onBackground"
       },
       "time": {
         "typographyRef": "bodyMedium",
         "fontSize": "64sp",
+        "fontFamily": "Digital",
         "fontWeight": "SemiBold",
         "color": "statusBarText",
         "alpha": 0.98,
@@ -37,15 +35,15 @@
         "typographyRef": "headlineLarge",
         "fontSize": "32sp",
         "fontWeight": "Bold",
-        "color": "onPrimary",
+        "color": "onBackground",
         "alpha": 1.0
       },
       "bodyBlack": {
-        "typographyRef": "bodyMedium",
+        "typographyRef": "body",
         "colorRef": "black"
       },
       "bodyWhite": {
-        "typographyRef": "bodyMedium",
+        "typographyRef": "body",
         "colorRef": "white",
         "alpha": 1.0
       },
@@ -98,16 +96,18 @@
         "alpha": 0.95
       },
       "badgeBarTextStyle": {
-        "typographyRef": "body",
-        "colorRef": "statusBarText"
+        "typographyRef": "bodySmall",
+        "colorRef": "statusBarText",
+        "fontSize": "10sp",
+        "lineHeight": "10sp",
+        "letterSpacing": "0sp"
       },
       "toastTextStyle": {
         "typographyRef": "body",
         "colorRef": "toastFont"
       },
       "launchBarTextStyle": {
-        "typographyRef": "body",
-        "colorRef": "launchBarFont"
+        "typographyRef": "badgeBarTextStyle"
       },
 
 
@@ -128,7 +128,8 @@
       "borderWidthDp": 1,
       "paddingDp": 12,
       "topCornerRadiusDp": 0,
-      "bottomCornerRadiusDp": 24
+      "bottomCornerRadiusDp": 24,
+      "menuButtonPosition": "LAUNCH_BAR_LEFT"
     },
     "timeLine": {
       "alignment": "CENTER",
@@ -146,7 +147,8 @@
         "iconSizeDp": 48,
         "paddingDp": 6,
         "cornerRadiusDp": 10,
-        "icon": "icons/icons8-menu-40.png"
+        "icon": "icons/icons8-menu-40.png",
+        "text": "Apps"
       }
     },
     "systemLine": {
@@ -164,7 +166,7 @@
       "background": "badgeBarBackground",
       "badge": {
         "textStyleRef": "badgeBarTextStyle",
-        "iconSizeDp": 30,
+        "iconSizeDp": 32,
         "borderWidthDp": 1,
         "borderColor": "badgeBarBorder",
         "cornerRadiusDp": 0,
@@ -173,8 +175,8 @@
       "badgeDot": {
         "background": "red",
         "textColor": "white",
-        "sizeDp": 18,
-        "fontSizeSp": 15
+        "sizeDp": 20,
+        "fontSize": "14sp"
       }
     },
     "toast": {
@@ -207,7 +209,25 @@
       "bottomCornerRadiusDp": 0,
       "borderColor": "launchBarBorder",
       "borderWidthDp": 1,
-      "heightDp": 92
+      "heightDp": 92,
+      "wrapContentHeight": true,
+      "autoBuild": true,
+      "items": [
+        {
+          "type": "icon",
+          "icon": null,
+          "label": "Purchase",
+          "action": "launch"
+        },
+        {
+          "type": "icon",
+          "icon": null,
+          "label": "Apps",
+          "action": "openLauncher"
+
+        }
+
+      ]
     },
     "widgetSectionContainer": {
       "background": "widgetSectionBackground",
@@ -254,7 +274,7 @@
     },
     "modules": {
       "bricked": {
-        "displayType": "SPRITES",
+        "displayType": "WIDGETS",
         "background": "brickedBackground"
       }
 
@@ -279,7 +299,7 @@
         "onPrimary": "#FFFFFF",
         "secondary": "#45BCAA",
         "onSecondary": "#FFFFFF",
-        "background": "#D7DDE6",
+        "background": "teal",
         "onBackground": "#2E2E2E",
         "surface": "#FFFFFF",
         "onSurface": "#000000",
@@ -316,16 +336,16 @@
         "onCancelled": "#FFFFFF",
         "timeout": "#FF8800",
         "onTimeout": "#FFFFFF",
-        "widgetBackground": "rgba(0,96,100,0.75)",
+        "widgetBackground": "background",
         "widgetBorder": "#2080FFFFFF",
         "widgetSectionBackground": "rgba(0,0,0,0.1)",
         "widgetSectionBorder": "#2080FFFFFF",
         "launchBarBackground": "rgba(88,0,136,0.85)",
         "launchBarBorder": "#40FFFFFF",
         "launchBarFont": "white",
-        "toastBackground": "#CC000000",
+        "toastBackground": "secondary",
         "toastBorder": "#00000000",
-        "toastFont": "white",
+        "toastFont": "onSecondary",
         "statusBarBackground": "rgba(40,60,120,0.75)",
         "statusBarBorder": "#60FFFFFF",
         "badgeBarBackground": "rgba(0,0,0,0.0)",
@@ -339,6 +359,7 @@
         "secondaryScreenBackground": "rgba(0,140,100,0.75)",
         "secondaryScreenBorder": "#FFFFFFFF",
 
+
         "red": "#FF4444",
         "green": "#00C851",
         "blue": "#2196F3",
@@ -348,7 +369,38 @@
         "orange": "#FB8C00",
         "yellow": "#FBC02D",
         "white": "#FFFFFF",
-        "black": "#000000"
+        "black": "#000000",
+        "lightGray":   "#F5F5F5",
+        "gray":        "#9E9E9E",
+        "darkGray":    "#424242",
+        "pink":        "#E91E63",
+        "deepPurple":  "#512DA8",
+        "indigo":      "#3F51B5",
+        "lightBlue":   "#03A9F4",
+        "cyan":        "#00BCD4",
+        "lightGreen":  "#8BC34A",
+        "lime":        "#CDDC39",
+        "amber":       "#FFC107",
+        "deepOrange":  "#FF5722",
+        "brown":       "#795548",
+        "blueGray":    "#607D8B",
+        "veryLightGray": "#FAFAFA",
+        "midGray":       "#757575",
+
+        "softBlue":      "#64B5F6",
+        "softGreen":     "#81C784",
+        "softRed":       "#E57373",
+        "softYellow":    "#FFF59D",
+
+        "turquoise":     "#26C6DA",
+        "magenta":       "#D81B60",
+        "violet":        "#7E57C2",
+
+        "offWhite":      "#FDFDFD",
+        "offBlack":      "#111111",
+        "transparent": "rgba(0,0,0,0)"
+
+
 
       }
     },
@@ -427,13 +479,42 @@
         "orange": "#FB8C00",
         "yellow": "#FBC02D",
         "white": "#FFFFFF",
-        "black": "#000000"
+        "black": "#000000",
+        "lightGray":   "#F5F5F5",
+        "gray":        "#9E9E9E",
+        "darkGray":    "#424242",
+        "pink":        "#E91E63",
+        "deepPurple":  "#512DA8",
+        "indigo":      "#3F51B5",
+        "lightBlue":   "#03A9F4",
+        "cyan":        "#00BCD4",
+        "lightGreen":  "#8BC34A",
+        "lime":        "#CDDC39",
+        "amber":       "#FFC107",
+        "deepOrange":  "#FF5722",
+        "brown":       "#795548",
+        "blueGray":    "#607D8B",
+        "veryLightGray": "#FAFAFA",
+        "midGray":       "#757575",
+
+        "softBlue":      "#64B5F6",
+        "softGreen":     "#81C784",
+        "softRed":       "#E57373",
+        "softYellow":    "#FFF59D",
+
+        "turquoise":     "#26C6DA",
+        "magenta":       "#D81B60",
+        "violet":        "#7E57C2",
+
+        "offWhite":      "#FDFDFD",
+        "offBlack":      "#111111",
+        "transparent": "rgba(0,0,0,0)"
 
       }
     }
   },
   "typography": {
-    "fontFamily": "Roboto",
+    "fontFamily": "System",
     "styles": {
       "displayLarge": {
         "fontSize": "34sp",

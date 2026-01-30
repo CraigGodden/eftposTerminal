@@ -84,13 +84,20 @@ enum class BadgeBarPosition {
     AFTER_STATUS_BAR,
     BOTTOM_OF_SCREEN
 }
-//@SuppressLint("UnsafeOptInUsageError")
-//@Serializable
-//enum class QuickLaunchBarPosition {
-//    NONE,
-//    ON_STATUS_BAR,
-//    BOTTOM_OF_SCREEN
-//}
+@SuppressLint("UnsafeOptInUsageError")
+@Serializable
+enum class MenuIconPosition {
+    RIGHT_OF_TIME,
+    RIGHT_OF_BANNER,
+    LAUNCH_BAR_RIGHT,
+    LAUNCH_BAR_LEFT
+}
+@SuppressLint("UnsafeOptInUsageError")
+@Serializable
+enum class PoweredByPosition {
+    NONE,
+    BOTTOM_CENTER
+}
 
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable
@@ -149,7 +156,9 @@ data class AppLineBadge(
     val badgeDotValue: Int? = null,
     val badgeBelowIcon: Boolean = false,
     // Optional click action when the badge is tapped on the status bar.
-    val onClick: Action? = null
+    val onClick: Action? = null,
+    // Optional per-badge dot style override; if null, the theme's badgeBar.badgeDot is used.
+    val badgeDotStyleOverride: BadgeDotStyle? = null,
 )
 
 @SuppressLint("UnsafeOptInUsageError")
@@ -158,8 +167,6 @@ data class AppLineBadge(
 @Serializable data class IconText(val icon: String, val text: String?="")
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable data class MenuButton(val icon: String, val action: Action)
-//@SuppressLint("UnsafeOptInUsageError")
-//@Serializable data class QuickLaunch(val icon: String, val label: String, val action: Action)
 
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable data class LaunchBarPayload(val items: List<LaunchBarItem>)
@@ -233,9 +240,10 @@ data class Action(
 
 @Serializable enum class ActionType { OPEN_APP_LAUNCHER, LAUNCH_APP, CALL_MODULE }
 
-@Serializable enum class RenderType { CARD, TEXT, KV, ROW, FLOWROW,  IMAGE, PROGRESS_BAR, METRIC_ROW, ICON_ROW, BADGE_LIST, TABLE, DATE_TIME}
+@Serializable enum class RenderType { CARD, TEXT, KV, ROW, FLOWROW,  IMAGE, PROGRESS_BAR, METRIC_ROW, ICON_ROW, BADGE_LIST, TABLE, DATE_TIME, PLUS_MINUS_ROW, TOGGLE_ROW, ICON_CHOOSER, SPACER }
 
-@Serializable enum class ImageContentScale { FIT, CROP, FILL_WIDTH, FILL_HEIGHT, FILL_BOUNDS }
+@Serializable
+enum class ImageContentScale { FIT, CROP, FILL_WIDTH, FILL_HEIGHT, FILL_BOUNDS }
 
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable
@@ -290,6 +298,8 @@ data class RenderTableConfig(
     val columnAlignment: List<TextAlignment>? = null,
     val headerAlignment: List<TextAlignment>? = null,
 
+    // Optional Material-style font size override for body cells (e.g. "14sp").
+    val fontSize: String? = null,
 )
 
 @SuppressLint("UnsafeOptInUsageError")
@@ -307,14 +317,15 @@ data class RenderTextConfig(
     // (either as a hex color like "#RRGGBB" or a theme color token) instead of
     // using the color from the referenced text style.
     val color: String? = null,
-    // Optional per-node font size override, in sp. When null, use the size from
-    // the resolved text style (theme.style.textStyles).
-    val fontSizeSp: Int? = null,
+    // Optional per-node font size override, Material-style string (e.g. "14sp"). When null,
+    // use the size from the resolved text style (theme.style.textStyles).
+    val fontSize: String? = null,
     // Optional auto-shrink behaviour: when true, renderers may reduce the
-    // effective font size down to [minFontSizeSp] so that the text fits on
+    // effective font size down to [minFontSize] so that the text fits on
     // a single line without wrapping.
     val autoShrink: Boolean? = null,
-    val minFontSizeSp: Int? = null,
+    // Optional minimum font size for auto-shrink, Material-style string (e.g. "10sp").
+    val minFontSize: String? = null,
     // Optional maximum line count for this text node. When null, renderers use
     // their default (usually unlimited or layout-specific). When set, renderers
     // may clamp to this many lines and apply ellipsis/clip as appropriate.
@@ -363,9 +374,75 @@ data class RenderNode(
     val badgeIconSizeDp: Int? = null,
     // TABLE config now grouped under a single optional object.
     val table: RenderTableConfig? = null,
+    val plusMinus: PlusMinusConfig? = null,
+    val toggle: ToggleRowConfig? = null,
+    val iconChooser: IconChooserConfig? = null,
+    val spacer: SpacerConfig? = null,
 )
 
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable data class KvItem(val label: String, val value: String)
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable enum class TextAlignment { START, CENTER, END }
+
+@Serializable
+data class PlusMinusConfig(
+    val icon: String? = null,
+    val label: String? = null,
+    val labelTextStyleRef: String? = null,
+    val minusAction: Action? = null,
+    val plusAction: Action? = null,
+    val iconSizeDp: Int? = null,
+)
+
+@SuppressLint("UnsafeOptInUsageError")
+@Serializable
+data class ToggleRowConfig(
+    val label: String,
+    val labelTextStyleRef: String? = null,
+    val isOn: Boolean = false,
+    // When true use a Switch; when false use a Checkbox.
+    val useSwitch: Boolean = true,
+    val onToggleOn: Action? = null,
+    val onToggleOff: Action? = null,
+)
+
+//@SuppressLint("UnsafeOptInUsageError")
+//@Serializable
+//data class RatingRowConfig(
+//    val label: String? = null,
+//    val labelTextStyleRef: String? = null,
+//    val rating: Float = 0f,
+//    val maxRating: Int = 5,
+//    // If true, show numeric rating text like 4.2/5.
+//    val showNumeric: Boolean = true,
+//    // Optional icon string for the star; can be an emoji ("⭐") or an asset path.
+//    val icon: String = "⭐",
+//    val onClick: Action? = null,
+//)
+
+@SuppressLint("UnsafeOptInUsageError")
+@Serializable
+data class IconChoice(
+    val icon: String,             // emoji or asset path
+    val id: String? = null,       // optional logical id
+    val label: String? = null,    // optional label under icon
+    val onClick: Action? = null,  // per-icon click action
+)
+
+@SuppressLint("UnsafeOptInUsageError")
+@Serializable
+data class IconChooserConfig(
+    val items: List<IconChoice> = emptyList(),
+    val iconSizeDp: Int? = null,
+    val gapDp: Int? = null,
+)
+
+@SuppressLint("UnsafeOptInUsageError")
+@Serializable
+data class SpacerConfig(
+    // Direction of spacing: VERTICAL (heightDp tall) or HORIZONTAL (widthDp wide).
+  // val orientation: String = "VERTICAL", // "VERTICAL" or "HORIZONTAL"
+    val verticalPadding: Boolean = true,
+    val sizeDp: Int = 8,
+)

@@ -212,6 +212,7 @@ data class StatusBarStyle(
     val bottomCornerRadiusDp: Int? = null,
     val paddingDp: Int = 12,
     val afterBannerPaddingDp: Int = 0,
+    val menuButtonPosition: MenuIconPosition? = MenuIconPosition.RIGHT_OF_TIME
 )
 
 @SuppressLint("UnsafeOptInUsageError")
@@ -222,6 +223,7 @@ data class MenuButtonStyle(
     val cornerRadiusDp: Int = 10,
     // Optional override for the menu button icon asset path; if null, payload icon is used.
     val icon: String? = null,
+    val text: String = "Apps",
 )
 
 @SuppressLint("UnsafeOptInUsageError")
@@ -235,7 +237,21 @@ data class LaunchBarStyle(
     val borderWidthDp: Int = 0,
     val topCornerRadiusDp: Int? = null,
     val bottomCornerRadiusDp: Int? = null,
-    val heightDp: Int = 0
+    val heightDp: Int = 0,
+    val autoBuild: Boolean? = false,
+    // Optional declarative launch bar items from the theme; currently parsed but not yet used.
+    val items: List<LaunchBarItemConfig>? = null,
+    // When true, allow the LaunchBar to wrap its content height (for FlowRow).
+    // When false or null, use fixed heightDp as before.
+    val wrapContentHeight: Boolean = true,
+)
+
+@Serializable
+data class LaunchBarItemConfig(
+    val type: String? = null,
+    val icon: String? = null,
+    val label: String? = null,
+    val action: String? = null,
 )
 
 @SuppressLint("UnsafeOptInUsageError")
@@ -308,7 +324,9 @@ data class BadgeDotStyle(
     val background: String? = null,
     val textColor: String? = null,
     val sizeDp: Int? = null,
-    val fontSizeSp: Int? = null,
+    // Use Material-style string (e.g. "12sp") for font size to be consistent with TextStyle.
+    val fontSize: String? = null,
+    val fontWeight: FontWeight? = null,
 )
 
 @SuppressLint("UnsafeOptInUsageError")
@@ -365,8 +383,8 @@ data class DateLineStyle(
     val alignment: IdleAlignment,
     val textStyleRef: String,
     val dateFormat: String = "dd MMM yyyy",
-    // When true (default), render the date above the time; when false, render it below.
-    val aboveTime: Boolean = true,
+    // When true, render the date above the time; when false, render it below; when null, do not draw the date at all.
+    val aboveTime: Boolean? = true,
 )
 
 
@@ -410,7 +428,9 @@ private fun IdleScreenLayout.resolveBaseTextStyleFromRef(ref: String): TextStyle
             fontFamily = typography.fontFamily,
             fontSize   = typo.fontSize,
             fontWeight = fw,
-            color      = "onBackground", // semantic default; aliases can override via color/colorRef
+            // Use a neutral semantic token here; concrete color will be chosen by aliases
+            // (via colorRef/color) or, if there are no aliases, by the caller.
+            color      = "onBackground",
             alpha      = 1.0,
             lineHeight = typo.lineHeight,
             letterSpacing = typo.letterSpacing,
@@ -485,7 +505,106 @@ private fun IdleScreenLayout.resolveBaseTextStyleFromRef(ref: String): TextStyle
 // Public resolver used by the rest of the app.
 fun IdleScreenLayout.resolveTextStyle(ref: String?): TextStyle? {
     if (ref == null) return null
-    return resolveBaseTextStyleFromRef(ref)
+
+    val visited = mutableSetOf<String>()
+
+    fun resolveFromRef(key: String): TextStyle? {
+        if (!visited.add(key)) {
+            // Cycle detected, bail out to a safe default.
+            return getDefaultTextStyle()
+        }
+
+        // Try full chain-aware resolution (aliases + typography).
+        val alias = style.textStyles?.get(key)
+        if (alias != null) {
+            val base = resolveBaseTextStyleFromRef(alias.typographyRef)
+
+            val paletteColor = alias.colorRef?.let { keyColor ->
+                modes?.get("light")?.colors?.get(keyColor)
+                    ?: modes?.values?.firstOrNull()?.colors?.get(keyColor)
+            }
+            val resolvedColorToken = paletteColor ?: alias.color ?: base.color
+
+            fun resolveFontSize(baseSize: String, override: String?): String {
+                fun parseSp(value: String?): Float? {
+                    if (value.isNullOrBlank()) return null
+                    val s = value.trim().lowercase()
+                    val numeric = s.removeSuffix("sp")
+                    return numeric.toFloatOrNull()
+                }
+
+                val baseSp = parseSp(baseSize) ?: return baseSize
+                if (override.isNullOrBlank()) return "${baseSp}sp"
+
+                val o = override.trim()
+                val resolvedSp: Float? = when {
+                    o.startsWith("+") -> o.drop(1).toFloatOrNull()?.let { baseSp + it }
+                    o.startsWith("-") -> o.drop(1).toFloatOrNull()?.let { baseSp - it }
+                    else               -> parseSp(o)
+                }
+
+                val finalSp = (resolvedSp ?: baseSp).coerceIn(4f, 160f)
+                val out = if (finalSp % 1f == 0f) finalSp.toInt().toString() else finalSp.toString()
+                return "${out}sp"
+            }
+
+            val mergedFontSize      = resolveFontSize(base.fontSize, alias.fontSize)
+            val mergedWeight        = alias.fontWeight     ?: base.fontWeight
+            val mergedUnderline     = alias.underline      ?: base.underline
+            val mergedStrikethrough = alias.strikethrough  ?: base.strikethrough
+            val mergedLetterSpacing = alias.letterSpacing  ?: base.letterSpacing
+            val mergedLineHeight    = alias.lineHeight     ?: base.lineHeight
+            val mergedFontFamily    = alias.fontFamily     ?: base.fontFamily
+            val mergedAlpha         = alias.alpha          ?: base.alpha
+
+            return base.copy(
+                fontFamily    = mergedFontFamily,
+                color         = resolvedColorToken,
+                alpha         = mergedAlpha,
+                fontSize      = mergedFontSize,
+                fontWeight    = mergedWeight,
+                underline     = mergedUnderline,
+                strikethrough = mergedStrikethrough,
+                letterSpacing = mergedLetterSpacing,
+                lineHeight    = mergedLineHeight,
+            )
+        }
+
+        // Not a textStyles alias; treat key as a typography.styles entry.
+        return resolveBaseTypographyStyle(key)
+    }
+
+    return resolveFromRef(ref)
+}
+
+// Helper that maps a typography.styles entry into a core TextStyle.
+fun IdleScreenLayout.resolveBaseTypographyStyle(ref: String): TextStyle? {
+    val themeTypo = this.typography ?: return null
+    val typo = themeTypo.styles[ref] ?: return null
+
+    val family = themeTypo.fontFamily
+
+    val fw = when (typo.fontWeight.lowercase()) {
+        "bold"      -> FontWeight.Bold
+        "medium"    -> FontWeight.Medium
+        "semibold",
+        "semi_bold",
+        "semi-bold" -> FontWeight.SemiBold
+        else         -> FontWeight.Normal
+    }
+
+    return TextStyle(
+        fontFamily    = family,
+        // Use a neutral semantic token; aliases or callers can override this.
+        color         = "onBackground",
+        alpha         = 1.0,
+        fontSize      = typo.fontSize,
+        fontWeight    = fw,
+        underline     = false,
+        strikethrough = false,
+        letterSpacing = typo.letterSpacing,
+        lineHeight    = typo.lineHeight,
+    )
 }
 
 // If we cant find a TextStyle, we return on e that resembles bodyMedium

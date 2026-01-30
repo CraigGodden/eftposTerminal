@@ -30,16 +30,18 @@ fun StatusBarSystemLine(
     Box(modifier = Modifier.fillMaxWidth()) {
         TimeDateBlock(theme = theme, systemLine = systemLine)
 
-        systemLine.menuButton?.let { payloadMenu ->
-            val resolvedIconPath = menuStyle?.icon ?: payloadMenu.icon
-            Box(
-                Modifier
-                    .align(Alignment.CenterEnd)
-                    .clip(RoundedCornerShape(menuCornerRadius))
-                    .clickable { dispatch(payloadMenu.action) }
-                    .padding(menuPadding)
-            ) {
-                SimpleSquareImage(asset(resolvedIconPath), menuIconSize)
+        if (theme.style.statusBar.menuButtonPosition == MenuIconPosition.RIGHT_OF_TIME) {
+            systemLine.menuButton?.let { payloadMenu ->
+                val resolvedIconPath = menuStyle?.icon ?: payloadMenu.icon
+                Box(
+                    Modifier
+                        .align(Alignment.CenterEnd)
+                        .clip(RoundedCornerShape(menuCornerRadius))
+                        .clickable { dispatch(payloadMenu.action) }
+                        .padding(menuPadding)
+                ) {
+                    SimpleSquareImage(asset(resolvedIconPath), menuIconSize)
+                }
             }
         }
     }

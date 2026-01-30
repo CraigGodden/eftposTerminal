@@ -6,12 +6,18 @@ import androidx.compose.ui.Modifier
 import com.linkly.idlescreen.phone.PayApp.TransRec
 import com.linkly.idlescreen.phone.app.Action
 import com.linkly.idlescreen.phone.app.ActionType
+import com.linkly.idlescreen.phone.app.BadgeDotStyle
+import com.linkly.idlescreen.phone.app.IconChoice
+import com.linkly.idlescreen.phone.app.IconChooserConfig
 import com.linkly.idlescreen.phone.app.ImageContentScale
+import com.linkly.idlescreen.phone.app.PlusMinusConfig
 import com.linkly.idlescreen.phone.app.RenderNode
 import com.linkly.idlescreen.phone.app.RenderTableConfig
 import com.linkly.idlescreen.phone.app.RenderTextConfig
 import com.linkly.idlescreen.phone.app.RenderType
+import com.linkly.idlescreen.phone.app.SpacerConfig
 import com.linkly.idlescreen.phone.app.TextAlignment
+import com.linkly.idlescreen.phone.app.ToggleRowConfig
 import com.linkly.idlescreen.phone.app.WidgetSection
 import com.linkly.idlescreen.phone.plugin.GetCardButton
 import com.linkly.idlescreen.phone.plugin.PayAppBaseModule
@@ -50,7 +56,14 @@ class TestModule : PayAppBaseModule() {
             reason = "fromTestModule",
            // node = RenderNode(type = RenderType.TEXT, text = "intlCards")
         )
-        updateStatusBarBadge(key, icon, text, action, badgeValue = internationalCardReadCount)
+
+        updateStatusBarBadge(key,
+            icon,
+            text,
+            action,
+            badgeValue = internationalCardReadCount,
+
+        )
 //        val key2 = "intlCards2"
 //        updateStatusBarBadge(key2, icon, text)
     }
@@ -66,10 +79,23 @@ class TestModule : PayAppBaseModule() {
             appId = manifest.moduleId,
             reason = "startBasketDemo",
         )
-//        themeoverrideList = mapOf(
-//            "badgedot.colour" to  "black",
-//        )
-        updateStatusBarBadge(key, icon, text, action,badgeValue = 1)
+
+        // Example: override the badge dot style for this specific badge.
+        val dotOverride = BadgeDotStyle(
+            background = "yellow",
+            textColor = "black",
+            sizeDp = 18,
+            fontSize = "15sp"
+        )
+
+        updateStatusBarBadge(
+            key,
+            icon,
+            text,
+            action,
+            badgeValue = 1,
+            badgeDotStyleOverride = dotOverride,
+        )
     }
     fun showTextStylesDenoBadge() {
         val key = "TextStyles2"
@@ -180,6 +206,228 @@ class TestModule : PayAppBaseModule() {
     }
 
 
+    var isMuted = false;
+    var rating = 4.5f;
+    // onActionClicked handlers
+    var actionClickedHandlers = listOf(
+        "volumeDecrement" to { volume--; showBasketPlusMinusWidget() },
+        "volumeIncrement" to { volume++; showBasketPlusMinusWidget() },
+        "startBasketDemo" to { scheduleIntervalTimer(id = "updateBasket", intervalMs = 3000) },
+        "showTextStyles" to { ShowTextStylesWidget() },
+        "muteOn"  to {  isMuted = true; showMuteToggleWidget(true) },
+        "muteOff" to { isMuted = false; showMuteToggleWidget(false)  },
+        "very_bad" to { debug("very_bad"); rating = 1f;  },
+        "bad" to { debug("bad"); rating = 2f;  },
+        "ok" to { debug("OK"); rating = 3f; },
+        "good" to { debug("Good"); rating = 4f;  },
+        "great" to { debug("great"); rating = 5f;  },
+
+    )
+
+
+    var volume = 9
+    fun showBasketPlusMinusWidget() {
+
+
+        val widgetRender = RenderNode(
+            type = RenderType.CARD,
+            rows = listOf(
+                RenderNode(
+                    type = RenderType.PLUS_MINUS_ROW,
+                    plusMinus = PlusMinusConfig(
+                        icon = "🔈️",         // or null if you just want text
+                        iconSizeDp = 34,
+                        label = "$volume",
+                        labelTextStyleRef = "bodyMedium", // any textStyle key from your theme
+                        minusAction = Action(
+                            type = ActionType.CALL_MODULE,
+                            appId = manifest.moduleId,
+                            reason = "volumeDecrement"
+
+                        ),
+                        plusAction = Action(
+                            type = ActionType.CALL_MODULE,
+                            appId = manifest.moduleId,
+                            reason = "volumeIncrement"
+                        )
+                    )
+                )
+            )
+        )
+
+        updateWidget(
+            widgetAppId = "basket_plus_minus",
+            newRender = widgetRender,
+            spanColumns = 1,
+            section = WidgetSection.BOTTOM,
+        )
+    }
+
+    fun showMuteToggleWidget(isMuted: Boolean) {
+        val widgetRender = RenderNode(
+            type = RenderType.CARD,
+            rows = listOf(
+                RenderNode(
+                    type = RenderType.TOGGLE_ROW,
+                    toggle = ToggleRowConfig(
+                        label = "🔇",
+                        labelTextStyleRef = "header",
+                        isOn = isMuted,
+                        useSwitch = false,   // or false for a checkbox
+                        onToggleOn = Action(
+                            type = ActionType.CALL_MODULE,
+                            appId = manifest.moduleId,
+                            reason = "muteOn"
+                        ),
+                        onToggleOff = Action(
+                            type = ActionType.CALL_MODULE,
+                            appId = manifest.moduleId,
+                            reason = "muteOff"
+                        )
+                    )
+                )
+            )
+        )
+
+        updateWidget(
+            widgetAppId = "mute_toggle",
+            newRender = widgetRender,
+            spanColumns = 1,
+            section = WidgetSection.BOTTOM,
+        )
+    }
+
+//    fun showCustomerRatingWidget(rating: Float) {
+//        val widgetRender = RenderNode(
+//            type = RenderType.CARD,
+//            rows = listOf(
+//                RenderNode(
+//                    type = RenderType.RATING_ROW,
+//                    rating = RatingRowConfig(
+//                        label = "Customer rating",
+//                        labelTextStyleRef = "bodyMedium",
+//                        rating = rating,
+//                        maxRating = 5,
+//                        showNumeric = true,
+//                        icon = "⭐",   // or path like "icons/star.png"
+//                        onClick = Action(
+//                            type = ActionType.CALL_MODULE,
+//                            appId = manifest.moduleId,
+//                            reason = "ratingDetails"
+//                        )
+//                    )
+//                )
+//            )
+//        )
+//
+//        updateWidget(
+//            widgetAppId = "customer_rating",
+//            newRender = widgetRender,
+//            spanColumns = -1,
+//            section = WidgetSection.BOTTOM,
+//        )
+//    }
+
+
+    fun showSmileyRatingChooser() {
+        val choices = listOf(
+            IconChoice(
+                icon = "😡",
+                label = "Very bad",
+                onClick = Action(
+                    type = ActionType.CALL_MODULE,
+                    appId = manifest.moduleId,
+                    reason = "very_bad"
+                )
+            ),
+            IconChoice(
+                icon = "🙁",
+                label = "Bad",
+                onClick = Action(
+                    type = ActionType.CALL_MODULE,
+                    appId = manifest.moduleId,
+                    reason = "bad"
+                )
+            ),
+            IconChoice(
+                icon = "😐",
+                label = "OK",
+                onClick = Action(
+                    type = ActionType.CALL_MODULE,
+                    appId = manifest.moduleId,
+                    reason = "ok"
+                )
+            ),
+            IconChoice(
+                icon = "🙂",
+                label = "Good",
+                onClick = Action(
+                    type = ActionType.CALL_MODULE,
+                    appId = manifest.moduleId,
+                    reason = "good"
+                )
+            ),
+            IconChoice(
+                icon = "😄",
+                label = "Great",
+                onClick = Action(
+                    type = ActionType.CALL_MODULE,
+                    appId = manifest.moduleId,
+                    reason = "great"
+                )
+            )
+        )
+
+        val widgetRender = RenderNode(
+            type = RenderType.CARD,
+            rows = listOf(
+                RenderNode(
+                    type = RenderType.TEXT,
+                    text = "How was your experience?",
+                    textConfig = RenderTextConfig(
+                        textStyleRef = "header4",
+                        textAlignment = TextAlignment.CENTER
+                    )
+                ),
+
+                RenderNode(
+                        type = RenderType.ICON_CHOOSER,
+                        iconChooser = IconChooserConfig(
+                        items = choices,
+                        iconSizeDp = 48,
+                        gapDp = 12,
+                    )
+                ),
+                RenderNode(
+                    type = RenderType.SPACER,
+                    spacer = SpacerConfig(
+                       // orientation = "VERTICAL",
+                        verticalPadding = true,
+                        sizeDp = 16,
+                    )
+                ),
+                RenderNode(
+                    type = RenderType.TEXT,
+                    text = "Press a rating icon to submit",
+                    textConfig = RenderTextConfig(
+                        textStyleRef = "bodySmall",
+                        textAlignment = TextAlignment.CENTER
+                    )
+                ),
+
+                )
+        )
+
+        updateWidget(
+            widgetAppId = "smiley_rating",
+            newRender = widgetRender,
+            spanColumns = -1,
+            section = WidgetSection.BOTTOM,
+        )
+    }
+
+
+
     fun cardsWidget()
     {
 
@@ -276,6 +524,11 @@ class TestModule : PayAppBaseModule() {
         addToLauncher(true)
         addGetCardButton(GetCardButton(label = "International Card", cardType = "INTERNATIONAL"))
 
+        showBasketPlusMinusWidget();
+        showMuteToggleWidget(isMuted)
+        //showCustomerRatingWidget(rating)
+
+        showSmileyRatingChooser()
 
         showBasketDemoBadge()
         showTextStylesDenoBadge()
@@ -547,11 +800,7 @@ class TestModule : PayAppBaseModule() {
 
     override fun onActionClicked(action: Action?) {
 
-        if (action?.reason == "startBasketDemo") {
-            scheduleIntervalTimer(id = "updateBasket", intervalMs = 3000)
-        }
-        else if (action?.reason == "showTextStyles")
-            ShowTextStylesWidget()
+        actionClickedHandlers.find { it.first == action?.reason }?.second?.invoke()
 
         debug("onActionClicked: action=$action")
     }
@@ -714,8 +963,8 @@ class TestModule : PayAppBaseModule() {
                 RenderNode(
                     type = RenderType.TEXT,
                     textConfig = RenderTextConfig(
-                        textStyleRef = "body",
-                        minFontSizeSp = 14,
+                        textStyleRef = "header",
+                        minFontSize = "14sp",
                         autoShrink = true,
                         text = "Total: ${"$%.2f".format(totalAmount)} Item Count: ${items.size}"
                     ),

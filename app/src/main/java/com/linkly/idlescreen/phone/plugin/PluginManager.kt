@@ -5,6 +5,7 @@ import com.linkly.idlescreen.phone.app.RenderNode
 import com.linkly.idlescreen.phone.app.Action
 import com.linkly.idlescreen.phone.app.AdItem
 import com.linkly.idlescreen.phone.app.AppLineBadge
+import com.linkly.idlescreen.phone.app.BadgeDotStyle
 import com.linkly.idlescreen.phone.app.IconText
 import com.linkly.idlescreen.phone.app.IdleScreenLayout
 import com.linkly.idlescreen.phone.app.StatusBarBanner
@@ -193,9 +194,9 @@ object PluginManager {
      * Generic appLine update: key is the appLine entry name (e.g. "weather",
      * ), icon/text are the new values to apply.
      */
-    fun updateStatusBarBadge(key: String, icon: String?, text: String?, onClick: IdleAction? = null, badgeValue: Int? = null) {
+    fun updateStatusBarBadge(key: String, icon: String?, text: String?, onClick: IdleAction? = null, badgeValue: Int? = null, badgeDotStyleOverride: BadgeDotStyle? = null) {
         lastBadgeUpdateMs = System.currentTimeMillis()
-        idleHostCallbacks?.updateStatusBarBadge(key, icon, text, onClick, badgeValue)
+        idleHostCallbacks?.updateStatusBarBadge(key, icon, text, onClick, badgeValue, badgeDotStyleOverride)
     }
 
     /**

@@ -17,7 +17,10 @@ import coil.compose.AsyncImage
 import com.linkly.idlescreen.phone.components.toColor
 import com.linkly.idlescreen.phone.components.toCompose
 import com.linkly.idlescreen.phone.components.resolveThemeColor
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun LaunchBar(
     theme: IdleScreenLayout,
@@ -34,9 +37,14 @@ fun LaunchBar(
 
     val iconSize = lb.iconSizeDp.dp
 
+    // When using a FlowRow that can wrap, we may want the bar to grow with content
+    // instead of enforcing a fixed height. If wrapContentHeight is true, let the
+    // Column wrap; otherwise, use the configured fixed height.
+    val wrapHeight = lb.wrapContentHeight == true
+
     // Height comes from style.launchBar.heightDp; if it's not set or not positive,
-    // fall back to 3x the icon size.
-    val rawHeightDp: Int = if (lb.heightDp > 0) lb.heightDp else lb.iconSizeDp * 3
+    // fall back to 3x the icon size for the fixed-height case.
+    val rawHeightDp: Int = if (!wrapHeight && lb.heightDp > 0) lb.heightDp else lb.iconSizeDp * 3
     val height = rawHeightDp.dp
 
     val padding = 12.dp
@@ -61,11 +69,42 @@ fun LaunchBar(
     val poweredByImage = poweredBy?.imageName
     val poweredByHeight = (poweredBy?.imageSizeDp ?: 20).dp
 
+    // Optionally inject an "Apps" menu item into the launch bar when the menu button
+    // is configured to live on the launch bar itself.
+    val effectiveLaunchBar: LaunchBarPayload =
+        if (theme.style.statusBar.menuButtonPosition == MenuIconPosition.LAUNCH_BAR_LEFT ||
+            theme.style.statusBar.menuButtonPosition == MenuIconPosition.LAUNCH_BAR_RIGHT
+        ) {
+            // Build a dedicated LaunchBarItem that opens the app launcher, using
+            // the themed menu button icon and text when provided.
+            val menuButtonStyle = theme.style.buttons?.menuButton
+            val appsIcon = menuButtonStyle?.icon ?: "icons/apps.png"
+            val appsLabel = menuButtonStyle?.text ?: "Apps"
+
+            val appsItem = LaunchBarItem(
+                id = "apps",
+                appId = null,
+                icon = appsIcon,
+                label = appsLabel,
+                badge = null,
+                onClick = Action(type = ActionType.OPEN_APP_LAUNCHER)
+            )
+
+            val newItems = if (theme.style.statusBar.menuButtonPosition == MenuIconPosition.LAUNCH_BAR_LEFT) {
+                listOf(appsItem) + launchBar.items
+            } else {
+                launchBar.items + listOf(appsItem)
+            }
+
+            launchBar.copy(items = newItems)
+        } else {
+            launchBar
+        }
 
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .height(height)
+            .let { base -> if (wrapHeight) base.wrapContentHeight() else base.height(height) }
             .clip(shape)
             .let { base ->
                 if (borderColor != null && borderWidth > 0.dp) {
@@ -76,20 +115,17 @@ fun LaunchBar(
             .padding(horizontal = padding, vertical = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        // Top: existing launch bar items laid out horizontally, taking most of the height
-        Row(
+        // Top: existing launch bar items laid out in a FlowRow, which can wrap
+        FlowRow(
             modifier = Modifier
                 .fillMaxWidth()
-                .weight(1f, fill = true),
-            verticalAlignment = Alignment.CenterVertically,
+                .weight(1f, fill = !wrapHeight),
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             // Resolve label text style once per bar using the theme’s mapping.
-           // val labelTextStyle = theme.resolveTextStyle(lb.labelTextStyleRef) ?: theme.style.textStyles.body
             val labelTextStyle = theme.resolveTextStyle(lb.labelTextStyleRef) ?: getDefaultTextStyle()
 
-
-            launchBar.items.forEachIndexed { idx, item ->
+            effectiveLaunchBar.items.forEachIndexed { idx, item ->
                 Box(
                     modifier = Modifier.weight(1f),
                     contentAlignment = Alignment.Center
@@ -119,7 +155,7 @@ fun LaunchBar(
                         }
                     }
                 }
-                if (idx != launchBar.items.lastIndex) Spacer(Modifier.width(6.dp))
+                if (idx != effectiveLaunchBar.items.lastIndex) Spacer(Modifier.width(6.dp))
             }
         }
 

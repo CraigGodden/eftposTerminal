@@ -122,7 +122,9 @@ fun TmsLogonScreen(onExit: () -> Unit) {
                         val cfg = buildJsonObject {
                             baseVars.forEach { (k, v) -> put(k, v) }
                             put("moduleEnabled", JsonPrimitive(isChecked))
+                            put("enabled", JsonPrimitive(isChecked))
                         }
+
 
                         engine.NewConfiguration(cfg)
                     }

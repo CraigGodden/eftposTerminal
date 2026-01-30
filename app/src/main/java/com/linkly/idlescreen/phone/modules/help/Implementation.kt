@@ -18,6 +18,7 @@ class Help : PayAppBaseModule() {
 
         // Ensure Help appears in the app launcher whenever the module is enabled.
         addToLauncher(true)
+        addToLaunchBar(true)
 
         saveVars()
     }

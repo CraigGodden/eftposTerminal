@@ -118,7 +118,7 @@ class MainActivity : ComponentActivity() {
                                 "config/layout.json"
                             )
                             val payloadJson = readAssetByFileNameOrPath(
-                                "idle/idle_payload.json",
+                                "idle/idle_payload1.json",
                                 "idle_payload.json",
                                 "payload.json",
                                 "config/idle_payload.json",

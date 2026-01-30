@@ -2,6 +2,8 @@ package com.linkly.idlescreen.phone.modules.configuration
 
 import com.linkly.idlescreen.phone.app.BadgeBarPosition
 import com.linkly.idlescreen.phone.app.CardLogoPosition
+import com.linkly.idlescreen.phone.app.MenuIconPosition
+import com.linkly.idlescreen.phone.app.PoweredByPosition
 import com.linkly.idlescreen.phone.plugin.ModuleControlType
 import com.linkly.idlescreen.phone.plugin.ModuleVarSpec
 import com.linkly.idlescreen.phone.plugin.ModuleVarType
@@ -17,39 +19,6 @@ import kotlinx.serialization.json.JsonPrimitive
  * These describe how theme JSON can control positions of various bars.
  */
 
-// Standard ModuleVar for a theme.position Var.
-private fun baseThemePosition(themePath: String,
-                              allowedVals: List<String> = emptyList(),
-                              defaultVal: String? = null,
-                              description: String? = null,): ModuleVarSpec =
-    ModuleVarSpec(
-        "position",
-        type = ModuleVarType.STRING,
-        controlType = ModuleControlType.SELECT,
-        themePath = themePath,
-        allowedValues = allowedVals,
-        defaultValue = defaultVal,
-        description = description
-    )
-
-
-//private fun baseTheme(name: String,
-//                      type: ModuleVarType,
-//                      controlType: ModuleControlType,
-//                      themePath: String,allowedValues: List<String> = emptyList(),
-//                      defaultValue: Any? = null,description: String? = null,): ModuleVarSpec =
-//    ModuleVarSpec(
-//        name = name,
-//        description = description,
-//        type = type,
-//        allowedValues = allowedValues,
-//        defaultValue = defaultVal,
-//        themePath = themePath,
-//        controlType = controlType
-//    )
-
-
-
 
 fun getThemeModuleVars(): List<ModuleVarSpec> = listOf(
 
@@ -62,45 +31,70 @@ fun getThemeModuleVars(): List<ModuleVarSpec> = listOf(
         description = "Banner Image to display at the top of the Status Bar"
     ),
 
+    ModuleVarSpec(
+        name = "fontsSupported",
+        themePath = "theme",
+        type = ModuleVarType.STRING,
+        defaultValue = listOf("System", "Roboto"),
+        controlType = ModuleControlType.TEXT,
+        description = "Fonts that the terminal has built in"
+    ),
+    ModuleVarSpec(
+        name = "widgetBackground",
+        themePath = "theme.colors",
+        type = ModuleVarType.STRING,
+        defaultValue = "rgba(0,96,100,0.75)",
+        controlType = ModuleControlType.TEXT,
+        description = "Background color for Widgets"
+    ),
+
+
     // Theme Position Variables
-    baseThemePosition(
+    ModuleVarSpec(
+        name ="position",
+        type = ModuleVarType.STRING,
+        controlType = ModuleControlType.SELECT,
         themePath = StyleSection.badgeBar.name,
-        allowedVals = BadgeBarPosition.entries.map { it.name },
-        defaultVal = BadgeBarPosition.ON_STATUS_BAR.name,
+        allowedValues = BadgeBarPosition.entries.map { it.name },
+        defaultValue = BadgeBarPosition.ON_STATUS_BAR.name,
         description = "Position of the Badge Bar on the Idle Screen"
     ),
-//    baseThemePosition(
-//        themePath = StyleSection.quickLaunchBar.name,
-//        allowedVals = QuickLaunchBarPosition.entries.map { it.name },
-//        defaultVal = QuickLaunchBarPosition.ON_STATUS_BAR.name,
-//        description = "Position of the QuickLaunch Bar on the Idle Screen"
-//    ),
-    baseThemePosition(
+    ModuleVarSpec(
+        name ="position",
+        type = ModuleVarType.STRING,
+        controlType = ModuleControlType.SELECT,
         themePath = StyleSection.cardLogoBar.name,
-        allowedVals = CardLogoPosition.entries.map { it.name },
-        defaultVal = CardLogoPosition.BOTTOM_OF_SCREEN.name,
+        allowedValues = CardLogoPosition.entries.map { it.name },
+        defaultValue = CardLogoPosition.BOTTOM_OF_SCREEN.name,
         description = "Position of the CardLogo Bar on the Idle Screen"
     ),
-    baseThemePosition(
+    ModuleVarSpec(
+        name ="position",
+        type = ModuleVarType.STRING,
+        controlType = ModuleControlType.SELECT,
         themePath = StyleSection.cardLogoBar.name,
-        allowedVals = CardLogoPosition.entries.map { it.name },
-        defaultVal = CardLogoPosition.BOTTOM_OF_SCREEN.name,
+        allowedValues = CardLogoPosition.entries.map { it.name },
+        defaultValue = CardLogoPosition.BOTTOM_OF_SCREEN.name,
         description = "Position of the CardLogo Bar on the Idle Screen"
     ),
-
-
-    // "imageSizeDp": 24,
-    //        "imageName": "icons/poweredbylinkly2.png"
-
+    ModuleVarSpec(
+        name ="menuButtonPosition",
+        type = ModuleVarType.STRING,
+        controlType = ModuleControlType.SELECT,
+        themePath = StyleSection.badgeBar.name,
+        allowedValues = MenuIconPosition.entries.map { it.name },
+        defaultValue = MenuIconPosition.RIGHT_OF_TIME.name,
+        description = "Position of the MenuIcon on the Idle Screen"
+    ),
 
     ModuleVarSpec(
         name = "position",
         themePath = StyleSection.linkly.name + ".poweredBy",
-        allowedValues = listOf("BOTTOM_CENTER", "NONE"),
-        defaultValue = "BOTTOM_CENTER",
+        allowedValues = PoweredByPosition.entries.map { it.name },
+        defaultValue = PoweredByPosition.BOTTOM_CENTER.name,
         type = ModuleVarType.STRING,
         controlType = ModuleControlType.SELECT,
-        description = "Position of the Linkly Powered By Logo on the Idle Screen"
+        description = "Position of the Powered By Logo on the Idle Screen"
     ),
     ModuleVarSpec(
         name = "imageSizeDp",

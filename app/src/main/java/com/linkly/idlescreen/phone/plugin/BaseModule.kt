@@ -322,6 +322,13 @@ abstract class BaseModule : ModuleContract {
     fun extractIdleScreenVars() {
         // Keep moduleEnabled in sync with persisted vars; default to true if absent
         moduleEnabled = currentVars?.get("moduleEnabled")?.jsonPrimitive?.booleanOrNull ?: true
+
+        // chek for enabled flag from TMS
+        val enabled = currentVars?.get("enabled")?.jsonPrimitive?.booleanOrNull ?: false
+        if (!enabled)
+            moduleEnabled = false
+
+
         allowLaunch = currentVars?.get("allowLaunch")?.jsonPrimitive?.boolean ?: false
         allowWidget = currentVars?.get("allowWidget")?.jsonPrimitive?.boolean ?: false
         allowBadge = currentVars?.get("allowBadge")?.jsonPrimitive?.boolean ?: false
@@ -331,6 +338,8 @@ abstract class BaseModule : ModuleContract {
         widgetFileName = currentVars?.get("widgetFileName")?.jsonPrimitive?.content ?: ""
 
         updateIdleScreenSettings()
+
+
 
         if (moduleEnabled)  onModuleEnabled() else onModuleDisabled()
 
@@ -473,6 +482,8 @@ abstract class BaseModule : ModuleContract {
     fun cancelAllMyTimers() {
         PluginManager.cancelTimersForModule(manifest.moduleId)
     }
+
+
 
 
 

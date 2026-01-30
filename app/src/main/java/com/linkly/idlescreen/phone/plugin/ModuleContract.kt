@@ -3,6 +3,7 @@ package com.linkly.idlescreen.phone.plugin
 import com.linkly.idlescreen.phone.PayApp.TransRec
 import com.linkly.idlescreen.phone.app.AdItem
 import com.linkly.idlescreen.phone.app.AppLineBadge
+import com.linkly.idlescreen.phone.app.BadgeDotStyle
 import com.linkly.idlescreen.phone.app.IconText
 import com.linkly.idlescreen.phone.app.Action as IdleAction
 import com.linkly.idlescreen.phone.app.RenderNode
@@ -179,8 +180,15 @@ interface ModuleContract {
         PluginManager.removeWidget(widgetAppId)
     }
 
-    fun updateStatusBarBadge(key: String, icon: String?, text: String?, onClick: IdleAction? = null, badgeValue: Int? = null) {
-        PluginManager.updateStatusBarBadge(key, icon, text, onClick, badgeValue)
+    fun updateStatusBarBadge(
+        key: String,
+        icon: String?,
+        text: String?,
+        onClick: IdleAction? = null,
+        badgeValue: Int? = null,
+        badgeDotStyleOverride: BadgeDotStyle? = null,
+    ) {
+        PluginManager.updateStatusBarBadge(key, icon, text, onClick, badgeValue, badgeDotStyleOverride)
     }
 
     fun removeStatusBarBadge(key: String) {

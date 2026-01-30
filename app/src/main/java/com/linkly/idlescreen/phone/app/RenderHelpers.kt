@@ -26,12 +26,9 @@ import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.shape.RoundedCornerShape
+import com.linkly.idlescreen.phone.components.resolveThemeColor
 import com.linkly.idlescreen.phone.components.toCompose
 import com.linkly.idlescreen.phone.components.toColor
-import kotlin.compareTo
-import kotlin.div
-import kotlin.text.toInt
-import kotlin.times
 
 /**
  * Shared small rendering helpers used across IdleRenderer, StatusBar, WidgetGrid, Toasts, etc.
@@ -78,27 +75,11 @@ fun IconWithText(
     iconPath: String?,
     text: String?,
     iconSize: Dp,
-    textStyle: TextStyle
-) {
-    IconWithText(
-        iconPath = iconPath,
-        text = text,
-        iconSize = iconSize,
-        textStyle = textStyle,
-        textBelowIcon = false,
-        badgeDotCount = null,
-    )
-}
-
-@Composable
-fun IconWithText(
-    iconPath: String?,
-    text: String?,
-    iconSize: Dp,
     textStyle: TextStyle?,
     textBelowIcon: Boolean = false,
     badgeDotCount: Int? = null,
-    dotStyle: DotStyle = DotStyle(),
+    dotStyle: BadgeDotStyle? = null,
+    theme: IdleScreenLayout,
 ) {
     val hasIcon = iconPath != null
     val hasText = !text.isNullOrBlank()
@@ -108,7 +89,8 @@ fun IconWithText(
     // Derive safe Compose text styling from our nullable theme TextStyle.
     val resolvedFontSize = parseSpToInt(textStyle?.fontSize, 12).sp
     val resolvedFontWeight = textStyle?.fontWeight?.toCompose() ?: FontWeight.Normal
-    val resolvedColor = textStyle?.color?.toColor()?.copy(alpha = (textStyle.alpha).toFloat()) ?: Color.White
+    val resolvedColor = textStyle?.color?.let { raw -> theme.resolveThemeColor(raw)  }?.copy(alpha = (textStyle.alpha).toFloat())
+        ?: Color.White
 
     val iconWithBadge: @Composable () -> Unit = {
         Box(contentAlignment = Alignment.TopEnd) {
@@ -120,6 +102,7 @@ fun IconWithText(
                 BadgeDotStyled(
                     text = count.toString(),
                     style = dotStyle,
+                    theme = theme,
                 )
             }
         }
@@ -130,9 +113,9 @@ fun IconWithText(
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (hasIcon) {
                 iconWithBadge()
-                if (hasText) {
-                    Spacer(Modifier.width(4.dp))
-                }
+//                if (hasText) {
+//                    Spacer(Modifier.width(4.dp))
+//                }
             }
             if (hasText) {
                 Text(
@@ -154,11 +137,12 @@ fun IconWithText(
                 iconWithBadge()
             }
             if (hasText) {
-                Spacer(Modifier.height(4.dp))
+//                Spacer(Modifier.height(4.dp))
                 Text(
                     text = text!!,
                     fontSize = resolvedFontSize,
                     fontWeight = resolvedFontWeight,
+                    lineHeight = resolvedFontSize,
                     color = resolvedColor,
                 )
             }
@@ -189,41 +173,45 @@ fun BadgeDot(text: String) {
 @Composable
 fun BadgeDotStyled(
     text: String,
-    style: DotStyle = DotStyle(),
+    style: BadgeDotStyle? = null,
+    theme: IdleScreenLayout,
     modifier: Modifier = Modifier
 ) {
-    val bgColor = style.backgroundColor ?: Color.Red
-    val textColor = style.textColor ?: Color.White
-    // Tune for ~30dp icon: 18dp dot with ~9sp text works well
-    val size = style.sizeDp ?: 18.dp
-    val fontSize = style.fontSizeSp?.sp ?: 9.sp
+    val bgRaw = style?.background
+    val textRaw = style?.textColor
+
+    val bgColor = bgRaw?.let { raw -> theme.resolveThemeColor(raw)  } ?: Color.Red
+    val textColor = textRaw?.let { raw -> theme.resolveThemeColor(raw) } ?: Color.White
+
+    val size = style?.sizeDp?.dp ?: 18.dp
+    val fontSizeSp = parseSpToInt(style?.fontSize, 9).sp
 
     Box(
         modifier = modifier
             .size(size)
             .clip(RoundedCornerShape(size / 2))
             .background(bgColor)
-            // Nudge the dot up a bit so its center sits nicely over the icon
-            .offset(y = (-4).dp),
+            .offset(y = (-12).dp, x = 0.dp),
+
+
         contentAlignment = Alignment.Center
     ) {
         Text(
             text = text,
             color = textColor,
-            fontSize = fontSize,
-            fontWeight = style.fontWeight ?: FontWeight.Bold
+            fontSize = fontSizeSp,
+            fontWeight = style?.fontWeight?.toCompose() ?: FontWeight.Bold,
+            //textAlign = TextAlign.Center,
+            modifier = Modifier.offset(
+                x = -1.dp,
+                y = 7.5.dp
+            ),
+
+
         )
     }
 }
 
-
-data class DotStyle(
-    val backgroundColor: Color? = null,
-    val textColor: Color? = null,
-    val fontSizeSp: Int? = null,
-    val sizeDp: Dp? = null,
-    val fontWeight: FontWeight? = null,
-)
 
 @SuppressLint("UnusedBoxWithConstraintsScope")
 @OptIn(ExperimentalLayoutApi::class)
@@ -367,7 +355,7 @@ fun SafeSquareImage(model: String?, size: Dp, contentScale: ContentScale = Conte
 fun AutoShrinkText(
     text: String,
     baseFontSizeSp: Int,
-    minFontSizeSp: Int,
+    minFontSize: Int,
     color: Color,
     fontWeight: FontWeight,
     textAlign: TextAlign? = null,
@@ -392,7 +380,7 @@ fun AutoShrinkText(
                 softWrap = false,
                 overflow = TextOverflow.Clip,
                 onTextLayout = { result ->
-                    if (result.didOverflowWidth && currentSize > minFontSizeSp) {
+                    if (result.didOverflowWidth && currentSize > minFontSize) {
                         currentSize -= 1f
                     } else {
                         settled = true
@@ -423,12 +411,14 @@ fun BadgeIconGrid(
     asset: (String?) -> String?,
     dispatch: (Action?) -> Unit,
     idleTextStyle: TextStyle? = null,
-    badgeDotStyle: DotStyle = DotStyle(),
+    theme: IdleScreenLayout,
+    // Base theme dot style; each badge can override pieces of this.
+    themeDotStyle: BadgeDotStyle? = null,
 ) {
+
     BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
         val maxWidthDp = maxWidth
         val gap = 8.dp
-        // Estimate how many badges per row based on iconSize and a rough label width.
         val approxBadgeWidth = iconSize * 2   // icon + label
         val rawPerRow = maxWidthDp / (approxBadgeWidth + gap)
         val maxPerRow = rawPerRow.toInt().coerceAtLeast(1)
@@ -441,7 +431,6 @@ fun BadgeIconGrid(
                     horizontalArrangement = Arrangement.spacedBy(gap),
                     verticalAlignment = Alignment.Top
                 ) {
-                    // Real badges: each gets an equal-width slot via weight(1f)
                     rowBadges.forEach { badge ->
                         val clickableModifier = if (badge.onClick != null) {
                             Modifier
@@ -454,7 +443,6 @@ fun BadgeIconGrid(
                                 .wrapContentHeight()
                         }
 
-                        // Resolve icon: if it looks like a path, run through asset(); otherwise, treat as emoji/text.
                         val rawIcon = badge.icon
                         val iconValue =
                             if (rawIcon.contains('/') || rawIcon.contains('.')) {
@@ -464,6 +452,17 @@ fun BadgeIconGrid(
                             }
 
                         val hasText = badge.text.isNotBlank()
+
+                        val override = badge.badgeDotStyleOverride
+
+                        // Merge themeDotStyle and override at the data level; colors are resolved at draw time.
+                        val effectiveDot = BadgeDotStyle(
+                            background = override?.background ?: themeDotStyle?.background,
+                            textColor = override?.textColor ?: themeDotStyle?.textColor,
+                            sizeDp = override?.sizeDp ?: themeDotStyle?.sizeDp,
+                            fontSize = override?.fontSize ?: themeDotStyle?.fontSize,
+                            fontWeight = override?.fontWeight ?: themeDotStyle?.fontWeight,
+                        )
 
                         Box(
                             modifier = clickableModifier,
@@ -475,13 +474,13 @@ fun BadgeIconGrid(
                                 iconSize = iconSize,
                                 textStyle = idleTextStyle,
                                 textBelowIcon = true,
-                                badgeDotCount =  badge.badgeDotValue,
-                                dotStyle = badgeDotStyle,
+                                badgeDotCount = badge.badgeDotValue,
+                                dotStyle = effectiveDot,
+                                theme = theme,
                             )
                         }
                     }
 
-                    // If the last row has fewer badges than maxPerRow, add empty slots so columns line up.
                     val missing = (maxPerRow - rowBadges.size).coerceAtLeast(0)
                     repeat(missing) {
                         Spacer(

@@ -258,6 +258,7 @@ class Weather : PayAppBaseModule() {
 
     override fun onModuleEnabled() {
 //        addToLauncher(allowLaunch)
+        addToLaunchBar(true)
         useCelcius = getConfigVarFromManifest("useCelsius") as Boolean;
         updateWeather();
     }
