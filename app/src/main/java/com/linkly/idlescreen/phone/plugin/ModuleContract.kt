@@ -160,7 +160,8 @@ interface ModuleContract {
         pinToTop: Boolean = false,
         pinToBottom: Boolean = false,
         backgroundColor: String? = null,
-        showBorder: Boolean? = null
+        showBorder: Boolean? = null,
+        autoDismissAfterMs: Long? = null,
     ) {
         // Forward section, span, pin hints, background override, and border override so IdleRenderer can position and style widgets.
         PluginManager.updateWidget(
@@ -172,7 +173,8 @@ interface ModuleContract {
             pinToTop,
             pinToBottom,
             backgroundColor,
-            showBorder
+            showBorder,
+            autoDismissAfterMs
         )
     }
 

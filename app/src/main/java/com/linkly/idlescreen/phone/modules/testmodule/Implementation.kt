@@ -13,7 +13,9 @@ import com.linkly.idlescreen.phone.app.IconChooserConfig
 import com.linkly.idlescreen.phone.app.ImageContentScale
 import com.linkly.idlescreen.phone.app.PlusMinusConfig
 import com.linkly.idlescreen.phone.app.QrCodeConfig
+import com.linkly.idlescreen.phone.app.RenderImageConfig
 import com.linkly.idlescreen.phone.app.RenderNode
+import com.linkly.idlescreen.phone.app.RenderProgressBarConfig
 import com.linkly.idlescreen.phone.app.RenderTableConfig
 import com.linkly.idlescreen.phone.app.RenderTextConfig
 import com.linkly.idlescreen.phone.app.RenderType
@@ -51,7 +53,6 @@ class TestModule : PayAppBaseModule() {
     private var thankYouRemainingSeconds: Int = 0
 
     private val thankYouWidgetId = "thank_you_timer"
-    private val thankYouTimerId = "thank_you_timer_tick"
 
     private fun showTimedThankYouWidget(initialSeconds: Int = 5) {
         thankYouRemainingSeconds = initialSeconds.coerceAtLeast(1)
@@ -59,14 +60,13 @@ class TestModule : PayAppBaseModule() {
         val widgetRender = RenderNode(
             type = RenderType.CARD,
             rows = listOf(
-                RenderNode(
-                    type = RenderType.TEXT,
-                    textConfig = RenderTextConfig(
-                        text = "😊",
-                        textStyleRef = "header1",
-                        textAlignment = TextAlignment.CENTER,
-                    )
-                ),
+//                RenderNode(
+//                    type = RenderType.IMAGE,
+//                    file = "❤️",
+//                    size = "LARGE",
+//                    shape = "ROUNDED",
+//                    contentScale = ImageContentScale.FIT
+//                ),
                 RenderNode(
                     type = RenderType.TEXT,
                     textConfig = RenderTextConfig(
@@ -91,16 +91,9 @@ class TestModule : PayAppBaseModule() {
             newRender = widgetRender,
             spanColumns = -1,
             section = WidgetSection.BOTTOM,
-            pinToBottom = true,
-            backgroundColor = "#00000000",
-            showBorder = false,
+            autoDismissAfterMs = 2000
         )
 
-        // Start or restart a 1-second interval timer for countdown updates.
-        scheduleIntervalTimer(
-            id = thankYouTimerId,
-            intervalMs = 1000L,
-        )
     }
     fun updateInternationalCardBadge() {
         val key = "intlCards"
@@ -287,7 +280,9 @@ class TestModule : PayAppBaseModule() {
         "ok" to { debug("OK"); rating = 3f; },
         "good" to {
             debug("Good"); rating = 4f;
+            removeWidget("smiley_rating")
             showTimedThankYouWidget(initialSeconds = 5)
+
         },
         "great" to {
             debug("great"); rating = 5f;
@@ -328,9 +323,11 @@ class TestModule : PayAppBaseModule() {
                 ),
                 RenderNode(
                     type = RenderType.PROGRESS_BAR,
-                    value = volume.toDouble(),
-                    minValue = 0.0,
-                    maxValue = 11.0,
+                    progressBarConfig = RenderProgressBarConfig(
+                        value = volume.toDouble(),
+                        minValue = 0.0,
+                        maxValue = 11.0,
+                    ),
                 )
 
             )
@@ -476,96 +473,6 @@ class TestModule : PayAppBaseModule() {
 
 
 
-    fun cardsWidget(){
-
-        val card_size = "SMALL"
-
-        val widgetRender = RenderNode(
-            type = RenderType.CARD,
-
-            header = RenderNode(
-                type = RenderType.ROW,
-                children = listOf(
-//                    RenderNode(
-//                        type = RenderType.IMAGE,
-//                        file = "icons/anzwl.png",
-//                        // Use the new layout hints to render this as a wide banner
-//                        widthMode = "BANNER",
-//                     //   heightDp = 100,
-//                        shape = "ROUNDED",
-//                        contentScale = "FILL_WIDTH"
-//                    )
-                )
-            ),
-            rows = listOf(
-                RenderNode(
-                    type = RenderType.FLOWROW,
-                    children = listOf(
-                        RenderNode(
-                            type = RenderType.IMAGE,
-                            file = "icons/cards/visa.png",
-                            size = card_size,
-                            shape = "ROUNDED",
-                            contentScale = ImageContentScale.FIT
-                        ),
-                        RenderNode(type = RenderType.IMAGE, file = "icons/cards/amex.png", size = card_size, shape = "ROUNDED", contentScale = ImageContentScale.FIT, ),
-                        RenderNode(
-                            type = RenderType.IMAGE,
-                            file = "icons/cards/mastercard.png",
-                            size = card_size,
-                            shape = "ROUNDED",
-                            contentScale = ImageContentScale.FIT,
-                        ),
-                        RenderNode(
-                            type = RenderType.IMAGE,
-                            file = "icons/cards/jcb.png",
-                            size = card_size,
-                            shape = "ROUNDED",
-                            contentScale = ImageContentScale.FIT,
-                        ),
-                        RenderNode(
-                            type = RenderType.IMAGE,
-                            file = "icons/cards/applepay.png",
-                            size = card_size,
-                            shape = "ROUNDED",
-                            contentScale = ImageContentScale.FIT,
-                        ),
-                        RenderNode(type = RenderType.IMAGE, file = "icons/cards/jcb.png", size = card_size, shape = "ROUNDED", contentScale = ImageContentScale.FIT, ),
-//                        RenderNode(type = RenderType.IMAGE, file = "icons/cards/paypal.png", size = "SMALL", shape = "ROUNDED", contentScale = "FIT", ),
-                        RenderNode(type = RenderType.IMAGE, file = "icons/cards/eftpos.png", size = card_size, shape = "ROUNDED", contentScale = ImageContentScale.FIT, ),
-                        RenderNode(type = RenderType.IMAGE, file = "icons/cards/alipay.png", size = card_size, shape = "ROUNDED", contentScale = ImageContentScale.FIT ),
-                        RenderNode(type = RenderType.IMAGE, file = "icons/cards/diners.png", size = card_size, shape = "ROUNDED", contentScale = ImageContentScale.FIT, ),
-     //                   RenderNode(type = RenderType.IMAGE, file = "icons/cards/bitcoin.png", size = card_size, shape = "ROUNDED", contentScale = "FIT", ),
-      //                  RenderNode(type = RenderType.IMAGE, file = "icons/cards/googlepay.png", size = card_size, shape = "ROUNDED", contentScale = "FIT", ),
-
-
-
-                        )
-                )
-            )
-        )
-
-        updateWidget(
-            widgetAppId = "cards",
-            newRender = widgetRender,
-//            onClick = Action(
-//                type = ActionType.LAUNCH_APP,
-//                appId = manifest.moduleId
-//            ),
-            spanColumns = 2,
-           // section = WidgetSection.SYSTEM_BAR,
-           section = WidgetSection.BOTTOM,
-       //    pinToTop = true,
-            pinToBottom = true,
-
-           // backgroundColor = "#00000000",
-            backgroundColor = "#FFFFFF",
-            showBorder = false
-        )
-    }
-
-
-
     override fun onModuleEnabled() {
         internationalCardReadCount = getConfigVar("internationalCardReadCount", 0)
         addToLauncher(true)
@@ -676,9 +583,13 @@ class TestModule : PayAppBaseModule() {
             ),
             RenderNode(
                 type = RenderType.IMAGE,
-                file = "icons/pay.png",
-                contentScale = ImageContentScale.FIT,
-                shape = "ROUNDED",
+
+                imageConfig = RenderImageConfig(
+                    file = "icons/pay.png",
+                    contentScale = ImageContentScale.FIT,
+                    shape = "ROUNDED",
+
+                ),
                 onClick = Action(
                     type = ActionType.LAUNCH_APP,
                     appId = manifest.moduleId.lowercase()
@@ -789,56 +700,6 @@ class TestModule : PayAppBaseModule() {
                 // Re-schedule example-one-shot 20s later if desired
                 val next = System.currentTimeMillis() + 1 * 20_000L
                 scheduleOneShotTimer("example-one-shot", next)
-                ModuleResult.Continue
-            }
-            thankYouTimerId -> {
-                if (thankYouRemainingSeconds > 1) {
-                    thankYouRemainingSeconds--
-                    // Re-render widget with updated countdown text
-                    val widgetRender = RenderNode(
-                        type = RenderType.CARD,
-                        rows = listOf(
-                            RenderNode(
-                                type = RenderType.TEXT,
-                                textConfig = RenderTextConfig(
-                                    text = "😊",
-                                    textStyleRef = "header1",
-                                    textAlignment = TextAlignment.CENTER,
-                                )
-                            ),
-                            RenderNode(
-                                type = RenderType.TEXT,
-                                textConfig = RenderTextConfig(
-                                    text = "Thank you!",
-                                    textStyleRef = "header4",
-                                    textAlignment = TextAlignment.CENTER,
-                                )
-                            ),
-                            RenderNode(
-                                type = RenderType.TEXT,
-                                textConfig = RenderTextConfig(
-                                    text = "Closing in ${thankYouRemainingSeconds}s...",
-                                    textStyleRef = "bodySmall",
-                                    textAlignment = TextAlignment.CENTER,
-                                )
-                            ),
-                        )
-                    )
-
-                    updateWidget(
-                        widgetAppId = thankYouWidgetId,
-                        newRender = widgetRender,
-                        spanColumns = -1,
-                        section = WidgetSection.BOTTOM,
-                        pinToBottom = true,
-                        backgroundColor = "#00000000",
-                        showBorder = false,
-                    )
-                } else {
-                    // Time’s up: remove widget and stop timer
-                    removeWidget(thankYouWidgetId)
-                    cancelTimer(thankYouTimerId)
-                }
                 ModuleResult.Continue
             }
             else -> ModuleResult.Continue

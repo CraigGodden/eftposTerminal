@@ -70,6 +70,8 @@ fun IdleScreen(
 
     // Local mutable copies so they can be updated incrementally
     var widgetsState by remember { mutableStateOf<List<WidgetPayload>>(emptyList()) }
+    // Track auto-dismiss deadlines per widget appId (epoch millis when the widget should be removed).
+    var widgetAutoDismissDeadlines by remember { mutableStateOf<Map<String, Long>>(emptyMap()) }
     var widgetsEnabled by remember { mutableStateOf(true) }
     var launchBarState by remember { mutableStateOf<LaunchBarPayload?>(LaunchBarPayload(items = emptyList())) }
     var statusBarState by remember { mutableStateOf<StatusBarPayload?>(defaultStatusBar) }
@@ -110,10 +112,14 @@ fun IdleScreen(
                 pinToTop: Boolean,
                 pinToBottom: Boolean,
                 backgroundColor: String?,
-                showBorder: Boolean?
+                showBorder: Boolean?,
+                autoDismissAfterMs: Long?,
             ) {
                 if (!widgetsEnabled) return
+                val now = System.currentTimeMillis()
                 val hasMatch = widgetsState.any { widget: WidgetPayload -> widget.appId == appId }
+
+                // Update or insert the widget payload
                 widgetsState = if (hasMatch) {
                     widgetsState.map { widget: WidgetPayload ->
                         if (widget.appId == appId) widget.copy(
@@ -124,7 +130,8 @@ fun IdleScreen(
                             pinToTop = pinToTop,
                             pinToBottom = pinToBottom,
                             backgroundColor = backgroundColor ?: widget.backgroundColor,
-                            showBorder = showBorder ?: widget.showBorder
+                            showBorder = showBorder ?: widget.showBorder,
+                            autoDismissAfterMs = autoDismissAfterMs ?: widget.autoDismissAfterMs,
                         ) else widget
                     }
                 } else {
@@ -137,12 +144,23 @@ fun IdleScreen(
                         pinToTop = pinToTop,
                         pinToBottom = pinToBottom,
                         backgroundColor = backgroundColor,
-                        showBorder = showBorder
+                        showBorder = showBorder,
+                        autoDismissAfterMs = autoDismissAfterMs,
                     )
+                }
+
+                // Maintain auto-dismiss deadlines map in sync with the latest timeout config.
+                widgetAutoDismissDeadlines = widgetAutoDismissDeadlines.toMutableMap().apply {
+                    when (val timeout = autoDismissAfterMs ?: widgetsState.firstOrNull { it.appId == appId }?.autoDismissAfterMs) {
+                        null -> remove(appId) // no timeout requested
+                        else -> put(appId, now + timeout.coerceAtLeast(0L))
+                    }
                 }
             }
             override fun removeWidget(appId: String) {
                 widgetsState = widgetsState.filterNot { widget: WidgetPayload -> widget.appId == appId }
+                // Clear any pending auto-dismiss deadline for this widget.
+                widgetAutoDismissDeadlines = widgetAutoDismissDeadlines - appId
             }
             override fun updateStatusBarBadge(
                 key: String,
@@ -732,6 +750,16 @@ fun IdleScreen(
                 secondaryScreenController.removeOnExit(ownerId = module.manifest.moduleId)
             }
         }
+
+        // Enforce widget auto-dismiss based on stored deadlines.
+        if (widgetAutoDismissDeadlines.isNotEmpty()) {
+            val (expiredIds, activeIds) = widgetAutoDismissDeadlines.entries.partition { it.value <= now }
+            if (expiredIds.isNotEmpty()) {
+                val expiredSet = expiredIds.map { it.key }.toSet()
+                widgetsState = widgetsState.filterNot { it.appId in expiredSet }
+                widgetAutoDismissDeadlines = activeIds.associate { it.toPair() }
+            }
+        }
     }
     fun asset(rel: String?): String? {
         val rel2 = rel?.removePrefix("/")
@@ -1142,19 +1170,5 @@ private fun Background(theme: IdleScreenLayout, asset: (String?) -> String?) {
         }
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 

@@ -5,6 +5,7 @@ import com.linkly.idlescreen.phone.app.ActionType
 import com.linkly.idlescreen.phone.app.IconText
 import com.linkly.idlescreen.phone.app.ImageContentScale
 import com.linkly.idlescreen.phone.app.LaunchBarItem
+import com.linkly.idlescreen.phone.app.RenderImageConfig
 import com.linkly.idlescreen.phone.app.RenderNode
 import com.linkly.idlescreen.phone.app.RenderTextConfig
 import com.linkly.idlescreen.phone.app.RenderType
@@ -98,10 +99,14 @@ class ConfigurationModule : PayAppBaseModule() {
             rows = listOf(
                 RenderNode(
                     type = RenderType.IMAGE,
-                    file = "icons/anzwl_header3.png",
-                    widthMode = "BANNER",
-                    heightDp = 80,
-                    contentScale = ImageContentScale.FILL_WIDTH
+                    imageConfig = RenderImageConfig(
+                        file = "icons/anzwl_header3.png",
+
+                        contentScale = ImageContentScale.FILL_WIDTH,
+                        //widthMode = "BANNER",
+                        fullWidth = true,
+                        heightDp = 80,
+                    ),
                 )
             )
         )

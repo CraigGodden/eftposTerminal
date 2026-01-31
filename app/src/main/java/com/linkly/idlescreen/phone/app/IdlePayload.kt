@@ -201,7 +201,10 @@ data class WidgetPayload(
     // Optional per-widget background color (e.g. "#FF0000"); if null, the theme's widget card background is used.
     val backgroundColor: String? = null,
     // Optional per-widget border override: true = force show, false = force hide, null = use theme default.
-    val showBorder: Boolean? = null
+    val showBorder: Boolean? = null,
+    // Optional auto-dismiss timeout in milliseconds; when non-null, the host may remove this
+    // widget automatically after the specified delay.
+    val autoDismissAfterMs: Long? = null,
 )
 
 @Serializable
@@ -279,6 +282,40 @@ data class RenderMetricConfig(
     val value: String? = null,
     val valueTextStyleRef: String? = null,
 )
+
+@SuppressLint("UnsafeOptInUsageError")
+@Serializable
+data class RenderImageConfig(
+    val contentScale: ImageContentScale? = null,
+    // shape: "SQUARE" (default), "CIRCLE", "ROUNDED"
+    val shape: String? = null,
+    val cornerRadiusDp: Int? = null,
+    val widthMode: String? = null,
+    val heightDp: Int? = null,
+
+    val fullWidth: Boolean? = null,
+
+
+
+    val file: String? = null,
+    val size: String? = null
+
+)
+@SuppressLint("UnsafeOptInUsageError")
+@Serializable
+data class RenderProgressBarConfig(
+    // Optional numeric value, used e.g. for PROGRESS_BAR
+    val value: Double? = null,
+    // Optional min/max for numeric types like PROGRESS_BAR; defaults used when null
+    val minValue: Double? = null,
+    val maxValue: Double? = null,
+    // For PROGRESS_BAR: whether to show min/value/max labels under the bar (default true)
+    val showRangeLabels: Boolean? = null,
+    val labelTextStyleRef: String? = null,
+
+)
+
+
 
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable
@@ -363,34 +400,29 @@ data class RenderNode(
     val header: RenderNode? = null,
     val rows: List<RenderNode>? = null,
     val footer: RenderNode? = null,
-    val style: String? = null,
+   // val style: String? = null,
     // Simple text content for this node. When textConfig is also provided, textConfig.text takes precedence in renderers that support it.
     val text: String? = null,
     // Group all text-specific options (style, alignment, decoration) under a single config object.
     val textConfig: RenderTextConfig? = null,
-    // Optional numeric value, used e.g. for PROGRESS_BAR
-    val value: Double? = null,
-    // Optional min/max for numeric types like PROGRESS_BAR; defaults used when null
-    val minValue: Double? = null,
-    val maxValue: Double? = null,
-    // For PROGRESS_BAR: whether to show min/value/max labels under the bar (default true)
-    val showRangeLabels: Boolean? = null,
-    val progressBarLabelTextStyleRef: String? = null,
+
+    val progressBarConfig: RenderProgressBarConfig? = null,
 
     // METRIC_ROW config: icon + label + value
     val metric: RenderMetricConfig? = null,
+
+    val imageConfig: RenderImageConfig? = null,
+
     // For IMAGE: optional content scale and shape
-    val contentScale: ImageContentScale? = null,
+ //   val contentScale: ImageContentScale? = null,
     // shape: "SQUARE" (default), "CIRCLE", "ROUNDED"
-    val shape: String? = null,
-    val cornerRadiusDp: Int? = null,
+ //   val shape: String? = null,
     // For IMAGE: optional layout hints.
-    val widthMode: String? = null,
-    val heightDp: Int? = null,
+//    val widthMode: String? = null,
+ //   val heightDp: Int? = null,
     @SerialName("kvItems") val kvItems: List<KvItem>? = null,
     @SerialName("children") val children: List<RenderNode>? = null,
-    val file: String? = null,
-    val size: String? = null,
+
     val onClick: Action? = null,
     // ICON_ROW config now grouped under a single optional object.
     val iconRow: RenderIconRowConfig? = null,

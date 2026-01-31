@@ -273,7 +273,7 @@
       }
     },
     "modules": {
-      "bricked": {
+      "Bricked": {
         "displayType": "WIDGETS",
         "background": "brickedBackground"
       }

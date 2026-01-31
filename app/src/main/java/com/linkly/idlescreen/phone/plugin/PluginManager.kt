@@ -172,7 +172,8 @@ object PluginManager {
         pinToTop: Boolean = false,
         pinToBottom: Boolean = false,
         backgroundColor: String? = null,
-        showBorder: Boolean? = null
+        showBorder: Boolean? = null,
+        autoDismissAfterMs: Long? = null,
     ) {
         idleHostCallbacks?.updateWidget(
             appId,
@@ -183,7 +184,8 @@ object PluginManager {
             pinToTop,
             pinToBottom,
             backgroundColor,
-            showBorder
+            showBorder,
+            autoDismissAfterMs,
         )
     }
 

@@ -3,6 +3,7 @@ package com.linkly.idlescreen.phone.modules.bricked
 import com.linkly.idlescreen.phone.PayApp.PayCfg
 import com.linkly.idlescreen.phone.PayApp.TransRec
 import com.linkly.idlescreen.phone.app.ImageContentScale
+import com.linkly.idlescreen.phone.app.RenderImageConfig
 import com.linkly.idlescreen.phone.app.RenderNode
 import com.linkly.idlescreen.phone.app.RenderType
 import com.linkly.idlescreen.phone.app.WidgetSection
@@ -32,10 +33,15 @@ class BrickedModule : PayAppBaseModule() {
         } else {
             val node = RenderNode(
                 type = RenderType.IMAGE,
-                file = brickedImage,
-                widthMode = "BANNER",
-                heightDp = 200,
-                contentScale = ImageContentScale.FILL_BOUNDS
+
+                imageConfig = RenderImageConfig(
+                   // file = brickedImage,
+                    file = "🧱",
+                    contentScale = ImageContentScale.FILL_BOUNDS,
+                   // widthMode = "BANNER",
+                    fullWidth = true,
+                    heightDp = 200,
+                ),
             )
             updateWidget(
                 widgetAppId = brickedName,

@@ -11,6 +11,7 @@ import com.linkly.idlescreen.phone.plugin.ModuleManifestInterface
 import com.linkly.idlescreen.phone.plugin.ModuleResult
 import com.linkly.idlescreen.phone.plugin.PluginUiLaunchable
 import com.linkly.idlescreen.phone.app.KvItem
+import com.linkly.idlescreen.phone.app.RenderImageConfig
 import com.linkly.idlescreen.phone.app.RenderMetricConfig
 import com.linkly.idlescreen.phone.app.RenderNode
 import com.linkly.idlescreen.phone.app.RenderType
@@ -99,10 +100,13 @@ class Weather : PayAppBaseModule() {
                 children = listOf(
                     RenderNode(
                         type = RenderType.IMAGE,
-                        file = manifest.launchIcon,
-                        size = "SMALL",
-                        shape = "ROUNDED",
-                        contentScale = ImageContentScale.FIT,
+
+                        imageConfig = RenderImageConfig(
+                            file = manifest.launchIcon,
+
+                            shape = "ROUNDED",
+                            contentScale = ImageContentScale.FIT,
+                        ),
                         onClick = Action(
                            // type = ActionType.LAUNCH_APP,
                             type = ActionType.CALL_MODULE,

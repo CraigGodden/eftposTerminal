@@ -29,7 +29,8 @@ interface ModuleCallbacks {
         pinToTop: Boolean = false,
         pinToBottom: Boolean = false,
         backgroundColor: String? = null,
-        showBorder: Boolean? = null
+        showBorder: Boolean? = null,
+        autoDismissAfterMs: Long? = null,
     )
     fun removeWidget(appId: String)
 

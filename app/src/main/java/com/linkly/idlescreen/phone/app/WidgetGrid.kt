@@ -438,91 +438,115 @@ private fun RenderNodeView(
 
     @Composable
     fun renderImageNode(node: RenderNode) {
-        val path = asset(node.file)
-        if (path != null) {
-            val shape = when (node.shape) {
-                "CIRCLE"  -> androidx.compose.foundation.shape.CircleShape
-                "ROUNDED" -> RoundedCornerShape((node.cornerRadiusDp ?: 8).dp)
-                else       -> null
-            }
+        val imageCfg = node.imageConfig
+        val raw = imageCfg?.file ?: return
+        // Heuristic: if it looks like an asset path (contains '/' or '.'), treat as image asset,
+        // otherwise treat as an emoji/text icon rendered at the requested size.
+        val looksLikePath = raw.contains('/') || raw.contains('.')
 
-            val scale = when (node.contentScale?.name?.uppercase()) {
-                "CROP"        -> ContentScale.Crop
-                "FILL_WIDTH"  -> ContentScale.FillWidth
-                "FILL_HEIGHT" -> ContentScale.FillHeight
-                "FILL_BOUNDS" -> ContentScale.FillBounds
-                else           -> ContentScale.Fit
-            }
 
-            val widthMode = node.widthMode ?: "ICON"
+        val shape = when (imageCfg.shape) {
+            "CIRCLE"  -> androidx.compose.foundation.shape.CircleShape
+            "ROUNDED" -> RoundedCornerShape((imageCfg.cornerRadiusDp ?: 8).dp)
+            else       -> null
+        }
 
-            val baseClickable: Modifier.() -> Modifier = {
-                if (node.onClick != null) {
-                    this.clickable { dispatch(node.onClick) }
-                } else this
-            }
+        val scale = when (imageCfg.contentScale?.name?.uppercase()) {
+            "CROP"        -> ContentScale.Crop
+            "FILL_WIDTH"  -> ContentScale.FillWidth
+            "FILL_HEIGHT" -> ContentScale.FillHeight
+            "FILL_BOUNDS" -> ContentScale.FillBounds
+            else           -> ContentScale.Fit
+        }
 
-            if (widthMode == "BANNER" || widthMode == "FULL_WIDTH") {
-                // Banner / non-icon image: fill width of the parent and use an explicit height.
-                val bannerHeight = (node.heightDp ?: 120).dp
-                val base = Modifier
-                    .fillMaxWidth()
-                    .height(bannerHeight)
-                    .baseClickable()
-                val modifier = if (shape != null) base.clip(shape) else base
-                AsyncImage(
-                    model = path,
-                    contentDescription = null,
-                    modifier = modifier,
-                    // Default to Crop for banners when contentScale not explicitly set
-                    contentScale = if (node.contentScale == ImageContentScale.FIT || node.contentScale == null)
-                        ContentScale.Crop
-                    else
-                        scale
-                )
+        val widthMode = imageCfg.widthMode ?: "ICON"
+
+        val fullWidth = imageCfg.fullWidth ?: false
+
+
+        val baseClickable: Modifier.() -> Modifier = {
+            if (node.onClick != null) {
+                this.clickable { dispatch(node.onClick) }
+            } else this
+        }
+
+        // Banner / non-icon image: fill width of the parent and use an explicit height.
+        //if (widthMode == "BANNER" || widthMode == "FULL_WIDTH") {
+
+        if (fullWidth) {
+            val bannerHeight = (imageCfg?.heightDp ?: 120).dp
+            val base = Modifier
+                .fillMaxWidth()
+                .height(bannerHeight)
+                .baseClickable()
+            val modifier = if (shape != null) base.clip(shape) else base
+
+            if (looksLikePath) {
+                val path = asset(raw)
+                if (path != null) {
+                    AsyncImage(
+                        model = path,
+                        contentDescription = null,
+                        modifier = modifier,
+                        // Default to Crop for banners when contentScale not explicitly set
+                        contentScale = if (imageCfg?.contentScale == ImageContentScale.FIT || imageCfg?.contentScale == null)
+                            ContentScale.Crop
+                        else
+                            scale
+                    )
+                }
             } else {
-                // ICON-style image: use size hint and render as a square icon.
-                val size = when (node.size) {
-                    "SMALL" -> 32.dp
-                    "MEDIUM" -> 48.dp
-                    "LARGE" -> 72.dp
-                    else -> 48.dp
+                // Treat as a large emoji/text icon centered in the banner box.
+                Box(modifier = modifier, contentAlignment = Alignment.Center) {
+                    SimpleIconOrEmoji(
+                        iconValue = raw,
+                        size = bannerHeight,
+                    )
                 }
-                val iconModifier = Modifier.baseClickable()
-                Box(modifier = iconModifier) {
-                    SimpleSquareImage(path, size, contentScale = scale, clipShape = shape)
-                }
+            }
+        }
+        else {
+            // ICON-style image: prefer explicit dp hints for size when present.
+            val sz: Dp = (imageCfg.size ?: 32.dp) as Dp
+            val iconModifier = Modifier.baseClickable()
+
+            Box(modifier = iconModifier) {
+
+                SimpleIconOrEmoji(
+                    iconValue = raw,
+                    size = sz,
+                )
+
+
+//                if (looksLikePath) {
+//                    val path = asset(raw)
+//                    if (path != null) {
+//                        SimpleSquareImage(path, sz, contentScale = scale, clipShape = shape)
+//                    }
+//                } else {
+//                    SimpleIconOrEmoji(
+//                        iconValue = raw,
+//                        size = sz,
+//                    )
+//                }
             }
         }
     }
 
     @Composable
     fun renderProgressBarNode(node: RenderNode) {
-        val raw = node.value ?: 0.0
-        val min = node.minValue ?: 0.0
-        val max = node.maxValue ?: 100.0
+
+        val pbCfg = node.progressBarConfig
+
+        val raw = pbCfg?.value ?: 0.0
+        val min = pbCfg?.minValue ?: 0.0
+        val max = pbCfg?.maxValue ?: 100.0
         val fraction = if (max > min) {
             ((raw - min) / (max - min)).coerceIn(0.0, 1.0).toFloat()
         } else 0f
 
-        // Resolve a text style for the main label above the bar.
-//        val labelStyle: TextStyle = node.textConfig?.textStyleRef
-//            ?.let { ref -> theme.resolveTextStyle(ref) }
-//            ?: getDefaultTextStyle()
-
         Column {
-            // Main label above the bar (optional)
-//            val labelText = node.textConfig?.text ?: node.text
-//            labelText?.takeIf { it.isNotBlank() }?.let { label ->
-//                ThemedText(
-//                    text = label,
-//                    style = labelStyle,
-//                    theme = theme,
-//                )
-//                Spacer(Modifier.height(4.dp))
-//            }
-//
-//            // The bar itself
+            // The bar itself
             Box(
                 Modifier
                     .fillMaxWidth()
@@ -542,12 +566,12 @@ private fun RenderNodeView(
 
             // Optional min / value / max labels below the bar.
             // Default behavior: show labels when we have a valid range (max > min).
-            val wantLabels = node.showRangeLabels ?: true
+            val wantLabels = pbCfg?.showRangeLabels ?: true
             if (wantLabels && max > min) {
 
-                val labelsStyle = node.progressBarLabelTextStyleRef ?.let { ref -> theme.resolveTextStyle(ref) } ?: getDefaultTextStyle()
+                val labelsStyle = pbCfg?.labelTextStyleRef ?.let { ref -> theme.resolveTextStyle(ref) } ?: getDefaultTextStyle()
 
-             //   Spacer(Modifier.height(4.dp))
+                Spacer(Modifier.height(2.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -557,7 +581,6 @@ private fun RenderNodeView(
                         text = min.toInt().toString(),
                         style = labelsStyle,
                         theme = theme,
-
                     )
                     ThemedText(
                         text = raw.coerceIn(min, max).toInt().toString(),
