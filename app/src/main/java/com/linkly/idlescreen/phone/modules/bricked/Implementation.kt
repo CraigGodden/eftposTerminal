@@ -38,7 +38,6 @@ class BrickedModule : PayAppBaseModule() {
                    // file = brickedImage,
                     file = "🧱",
                     contentScale = ImageContentScale.FILL_BOUNDS,
-                   // widthMode = "BANNER",
                     fullWidth = true,
                     heightDp = 200,
                 ),

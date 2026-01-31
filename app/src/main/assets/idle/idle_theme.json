@@ -12,8 +12,7 @@
         "typographyRef": "bodyMedium"
       },
       "body": {
-        "typographyRef": "bodyMedium",
-        "color": "onBackground"
+        "typographyRef": "bodyMedium"
       },
       "time": {
         "typographyRef": "bodyMedium",
@@ -46,10 +45,6 @@
         "typographyRef": "body",
         "colorRef": "white",
         "alpha": 1.0
-      },
-      "bodySmall": {
-        "typographyRef": "bodyMedium",
-        "fontSize": "-2"
       },
       "muted": {
         "typographyRef": "body",
@@ -98,9 +93,8 @@
       "badgeBarTextStyle": {
         "typographyRef": "bodySmall",
         "colorRef": "statusBarText",
-        "fontSize": "10sp",
-        "lineHeight": "10sp",
-        "letterSpacing": "0sp"
+        "fontSize": "-4",
+        "lineHeight": "-2"
       },
       "toastTextStyle": {
         "typographyRef": "body",
@@ -108,6 +102,10 @@
       },
       "launchBarTextStyle": {
         "typographyRef": "badgeBarTextStyle"
+      },
+
+      "button": {
+        "typographyRef": "bodyMedium"
       },
 
 
@@ -129,7 +127,7 @@
       "paddingDp": 12,
       "topCornerRadiusDp": 0,
       "bottomCornerRadiusDp": 24,
-      "menuButtonPosition": "LAUNCH_BAR_LEFT"
+      "menuButtonPosition": "RIGHT_OF_TIME"
     },
     "timeLine": {
       "alignment": "CENTER",
@@ -295,35 +293,53 @@
   "modes": {
     "light": {
       "colors": {
-        "primary": "#017DB9",
+        "primary": "blueGray",
         "onPrimary": "#FFFFFF",
+        "primaryContainer": "#017DB9",
+        "onPrimaryContainer": "#017DB9",
         "secondary": "#45BCAA",
         "onSecondary": "#FFFFFF",
+        "secondaryContainer": "#017DB9",
+        "onSecondaryContainer": "#017DB9",
+        "tertiary": "#00897B",
+        "onTertiary": "#FFFFFF",
+        "tertiaryContainer": "#017DB9",
+        "onTertiaryContainer": "#017DB9",
         "background": "teal",
         "onBackground": "#2E2E2E",
         "surface": "#FFFFFF",
         "onSurface": "#000000",
         "error": "#B00020",
         "onError": "#FFFFFF",
-        "success": "#00C851",
-        "onSuccess": "#FFFFFF",
+        "errorContainer": "#FFEBEE",
+        "onErrorContainer": "#B00020",
+        "outline": "#7986CB",
+        "outlineVariant": "#C5CAE9",
+        "inverseSurface": "#313131",
+        "inverseOnSurface": "#FAFAFA",
+        "inversePrimary": "#017DB9",
+        "scrim": "#00000080",
+
         "warning": "#FFAB00",
         "onWarning": "#000000",
         "info": "#1976D2",
         "onInfo": "#FFFFFF",
+        "disabled": "#BDBDBD",
+        "onDisabled": "#757575",
+        "success": "#00C851",
+        "onSuccess": "#FFFFFF",
         "divider": "#E0E0E0",
         "border": "#BDBDBD",
         "focus": "#448AFF",
-        "disabled": "#BDBDBD",
-        "onDisabled": "#757575",
         "overlay": "#00000099",
-        "scrim": "#00000080",
         "button": "#017DB9",
         "buttonText": "#FFFFFF",
         "inputBackground": "#FFFFFF",
         "inputText": "#000000",
         "inputBorder": "#CCCCCC",
         "inputPlaceholder": "#888888",
+
+
         "statusBar": "#016EA3",
         "statusBarText": "#FFFFFF",
         "approved": "#00C851",
@@ -340,13 +356,13 @@
         "widgetBorder": "#2080FFFFFF",
         "widgetSectionBackground": "rgba(0,0,0,0.1)",
         "widgetSectionBorder": "#2080FFFFFF",
-        "launchBarBackground": "rgba(88,0,136,0.85)",
+        "launchBarBackground": "primary",
         "launchBarBorder": "#40FFFFFF",
         "launchBarFont": "white",
         "toastBackground": "secondary",
         "toastBorder": "#00000000",
         "toastFont": "onSecondary",
-        "statusBarBackground": "rgba(40,60,120,0.75)",
+        "statusBarBackground": "primary",
         "statusBarBorder": "#60FFFFFF",
         "badgeBarBackground": "rgba(0,0,0,0.0)",
         "badgeBarBorder": "#60FFFFFF",
@@ -401,35 +417,53 @@
     },
     "dark": {
       "colors": {
-        "primary": "#017DB9",
+        "primary": "blueGray",
         "onPrimary": "#FFFFFF",
+        "primaryContainer": "#017DB9",
+        "onPrimaryContainer": "#017DB9",
         "secondary": "#45BCAA",
         "onSecondary": "#FFFFFF",
-        "background": "#D7DDE6",
+        "secondaryContainer": "#017DB9",
+        "onSecondaryContainer": "#017DB9",
+        "tertiary": "#00897B",
+        "onTertiary": "#FFFFFF",
+        "tertiaryContainer": "#017DB9",
+        "onTertiaryContainer": "#017DB9",
+        "background": "teal",
         "onBackground": "#2E2E2E",
         "surface": "#FFFFFF",
         "onSurface": "#000000",
         "error": "#B00020",
         "onError": "#FFFFFF",
-        "success": "#00C851",
-        "onSuccess": "#FFFFFF",
+        "errorContainer": "#FFEBEE",
+        "onErrorContainer": "#B00020",
+        "outline": "#7986CB",
+        "outlineVariant": "#C5CAE9",
+        "inverseSurface": "#313131",
+        "inverseOnSurface": "#FAFAFA",
+        "inversePrimary": "#017DB9",
+        "scrim": "#00000080",
+
         "warning": "#FFAB00",
         "onWarning": "#000000",
         "info": "#1976D2",
         "onInfo": "#FFFFFF",
+        "disabled": "#BDBDBD",
+        "onDisabled": "#757575",
+        "success": "#00C851",
+        "onSuccess": "#FFFFFF",
         "divider": "#E0E0E0",
         "border": "#BDBDBD",
         "focus": "#448AFF",
-        "disabled": "#BDBDBD",
-        "onDisabled": "#757575",
         "overlay": "#00000099",
-        "scrim": "#00000080",
         "button": "#017DB9",
         "buttonText": "#FFFFFF",
         "inputBackground": "#FFFFFF",
         "inputText": "#000000",
         "inputBorder": "#CCCCCC",
         "inputPlaceholder": "#888888",
+
+
         "statusBar": "#016EA3",
         "statusBarText": "#FFFFFF",
         "approved": "#00C851",
@@ -442,17 +476,17 @@
         "onCancelled": "#FFFFFF",
         "timeout": "#FF8800",
         "onTimeout": "#FFFFFF",
-        "widgetBackground": "rgba(0,96,100,0.75)",
+        "widgetBackground": "background",
         "widgetBorder": "#2080FFFFFF",
         "widgetSectionBackground": "rgba(0,0,0,0.1)",
         "widgetSectionBorder": "#2080FFFFFF",
-        "launchBarBackground": "rgba(88,0,136,0.85)",
+        "launchBarBackground": "primary",
         "launchBarBorder": "#40FFFFFF",
         "launchBarFont": "white",
-        "toastBackground": "#CC000000",
+        "toastBackground": "secondary",
         "toastBorder": "#00000000",
-        "toastFont": "black",
-        "statusBarBackground": "rgba(40,60,120,0.75)",
+        "toastFont": "onSecondary",
+        "statusBarBackground": "primary",
         "statusBarBorder": "#60FFFFFF",
         "badgeBarBackground": "rgba(0,0,0,0.0)",
         "badgeBarBorder": "#60FFFFFF",
@@ -460,10 +494,11 @@
         "quickLaunchBarBorder": "#60FFFFFF",
         "cardLogoBarBackground": "#00000000",
         "cardLogoBarBorder": "#00000000",
-        "advertisingBackground": "rgba(0,0,0,0.1)",
+        "advertisingBackground": "#00000000",
         "advertisingBorder": "#2080FFFFFF",
         "secondaryScreenBackground": "rgba(0,140,100,0.75)",
         "secondaryScreenBorder": "#FFFFFFFF",
+
 
         "red": "#FF4444",
         "green": "#00C851",
@@ -491,16 +526,13 @@
         "blueGray":    "#607D8B",
         "veryLightGray": "#FAFAFA",
         "midGray":       "#757575",
-
         "softBlue":      "#64B5F6",
         "softGreen":     "#81C784",
         "softRed":       "#E57373",
         "softYellow":    "#FFF59D",
-
         "turquoise":     "#26C6DA",
         "magenta":       "#D81B60",
         "violet":        "#7E57C2",
-
         "offWhite":      "#FDFDFD",
         "offBlack":      "#111111",
         "transparent": "rgba(0,0,0,0)"
@@ -512,46 +544,94 @@
     "fontFamily": "System",
     "styles": {
       "displayLarge": {
-        "fontSize": "34sp",
+        "fontSize": "44sp",
         "fontWeight": "bold",
-        "lineHeight": "40sp",
+        "lineHeight": "52sp",
+        "letterSpacing": "0sp"
+      },
+      "displayMedium": {
+        "fontSize": "36sp",
+        "fontWeight": "bold",
+        "lineHeight": "44sp",
+        "letterSpacing": "0sp"
+      },
+      "displaySmall": {
+        "fontSize": "30sp",
+        "fontWeight": "semiBold",
+        "lineHeight": "38sp",
         "letterSpacing": "0sp"
       },
       "headlineLarge": {
-        "fontSize": "24sp",
+        "fontSize": "28sp",
         "fontWeight": "bold",
-        "lineHeight": "32sp",
+        "lineHeight": "34sp",
+        "letterSpacing": "0sp"
+      },
+      "headlineMedium": {
+        "fontSize": "24sp",
+        "fontWeight": "semiBold",
+        "lineHeight": "30sp",
+        "letterSpacing": "0sp"
+      },
+      "headlineSmall": {
+        "fontSize": "20sp",
+        "fontWeight": "semiBold",
+        "lineHeight": "26sp",
+        "letterSpacing": "0sp"
+      },
+      "titleLarge": {
+        "fontSize": "18sp",
+        "fontWeight": "semiBold",
+        "lineHeight": "24sp",
         "letterSpacing": "0sp"
       },
       "titleMedium": {
-        "fontSize": "20sp",
+        "fontSize": "16sp",
         "fontWeight": "medium",
-        "lineHeight": "28sp",
-        "letterSpacing": "0.15sp"
+        "lineHeight": "22sp",
+        "letterSpacing": "0sp"
+      },
+      "titleSmall": {
+        "fontSize": "14sp",
+        "fontWeight": "medium",
+        "lineHeight": "20sp",
+        "letterSpacing": "0sp"
       },
       "bodyLarge": {
         "fontSize": "16sp",
-        "fontWeight": "regular",
-        "lineHeight": "24sp",
-        "letterSpacing": "0.5sp"
+        "fontWeight": "medium",
+        "lineHeight": "22sp",
+        "letterSpacing": "0sp"
       },
       "bodyMedium": {
         "fontSize": "14sp",
-        "fontWeight": "regular",
+        "fontWeight": "normal",
         "lineHeight": "20sp",
-        "letterSpacing": "0.25sp"
+        "letterSpacing": "0sp"
       },
-      "labelSmall": {
+      "bodySmall": {
+        "fontSize": "12sp",
+        "fontWeight": "normal",
+        "lineHeight": "16sp",
+        "letterSpacing": "0sp"
+      },
+      "labelLarge": {
+        "fontSize": "14sp",
+        "fontWeight": "semiBold",
+        "lineHeight": "18sp",
+        "letterSpacing": "0sp"
+      },
+      "labelMedium": {
         "fontSize": "12sp",
         "fontWeight": "medium",
         "lineHeight": "16sp",
-        "letterSpacing": "0.4sp"
+        "letterSpacing": "0sp"
       },
-      "button": {
-        "fontSize": "14sp",
-        "fontWeight": "bold",
-        "lineHeight": "20sp",
-        "letterSpacing": "1.25sp"
+      "labelSmall": {
+        "fontSize": "11sp",
+        "fontWeight": "medium",
+        "lineHeight": "14sp",
+        "letterSpacing": "0sp"
       }
     }
   },

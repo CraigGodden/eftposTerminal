@@ -3,6 +3,7 @@ package com.linkly.idlescreen.phone.modules.testmodule
 import android.util.Log
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import com.linkly.idlescreen.phone.PayApp.TransRec
 import com.linkly.idlescreen.phone.app.Action
 import com.linkly.idlescreen.phone.app.ActionType
@@ -13,6 +14,7 @@ import com.linkly.idlescreen.phone.app.IconChooserConfig
 import com.linkly.idlescreen.phone.app.ImageContentScale
 import com.linkly.idlescreen.phone.app.PlusMinusConfig
 import com.linkly.idlescreen.phone.app.QrCodeConfig
+import com.linkly.idlescreen.phone.app.RenderDividerConfig
 import com.linkly.idlescreen.phone.app.RenderImageConfig
 import com.linkly.idlescreen.phone.app.RenderNode
 import com.linkly.idlescreen.phone.app.RenderProgressBarConfig
@@ -322,6 +324,17 @@ class TestModule : PayAppBaseModule() {
                     )
                 ),
                 RenderNode(
+                    type = RenderType.DIVIDER,
+                    divider = RenderDividerConfig(
+                        thicknessDp = 2,
+                        color = "black",
+                       // startInsetDp = 16,
+                       // endInsetDp = 16,
+                      //  paddingTopDp = 8,
+                      ///  paddingBottomDp = 8,
+                    )
+                ),
+                RenderNode(
                     type = RenderType.PROGRESS_BAR,
                     progressBarConfig = RenderProgressBarConfig(
                         value = volume.toDouble(),
@@ -544,17 +557,14 @@ class TestModule : PayAppBaseModule() {
             )
         )
 
-
-
         val slides = listOf(
-            qrNode,
             RenderNode(
                 type = RenderType.CARD,
                 rows = listOf(
                     RenderNode(
                         type = RenderType.TEXT,
                         textConfig = RenderTextConfig(
-                            text = "Clickable Welcome Screen",
+                            text = "Welcome Screen",
                             textStyleRef = "header1",
                             textAlignment = TextAlignment.CENTER,
                         )
@@ -565,28 +575,13 @@ class TestModule : PayAppBaseModule() {
                     appId = manifest.moduleId.lowercase()
                 )
             ),
-            RenderNode(
-                type = RenderType.TEXT,
-                textConfig = RenderTextConfig(
-                    text = "Welcome to the Carousel",
-                    textStyleRef = "header1",
-                    textAlignment = TextAlignment.CENTER,
-                )
-            ),
-            RenderNode(
-                type = RenderType.TEXT,
-                textConfig = RenderTextConfig(
-                    text = "Swipe (or tap) through demo slides",
-                    textStyleRef = "bodyMedium",
-                    textAlignment = TextAlignment.CENTER,
-                )
-            ),
+            qrNode,
             RenderNode(
                 type = RenderType.IMAGE,
-
                 imageConfig = RenderImageConfig(
                     file = "icons/pay.png",
-                    contentScale = ImageContentScale.FIT,
+                    contentScale = ImageContentScale.FILL_BOUNDS,
+                    fullWidth = true,
                     shape = "ROUNDED",
 
                 ),
@@ -946,9 +941,13 @@ class TestModule : PayAppBaseModule() {
             columnAlignment = listOf(TextAlignment.START,TextAlignment.CENTER,TextAlignment.CENTER,TextAlignment.CENTER),
             headerAlignment = listOf(TextAlignment.CENTER,TextAlignment.CENTER,TextAlignment.CENTER,TextAlignment.CENTER),
             maxBodyRows = 5,
-            showBorders = true,
+            alternateRowHighlight = true,
+            headerDividerThicknessDp = 2,
+          //  showBorders = true,
             headerTextStyleRef = "bodyWhite",
-            bodyTextStyleRef = "bodyWhite"
+            bodyTextStyleRef = "bodyWhite",
+            //cellBorderColor = "black",
+            cellBorderWidth = 1
         )
 
         val tableNode = RenderNode(

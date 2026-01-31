@@ -10,6 +10,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.Divider
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -68,11 +70,16 @@ private fun RenderNodeView(
         // Prefer the alias-aware resolver and fall back to the default style.
         return theme.resolveTextStyle(ref) ?: getDefaultTextStyle()
     }
+    fun resolveTextStyleRef( ref: String?, fallback: TextStyle? = null ): TextStyle {
+        return theme.resolveTextStyle(ref)
+            ?: fallback
+            ?: getDefaultTextStyle()
+    }
 
     @Composable
     fun renderTextNode(node: RenderNode) {
         val cfg = node.textConfig
-        val ts = theme.resolveTextStyle(cfg?.textStyleRef) ?: getDefaultTextStyle()
+        val ts = resolveNodeTextStyle(node)
         val align = when (cfg?.textAlignment ?: TextAlignment.START) {
             TextAlignment.START  -> androidx.compose.ui.text.style.TextAlign.Start
             TextAlignment.CENTER -> androidx.compose.ui.text.style.TextAlign.Center
@@ -93,6 +100,7 @@ private fun RenderNodeView(
 
         val useAutoShrink = cfg?.autoShrink == true
 
+
         if (useAutoShrink) {
             AutoShrinkText(
                 text = textValue,
@@ -102,6 +110,8 @@ private fun RenderNodeView(
                 minFontSizeSp = minSizeSp,
                 modifier = Modifier.fillMaxWidth(),
                 textAlign = align,
+
+
             )
         } else {
             ThemedText(
@@ -111,6 +121,11 @@ private fun RenderNodeView(
                 modifier = Modifier.fillMaxWidth(),
                 textAlign = align,
                 maxLines = cfg?.maxLines ?: Int.MAX_VALUE,
+
+                overrideColor = cfg?.color,
+                overrideFontSizeSp = cfg?.fontSize,
+
+
             )
         }
     }
@@ -120,11 +135,8 @@ private fun RenderNodeView(
         val cfg = node.plusMinus ?: return
 
         // Label style for the center label
-        val labelStyle = theme.resolveTextStyle(cfg.labelTextStyleRef) ?: getDefaultTextStyle()
-
-        // Use either the provided labelTextStyleRef or fall back to labelStyle for +/- buttons.
-        val buttonTextStyle: TextStyle = theme.resolveTextStyle(cfg.labelTextStyleRef)
-            ?: labelStyle
+        val labelStyle = resolveTextStyleRef(cfg.labelTextStyleRef)
+        val buttonTextStyle = resolveTextStyleRef(cfg.labelTextStyleRef)
 
         // Effective labels for minus/plus; allow emoji or custom strings, with sensible defaults.
         val minusText = cfg.minusLabel ?: "-"
@@ -193,11 +205,11 @@ private fun RenderNodeView(
     @Composable
     fun renderDateTimeNode(cfg: RenderTextConfig?) {
         val timeStyleRef = cfg?.textStyleRef ?: theme.style.timeLine.textStyleRef
-        val timeStyle = theme.resolveTextStyle(timeStyleRef) ?: getDefaultTextStyle()
+        val timeStyle = resolveTextStyleRef(timeStyleRef)
 
         val dateLineStyle = theme.style.dateLine
         val dateStyleRef = dateLineStyle.textStyleRef
-        val dateStyle = theme.resolveTextStyle(dateStyleRef) ?: getDefaultTextStyle()
+        val dateStyle = resolveTextStyleRef(dateStyleRef)
 
         val align = when (cfg?.textAlignment ?: TextAlignment.CENTER) {
             TextAlignment.START  -> androidx.compose.ui.text.style.TextAlign.Start
@@ -300,25 +312,19 @@ private fun RenderNodeView(
             ?.map { w -> if (w > 0f) w else 1f }
             ?: List(headers.size) { 1f }
 
-        val cellBorderColor = Color.White.copy(alpha = 0.4f)
-        val cellBorderWidth = 0.5.dp
+        val cellBorderColorAsString = cfg.cellBorderColor ?: "white"
+        val cellBorderColor: Color =
+            theme.resolveThemeColor(cellBorderColorAsString)
+                ?: cellBorderColorAsString.toColor()
+                ?: Color.White.copy(alpha = 0.4f)
+
+        val cellBorderWidth = cfg.cellBorderWidth?.dp ?:0.5.dp
 
         // Optional max visible body rows before we start scrolling the body.
         val maxBodyRows = cfg.maxBodyRows?.takeIf { it > 0 }
 
-        fun resolveTextStyleRef(ref: String?): TextStyle {
-            return theme.resolveTextStyle(ref) ?: getDefaultTextStyle()
-        }
-
         val headerStyleCfg = resolveTextStyleRef(cfg.headerTextStyleRef)
         val bodyStyleBase = resolveTextStyleRef(cfg.bodyTextStyleRef)
-
-        // If maxBodyRows is set, keep only the last N logical rows.
-        val effectiveRows: List<List<String>> = if (maxBodyRows != null && rows.size > maxBodyRows) {
-            rows.takeLast(maxBodyRows)
-        } else {
-            rows
-        }
 
         // Determine whether to allow wrapping for cells; default is true (wrap enabled).
         val allowWrap = cfg.cellSoftWrap != false
@@ -338,7 +344,7 @@ private fun RenderNodeView(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(Color.White.copy(alpha = 0.15f))
+                    .background(Color.White.copy(alpha = 0.16f))
                     .padding(vertical = 2.dp, horizontal = 4.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -368,18 +374,31 @@ private fun RenderNodeView(
                         softWrap = allowWrap,
                     )
                 }
+
             }
+
 
             @Composable
             fun TableBody(bodyRows: List<List<String>>) {
-                // Optional per-table override for body font size (e.g. "14sp"); falls back to bodyStyleBase.fontSize.
                 val bodyFontSizeStr = cfg.fontSize ?: bodyStyleBase.fontSize
                 val bodyStyle = bodyStyleBase.copy(fontSize = bodyFontSizeStr)
 
-                bodyRows.forEach { rowValues ->
+                val alternateRowHighlight = cfg.alternateRowHighlight == true
+
+                bodyRows.forEachIndexed { rowIndex, rowValues ->
+                    val rowBgColour: Color =
+                        if (alternateRowHighlight && rowIndex % 2 == 0) {
+                            // lighter than header (header is alpha 0.15f)
+                            Color.Transparent
+
+                        } else {
+                            Color.White.copy(alpha = 0.06f)
+                        }
+
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
+                            .background(rowBgColour)
                             .padding(vertical = 2.dp, horizontal = 4.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
@@ -414,25 +433,68 @@ private fun RenderNodeView(
                 }
             }
 
-            if (maxBodyRows != null && effectiveRows.size >= maxBodyRows) {
-                val scrollState = rememberScrollState()
 
-                LaunchedEffect(effectiveRows.size) {
-                    scrollState.scrollTo(Int.MAX_VALUE)
-                }
+            val dividerThickness = cfg.headerDividerThicknessDp?.dp ?: 0.dp
+            if (dividerThickness != 0.dp) {
+                ThemedDivider(
+                    color = cfg.cellBorderColor,
+                    theme = theme,
+                    thickness = dividerThickness
+                )
+
+            }
+
+            val shouldScroll = cfg.allowScroll == true && maxBodyRows != null && rows.size > maxBodyRows
+            val bodyRows =
+                if (maxBodyRows != null && rows.size > maxBodyRows)
+                    rows.takeLast(maxBodyRows)
+                else
+                    rows
+
+            if (shouldScroll) {
+                val scrollState = rememberScrollState()
+                val density = androidx.compose.ui.platform.LocalDensity.current
+
+                val rowVerticalPadding = 4.dp // you use padding(vertical = 2.dp)
+                val lineHeightSpInt = parseSpToInt(bodyStyleBase.lineHeight ?: bodyStyleBase.fontSize, 14)
+                val lineHeightDp = with(density) { lineHeightSpInt.sp.toDp() }
+                val estimatedRowHeightDp = lineHeightDp + rowVerticalPadding + 2.dp
+
+                val bodyMaxHeight = estimatedRowHeightDp * maxBodyRows!!
 
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .heightIn(max = bodyMaxHeight)
                         .verticalScroll(scrollState)
                 ) {
-                    Column {
-                        TableBody(effectiveRows)
-                    }
+                    Column { TableBody(bodyRows) }   // <-- keep ALL rows
                 }
             } else {
-                TableBody(effectiveRows)
+                TableBody(bodyRows)
             }
+
+
+
+//            if (maxBodyRows != null && effectiveRows.size >= maxBodyRows) {
+//                val scrollState = rememberScrollState()
+//
+//                LaunchedEffect(effectiveRows.size) {
+//                    scrollState.scrollTo(Int.MAX_VALUE)
+//                }
+//
+//                Box(
+//                    modifier = Modifier
+//                        .fillMaxWidth()
+//                        .verticalScroll(scrollState)
+//                ) {
+//                    Column {
+//                        TableBody(effectiveRows)
+//                    }
+//                }
+//            } else {
+//                TableBody(effectiveRows)
+//            }
         }
     }
 
@@ -459,7 +521,7 @@ private fun RenderNodeView(
             else           -> ContentScale.Fit
         }
 
-        val widthMode = imageCfg.widthMode ?: "ICON"
+     //   val widthMode = imageCfg.widthMode ?: "ICON"
 
         val fullWidth = imageCfg.fullWidth ?: false
 
@@ -512,23 +574,24 @@ private fun RenderNodeView(
 
             Box(modifier = iconModifier) {
 
-                SimpleIconOrEmoji(
-                    iconValue = raw,
-                    size = sz,
-                )
+                if (looksLikePath) {
+                    val path = asset(raw)
+                    if (path != null) {
+                        AsyncImage(
+                            model = path,
+                            contentDescription = null,
+                            modifier = iconModifier.size(sz),
+                            contentScale = scale
+                        )
+                    }
+                }else{
+                    SimpleIconOrEmoji(
+                        iconValue = raw,
+                        size = sz,
+                    )
 
+                }
 
-//                if (looksLikePath) {
-//                    val path = asset(raw)
-//                    if (path != null) {
-//                        SimpleSquareImage(path, sz, contentScale = scale, clipShape = shape)
-//                    }
-//                } else {
-//                    SimpleIconOrEmoji(
-//                        iconValue = raw,
-//                        size = sz,
-//                    )
-//                }
             }
         }
     }
@@ -537,7 +600,6 @@ private fun RenderNodeView(
     fun renderProgressBarNode(node: RenderNode) {
 
         val pbCfg = node.progressBarConfig
-
         val raw = pbCfg?.value ?: 0.0
         val min = pbCfg?.minValue ?: 0.0
         val max = pbCfg?.maxValue ?: 100.0
@@ -603,12 +665,9 @@ private fun RenderNodeView(
         // Allow per-node override for metric rows; otherwise, fall back to default style.
         val ts = resolveNodeTextStyle(node)
         val iconSize = metricCfg?.iconSizeDp?.dp ?: 24.dp
-        val labelStyle: TextStyle = metricCfg?.labelTextStyleRef
-            ?.let { ref -> theme.resolveTextStyle(ref) }
-            ?: ts
-        val valueStyle: TextStyle = metricCfg?.valueTextStyleRef
-            ?.let { ref -> theme.resolveTextStyle(ref) }
-            ?: ts
+
+        val labelStyle: TextStyle = resolveTextStyleRef(metricCfg?.labelTextStyleRef, ts)
+        val valueStyle: TextStyle = resolveTextStyleRef(metricCfg?.valueTextStyleRef, ts)
 
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -648,9 +707,7 @@ private fun RenderNodeView(
     @Composable
     fun renderToggleRow(node: RenderNode) {
         val cfg = node.toggle ?: return
-
-        val labelStyle = theme.resolveTextStyle(cfg.labelTextStyleRef) ?: getDefaultTextStyle()
-
+        val labelStyle: TextStyle = resolveTextStyleRef(cfg.labelTextStyleRef)
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
@@ -681,7 +738,6 @@ private fun RenderNodeView(
         }
     }
 
-
     @Composable
     fun renderIconChooserRow(node: RenderNode) {
         val cfg = node.iconChooser ?: return
@@ -689,9 +745,12 @@ private fun RenderNodeView(
         val gap = (cfg.gapDp ?: 8).dp
 
         // Resolve label text style for choices, if provided; otherwise fall back to default.
-        val labelStyle: TextStyle = cfg.textStyleRef?.let { ref ->
-            theme.resolveTextStyle(ref)
-        } ?: getDefaultTextStyle()
+
+        val labelStyle: TextStyle = resolveTextStyleRef(cfg.textStyleRef)
+
+//        val labelStyle: TextStyle = cfg.textStyleRef?.let { ref ->
+//            theme.resolveTextStyle(ref)
+//        } ?: getDefaultTextStyle()
 
         Column(modifier = Modifier.fillMaxWidth()) {
             val items = cfg.items
@@ -757,8 +816,7 @@ private fun RenderNodeView(
 
             // Resolve the badge text style from the theme instead of casting the ref string.
             val textStyleRef = theme.style.badgeBar?.badge?.textStyleRef
-            val textStyle: TextStyle? = theme.resolveTextStyle(textStyleRef)
-
+            val textStyle = resolveTextStyleRef(textStyleRef)
             // Resolve dot style for badges inside widgets from the theme if available.
             val themeDotStyle: BadgeDotStyle? = theme.style.badgeDot
 
@@ -895,12 +953,33 @@ private fun RenderNodeView(
         }
     }
 
+    @Composable
+    fun RenderDivider(node: RenderNode) {
+        val cfg: RenderDividerConfig = node.divider ?: RenderDividerConfig()
+        val thickness: Dp = cfg.thicknessDp.coerceAtLeast(1).dp
+        val startInset: Dp = (cfg.startInsetDp ?: 0).dp
+        val endInset: Dp = (cfg.endInsetDp ?: 0).dp
+        val dc = cfg.color ?: "white"
+        ThemedDivider(
+            thickness = thickness,
+            color = dc,
+            startInset = startInset,
+            endInset = endInset,
+            paddingTopDp = cfg.paddingTopDp.dp,
+            paddingBottomDp = cfg.paddingBottomDp.dp,
+            theme = theme
+        )
+    }
+
     when (node.type) {
         RenderType.TEXT -> {
             renderTextNode(node)
         }
         RenderType.IMAGE -> {
             renderImageNode(node)
+        }
+        RenderType.DIVIDER ->{
+            RenderDivider(node)
         }
 
         RenderType.ROW -> {

@@ -9,6 +9,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
 import kotlinx.serialization.Serializable
+import kotlin.collections.containsKey
+import kotlin.text.get
 
 // Helper to parse Material-style "Nsp" strings into Int or Double.
 fun parseSpToInt(value: String?, default: Int): Int =
@@ -388,29 +390,212 @@ data class DateLineStyle(
 )
 
 
-private fun String.toComposeColor(): Color =
-    Color(android.graphics.Color.parseColor(this))
 
+// ------- Convert our theme.json (color and typography) into Material theme --------
+//- Color handles alias from our Json to Material ColorScheme keys
+
+
+fun String.toComposeColor(default: Color = Color.Transparent): Color {
+    val raw = this.trim()
+
+    // Special case: transparent keyword
+    if (raw.equals("transparent", ignoreCase = true)) {
+        return Color.Transparent
+    }
+
+    // rgba(r,g,b,a) support
+    if (raw.startsWith("rgba", ignoreCase = true)) {
+        try {
+            // remove 'rgba(' and ')', then split by ','
+            val inner = raw.substringAfter('(').substringBefore(')')
+            val parts = inner.split(',').map { it.trim() }
+            if (parts.size == 4) {
+                val r = parts[0].toInt().coerceIn(0, 255)
+                val g = parts[1].toInt().coerceIn(0, 255)
+                val b = parts[2].toInt().coerceIn(0, 255)
+                val aFloat = parts[3].toFloat().coerceIn(0f, 1f)
+                val a = (aFloat * 255f).toInt().coerceIn(0, 255)
+                return Color(
+                    red = r / 255f,
+                    green = g / 255f,
+                    blue = b / 255f,
+                    alpha = a / 255f
+                )
+            }
+        } catch (_: Exception) {
+            // fall through to default handler
+        }
+    }
+
+    // Hex colors or standard names
+    return try {
+        val androidColorInt = android.graphics.Color.parseColor(raw)
+        Color(
+            red = android.graphics.Color.red(androidColorInt) / 255f,
+            green = android.graphics.Color.green(androidColorInt) / 255f,
+            blue = android.graphics.Color.blue(androidColorInt) / 255f,
+            alpha = android.graphics.Color.alpha(androidColorInt) / 255f
+        )
+    } catch (_: IllegalArgumentException) {
+        default
+    }
+}
+
+//--- Colours we could use if we have no Json.
+private val defaultPrimaryColour = Color(0xFF017DB9)
+private val defaultSecondaryColour = Color(0xFF45BCAA)
+private val defaultBackgroundColour = Color(0xFFD7DDE6)
+private val defaultSurfaceColour = Color(0xFFFFFFFF)
+private val defaultErrorColour = Color(0xFFB00020)
+private val defaultOnPrimaryColour = Color.White
+private val defaultOnSecondaryColour = Color.White
+private val defaultOnBackgroundColour = Color(0xFF2E2E2E)
+private val defaultOnSurfaceColour = Color(0xFF2E2E2E)
+private val defaultOnErrorColour = Color.White
+private val defaultTertiaryColour = Color(0xFF6750A4)
+private val defaultOnTertiaryColour = Color.White
+private val defaultScrimColour = Color(0x66000000)
+
+
+private fun Map<String, String>.resolveColor(
+    key: String,
+    fallback: Color,
+    maxHops: Int = 8
+): Color {
+    val start = this[key]?.trim().orEmpty()
+    if (start.isBlank()) return fallback
+
+    var current = start
+    val seen = HashSet<String>()
+
+    repeat(maxHops) {
+        val next = this[current]?.trim()
+        if (next.isNullOrBlank()) return@repeat
+        if (!seen.add(current)) return fallback // loop
+        current = next
+    }
+
+    return try {
+        current.toComposeColor()
+    } catch (_: Throwable) {
+        fallback
+    }
+}
+
+// -- Convert our theme colors into Material Versions
 fun IdleScreenLayout.toMaterialColorScheme(mode: String = "light"): ColorScheme {
-    val colors = modes?.get(mode)?.colors.orEmpty()
+    val colors: Map<String, String> = when {
+        modes.isNullOrEmpty() -> emptyMap()
+        modes.containsKey(mode)          -> modes[mode]!!.colors
+        else -> {
+            Log.w("IdleLayout", "Theme mode '$mode' not found; falling back to first available mode.")
+            modes.values.first().colors
+        }
+    }
     return lightColorScheme(
-        primary      = colors["primary"]?.toComposeColor()      ?: Color(0xFF017DB9),
-        onPrimary    = colors["onPrimary"]?.toComposeColor()    ?: Color.White,
-        secondary    = colors["secondary"]?.toComposeColor()    ?: Color(0xFF45BCAA),
-        onSecondary  = colors["onSecondary"]?.toComposeColor()  ?: Color.White,
-        background   = colors["background"]?.toComposeColor()   ?: Color(0xFFD7DDE6),
-        onBackground = colors["onBackground"]?.toComposeColor() ?: Color(0xFF2E2E2E),
-        surface      = colors["surface"]?.toComposeColor()      ?: Color.White,
-        onSurface    = colors["onSurface"]?.toComposeColor()    ?: Color.Black,
-        error        = colors["error"]?.toComposeColor()        ?: Color(0xFFB00020),
-        onError      = colors["onError"]?.toComposeColor()      ?: Color.White,
+        primary              = colors.resolveColor("primary",              defaultPrimaryColour),
+        onPrimary            = colors.resolveColor("onPrimary",            defaultOnPrimaryColour),
+        secondary            = colors.resolveColor("secondary",            defaultSecondaryColour),
+        onSecondary          = colors.resolveColor("onSecondary",          defaultOnSecondaryColour),
+        background           = colors.resolveColor("background",           defaultBackgroundColour),
+        onBackground         = colors.resolveColor("onBackground",         defaultOnBackgroundColour),
+        surface              = colors.resolveColor("surface",              defaultSurfaceColour),
+        onSurface            = colors.resolveColor("onSurface",            defaultOnSurfaceColour),
+        error                = colors.resolveColor("error",                defaultErrorColour),
+        onError              = colors.resolveColor("onError",              defaultOnErrorColour),
+        primaryContainer     = colors.resolveColor("primaryContainer",     defaultPrimaryColour.copy(alpha = 0.14f)),
+        onPrimaryContainer   = colors.resolveColor("onPrimaryContainer",   defaultPrimaryColour),
+        secondaryContainer   = colors.resolveColor("secondaryContainer",   defaultSecondaryColour.copy(alpha = 0.14f)),
+        onSecondaryContainer = colors.resolveColor("onSecondaryContainer", defaultSecondaryColour),
+        tertiary             = colors.resolveColor("tertiary",             defaultTertiaryColour),
+        onTertiary           = colors.resolveColor("onTertiary",           defaultOnTertiaryColour),
+        scrim                = colors.resolveColor("scrim",                defaultScrimColour),
     )
 }
 
+// -- Convert our theme Material Typography into Material Versions
 fun IdleScreenLayout.toMaterialTypography(): MaterialTypography {
-    // For now, just return the default Material3 typography.
-    // You can later map `typography?.styles` into a real MaterialTypography.
-    return MaterialTypography()
+    val defaultMaterial = MaterialTypography()
+    val themeTypo = typography ?: return defaultMaterial
+
+    fun String.toSpOrNull(): TextUnit? {
+        val numeric = trim().removeSuffix("sp").toFloatOrNull() ?: return null
+        return numeric.sp
+    }
+
+    fun String.toComposeFontWeight() = when (lowercase()) {
+        "bold"       -> androidx.compose.ui.text.font.FontWeight.Bold
+        "medium"     -> androidx.compose.ui.text.font.FontWeight.Medium
+        "semibold",
+        "semi_bold",
+        "semi-bold"  -> androidx.compose.ui.text.font.FontWeight.SemiBold
+        "light"      -> androidx.compose.ui.text.font.FontWeight.Light
+        "black"      -> androidx.compose.ui.text.font.FontWeight.Black
+        else         -> androidx.compose.ui.text.font.FontWeight.Normal
+    }
+
+    fun mapStyle(key: String): androidx.compose.ui.text.TextStyle? {
+        val s = themeTypo.styles[key] ?: return null
+        return androidx.compose.ui.text.TextStyle(
+            fontFamily    = androidx.compose.ui.text.font.FontFamily.SansSerif, // or map `themeTypo.fontFamily`
+            fontSize      = s.fontSize.toSpOrNull() ?: defaultMaterial.bodyMedium.fontSize,
+            lineHeight    = s.lineHeight.toSpOrNull() ?: defaultMaterial.bodyMedium.lineHeight,
+            letterSpacing = s.letterSpacing.toSpOrNull() ?: defaultMaterial.bodyMedium.letterSpacing,
+            fontWeight    = s.fontWeight.toComposeFontWeight()
+        )
+    }
+
+    return MaterialTypography(
+        // Display
+        displayLarge      = mapStyle("displayLarge")      ?: defaultMaterial.displayLarge,
+        displayMedium     = mapStyle("displayMedium")     ?: defaultMaterial.displayMedium,
+        displaySmall      = mapStyle("displaySmall")      ?: defaultMaterial.displaySmall,
+        // Headline
+        headlineLarge     = mapStyle("headlineLarge")     ?: defaultMaterial.headlineLarge,
+        headlineMedium    = mapStyle("headlineMedium")    ?: defaultMaterial.headlineMedium,
+        headlineSmall     = mapStyle("headlineSmall")     ?: defaultMaterial.headlineSmall,
+        // Title
+        titleLarge        = mapStyle("titleLarge")        ?: defaultMaterial.titleLarge,
+        titleMedium       = mapStyle("titleMedium")       ?: defaultMaterial.titleMedium,
+        titleSmall        = mapStyle("titleSmall")        ?: defaultMaterial.titleSmall,
+        // Body
+        bodyLarge         = mapStyle("bodyLarge")         ?: defaultMaterial.bodyLarge,
+        bodyMedium        = mapStyle("bodyMedium")        ?: defaultMaterial.bodyMedium,
+        bodySmall         = mapStyle("bodySmall")         ?: defaultMaterial.bodySmall,
+        // Label
+        labelLarge        = mapStyle("labelLarge")        ?: defaultMaterial.labelLarge,
+        labelMedium       = mapStyle("labelMedium")       ?: defaultMaterial.labelMedium,
+        labelSmall        = mapStyle("labelSmall")        ?: defaultMaterial.labelSmall,
+    )
+}
+
+
+private fun resolveSpWithDelta(
+    baseValue: String?,
+    override: String?,
+    min: Float,
+    max: Float
+): String? {
+    fun parseSp(value: String?): Float? {
+        if (value.isNullOrBlank()) return null
+        val s = value.trim().lowercase()
+        val numeric = s.removeSuffix("sp")
+        return numeric.toFloatOrNull()
+    }
+
+    val baseSp = parseSp(baseValue) ?: return baseValue
+    if (override.isNullOrBlank()) return "${baseSp}sp"
+
+    val o = override.trim()
+    val resolvedSp: Float? = when {
+        o.startsWith("+") -> o.drop(1).toFloatOrNull()?.let { baseSp + it }
+        o.startsWith("-") -> o.drop(1).toFloatOrNull()?.let { baseSp - it }
+        else              -> parseSp(o) // e.g. "10sp"
+    }
+
+    val finalSp = (resolvedSp ?: baseSp).coerceIn(min, max)
+    val out = if (finalSp % 1f == 0f) finalSp.toInt().toString() else finalSp.toString()
+    return "${out}sp"
 }
 
 // Helper: resolve a base TextStyle from either typography.styles or a chain of aliases.
@@ -451,37 +636,17 @@ private fun IdleScreenLayout.resolveBaseTextStyleFromRef(ref: String): TextStyle
         }
         val resolvedColorToken = paletteColor ?: alias.color ?: base.color
 
-        // Support relative fontSize overrides like "+2", "-4", or absolute values like "14sp".
-        fun resolveFontSizeSp(baseSize: String, override: String?): String {
-            fun parseSp(value: String?): Float? {
-                if (value.isNullOrBlank()) return null
-                val s = value.trim().lowercase()
-                val numeric = s.removeSuffix("sp")
-                return numeric.toFloatOrNull()
-            }
+        //     val overrideFontSize      = resolveFontSizeSp(base.fontSize, alias.fontSize)
+        //     val overrideLineHeight    = alias.lineHeight     ?: base.lineHeight
 
-            val baseSp = parseSp(baseSize) ?: return baseSize
-            if (override.isNullOrBlank()) return "${baseSp}sp"
+        val overrideFontSize   = resolveSpWithDelta(base.fontSize, alias.fontSize, 8f, 120f)
+        val overrideLineHeight = resolveSpWithDelta(base.lineHeight, alias.lineHeight, 8f, 160f)
 
-            val o = override.trim()
-            val resolvedSp: Float? = when {
-                o.startsWith("+") -> o.drop(1).toFloatOrNull()?.let { baseSp + it }
-                o.startsWith("-") -> o.drop(1).toFloatOrNull()?.let { baseSp - it }
-                else               -> parseSp(o) // absolute, supports "14" or "14sp"
-            }
 
-            val finalSp = resolvedSp ?: baseSp
-            val clamped = finalSp.coerceIn(8f, 120f)
-            val out = if (clamped % 1f == 0f) clamped.toInt().toString() else clamped.toString()
-            return "${out}sp"
-        }
-
-        val overrideFontSize      = resolveFontSizeSp(base.fontSize, alias.fontSize)
         val overrideWeight        = alias.fontWeight     ?: base.fontWeight
         val overrideUnderline     = alias.underline      ?: base.underline
         val overrideStrikethrough = alias.strikethrough  ?: base.strikethrough
         val overrideLetterSpacing = alias.letterSpacing  ?: base.letterSpacing
-        val overrideLineHeight    = alias.lineHeight     ?: base.lineHeight
         val overrideFontFamily    = alias.fontFamily     ?: base.fontFamily
         val overrideAlpha         = alias.alpha          ?: base.alpha
 
@@ -489,12 +654,12 @@ private fun IdleScreenLayout.resolveBaseTextStyleFromRef(ref: String): TextStyle
             fontFamily    = overrideFontFamily,
             color         = resolvedColorToken,
             alpha         = overrideAlpha,
-            fontSize      = overrideFontSize,
+            fontSize      = overrideFontSize ?: base.fontSize,
             fontWeight    = overrideWeight,
             underline     = overrideUnderline,
             strikethrough = overrideStrikethrough,
             letterSpacing = overrideLetterSpacing,
-            lineHeight    = overrideLineHeight,
+            lineHeight = overrideLineHeight ?: base.lineHeight,
         )
     }
 
@@ -524,36 +689,15 @@ fun IdleScreenLayout.resolveTextStyle(ref: String?): TextStyle? {
                     ?: modes?.values?.firstOrNull()?.colors?.get(keyColor)
             }
             val resolvedColorToken = paletteColor ?: alias.color ?: base.color
+            val mergedFontSize   =
+                resolveSpWithDelta(base.fontSize,   alias.fontSize,   4f, 160f) ?: base.fontSize
+            val mergedLineHeight =
+                resolveSpWithDelta(base.lineHeight, alias.lineHeight, 4f, 200f) ?: base.lineHeight
 
-            fun resolveFontSize(baseSize: String, override: String?): String {
-                fun parseSp(value: String?): Float? {
-                    if (value.isNullOrBlank()) return null
-                    val s = value.trim().lowercase()
-                    val numeric = s.removeSuffix("sp")
-                    return numeric.toFloatOrNull()
-                }
-
-                val baseSp = parseSp(baseSize) ?: return baseSize
-                if (override.isNullOrBlank()) return "${baseSp}sp"
-
-                val o = override.trim()
-                val resolvedSp: Float? = when {
-                    o.startsWith("+") -> o.drop(1).toFloatOrNull()?.let { baseSp + it }
-                    o.startsWith("-") -> o.drop(1).toFloatOrNull()?.let { baseSp - it }
-                    else               -> parseSp(o)
-                }
-
-                val finalSp = (resolvedSp ?: baseSp).coerceIn(4f, 160f)
-                val out = if (finalSp % 1f == 0f) finalSp.toInt().toString() else finalSp.toString()
-                return "${out}sp"
-            }
-
-            val mergedFontSize      = resolveFontSize(base.fontSize, alias.fontSize)
             val mergedWeight        = alias.fontWeight     ?: base.fontWeight
             val mergedUnderline     = alias.underline      ?: base.underline
             val mergedStrikethrough = alias.strikethrough  ?: base.strikethrough
             val mergedLetterSpacing = alias.letterSpacing  ?: base.letterSpacing
-            val mergedLineHeight    = alias.lineHeight     ?: base.lineHeight
             val mergedFontFamily    = alias.fontFamily     ?: base.fontFamily
             val mergedAlpha         = alias.alpha          ?: base.alpha
 
@@ -607,7 +751,7 @@ fun IdleScreenLayout.resolveBaseTypographyStyle(ref: String): TextStyle? {
     )
 }
 
-// If we cant find a TextStyle, we return on e that resembles bodyMedium
+// If we can't find a TextStyle, we return one that resembles bodyMedium
 fun getDefaultTextStyle(): TextStyle {
     return TextStyle(
         fontFamily = "System",

@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.ui.graphics.Shape
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.EncodeHintType
@@ -44,6 +45,9 @@ import androidx.compose.ui.text.font.FontStyle
 
 
 import androidx.compose.ui.text.font.Font
+import androidx.core.graphics.createBitmap
+import kotlin.text.toFloat
+
 private val LinklyFontFamily = FontFamily(
     Font(
         resId = R.font.linklynatux_regular,
@@ -426,10 +430,18 @@ fun AutoShrinkText(
     minFontSizeSp: Int = baseFontSizeSp,
     modifier: Modifier = Modifier,
     textAlign: TextAlign? = null,
-) {
+
+    overrideFontSizeSp: String? = null,
+    overrideColor: String? = null,
+
+
+
+    ) {
     // Resolve color and decoration similar to ThemedText
     val color = (theme.resolveThemeColor(style.color) ?: style.color.toColor())
         .copy(alpha = style.alpha.toFloat())
+
+
 
     val decoration = when {
         style.underline && style.strikethrough ->
@@ -590,7 +602,7 @@ fun generateQrBitmap(text: String, sizePx: Int = 512): Bitmap? {
         val bitMatrix = QRCodeWriter().encode(text, BarcodeFormat.QR_CODE, sizePx, sizePx, hints)
         val width = bitMatrix.width
         val height = bitMatrix.height
-        val bmp = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        val bmp = createBitmap(width, height)
         for (x in 0 until width) {
             for (y in 0 until height) {
                 bmp.setPixel(
@@ -701,9 +713,29 @@ fun ThemedText(
     maxLines: Int = Int.MAX_VALUE,
     softWrap: Boolean = true,
     overflow: TextOverflow = TextOverflow.Clip,
+
+    overrideFontSizeSp: String? = null,
+    overrideColor: String? = null,
+
 ) {
-    val color = (theme.resolveThemeColor(style.color) ?: style.color.toColor())
-        .copy(alpha = style.alpha.toFloat())
+
+//    val baseColor: Color =
+//        (theme.resolveThemeColor(style.color) ?: style.color.toColor())
+//            .copy(alpha = style.alpha.toFloat())
+//
+//    // If overrideColor is provided, resolve it through the theme or hex; else use baseColor
+//    val resolvedOverrideColor: Color? = overrideColor
+//        ?.let { raw ->
+//            theme.resolveThemeColor(raw) ?: raw.toColor()
+//        }
+//    val color: Color = resolvedOverrideColor ?: baseColor
+
+    val color: Color = resolveTextColor(
+        baseColorRef = style.color,
+        baseAlpha = style.alpha.toFloat(),
+        overrideColorRef = overrideColor,
+        resolveColorRef = { raw -> theme.resolveThemeColor(raw) }
+    )
 
     val composeFamily: FontFamily = when (style.fontFamily?.lowercase()) {
         null, "system" -> FontFamily.Default
@@ -727,7 +759,22 @@ fun ThemedText(
         else                -> androidx.compose.ui.text.style.TextDecoration.None
     }
 
-    val fontSizeSp = parseSpToInt(style.fontSize, 14).sp
+
+    // Base font size from style
+//    val baseFontSizeInt = parseSpToInt(style.fontSize, 14)
+//    // If overrideFontSizeSp is provided (e.g. "18sp"), parse that, else use base
+//    val effectiveFontSizeInt = overrideFontSizeSp
+//        ?.let { parseSpToInt(it, baseFontSizeInt) }
+//        ?: baseFontSizeInt
+//    val fontSizeSp = effectiveFontSizeInt.sp
+
+    val fontSizeSp = resolveFontSizeSp(
+        baseFontSizeRef = style.fontSize,
+        overrideFontSizeRef = overrideFontSizeSp,
+        defaultSp = 14
+    )
+
+    //val fontSizeSp = parseSpToInt(style.fontSize, 14).sp
     val letterSpacingSp = parseSpToDouble(style.letterSpacing ?: "0sp", 0.0).sp
 
     val lineHeightSp =
@@ -750,73 +797,6 @@ fun ThemedText(
         overflow = overflow,
     )
 }
-
-//@Composable
-//fun ThemedText(
-//    text: String,
-//    style: TextStyle,
-//    theme: IdleScreenLayout,
-//    modifier: Modifier = Modifier,
-//    textAlign: TextAlign? = null,
-//    maxLines: Int = Int.MAX_VALUE,
-//    softWrap: Boolean = true,
-//    overflow: TextOverflow = TextOverflow.Clip,
-//) {
-//    // Resolve color from theme semantic tokens and hex codes
-//    val color = (theme.resolveThemeColor(style.color) ?: style.color.toColor())
-//        .copy(alpha = style.alpha.toFloat())
-//
-//
-//    // Map fontFamily string from theme to a Compose FontFamily
-//    val composeFamily: FontFamily = when (style.fontFamily?.lowercase()) {
-//        null, "system" -> FontFamily.Default
-//        "sans-serif"   -> FontFamily.SansSerif
-//        "serif"        -> FontFamily.Serif
-//        "monospace"    -> FontFamily.Monospace
-//        "linkly"       -> LinklyFontFamily
-//        // For now, treat any unknown family as default; later this can be
-//        // extended to support bundled fonts (e.g. "inter", "roboto_condensed").
-//        else            -> FontFamily.Default
-//    }
-//
-//    val decoration = when {
-//        style.underline && style.strikethrough ->
-//            androidx.compose.ui.text.style.TextDecoration.combine(
-//                listOf(
-//                    androidx.compose.ui.text.style.TextDecoration.Underline,
-//                    androidx.compose.ui.text.style.TextDecoration.LineThrough,
-//                )
-//            )
-//        style.underline     -> androidx.compose.ui.text.style.TextDecoration.Underline
-//        style.strikethrough -> androidx.compose.ui.text.style.TextDecoration.LineThrough
-//        else                -> androidx.compose.ui.text.style.TextDecoration.None
-//    }
-//
-//    val fontSizeSp = parseSpToInt(style.fontSize, 14).sp
-//    val letterSpacingSp = parseSpToDouble(style.letterSpacing ?: "0sp", 0.0).sp
-//    //val lineHeightSp = (style.lineHeight ?: style.fontSize).let { parseSpToInt(it, fontSizeSp.value.toInt()) }.sp
-//
-//    val lineHeightSp =
-//        style.lineHeight?.takeIf { it.isNotBlank() }?.let { parseSpToInt(it, 0).sp }
-//            ?: androidx.compose.ui.unit.TextUnit.Unspecified
-//
-//
-//    Text(
-//        text = text,
-//        modifier = modifier,
-//        color = color,
-//        fontSize = fontSizeSp,
-//        fontWeight = style.fontWeight.toCompose(),
-//        fontFamily = composeFamily,
-//        letterSpacing = letterSpacingSp,
-//        lineHeight = lineHeightSp,
-//        textAlign = textAlign,
-//        textDecoration = decoration,
-//        maxLines = maxLines,
-//        softWrap = softWrap,
-//        overflow = if (softWrap) TextOverflow.Clip else TextOverflow.Ellipsis,
-//    )
-//}
 
 @Composable
 fun ThemedText(
@@ -876,3 +856,74 @@ fun ThemedText(
         overflow = if (softWrap) TextOverflow.Clip else TextOverflow.Ellipsis,
     )
 }
+
+
+@Composable
+fun ThemedDivider(
+    thickness: Dp = 1.dp,
+    color: String? = null,
+    startInset: Dp = 0.dp,
+    endInset: Dp = 0.dp,
+    paddingTopDp: Dp = 0.dp,
+    paddingBottomDp: Dp = 0.dp,
+    theme: IdleScreenLayout,
+) {
+    val paddingValues = PaddingValues(
+        start = startInset,
+        end = endInset,
+        top = paddingTopDp,
+        bottom = paddingBottomDp
+    )
+    val dc = color ?: "white"
+    val color: Color = theme.resolveThemeColor(dc)
+        ?: dc.toColor()
+
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(paddingValues)
+    ) {
+        HorizontalDivider(
+            Modifier
+                .fillMaxWidth()
+                .height(thickness),
+            thickness,
+            color
+        )
+    }
+}
+
+
+fun resolveTextColor(
+    baseColorRef: String?,
+    baseAlpha: Float,
+    overrideColorRef: String? = null,
+    resolveColorRef: (String) -> Color?
+): Color {
+    val baseColor =
+        (baseColorRef
+            ?.let { resolveColorRef(it) ?: it.toColor() }
+            ?: Color.Unspecified
+                ).copy(alpha = baseAlpha)
+
+    val overrideColor =
+        overrideColorRef
+            ?.let { resolveColorRef(it) ?: it.toColor() }
+
+    return overrideColor ?: baseColor
+}
+fun resolveFontSizeSp(
+    baseFontSizeRef: String?,
+    overrideFontSizeRef: String? = null,
+    defaultSp: Int = 14
+): androidx.compose.ui.unit.TextUnit {
+    val baseSize = parseSpToInt(baseFontSizeRef, defaultSp)
+
+    val effectiveSize = overrideFontSizeRef
+        ?.let { parseSpToInt(it, baseSize) }
+        ?: baseSize
+
+    return effectiveSize.sp
+}
+
+

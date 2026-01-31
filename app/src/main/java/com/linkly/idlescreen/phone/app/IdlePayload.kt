@@ -264,6 +264,7 @@ data class Action(
     SPACER,
     CAROUSEL,
     QR_CODE,
+    DIVIDER,
 }
 
 @Serializable
@@ -346,6 +347,7 @@ data class RenderTableConfig(
     val columnWeights: List<Float>? = null,
     // Optional max number of visible body rows before scrolling kicks in.
     val maxBodyRows: Int? = null,
+    val allowScroll: Boolean? = false,
     // Optional flag: when true, draw cell borders around the table.
     val showBorders: Boolean? = null,
     // Optional text style keys for header and body cells, mapping into theme.style.textStyles.
@@ -361,6 +363,15 @@ data class RenderTableConfig(
 
     // Optional Material-style font size override for body cells (e.g. "14sp").
     val fontSize: String? = null,
+
+    val cellBorderColor: String? = null,
+    val cellBorderWidth: Int? = null,
+
+    val alternateRowHighlight: Boolean? = null,
+
+    val headerDividerThicknessDp: Int? = null,
+
+
 )
 
 @SuppressLint("UnsafeOptInUsageError")
@@ -413,13 +424,6 @@ data class RenderNode(
 
     val imageConfig: RenderImageConfig? = null,
 
-    // For IMAGE: optional content scale and shape
- //   val contentScale: ImageContentScale? = null,
-    // shape: "SQUARE" (default), "CIRCLE", "ROUNDED"
- //   val shape: String? = null,
-    // For IMAGE: optional layout hints.
-//    val widthMode: String? = null,
- //   val heightDp: Int? = null,
     @SerialName("kvItems") val kvItems: List<KvItem>? = null,
     @SerialName("children") val children: List<RenderNode>? = null,
 
@@ -439,7 +443,24 @@ data class RenderNode(
     val carousel: CarouselConfig? = null,
     // NEW: QR code config when type == QR_CODE
     val qrCode: QrCodeConfig? = null,
+    val divider: RenderDividerConfig? = null,
 )
+
+@SuppressLint("UnsafeOptInUsageError")
+@Serializable
+data class RenderDividerConfig(
+    // Thickness of the divider line in dp.
+    val thicknessDp: Int = 1,
+    // Color as hex or theme token (e.g. "\#22000000" for subtle).
+    val color: String? = null,
+    // Start/end insets in dp (for indented dividers).
+    val startInsetDp: Int? = null,
+    val endInsetDp: Int? = null,
+    // Vertical padding above and below the line.
+    val paddingTopDp: Int = 4,
+    val paddingBottomDp: Int = 4,
+)
+
 
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable data class KvItem(val label: String, val value: String)
