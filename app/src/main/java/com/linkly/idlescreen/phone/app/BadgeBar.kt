@@ -33,7 +33,8 @@ fun BadgeBarSection(
     }
 
     // Resolve dot style from theme.style.badgeBar.badgeDot
-    val themeDot = badgeBarStyle?.badgeDot
+    val themeDot = theme.style.badgeDot //badgeBarStyle?.badgeDot
+
 
     statusBar.appLine?.let { app ->
         val perBadgeStyle = badgeBarStyle?.badge

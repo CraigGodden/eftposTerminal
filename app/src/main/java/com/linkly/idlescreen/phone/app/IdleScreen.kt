@@ -359,7 +359,8 @@ fun IdleScreen(
                     launcherEntries - pluginId
                 }
             }
-            override fun setLaunchBarEntryEnabled(id: String, label: String, icon: String, onClick: Action?, enabled: Boolean) {
+
+            override fun setLaunchBarEntryEnabled(id: String, label: String, icon: String, onClick: Action?, enabled: Boolean, dotValue: Int?, dotStyle: BadgeDotStyle?) {
                 launchBarPluginEntries = if (enabled) {
                     val effectiveAction = onClick ?: Action(type = ActionType.LAUNCH_APP, appId = id)
                     val item = LaunchBarItem(
@@ -367,8 +368,10 @@ fun IdleScreen(
                         appId = effectiveAction.appId ?: id,
                         icon = icon,
                         label = label,
-                        badge = null,
-                        onClick = effectiveAction
+                        badge = dotValue,
+                        onClick = effectiveAction,
+                        dotValue = dotValue,
+                        badgeDotStyleOverride = dotStyle,
                     )
                     launchBarPluginEntries + (id to item)
                 } else {
@@ -796,7 +799,6 @@ fun IdleScreen(
                         //        ||  it.section == WidgetSection.SECONDARY_SCREEN
                     }
                    // val (topSectionWidgets, bottomSectionWidgets) = nonSystemBarWidgets.partition { it.section == WidgetSection.TOP }
-
                     val (topSectionWidgets, bottomSectionWidgets1) = nonSystemBarWidgets.partition { it.section == WidgetSection.TOP }
                     val (bottomSectionWidgets, other) = bottomSectionWidgets1.partition { it.section == WidgetSection.BOTTOM }
 
@@ -1140,6 +1142,14 @@ private fun Background(theme: IdleScreenLayout, asset: (String?) -> String?) {
         }
     }
 }
+
+
+
+
+
+
+
+
 
 
 

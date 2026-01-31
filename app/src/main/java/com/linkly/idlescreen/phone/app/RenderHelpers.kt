@@ -1,6 +1,8 @@
 package com.linkly.idlescreen.phone.app
 
+import com.linkly.idlescreen.phone.R
 import android.annotation.SuppressLint
+import android.graphics.Bitmap
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -14,7 +16,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
@@ -26,9 +29,29 @@ import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.Shape
+import com.google.zxing.BarcodeFormat
+import com.google.zxing.EncodeHintType
+import com.google.zxing.qrcode.QRCodeWriter
 import com.linkly.idlescreen.phone.components.resolveThemeColor
 import com.linkly.idlescreen.phone.components.toCompose
 import com.linkly.idlescreen.phone.components.toColor
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontStyle
+
+
+import androidx.compose.ui.text.font.Font
+private val LinklyFontFamily = FontFamily(
+    Font(
+        resId = R.font.linklynatux_regular,
+        weight = FontWeight.Normal,
+        style = FontStyle.Normal
+    ),
+    Font(R.font.linklynatux_black, FontWeight.Black)
+)
 
 /**
  * Shared small rendering helpers used across IdleRenderer, StatusBar, WidgetGrid, Toasts, etc.
@@ -86,15 +109,10 @@ fun IconWithText(
 
     if (!hasIcon && !hasText) return
 
-    // Derive safe Compose text styling from our nullable theme TextStyle.
-    val resolvedFontSize = parseSpToInt(textStyle?.fontSize, 12).sp
-    val resolvedFontWeight = textStyle?.fontWeight?.toCompose() ?: FontWeight.Normal
-    val resolvedColor = textStyle?.color?.let { raw -> theme.resolveThemeColor(raw)  }?.copy(alpha = (textStyle.alpha).toFloat())
-        ?: Color.White
+    val effectiveTextStyle = textStyle ?: getDefaultTextStyle()
 
     val iconWithBadge: @Composable () -> Unit = {
         Box(contentAlignment = Alignment.TopEnd) {
-            // Use iconPath if it’s a real path, or treat it as an emoji
             SimpleIconOrEmoji(iconValue = iconPath, size = iconSize)
 
             val count = badgeDotCount ?: 0
@@ -109,25 +127,19 @@ fun IconWithText(
     }
 
     if (!textBelowIcon) {
-        // Icon left, text to the right (row)
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (hasIcon) {
                 iconWithBadge()
-//                if (hasText) {
-//                    Spacer(Modifier.width(4.dp))
-//                }
             }
             if (hasText) {
-                Text(
+                ThemedText(
                     text = text!!,
-                    fontSize = resolvedFontSize,
-                    fontWeight = resolvedFontWeight,
-                    color = resolvedColor,
+                    style = effectiveTextStyle,
+                    theme = theme,
                 )
             }
         }
     } else {
-        // Icon on top, text below (column), icon pinned, text grows downward
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Top,
@@ -137,13 +149,12 @@ fun IconWithText(
                 iconWithBadge()
             }
             if (hasText) {
-//                Spacer(Modifier.height(4.dp))
-                Text(
-                    text = text!!,
-                    fontSize = resolvedFontSize,
-                    fontWeight = resolvedFontWeight,
-                    lineHeight = resolvedFontSize,
-                    color = resolvedColor,
+                ThemedText(
+                    text = text,
+                    style = effectiveTextStyle,
+                    theme = theme,
+                    // Keep line height tight like before
+                    maxLines = Int.MAX_VALUE,
                 )
             }
         }
@@ -180,7 +191,7 @@ fun BadgeDotStyled(
     val bgRaw = style?.background
     val textRaw = style?.textColor
 
-    val bgColor = bgRaw?.let { raw -> theme.resolveThemeColor(raw)  } ?: Color.Red
+    val bgColor = bgRaw?.let { raw -> theme.resolveThemeColor(raw) } ?: Color.Red
     val textColor = textRaw?.let { raw -> theme.resolveThemeColor(raw) } ?: Color.White
 
     val size = style?.sizeDp?.dp ?: 18.dp
@@ -192,8 +203,6 @@ fun BadgeDotStyled(
             .clip(RoundedCornerShape(size / 2))
             .background(bgColor)
             .offset(y = (-12).dp, x = 0.dp),
-
-
         contentAlignment = Alignment.Center
     ) {
         Text(
@@ -201,13 +210,10 @@ fun BadgeDotStyled(
             color = textColor,
             fontSize = fontSizeSp,
             fontWeight = style?.fontWeight?.toCompose() ?: FontWeight.Bold,
-            //textAlign = TextAlign.Center,
             modifier = Modifier.offset(
                 x = -1.dp,
                 y = 7.5.dp
             ),
-
-
         )
     }
 }
@@ -403,6 +409,53 @@ fun AutoShrinkText(
     }
 }
 
+/**
+ * Auto-shrinking text that derives its styling from an IdleLayout TextStyle
+ * and the active theme. This keeps font weight, color, and decorations in
+ * sync with ThemedText while allowing the font size to shrink down until it
+ * fits on one line.
+ */
+@Composable
+fun AutoShrinkText(
+    text: String,
+    style: TextStyle,
+    theme: IdleScreenLayout,
+    // Parsed base font size from style.fontSize; callers can override when needed.
+    baseFontSizeSp: Int = parseSpToInt(style.fontSize, 14),
+    // Minimum font size in sp to shrink to.
+    minFontSizeSp: Int = baseFontSizeSp,
+    modifier: Modifier = Modifier,
+    textAlign: TextAlign? = null,
+) {
+    // Resolve color and decoration similar to ThemedText
+    val color = (theme.resolveThemeColor(style.color) ?: style.color.toColor())
+        .copy(alpha = style.alpha.toFloat())
+
+    val decoration = when {
+        style.underline && style.strikethrough ->
+            androidx.compose.ui.text.style.TextDecoration.combine(
+                listOf(
+                    androidx.compose.ui.text.style.TextDecoration.Underline,
+                    androidx.compose.ui.text.style.TextDecoration.LineThrough,
+                )
+            )
+        style.underline      -> androidx.compose.ui.text.style.TextDecoration.Underline
+        style.strikethrough  -> androidx.compose.ui.text.style.TextDecoration.LineThrough
+        else                  -> androidx.compose.ui.text.style.TextDecoration.None
+    }
+
+    AutoShrinkText(
+        text = text,
+        baseFontSizeSp = baseFontSizeSp,
+        minFontSize = minFontSizeSp,
+        color = color,
+        fontWeight = style.fontWeight.toCompose(),
+        textAlign = textAlign,
+        textDecoration = decoration,
+        modifier = modifier,
+    )
+}
+
 @SuppressLint("UnusedBoxWithConstraintsScope")
 @Composable
 fun BadgeIconGrid(
@@ -525,4 +578,301 @@ fun SimpleIconOrEmoji(
             )
         }
     }
+}
+
+/**
+ * Generic helper to generate a QR code bitmap from arbitrary text/URL.
+ * Can be reused by modules and RenderType.QR_CODE.
+ */
+fun generateQrBitmap(text: String, sizePx: Int = 512): Bitmap? {
+    return try {
+        val hints = mapOf(EncodeHintType.MARGIN to 1)
+        val bitMatrix = QRCodeWriter().encode(text, BarcodeFormat.QR_CODE, sizePx, sizePx, hints)
+        val width = bitMatrix.width
+        val height = bitMatrix.height
+        val bmp = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        for (x in 0 until width) {
+            for (y in 0 until height) {
+                bmp.setPixel(
+                    x,
+                    y,
+                    if (bitMatrix[x, y]) android.graphics.Color.BLACK else android.graphics.Color.WHITE
+                )
+            }
+        }
+        bmp
+    } catch (e: Exception) {
+        null
+    }
+}
+
+@Composable
+fun CenteredSquareImageBox(
+    bitmap: ImageBitmap,
+    size: Dp,
+    contentDescription: String? = null,
+) {
+    Box(
+        modifier = Modifier.size(size),
+        contentAlignment = Alignment.Center
+    ) {
+        androidx.compose.foundation.Image(
+            bitmap = bitmap,
+            contentDescription = contentDescription,
+            modifier = Modifier.fillMaxSize(),
+            contentScale = ContentScale.Fit,
+        )
+    }
+}
+
+/**
+ * High-level composable to render a QR code for a given URL/text.
+ * Handles bitmap generation and draws it centered in a square of [size].
+ *
+ * If [inline] is true, this just draws the square box and lets the parent
+ * decide positioning. When [inline] is false, [horizontalAlignment] can
+ * optionally be used by the caller to wrap this in a Row as needed.
+ */
+@Composable
+fun QRCode(
+    url: String?,
+    size: Dp,
+    contentDescription: String? = null,
+    sizePx: Int = 512,
+    inline: Boolean = true,
+) {
+    val text = url?.trim().orEmpty()
+    if (text.isEmpty()) return
+
+    val qrBitmap = remember(text, sizePx) {
+        generateQrBitmap(text, sizePx = sizePx)
+    }
+
+    if (qrBitmap != null) {
+        // For now, QRCode itself just draws the box; alignment is handled by callers
+        // (e.g. WidgetGrid/RenderType.QR_CODE) so it can participate in rows/flows.
+        CenteredSquareImageBox(
+            bitmap = qrBitmap.asImageBitmap(),
+            size = size,
+            contentDescription = contentDescription,
+        )
+    }
+}
+
+/**
+ * Convenience helper that centers a QR code within the available width.
+ * This wraps [QRCode] in a full-width Row with centered horizontal arrangement.
+ */
+@Composable
+fun CenteredQRCode(
+    url: String?,
+    size: Dp,
+    contentDescription: String? = null,
+    sizePx: Int = 512,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        QRCode(
+            url = url,
+            size = size,
+            contentDescription = contentDescription,
+            sizePx = sizePx,
+            inline = false,
+        )
+    }
+}
+
+/**
+ * Render text using an IdleLayout TextStyle plus theme color resolution.
+ * This centralizes how fontSize, weight, color, letterSpacing, lineHeight and
+ * decorations are applied so widgets, status bar, launch bar, etc. stay consistent.
+ */
+
+@Composable
+fun ThemedText(
+    text: String,
+    style: TextStyle,
+    theme: IdleScreenLayout,
+    modifier: Modifier = Modifier,
+    textAlign: TextAlign? = null,
+    maxLines: Int = Int.MAX_VALUE,
+    softWrap: Boolean = true,
+    overflow: TextOverflow = TextOverflow.Clip,
+) {
+    val color = (theme.resolveThemeColor(style.color) ?: style.color.toColor())
+        .copy(alpha = style.alpha.toFloat())
+
+    val composeFamily: FontFamily = when (style.fontFamily?.lowercase()) {
+        null, "system" -> FontFamily.Default
+        "sans-serif"   -> FontFamily.SansSerif
+        "serif"        -> FontFamily.Serif
+        "monospace"    -> FontFamily.Monospace
+        "linkly"       -> LinklyFontFamily
+        else           -> FontFamily.Default
+    }
+
+    val decoration = when {
+        style.underline && style.strikethrough ->
+            androidx.compose.ui.text.style.TextDecoration.combine(
+                listOf(
+                    androidx.compose.ui.text.style.TextDecoration.Underline,
+                    androidx.compose.ui.text.style.TextDecoration.LineThrough,
+                )
+            )
+        style.underline     -> androidx.compose.ui.text.style.TextDecoration.Underline
+        style.strikethrough -> androidx.compose.ui.text.style.TextDecoration.LineThrough
+        else                -> androidx.compose.ui.text.style.TextDecoration.None
+    }
+
+    val fontSizeSp = parseSpToInt(style.fontSize, 14).sp
+    val letterSpacingSp = parseSpToDouble(style.letterSpacing ?: "0sp", 0.0).sp
+
+    val lineHeightSp =
+        style.lineHeight?.takeIf { it.isNotBlank() }?.let { parseSpToInt(it, fontSizeSp.value.toInt()).sp }
+            ?: androidx.compose.ui.unit.TextUnit.Unspecified
+
+    Text(
+        text = text,
+        modifier = modifier,
+        color = color,
+        fontSize = fontSizeSp,
+        fontWeight = style.fontWeight.toCompose(),
+        fontFamily = composeFamily,
+        letterSpacing = letterSpacingSp,
+        lineHeight = lineHeightSp,
+        textAlign = textAlign,
+        textDecoration = decoration,
+        maxLines = maxLines,
+        softWrap = softWrap,
+        overflow = overflow,
+    )
+}
+
+//@Composable
+//fun ThemedText(
+//    text: String,
+//    style: TextStyle,
+//    theme: IdleScreenLayout,
+//    modifier: Modifier = Modifier,
+//    textAlign: TextAlign? = null,
+//    maxLines: Int = Int.MAX_VALUE,
+//    softWrap: Boolean = true,
+//    overflow: TextOverflow = TextOverflow.Clip,
+//) {
+//    // Resolve color from theme semantic tokens and hex codes
+//    val color = (theme.resolveThemeColor(style.color) ?: style.color.toColor())
+//        .copy(alpha = style.alpha.toFloat())
+//
+//
+//    // Map fontFamily string from theme to a Compose FontFamily
+//    val composeFamily: FontFamily = when (style.fontFamily?.lowercase()) {
+//        null, "system" -> FontFamily.Default
+//        "sans-serif"   -> FontFamily.SansSerif
+//        "serif"        -> FontFamily.Serif
+//        "monospace"    -> FontFamily.Monospace
+//        "linkly"       -> LinklyFontFamily
+//        // For now, treat any unknown family as default; later this can be
+//        // extended to support bundled fonts (e.g. "inter", "roboto_condensed").
+//        else            -> FontFamily.Default
+//    }
+//
+//    val decoration = when {
+//        style.underline && style.strikethrough ->
+//            androidx.compose.ui.text.style.TextDecoration.combine(
+//                listOf(
+//                    androidx.compose.ui.text.style.TextDecoration.Underline,
+//                    androidx.compose.ui.text.style.TextDecoration.LineThrough,
+//                )
+//            )
+//        style.underline     -> androidx.compose.ui.text.style.TextDecoration.Underline
+//        style.strikethrough -> androidx.compose.ui.text.style.TextDecoration.LineThrough
+//        else                -> androidx.compose.ui.text.style.TextDecoration.None
+//    }
+//
+//    val fontSizeSp = parseSpToInt(style.fontSize, 14).sp
+//    val letterSpacingSp = parseSpToDouble(style.letterSpacing ?: "0sp", 0.0).sp
+//    //val lineHeightSp = (style.lineHeight ?: style.fontSize).let { parseSpToInt(it, fontSizeSp.value.toInt()) }.sp
+//
+//    val lineHeightSp =
+//        style.lineHeight?.takeIf { it.isNotBlank() }?.let { parseSpToInt(it, 0).sp }
+//            ?: androidx.compose.ui.unit.TextUnit.Unspecified
+//
+//
+//    Text(
+//        text = text,
+//        modifier = modifier,
+//        color = color,
+//        fontSize = fontSizeSp,
+//        fontWeight = style.fontWeight.toCompose(),
+//        fontFamily = composeFamily,
+//        letterSpacing = letterSpacingSp,
+//        lineHeight = lineHeightSp,
+//        textAlign = textAlign,
+//        textDecoration = decoration,
+//        maxLines = maxLines,
+//        softWrap = softWrap,
+//        overflow = if (softWrap) TextOverflow.Clip else TextOverflow.Ellipsis,
+//    )
+//}
+
+@Composable
+fun ThemedText(
+    text: AnnotatedString,
+    style: TextStyle,
+    theme: IdleScreenLayout,
+    modifier: Modifier = Modifier,
+    textAlign: TextAlign? = null,
+    maxLines: Int = Int.MAX_VALUE,
+    softWrap: Boolean = true,
+    overflow: TextOverflow = TextOverflow.Clip,
+) {
+    val color = (theme.resolveThemeColor(style.color) ?: style.color.toColor())
+        .copy(alpha = style.alpha.toFloat())
+
+    val composeFamily: FontFamily = when (style.fontFamily?.lowercase()) {
+        null, "system" -> FontFamily.Default
+        "sans-serif"   -> FontFamily.SansSerif
+        "serif"        -> FontFamily.Serif
+        "monospace"    -> FontFamily.Monospace
+        "linkly"       -> FontFamily(Font(R.font.linklynatux_regular))
+        else            -> FontFamily.Default
+    }
+
+    val decoration = when {
+        style.underline && style.strikethrough ->
+            androidx.compose.ui.text.style.TextDecoration.combine(
+                listOf(
+                    androidx.compose.ui.text.style.TextDecoration.Underline,
+                    androidx.compose.ui.text.style.TextDecoration.LineThrough,
+                )
+            )
+        style.underline     -> androidx.compose.ui.text.style.TextDecoration.Underline
+        style.strikethrough -> androidx.compose.ui.text.style.TextDecoration.LineThrough
+        else                -> androidx.compose.ui.text.style.TextDecoration.None
+    }
+
+    val fontSizeSp = parseSpToInt(style.fontSize, 14).sp
+    val letterSpacingSp = parseSpToDouble(style.letterSpacing ?: "0sp", 0.0).sp
+    val lineHeightSp = (style.lineHeight ?: style.fontSize)
+        .let { parseSpToInt(it, fontSizeSp.value.toInt()) }
+        .sp
+
+    Text(
+        text = text,
+        modifier = modifier,
+        color = color,
+        fontSize = fontSizeSp,
+        fontWeight = style.fontWeight.toCompose(),
+        fontFamily = composeFamily,
+        letterSpacing = letterSpacingSp,
+        lineHeight = lineHeightSp,
+        textAlign = textAlign,
+        textDecoration = decoration,
+        maxLines = maxLines,
+        softWrap = softWrap,
+        overflow = if (softWrap) TextOverflow.Clip else TextOverflow.Ellipsis,
+    )
 }

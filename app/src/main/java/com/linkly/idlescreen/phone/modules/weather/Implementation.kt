@@ -11,6 +11,7 @@ import com.linkly.idlescreen.phone.plugin.ModuleManifestInterface
 import com.linkly.idlescreen.phone.plugin.ModuleResult
 import com.linkly.idlescreen.phone.plugin.PluginUiLaunchable
 import com.linkly.idlescreen.phone.app.KvItem
+import com.linkly.idlescreen.phone.app.RenderMetricConfig
 import com.linkly.idlescreen.phone.app.RenderNode
 import com.linkly.idlescreen.phone.app.RenderType
 import com.linkly.idlescreen.phone.app.WidgetSection
@@ -155,9 +156,10 @@ class Weather : PayAppBaseModule() {
 //                    text = "Today"
 //                ),
                 RenderNode(
-                    type = RenderType.KV,
-                    kvItems = listOf(
-                        KvItem(label = "High", value = "27$endText")
+                    type = RenderType.METRIC_ROW,
+                    metric = RenderMetricConfig(
+                        label = "High",
+                        value = "27$endText"
                     )
                 )
                ,

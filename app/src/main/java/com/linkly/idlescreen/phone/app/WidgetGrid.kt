@@ -1,5 +1,6 @@
 package com.linkly.idlescreen.phone.app
 
+import android.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -21,8 +22,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.Dp
@@ -35,6 +40,8 @@ import com.linkly.idlescreen.phone.components.toCompose
 import kotlin.collections.forEach
 import kotlin.collections.forEachIndexed
 import kotlin.collections.orEmpty
+import kotlin.compareTo
+import kotlin.text.get
 import kotlin.text.orEmpty
 
 
@@ -71,53 +78,39 @@ private fun RenderNodeView(
             TextAlignment.CENTER -> androidx.compose.ui.text.style.TextAlign.Center
             TextAlignment.END    -> androidx.compose.ui.text.style.TextAlign.End
         }
-        // Compute effective decoration from style + optional per-node overrides.
-        val effectiveUnderline = cfg?.underline ?: ts.underline
-        val effectiveStrike    = cfg?.strikethrough ?: ts.strikethrough
-        val decoration = when {
-            effectiveUnderline && effectiveStrike -> TextDecoration.combine(
-                listOf(TextDecoration.Underline, TextDecoration.LineThrough)
-            )
-            effectiveUnderline -> TextDecoration.Underline
-            effectiveStrike    -> TextDecoration.LineThrough
-            else               -> TextDecoration.None
-        }
+
         val textValue = cfg?.text ?: node.text.orEmpty()
 
-        // Resolve color via theme palette first, then fall back to literal color string.
-        val resolvedColor = (theme.resolveThemeColor(ts.color) ?: ts.color.toColor())
-            .copy(alpha = ts.alpha.toFloat())
-
+        // Allow per-node overrides for base and minimum font size, but otherwise
+        // derive them from the style.fontSize string.
+        val styleBaseSize = parseSpToInt(ts.fontSize, 14)
         val requestedSizeSp = cfg?.fontSize?.let { override ->
-            parseSpToInt(override, parseSpToInt(ts.fontSize, 14))
-        } ?: parseSpToInt(ts.fontSize, 14)
+            parseSpToInt(override, styleBaseSize)
+        } ?: styleBaseSize
         val minSizeSp = cfg?.minFontSize?.let { override ->
             parseSpToInt(override, requestedSizeSp)
         } ?: requestedSizeSp
+
         val useAutoShrink = cfg?.autoShrink == true
-        val letterSpacing = parseSpToDouble(ts.letterSpacing, 0.0).sp
 
         if (useAutoShrink) {
             AutoShrinkText(
                 text = textValue,
+                style = ts,
+                theme = theme,
                 baseFontSizeSp = requestedSizeSp,
-                minFontSize = minSizeSp,
-                color = resolvedColor,
-                fontWeight = ts.fontWeight.toCompose(),
+                minFontSizeSp = minSizeSp,
+                modifier = Modifier.fillMaxWidth(),
                 textAlign = align,
-                textDecoration = decoration,
-                modifier = Modifier.fillMaxWidth()
             )
         } else {
-            Text(
+            ThemedText(
                 text = textValue,
-                fontSize = requestedSizeSp.sp,
-                fontWeight = ts.fontWeight.toCompose(),
-                color = resolvedColor,
+                style = ts,
+                theme = theme,
+                modifier = Modifier.fillMaxWidth(),
                 textAlign = align,
-                textDecoration = decoration,
-                letterSpacing = letterSpacing,
-                modifier = Modifier.fillMaxWidth()
+                maxLines = cfg?.maxLines ?: Int.MAX_VALUE,
             )
         }
     }
@@ -126,10 +119,16 @@ private fun RenderNodeView(
     fun renderPlusMinusRow(node: RenderNode) {
         val cfg = node.plusMinus ?: return
 
+        // Label style for the center label
         val labelStyle = theme.resolveTextStyle(cfg.labelTextStyleRef) ?: getDefaultTextStyle()
-        val labelColor = (theme.resolveThemeColor(labelStyle.color) ?: labelStyle.color.toColor())
-            .copy(alpha = labelStyle.alpha.toFloat())
-        val labelFontSize = parseSpToInt(labelStyle.fontSize, 14).sp
+
+        // Use either the provided labelTextStyleRef or fall back to labelStyle for +/- buttons.
+        val buttonTextStyle: TextStyle = theme.resolveTextStyle(cfg.labelTextStyleRef)
+            ?: labelStyle
+
+        // Effective labels for minus/plus; allow emoji or custom strings, with sensible defaults.
+        val minusText = cfg.minusLabel ?: "-"
+        val plusText  = cfg.plusLabel  ?: "+"
 
         val iconSize = cfg.iconSizeDp?.dp ?: 32.dp
         Row(
@@ -146,7 +145,11 @@ private fun RenderNodeView(
                     .clickable { dispatch(cfg.minusAction) },
                 contentAlignment = Alignment.Center
             ) {
-                Text(text = "-", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                ThemedText(
+                    text = minusText,
+                    style = buttonTextStyle,
+                    theme = theme,
+                )
             }
 
             // Center: icon (emoji or asset) with text under it
@@ -161,11 +164,10 @@ private fun RenderNodeView(
                     )
                 }
                 cfg.label?.let { label ->
-                    Text(
+                    ThemedText(
                         text = label,
-                        fontSize = labelFontSize,
-                        fontWeight = labelStyle.fontWeight.toCompose(),
-                        color = labelColor
+                        style = labelStyle,
+                        theme = theme,
                     )
                 }
             }
@@ -179,30 +181,30 @@ private fun RenderNodeView(
                     .clickable { dispatch(cfg.plusAction) },
                 contentAlignment = Alignment.Center
             ) {
-                Text(text = "+", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                ThemedText(
+                    text = plusText,
+                    style = buttonTextStyle,
+                    theme = theme,
+                )
             }
         }
     }
 
     @Composable
     fun renderDateTimeNode(cfg: RenderTextConfig?) {
-        // Time text style: default to theme's timeLine style if no explicit ref is provided.
         val timeStyleRef = cfg?.textStyleRef ?: theme.style.timeLine.textStyleRef
         val timeStyle = theme.resolveTextStyle(timeStyleRef) ?: getDefaultTextStyle()
 
-        // Date text style: use theme's dateLine style.
         val dateLineStyle = theme.style.dateLine
         val dateStyleRef = dateLineStyle.textStyleRef
         val dateStyle = theme.resolveTextStyle(dateStyleRef) ?: getDefaultTextStyle()
 
-        // Alignment for the whole block: from cfg, default CENTER.
         val align = when (cfg?.textAlignment ?: TextAlignment.CENTER) {
             TextAlignment.START  -> androidx.compose.ui.text.style.TextAlign.Start
             TextAlignment.CENTER -> androidx.compose.ui.text.style.TextAlign.Center
             TextAlignment.END    -> androidx.compose.ui.text.style.TextAlign.End
         }
 
-        // Local time/date state
         var currentTime by remember { mutableStateOf("") }
         var currentDate by remember { mutableStateOf("") }
 
@@ -225,72 +227,58 @@ private fun RenderNodeView(
 
         Column(modifier = Modifier.fillMaxWidth()) {
             if (showDate && dateAboveTime) {
-                Text(
+                ThemedText(
                     text = currentDate,
-                    fontSize = parseSpToInt(dateStyle.fontSize, 14).sp,
-                    fontWeight = dateStyle.fontWeight.toCompose(),
-                    color = (theme.resolveThemeColor(dateStyle.color) ?: dateStyle.color.toColor())
-                        .copy(alpha = dateStyle.alpha.toFloat()),
+                    style = dateStyle,
+                    theme = theme,
+                    modifier = Modifier.fillMaxWidth(),
                     textAlign = align,
-                    modifier = Modifier.fillMaxWidth()
                 )
             }
 
-            // Time with optional smaller suffix (e.g. AM/PM)
-            val annotatedTime = remember(currentTime, timeStyle.fontSize, timeStyle.color, timeStyle.alpha, timeStyle.fontWeight) {
-                val trimmed = currentTime.trim()
-                val lastSpace = trimmed.lastIndexOf(' ')
-                val builder = androidx.compose.ui.text.AnnotatedString.Builder()
+            val trimmed = currentTime.trim()
+            val lastSpace = trimmed.lastIndexOf(' ')
+            val baseFontSizeSp = parseSpToInt(timeStyle.fontSize, 64)
+            val suffixFontSizeSp = (baseFontSizeSp * 0.5f).toInt().coerceAtLeast(8)
 
-                val mainSizeSp = parseSpToInt(timeStyle.fontSize, 32)
-                val suffixSizeSp = (mainSizeSp * 0.5f)
-
-                if (lastSpace > 0 && lastSpace < trimmed.lastIndex) {
-                    val head = trimmed.substring(0, lastSpace)
-                    val tail = trimmed.substring(lastSpace + 1)
-                    // Treat short tail (1–3 chars) as suffix to render smaller
-                    if (tail.length in 1..3) {
-                        builder.append(head)
-                        builder.append(" ")
-                        builder.pushStyle(
-                            androidx.compose.ui.text.SpanStyle(
-                                fontSize = suffixSizeSp.sp,
+            val annotatedTime: AnnotatedString = if (lastSpace > 0 && lastSpace < trimmed.lastIndex) {
+                val head = trimmed.substring(0, lastSpace)
+                val tail = trimmed.substring(lastSpace + 1)
+                if (tail.length in 1..3) {
+                    buildAnnotatedString {
+                        append(head)
+                        append(" ")
+                        pushStyle(
+                            SpanStyle(
+                                fontSize = suffixFontSizeSp.sp,
                                 fontWeight = timeStyle.fontWeight.toCompose(),
-                                color = (theme.resolveThemeColor(timeStyle.color) ?: timeStyle.color.toColor())
-                                    .copy(alpha = timeStyle.alpha.toFloat())
                             )
                         )
-                        builder.append(tail)
-                        builder.pop()
-                    } else {
-                        builder.append(trimmed)
+                        append(tail)
+                        pop()
                     }
                 } else {
-                    builder.append(trimmed)
+                    AnnotatedString(trimmed)
                 }
-
-                builder.toAnnotatedString()
+            } else {
+                AnnotatedString(trimmed)
             }
 
-            Text(
+            ThemedText(
                 text = annotatedTime,
-                fontSize = parseSpToInt(timeStyle.fontSize, 32).sp,
-                fontWeight = timeStyle.fontWeight.toCompose(),
-                color = (theme.resolveThemeColor(timeStyle.color) ?: timeStyle.color.toColor())
-                    .copy(alpha = timeStyle.alpha.toFloat()),
+                style = timeStyle,
+                theme = theme,
+                modifier = Modifier.fillMaxWidth(),
                 textAlign = align,
-                modifier = Modifier.fillMaxWidth()
             )
 
             if (showDate && !dateAboveTime) {
-                Text(
+                ThemedText(
                     text = currentDate,
-                    fontSize = parseSpToInt(dateStyle.fontSize, 14).sp,
-                    fontWeight = dateStyle.fontWeight.toCompose(),
-                    color = (theme.resolveThemeColor(dateStyle.color) ?: dateStyle.color.toColor())
-                        .copy(alpha = dateStyle.alpha.toFloat()),
-                textAlign = align,
-                modifier = Modifier.fillMaxWidth()
+                    style = dateStyle,
+                    theme = theme,
+                    modifier = Modifier.fillMaxWidth(),
+                    textAlign = align,
                 )
             }
         }
@@ -319,16 +307,11 @@ private fun RenderNodeView(
         val maxBodyRows = cfg.maxBodyRows?.takeIf { it > 0 }
 
         fun resolveTextStyleRef(ref: String?): TextStyle {
-            // Try full resolver (built-ins + aliases), fall back to a core key if null.
             return theme.resolveTextStyle(ref) ?: getDefaultTextStyle()
         }
 
-        val headerStyleCfg = resolveTextStyleRef(
-            cfg.headerTextStyleRef
-        )
-        val bodyStyleCfg = resolveTextStyleRef(
-            cfg.bodyTextStyleRef
-        )
+        val headerStyleCfg = resolveTextStyleRef(cfg.headerTextStyleRef)
+        val bodyStyleBase = resolveTextStyleRef(cfg.bodyTextStyleRef)
 
         // If maxBodyRows is set, keep only the last N logical rows.
         val effectiveRows: List<List<String>> = if (maxBodyRows != null && rows.size > maxBodyRows) {
@@ -375,25 +358,23 @@ private fun RenderNodeView(
                         TextAlignment.END    -> androidx.compose.ui.text.style.TextAlign.End
                     }
 
-                    Text(
+                    ThemedText(
                         text = h,
-                        fontSize = parseSpToInt(headerStyleCfg.fontSize, 14).sp,
-                        fontWeight = headerStyleCfg.fontWeight.toCompose(),
-                        color = (theme.resolveThemeColor(headerStyleCfg.color) ?: headerStyleCfg.color.toColor())
-                            .copy(alpha = headerStyleCfg.alpha.toFloat()),
+                        style = headerStyleCfg,
+                        theme = theme,
                         modifier = cellModifier,
+                        textAlign = headerTextAlign,
                         maxLines = if (allowWrap) Int.MAX_VALUE else 1,
                         softWrap = allowWrap,
-                        textAlign = headerTextAlign,
                     )
                 }
             }
 
             @Composable
             fun TableBody(bodyRows: List<List<String>>) {
-                // Optional per-table override for body font size (e.g. "14sp"); falls back to bodyStyleCfg.fontSize.
-                val bodyFontSizeStr = cfg.fontSize ?: bodyStyleCfg.fontSize
-                val bodyFontSizeSp = parseSpToInt(bodyFontSizeStr, 14).sp
+                // Optional per-table override for body font size (e.g. "14sp"); falls back to bodyStyleBase.fontSize.
+                val bodyFontSizeStr = cfg.fontSize ?: bodyStyleBase.fontSize
+                val bodyStyle = bodyStyleBase.copy(fontSize = bodyFontSizeStr)
 
                 bodyRows.forEach { rowValues ->
                     Row(
@@ -419,16 +400,14 @@ private fun RenderNodeView(
                                 TextAlignment.END    -> androidx.compose.ui.text.style.TextAlign.End
                             }
 
-                            Text(
+                            ThemedText(
                                 text = cellText,
-                                fontSize = bodyFontSizeSp,
-                                fontWeight = bodyStyleCfg.fontWeight.toCompose(),
-                                color = (theme.resolveThemeColor(bodyStyleCfg.color) ?: bodyStyleCfg.color.toColor())
-                                    .copy(alpha = bodyStyleCfg.alpha.toFloat()),
+                                style = bodyStyle,
+                                theme = theme,
                                 modifier = cellModifier,
+                                textAlign = textAlign,
                                 maxLines = if (allowWrap) Int.MAX_VALUE else 1,
                                 softWrap = allowWrap,
-                                textAlign = textAlign,
                             )
                         }
                     }
@@ -526,20 +505,24 @@ private fun RenderNodeView(
             ((raw - min) / (max - min)).coerceIn(0.0, 1.0).toFloat()
         } else 0f
 
+        // Resolve a text style for the main label above the bar.
+//        val labelStyle: TextStyle = node.textConfig?.textStyleRef
+//            ?.let { ref -> theme.resolveTextStyle(ref) }
+//            ?: getDefaultTextStyle()
+
         Column {
             // Main label above the bar (optional)
-            val labelText = node.textConfig?.text ?: node.text
-            labelText?.takeIf { it.isNotBlank() }?.let { label ->
-                Text(
-                    label,
-                    color = Color.White,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Normal
-                )
-                Spacer(Modifier.height(4.dp))
-            }
-
-            // The bar itself
+//            val labelText = node.textConfig?.text ?: node.text
+//            labelText?.takeIf { it.isNotBlank() }?.let { label ->
+//                ThemedText(
+//                    text = label,
+//                    style = labelStyle,
+//                    theme = theme,
+//                )
+//                Spacer(Modifier.height(4.dp))
+//            }
+//
+//            // The bar itself
             Box(
                 Modifier
                     .fillMaxWidth()
@@ -561,27 +544,30 @@ private fun RenderNodeView(
             // Default behavior: show labels when we have a valid range (max > min).
             val wantLabels = node.showRangeLabels ?: true
             if (wantLabels && max > min) {
-                Spacer(Modifier.height(4.dp))
+
+                val labelsStyle = node.progressBarLabelTextStyleRef ?.let { ref -> theme.resolveTextStyle(ref) } ?: getDefaultTextStyle()
+
+             //   Spacer(Modifier.height(4.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(
+                    ThemedText(
                         text = min.toInt().toString(),
-                        color = Color.White.copy(alpha = 0.7f),
-                        fontSize = 10.sp
+                        style = labelsStyle,
+                        theme = theme,
+
                     )
-                    Text(
+                    ThemedText(
                         text = raw.coerceIn(min, max).toInt().toString(),
-                        color = Color.White,
-                        fontSize = 10.sp,
-                        fontWeight = FontWeight.SemiBold
+                        style = labelsStyle,
+                        theme = theme,
                     )
-                    Text(
+                    ThemedText(
                         text = max.toInt().toString(),
-                        color = Color.White.copy(alpha = 0.7f),
-                        fontSize = 10.sp
+                        style = labelsStyle,
+                        theme = theme,
                     )
                 }
             }
@@ -593,27 +579,33 @@ private fun RenderNodeView(
         val metricCfg = node.metric
         // Allow per-node override for metric rows; otherwise, fall back to default style.
         val ts = resolveNodeTextStyle(node)
+        val iconSize = metricCfg?.iconSizeDp?.dp ?: 24.dp
+        val labelStyle: TextStyle = metricCfg?.labelTextStyleRef
+            ?.let { ref -> theme.resolveTextStyle(ref) }
+            ?: ts
+        val valueStyle: TextStyle = metricCfg?.valueTextStyleRef
+            ?.let { ref -> theme.resolveTextStyle(ref) }
+            ?: ts
+
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Optional icon on the left
-            metricCfg?.icon?.let { iconPath ->
-                val resolved = asset(iconPath)
-                if (resolved != null) {
-                    SimpleSquareImage(resolved, 24.dp)
-                    Spacer(Modifier.width(8.dp))
-                }
+            // Optional icon or emoji on the left
+            metricCfg?.icon?.let { iconValue ->
+                SimpleIconOrEmoji(
+                    iconValue = iconValue,
+                    size = iconSize,
+                )
+                Spacer(Modifier.width(8.dp))
             }
 
             // Label on the left
             metricCfg?.label?.let { label ->
-                Text(
+                ThemedText(
                     text = label,
-                    fontSize = parseSpToInt(ts.fontSize, 14).sp,
-                    fontWeight = ts.fontWeight.toCompose(),
-                    color = (theme.resolveThemeColor(ts.color) ?: ts.color.toColor())
-                        .copy(alpha = ts.alpha.toFloat())
+                    style = labelStyle,
+                    theme = theme,
                 )
             }
 
@@ -621,12 +613,10 @@ private fun RenderNodeView(
 
             // Value on the right
             metricCfg?.value?.let { v ->
-                Text(
+                ThemedText(
                     text = v,
-                    fontSize = parseSpToInt(ts.fontSize, 14).sp,
-                    fontWeight = ts.fontWeight.toCompose(),
-                    color = (theme.resolveThemeColor(ts.color) ?: ts.color.toColor())
-                        .copy(alpha = ts.alpha.toFloat())
+                    style = valueStyle,
+                    theme = theme,
                 )
             }
         }
@@ -637,21 +627,17 @@ private fun RenderNodeView(
         val cfg = node.toggle ?: return
 
         val labelStyle = theme.resolveTextStyle(cfg.labelTextStyleRef) ?: getDefaultTextStyle()
-        val labelColor = (theme.resolveThemeColor(labelStyle.color) ?: labelStyle.color.toColor())
-            .copy(alpha = labelStyle.alpha.toFloat())
-        val labelFontSize = parseSpToInt(labelStyle.fontSize, 14).sp
 
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Text(
+            ThemedText(
                 text = cfg.label,
-                fontSize = labelFontSize,
-                fontWeight = labelStyle.fontWeight.toCompose(),
-                color = labelColor,
-                modifier = Modifier.weight(1f)
+                style = labelStyle,
+                theme = theme,
+                modifier = Modifier.weight(1f),
             )
 
             if (cfg.useSwitch) {
@@ -672,87 +658,17 @@ private fun RenderNodeView(
         }
     }
 
-//    @Composable
-//    fun renderRatingRow(node: RenderNode) {
-//        val cfg = node.rating ?: return
-//
-//        val labelStyle = cfg.labelTextStyleRef?.let { theme.resolveTextStyle(it) } ?: getDefaultTextStyle()
-//        val labelColor = (theme.resolveThemeColor(labelStyle.color) ?: labelStyle.color.toColor())
-//            .copy(alpha = labelStyle.alpha.toFloat())
-//        val labelFontSize = parseSpToInt(labelStyle.fontSize, 14).sp
-//
-//        val ratingValue = cfg.rating.coerceIn(0f, cfg.maxRating.toFloat())
-//
-//        Row(
-//            modifier = Modifier
-//                .fillMaxWidth()
-//                .let { base ->
-//                    if (cfg.onClick != null) base.clickable { dispatch(cfg.onClick) } else base
-//                },
-//            verticalAlignment = Alignment.CenterVertically,
-//            horizontalArrangement = Arrangement.spacedBy(8.dp)
-//        ) {
-//            cfg.label?.let { label ->
-//                Text(
-//                    text = label,
-//                    fontSize = labelFontSize,
-//                    fontWeight = labelStyle.fontWeight.toCompose(),
-//                    color = labelColor,
-//                    modifier = Modifier.weight(1f)
-//                )
-//            }
-//
-//            // Stars
-//            Row(
-//                verticalAlignment = Alignment.CenterVertically,
-//                horizontalArrangement = Arrangement.spacedBy(2.dp)
-//            ) {
-//                repeat(cfg.maxRating) { index ->
-//                    val starIndex = index + 1
-//                    val fillFraction = when {
-//                        ratingValue >= starIndex      -> 1f
-//                        ratingValue <= index.toFloat() -> 0f
-//                        else                            -> ratingValue - index
-//                    }
-//
-//                    // For now, we just render full/empty using two different alpha levels.
-//                    val iconSize = 16.dp
-//                    val alpha = if (fillFraction > 0f) 1f else 0.3f
-//
-//                    Box(
-//                        modifier = Modifier.size(iconSize),
-//                        contentAlignment = Alignment.Center
-//                    ) {
-//                        SimpleIconOrEmoji(
-//                            iconValue = cfg.icon,
-//                            size = iconSize,
-//                        )
-//                        // Tint via alpha overlay by drawing a translucent box on top
-//                        Box(
-//                            modifier = Modifier
-//                                .matchParentSize()
-//                                .background(Color.Black.copy(alpha = 1f - alpha))
-//                        )
-//                    }
-//                }
-//            }
-//
-//            if (cfg.showNumeric) {
-//                Text(
-//                    text = String.format("%.1f/%d", ratingValue, cfg.maxRating),
-//                    fontSize = 12.sp,
-//                    color = Color.White,
-//                )
-//            }
-//        }
-//    }
 
     @Composable
     fun renderIconChooserRow(node: RenderNode) {
         val cfg = node.iconChooser ?: return
-
         val iconSize = (cfg.iconSizeDp ?: 32).dp
         val gap = (cfg.gapDp ?: 8).dp
+
+        // Resolve label text style for choices, if provided; otherwise fall back to default.
+        val labelStyle: TextStyle = cfg.textStyleRef?.let { ref ->
+            theme.resolveTextStyle(ref)
+        } ?: getDefaultTextStyle()
 
         Column(modifier = Modifier.fillMaxWidth()) {
             val items = cfg.items
@@ -781,10 +697,10 @@ private fun RenderNodeView(
                             }
                             choice.label?.let { lbl ->
                                 Spacer(Modifier.height(2.dp))
-                                Text(
+                                ThemedText(
                                     text = lbl,
-                                    fontSize = 10.sp,
-                                    color = Color.White,
+                                    style = labelStyle,
+                                    theme = theme,
                                     modifier = Modifier.fillMaxWidth(),
                                     textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                                 )
@@ -806,11 +722,154 @@ private fun RenderNodeView(
         }else {
             Spacer(modifier = Modifier.width(size))
         }
+    }
 
-//        when (cfg.orientation.uppercase()) {
-//            "HORIZONTAL" -> Spacer(modifier = Modifier.width(size))
-//            else -> Spacer(modifier = Modifier.height(size))
-//        }
+    @Composable
+    fun renderBadgeList(node: RenderNode){
+        // Render a list of AppLineBadge entries inside a widget using the shared BadgeIconGrid.
+        val badges = node.badges.orEmpty()
+        if (badges.isNotEmpty()) {
+            // If node.badgeIconSizeDp is provided, use it; otherwise fall back to 24.dp.
+            val iconSizeDp = (node.badgeIconSizeDp ?: 24).dp
+
+            // Resolve the badge text style from the theme instead of casting the ref string.
+            val textStyleRef = theme.style.badgeBar?.badge?.textStyleRef
+            val textStyle: TextStyle? = theme.resolveTextStyle(textStyleRef)
+
+            // Resolve dot style for badges inside widgets from the theme if available.
+            val themeDotStyle: BadgeDotStyle? = theme.style.badgeDot
+
+            BadgeIconGrid(
+                badges = badges,
+                iconSize = iconSizeDp,
+                asset = asset,
+                dispatch = dispatch,
+                idleTextStyle = textStyle,
+                theme = theme,
+                themeDotStyle = themeDotStyle,
+            )
+        }
+    }
+
+    @Composable
+    fun CarouselNodeView(
+        node: RenderNode,
+        theme: IdleScreenLayout,
+        asset: (String?) -> String?,
+        dispatch: (Action?) -> Unit,
+    ) {
+        val cfg = node.carousel
+        val slides: List<RenderNode> = cfg?.slides?.takeIf { it.isNotEmpty() }
+            ?: node.children.orEmpty()
+
+        if (slides.isEmpty()) return
+
+        val initial = (cfg?.initialIndex ?: 0).coerceIn(0, slides.lastIndex)
+        var currentIndex by remember { mutableStateOf(initial) }
+
+        // Optional auto-scroll: when autoScrollMs > 0, advance to the next slide on a timer.
+        val autoScrollMs = cfg?.autoScrollMs?.takeIf { it > 0 }
+        if (autoScrollMs != null && slides.size > 1) {
+            LaunchedEffect(slides.size, autoScrollMs) {
+                while (true) {
+                    kotlinx.coroutines.delay(autoScrollMs)
+                    currentIndex = (currentIndex + 1) % slides.size
+                }
+            }
+        }
+
+        // Height behaviour:
+        // - heightDp > 0  -> use that fixed height for all slides.
+        // - heightDp == 0 -> approximate tallest slide height (e.g. 120.dp).
+        // - heightDp null -> no explicit height; size follows current slide.
+        val targetHeightDp: Dp? = when (cfg?.heightDp) {
+            null -> null
+            in Int.MIN_VALUE..-1 -> null
+            0 -> remember(slides) { 120.dp }
+            else -> (cfg.heightDp!!.coerceAtLeast(0)).dp
+        }
+
+        Column(modifier = Modifier.fillMaxWidth()) {
+            val contentModifier = if (targetHeightDp != null) {
+                Modifier
+                    .fillMaxWidth()
+                    .height(targetHeightDp)
+            } else {
+                Modifier.fillMaxWidth()
+            }
+
+            // IMPORTANT: do not wrap this Box in a clickable for the carousel node
+            // when we want per-slide click actions. RenderNodeView will honour
+            // each slide's own onClick.
+            Box(modifier = contentModifier) {
+                RenderNodeView(slides[currentIndex], theme, asset, dispatch)
+            }
+
+            if (cfg?.showIndicators == true && slides.size > 1) {
+                Spacer(Modifier.height(4.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    slides.indices.forEach { i ->
+                        val isActive = i == currentIndex
+                        val size = if (isActive) 8.dp else 6.dp
+                        val color = if (isActive) Color.White else Color.White.copy(alpha = 0.4f)
+                        Box(
+                            modifier = Modifier
+                                .size(size)
+                                .clip(CircleShape)
+                                .background(color)
+                        )
+                        if (i != slides.lastIndex) Spacer(Modifier.width(4.dp))
+                    }
+                }
+            }
+        }
+    }
+
+    @Composable
+    fun renderQrCodeNode(node: RenderNode) {
+        val cfg = node.qrCode ?: return
+        val url = cfg.url
+        if (url.isBlank()) return
+
+        val sizeDp = (cfg.sizeDp ?: 160).dp
+
+        // Alignment behaviour: default CENTER when block-level, START when inline.
+        val isInline = cfg.inline == true
+        val horizAlign = cfg.horizontalAlignment ?: if (isInline) TextAlignment.START else TextAlignment.CENTER
+
+        val arrangement = when (horizAlign) {
+            TextAlignment.START  -> Arrangement.Start
+            TextAlignment.CENTER -> Arrangement.Center
+            TextAlignment.END    -> Arrangement.End
+        }
+
+        if (isInline) {
+            // Inline QR: parent row/flow controls placement; QRCode just draws the box.
+            QRCode(
+                url = url,
+                size = sizeDp,
+                contentDescription = cfg.url,
+                inline = true,
+            )
+        } else {
+            // Block-level QR: we wrap in a Row to control left/center/right alignment.
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = arrangement,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                QRCode(
+                    url = url,
+                    size = sizeDp,
+                    contentDescription = cfg.url,
+                    inline = false,
+                )
+            }
+        }
     }
 
     when (node.type) {
@@ -820,19 +879,7 @@ private fun RenderNodeView(
         RenderType.IMAGE -> {
             renderImageNode(node)
         }
-        RenderType.KV -> {
-            Column {
-                node.kvItems.orEmpty().forEach { kv ->
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Text(kv.label, color = Color.White, fontSize = 12.sp)
-                        Text(kv.value, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                    }
-                }
-            }
-        }
+
         RenderType.ROW -> {
             // Try to layout children in a horizontal flow that wraps when space runs out.
             val rowModifier = if (node.onClick != null) {
@@ -905,33 +952,11 @@ private fun RenderNodeView(
             renderMetricRowNode(node)
         }
         RenderType.ICON_ROW -> {
-            // Reuse the shared IconRowRenderer from RenderHelpers for consistency.
             IconRowRenderer(node) { iconPath -> asset(iconPath) }
         }
         RenderType.BADGE_LIST -> {
-            // Render a list of AppLineBadge entries inside a widget using the shared BadgeIconGrid.
-            val badges = node.badges.orEmpty()
-            if (badges.isNotEmpty()) {
-                // If node.badgeIconSizeDp is provided, use it; otherwise fall back to 24.dp.
-                val iconSizeDp = (node.badgeIconSizeDp ?: 24).dp
 
-                // Resolve the badge text style from the theme instead of casting the ref string.
-                val textStyleRef = theme.style.badgeBar?.badge?.textStyleRef
-                val textStyle: TextStyle? = theme.resolveTextStyle(textStyleRef)
-
-                // Resolve dot style for badges inside widgets from the theme if available.
-                val themeDotStyle: BadgeDotStyle? = theme.style.badgeBar?.badgeDot
-
-                BadgeIconGrid(
-                    badges = badges,
-                    iconSize = iconSizeDp,
-                    asset = asset,
-                    dispatch = dispatch,
-                    idleTextStyle = textStyle,
-                    theme = theme,
-                    themeDotStyle = themeDotStyle,
-                )
-            }
+            renderBadgeList(node)
         }
         RenderType.TABLE -> {
             renderTableNode(node)
@@ -950,6 +975,12 @@ private fun RenderNodeView(
         }
         RenderType.SPACER -> {
             renderSpacer(node)
+        }
+        RenderType.CAROUSEL -> {
+            CarouselNodeView(node, theme, asset, dispatch)
+        }
+        RenderType.QR_CODE -> {
+            renderQrCodeNode(node)
         }
     }
 }

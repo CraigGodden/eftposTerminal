@@ -17,8 +17,6 @@ import coil.compose.AsyncImage
 import com.linkly.idlescreen.phone.components.toColor
 import com.linkly.idlescreen.phone.components.toCompose
 import com.linkly.idlescreen.phone.components.resolveThemeColor
-import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.buildJsonObject
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -137,22 +135,17 @@ fun LaunchBar(
                             .padding(horizontal = 8.dp, vertical = 6.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Box {
-                            SimpleSquareImage(asset(item.icon), iconSize)
-                            item.badge?.let { BadgeDot(it.toString()) }
-                        }
-                        item.label?.let {
-                            val ts = labelTextStyle
-
-                            val labelColor = (theme.resolveThemeColor(ts.color) ?: ts.color.toColor())
-                                .copy(alpha = ts.alpha.toFloat())
-                            Text(
-                                text = item.label ?: "",
-                                fontSize = parseSpToInt(ts.fontSize, 14).sp,
-                                fontWeight = ts.fontWeight.toCompose(),
-                                color = labelColor
-                            )
-                        }
+                        // Use the shared IconWithText so launch bar icons/labels match badge styling.
+                        IconWithText(
+                            iconPath = asset(item.icon),
+                            text = item.label,
+                            iconSize = iconSize,
+                            textStyle = labelTextStyle,
+                            textBelowIcon = true,
+                            badgeDotCount = item.badge,
+                            dotStyle = item.badgeDotStyleOverride,
+                            theme = theme,
+                        )
                     }
                 }
                 if (idx != effectiveLaunchBar.items.lastIndex) Spacer(Modifier.width(6.dp))

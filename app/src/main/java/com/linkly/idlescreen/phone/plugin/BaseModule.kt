@@ -346,7 +346,13 @@ abstract class BaseModule : ModuleContract {
 
        // extractVarsFromConfig()
     }
+    fun addToLauncher(enabled: Boolean) {
+        if (!manifest.supportLaunch && enabled) return
 
+        val label = manifest.moduleId
+        val icon = manifest.launchIcon.ifBlank { "icons/apps.png" }
+        PluginManager.setLauncherEntryEnabled(manifest.moduleId, label, icon, enabled)
+    }
     /**
      * Enforce pluginManifest capabilities vs TMS desires.
      */
@@ -414,14 +420,6 @@ abstract class BaseModule : ModuleContract {
             appId = id
         )
         PluginManager.setLaunchBarEntryEnabled(id, label, icon, onClick, enabled)
-    }
-
-    fun addToLauncher(enabled: Boolean) {
-        if (!manifest.supportLaunch && enabled) return
-
-        val label = manifest.moduleId
-        val icon = manifest.launchIcon.ifBlank { "icons/apps.png" }
-        PluginManager.setLauncherEntryEnabled(manifest.moduleId, label, icon, enabled)
     }
 
 

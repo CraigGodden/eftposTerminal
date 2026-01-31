@@ -32,9 +32,6 @@ class ConfigurationModule : PayAppBaseModule() {
     }
     override fun onSystemReady(): ModuleResult {
 
-
-
-
         // Get these from TMS and configure the status bar
 
         // --------- General PayApp Configuration --------------
@@ -49,10 +46,7 @@ class ConfigurationModule : PayAppBaseModule() {
         val disableAllToasts = getConfigVarFromManifest("disableAllToasts") as Boolean
         val disableAllWidgets = getConfigVarFromManifest("disableAllWidgets") as Boolean
         val disableAllBadges = getConfigVarFromManifest("disableAllBadges") as Boolean
-//        val disableQuickLaunch = getConfigVarFromManifest("disableQuickLaunch") as Boolean
-//        if (disableQuickLaunch) {
-//            PluginManager.setStatusBarQuickLaunchVisible(false)
-//        }
+
         if (disableAllToasts) {
             PluginManager.setToastsEnabled(false)
         }
@@ -62,35 +56,6 @@ class ConfigurationModule : PayAppBaseModule() {
         if (disableAllBadges){
             PluginManager.setStatusBarBadgesEnabled(false)
         }
-
-        // --------- Launch Bar Configuration --------------
-
-//        val launchBarSettings = getConfigVarFromManifest("launchBarSettings") as JsonObject
-//        debug("launchBarSettings=$launchBarSettings")
-//
-//        val ams = launchBarSettings["autoCreateLaunchBar"]
-//            ?.jsonPrimitive
-//            ?.booleanOrNull
-//            ?: false
-//
-//        if (!ams) {
-//            // First clear any existing plugin-driven launch bar entries so we start from a clean slate.
-//            PluginManager.clearLaunchBarEntries()
-//            if (!launchBarSettings.isEmpty() && launchBarSettings.containsKey("items")) {
-//
-//                val json = Json { ignoreUnknownKeys = true }
-//                val items = launchBarSettings["items"] as? JsonArray ?: JsonArray(emptyList())
-//                for (item in items) {
-//                    val lbItem: LaunchBarItem = json.decodeFromJsonElement(LaunchBarItem.serializer(), item)
-//                    val id = lbItem.id
-//                    val label = lbItem.label ?: lbItem.id
-//                    val icon = lbItem.icon
-//                    val onClick = lbItem.onClick
-//                    PluginManager.setLaunchBarEntryEnabled(id, label, icon, onClick, enabled = true)
-//                }
-//            }
-//
-//        }
 
 
         //--------- Status Bar Configuration --------------

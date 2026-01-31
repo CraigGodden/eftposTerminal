@@ -198,7 +198,6 @@ object PluginManager {
         lastBadgeUpdateMs = System.currentTimeMillis()
         idleHostCallbacks?.updateStatusBarBadge(key, icon, text, onClick, badgeValue, badgeDotStyleOverride)
     }
-
     /**
      * Remove a named appLine badge via the IdleHost callbacks.
      */
@@ -230,8 +229,16 @@ object PluginManager {
     }
 
     // New: plugin-driven launch bar registration
-    fun setLaunchBarEntryEnabled(id: String, label: String, icon: String, onClick: IdleAction?, enabled: Boolean) {
-        idleHostCallbacks?.setLaunchBarEntryEnabled(id, label, icon, onClick, enabled)
+    fun setLaunchBarEntryEnabled(
+        id: String,
+        label: String,
+        icon: String,
+        onClick: IdleAction?,
+        enabled: Boolean,
+        dotValue: Int? = null,
+        dotStyle: BadgeDotStyle? = null,
+    ) {
+        idleHostCallbacks?.setLaunchBarEntryEnabled(id, label, icon, onClick, enabled, dotValue, dotStyle)
     }
 
     /** Clear all plugin-driven entries from the launch bar. */

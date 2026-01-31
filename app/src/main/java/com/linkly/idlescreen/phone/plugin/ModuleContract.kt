@@ -313,9 +313,14 @@ interface ModuleContract {
         label: String = manifest.launchName,
         icon: String = manifest.launchIcon,
         onClick: IdleAction? = null,
-        enabled: Boolean
+        enabled: Boolean,
+        dotValue: Int? = null,
+        dotStyle: BadgeDotStyle? = null,
     ) {
-        PluginManager.setLaunchBarEntryEnabled(id, label, icon, onClick, enabled)
+        PluginManager.setLaunchBarEntryEnabled(id, label, icon, onClick, enabled, dotValue, dotStyle)
+    }
+    fun updateLaunchBarDotValue( dotValue: Int? = null,dotStyle: BadgeDotStyle? = null, ){
+        setLaunchBarEntryEnabled(enabled = true, dotValue = dotValue, dotStyle = dotStyle)
     }
 
     // --- Advertising helpers ---

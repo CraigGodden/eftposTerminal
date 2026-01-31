@@ -63,7 +63,17 @@ interface ModuleCallbacks {
     fun storeModuleVars(pluginId: String, vars: JsonObject)
 
     fun setLauncherEntryEnabled(pluginId: String, label: String, icon: String?, enabled: Boolean)
-    fun setLaunchBarEntryEnabled(id: String, label: String, icon: String, onClick: Action?, enabled: Boolean)
+    fun setLaunchBarEntryEnabled(
+        id: String,
+        label: String,
+        icon: String,
+        onClick: Action?,
+        enabled: Boolean,
+        dotValue: Int? = null,
+        dotStyle: BadgeDotStyle? = null,
+    )
+
+  //  fun updateLaunchBarBadgeValue(id:String, value: Any?)
 
     /** Clear all plugin-driven entries from the launch bar. */
     fun clearLaunchBarEntries()

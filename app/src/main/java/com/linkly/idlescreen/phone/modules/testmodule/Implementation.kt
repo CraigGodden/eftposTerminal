@@ -7,10 +7,12 @@ import com.linkly.idlescreen.phone.PayApp.TransRec
 import com.linkly.idlescreen.phone.app.Action
 import com.linkly.idlescreen.phone.app.ActionType
 import com.linkly.idlescreen.phone.app.BadgeDotStyle
+import com.linkly.idlescreen.phone.app.CarouselConfig
 import com.linkly.idlescreen.phone.app.IconChoice
 import com.linkly.idlescreen.phone.app.IconChooserConfig
 import com.linkly.idlescreen.phone.app.ImageContentScale
 import com.linkly.idlescreen.phone.app.PlusMinusConfig
+import com.linkly.idlescreen.phone.app.QrCodeConfig
 import com.linkly.idlescreen.phone.app.RenderNode
 import com.linkly.idlescreen.phone.app.RenderTableConfig
 import com.linkly.idlescreen.phone.app.RenderTextConfig
@@ -45,6 +47,61 @@ class TestModule : PayAppBaseModule() {
     // Example of module-specific vars
     private var internationalCardReadCount: Int = 0
 
+    // --- Timed thank-you widget state ---
+    private var thankYouRemainingSeconds: Int = 0
+
+    private val thankYouWidgetId = "thank_you_timer"
+    private val thankYouTimerId = "thank_you_timer_tick"
+
+    private fun showTimedThankYouWidget(initialSeconds: Int = 5) {
+        thankYouRemainingSeconds = initialSeconds.coerceAtLeast(1)
+
+        val widgetRender = RenderNode(
+            type = RenderType.CARD,
+            rows = listOf(
+                RenderNode(
+                    type = RenderType.TEXT,
+                    textConfig = RenderTextConfig(
+                        text = "😊",
+                        textStyleRef = "header1",
+                        textAlignment = TextAlignment.CENTER,
+                    )
+                ),
+                RenderNode(
+                    type = RenderType.TEXT,
+                    textConfig = RenderTextConfig(
+                        text = "Thank you!",
+                        textStyleRef = "header4",
+                        textAlignment = TextAlignment.CENTER,
+                    )
+                ),
+                RenderNode(
+                    type = RenderType.TEXT,
+                    textConfig = RenderTextConfig(
+                        text = "Closing in ${thankYouRemainingSeconds}s...",
+                        textStyleRef = "bodySmall",
+                        textAlignment = TextAlignment.CENTER,
+                    )
+                ),
+            )
+        )
+
+        updateWidget(
+            widgetAppId = thankYouWidgetId,
+            newRender = widgetRender,
+            spanColumns = -1,
+            section = WidgetSection.BOTTOM,
+            pinToBottom = true,
+            backgroundColor = "#00000000",
+            showBorder = false,
+        )
+
+        // Start or restart a 1-second interval timer for countdown updates.
+        scheduleIntervalTimer(
+            id = thankYouTimerId,
+            intervalMs = 1000L,
+        )
+    }
     fun updateInternationalCardBadge() {
         val key = "intlCards"
         val icon = "💳"//""icons/pay-48.png"
@@ -206,12 +263,21 @@ class TestModule : PayAppBaseModule() {
     }
 
 
+    var volume = 9
+    fun volumeDown(){ if (volume>0) volume--; showBasketPlusMinusWidget()
+        updateLaunchBarDotValue( dotValue = volume)
+
+    }
+    fun volumeUp(){ if (volume< 11)volume++; showBasketPlusMinusWidget()
+        updateLaunchBarDotValue( dotValue = volume)
+    }
+
     var isMuted = false;
     var rating = 4.5f;
     // onActionClicked handlers
     var actionClickedHandlers = listOf(
-        "volumeDecrement" to { volume--; showBasketPlusMinusWidget() },
-        "volumeIncrement" to { volume++; showBasketPlusMinusWidget() },
+        "volumeDecrement" to { volumeDown() },
+        "volumeIncrement" to { volumeUp() },
         "startBasketDemo" to { scheduleIntervalTimer(id = "updateBasket", intervalMs = 3000) },
         "showTextStyles" to { ShowTextStylesWidget() },
         "muteOn"  to {  isMuted = true; showMuteToggleWidget(true) },
@@ -219,15 +285,22 @@ class TestModule : PayAppBaseModule() {
         "very_bad" to { debug("very_bad"); rating = 1f;  },
         "bad" to { debug("bad"); rating = 2f;  },
         "ok" to { debug("OK"); rating = 3f; },
-        "good" to { debug("Good"); rating = 4f;  },
-        "great" to { debug("great"); rating = 5f;  },
+        "good" to {
+            debug("Good"); rating = 4f;
+            showTimedThankYouWidget(initialSeconds = 5)
+        },
+        "great" to {
+            debug("great"); rating = 5f;
+            showTimedThankYouWidget(initialSeconds = 5)
+        },
 
     )
 
 
-    var volume = 9
-    fun showBasketPlusMinusWidget() {
 
+
+
+    fun showBasketPlusMinusWidget() {
 
         val widgetRender = RenderNode(
             type = RenderType.CARD,
@@ -236,14 +309,15 @@ class TestModule : PayAppBaseModule() {
                     type = RenderType.PLUS_MINUS_ROW,
                     plusMinus = PlusMinusConfig(
                         icon = "🔈️",         // or null if you just want text
+                        plusLabel = "⬆️",
+                        minusLabel = "⬇️",
                         iconSizeDp = 34,
-                        label = "$volume",
+                   //     label = "$volume",
                         labelTextStyleRef = "bodyMedium", // any textStyle key from your theme
                         minusAction = Action(
                             type = ActionType.CALL_MODULE,
                             appId = manifest.moduleId,
-                            reason = "volumeDecrement"
-
+                            reason = "volumeDecrement",
                         ),
                         plusAction = Action(
                             type = ActionType.CALL_MODULE,
@@ -251,7 +325,14 @@ class TestModule : PayAppBaseModule() {
                             reason = "volumeIncrement"
                         )
                     )
+                ),
+                RenderNode(
+                    type = RenderType.PROGRESS_BAR,
+                    value = volume.toDouble(),
+                    minValue = 0.0,
+                    maxValue = 11.0,
                 )
+
             )
         )
 
@@ -297,38 +378,6 @@ class TestModule : PayAppBaseModule() {
         )
     }
 
-//    fun showCustomerRatingWidget(rating: Float) {
-//        val widgetRender = RenderNode(
-//            type = RenderType.CARD,
-//            rows = listOf(
-//                RenderNode(
-//                    type = RenderType.RATING_ROW,
-//                    rating = RatingRowConfig(
-//                        label = "Customer rating",
-//                        labelTextStyleRef = "bodyMedium",
-//                        rating = rating,
-//                        maxRating = 5,
-//                        showNumeric = true,
-//                        icon = "⭐",   // or path like "icons/star.png"
-//                        onClick = Action(
-//                            type = ActionType.CALL_MODULE,
-//                            appId = manifest.moduleId,
-//                            reason = "ratingDetails"
-//                        )
-//                    )
-//                )
-//            )
-//        )
-//
-//        updateWidget(
-//            widgetAppId = "customer_rating",
-//            newRender = widgetRender,
-//            spanColumns = -1,
-//            section = WidgetSection.BOTTOM,
-//        )
-//    }
-
-
     fun showSmileyRatingChooser() {
         val choices = listOf(
             IconChoice(
@@ -337,8 +386,7 @@ class TestModule : PayAppBaseModule() {
                 onClick = Action(
                     type = ActionType.CALL_MODULE,
                     appId = manifest.moduleId,
-                    reason = "very_bad"
-                )
+                    reason = "very_bad",)
             ),
             IconChoice(
                 icon = "🙁",
@@ -428,8 +476,7 @@ class TestModule : PayAppBaseModule() {
 
 
 
-    fun cardsWidget()
-    {
+    fun cardsWidget(){
 
         val card_size = "SMALL"
 
@@ -526,41 +573,32 @@ class TestModule : PayAppBaseModule() {
 
         showBasketPlusMinusWidget();
         showMuteToggleWidget(isMuted)
-        //showCustomerRatingWidget(rating)
-
         showSmileyRatingChooser()
-
         showBasketDemoBadge()
         showTextStylesDenoBadge()
-     //   showTextStylesDenoBadge2()
-      //  ShowTextStylesWidget()
-
-        // test widget column count.
+        showCarouselDemoWidget()
         val max_widgetColumns = getWidgetGridAutoColumns()
         debug("max_widgetColumns=$max_widgetColumns")
 
         // get BannerName from the theme that we defined in a Module Var
-        val bannerName = getThemeVar("style.banner.bannerName", )  as String
+        val bannerName = getThemeVar("style.banner.bannerName") as String
         debug("bannerName=$bannerName")
 
         // get the themes background image that we did not define
-        val bg = getThemeVar("style.background.image", )  as String
+        val bg = getThemeVar("style.background.image") as String
         debug("bg=$bg")
 
-
         // Get variable from our part of the theme
-        val DisplayType  = getModuleThemeVar("displayType",) as String
-        val spriteImage        = getModuleThemeVar("displayImage",) as String
-        val SpriteCount  = getModuleThemeVar("spriteCount", ) as Int
+        val displayType  = getModuleThemeVar("displayType") as String
+        val spriteImage  = getModuleThemeVar("displayImage") as String
+        val spriteCount  = getModuleThemeVar("spriteCount") as Int
 
-        debug("DisplayType=$DisplayType")
+        debug("DisplayType=$displayType")
         debug("Image=$spriteImage")
-        debug("SpriteCount=$SpriteCount")
+        debug("SpriteCount=$spriteCount")
 
-        if (SpriteCount >0)
-            updateSprites("testSpriteSet", spriteImage, SpriteCount)
-
-
+        if (spriteCount > 0)
+            updateSprites("testSpriteSet", spriteImage, spriteCount)
 
         // test secondary Screen
         addSecondaryScreen(
@@ -571,35 +609,116 @@ class TestModule : PayAppBaseModule() {
             removeOnExit = true
         )
 
-
-//        addToSystemBar(id = "PosStatus", label = "TestModule",  icon = "icons/pay.png",  hint = "Hello from TestModule"   )
         updateInternationalCardBadge()
-    //    cardsWidget();
-      //  BannerWidget()
+        // cardsWidget()
+        // BannerWidget()
 
-        // Also expose TestModule on the bottom launch bar
+        // launch bar entry with dot
         setLaunchBarEntryEnabled(
-            id = manifest.moduleId,
-            label = manifest.launchName,
-            icon = manifest.launchIcon,
-            enabled = true
+            enabled = true,
+            dotValue = volume,
+            dotStyle = null,
         )
 
+        // sprite test
         updateSprites("cardsSpriteSet", "icons/ant.gif", 0)
-      //  updateSprites("bricks", "icons/redbrick.png", 5)
 
-//        updateSprites("cardsSpriteSet", "icons/ant.gif", internationalCardReadCount)
+    }
+
+    fun showCarouselDemoWidget() {
+
+        val qrNode = RenderNode(
+            type = RenderType.QR_CODE,
+         //   text = "Scan for offer", // optional description for contentDescription
+            qrCode = QrCodeConfig(
+                url = "https://example.com/my-offer",
+                sizeDp = 160,
+                horizontalAlignment = TextAlignment.CENTER,
+            )
+        )
+
+
+
+        val slides = listOf(
+            qrNode,
+            RenderNode(
+                type = RenderType.CARD,
+                rows = listOf(
+                    RenderNode(
+                        type = RenderType.TEXT,
+                        textConfig = RenderTextConfig(
+                            text = "Clickable Welcome Screen",
+                            textStyleRef = "header1",
+                            textAlignment = TextAlignment.CENTER,
+                        )
+                    )
+                ),
+                onClick = Action(
+                    type = ActionType.LAUNCH_APP,
+                    appId = manifest.moduleId.lowercase()
+                )
+            ),
+            RenderNode(
+                type = RenderType.TEXT,
+                textConfig = RenderTextConfig(
+                    text = "Welcome to the Carousel",
+                    textStyleRef = "header1",
+                    textAlignment = TextAlignment.CENTER,
+                )
+            ),
+            RenderNode(
+                type = RenderType.TEXT,
+                textConfig = RenderTextConfig(
+                    text = "Swipe (or tap) through demo slides",
+                    textStyleRef = "bodyMedium",
+                    textAlignment = TextAlignment.CENTER,
+                )
+            ),
+            RenderNode(
+                type = RenderType.IMAGE,
+                file = "icons/pay.png",
+                contentScale = ImageContentScale.FIT,
+                shape = "ROUNDED",
+                onClick = Action(
+                    type = ActionType.LAUNCH_APP,
+                    appId = manifest.moduleId.lowercase()
+                )
+            ),
+        )
+
+        val carouselNode = RenderNode(
+            type = RenderType.CAROUSEL,
+            // Use children as slides to keep JSON/model simple.
+            children = slides,
+            carousel = CarouselConfig(
+                slides = null,
+                showIndicators = true,
+                autoScrollMs = 3000L,
+                heightDp = 0
+               // heightDp = 120, // fix height so the card doesn’t jump between slides
+            )
+        )
+
+        val widgetRender = RenderNode(
+            type = RenderType.CARD,
+            rows = listOf(carouselNode),
+        )
+
+        updateWidget(
+            widgetAppId = "carousel_demo",
+            newRender = widgetRender,
+            spanColumns = -1,
+            section = WidgetSection.TOP,
+            pinToTop = true,
+            backgroundColor = "#00000000",
+            showBorder = false,
+        )
     }
 
     override fun onModuleDisabled() {
         removeStatusBarBadge("intlCards")
         // remove launch bar entry when disabled
-        setLaunchBarEntryEnabled(
-            id = manifest.moduleId,
-            label = manifest.launchName,
-            icon = manifest.launchIcon,
-            enabled = false
-        )
+        setLaunchBarEntryEnabled(enabled = false)
         removeGetCardButton(cardType = "INTERNATIONAL")
     }
     override fun onPowerUp(): ModuleResult {
@@ -670,6 +789,56 @@ class TestModule : PayAppBaseModule() {
                 // Re-schedule example-one-shot 20s later if desired
                 val next = System.currentTimeMillis() + 1 * 20_000L
                 scheduleOneShotTimer("example-one-shot", next)
+                ModuleResult.Continue
+            }
+            thankYouTimerId -> {
+                if (thankYouRemainingSeconds > 1) {
+                    thankYouRemainingSeconds--
+                    // Re-render widget with updated countdown text
+                    val widgetRender = RenderNode(
+                        type = RenderType.CARD,
+                        rows = listOf(
+                            RenderNode(
+                                type = RenderType.TEXT,
+                                textConfig = RenderTextConfig(
+                                    text = "😊",
+                                    textStyleRef = "header1",
+                                    textAlignment = TextAlignment.CENTER,
+                                )
+                            ),
+                            RenderNode(
+                                type = RenderType.TEXT,
+                                textConfig = RenderTextConfig(
+                                    text = "Thank you!",
+                                    textStyleRef = "header4",
+                                    textAlignment = TextAlignment.CENTER,
+                                )
+                            ),
+                            RenderNode(
+                                type = RenderType.TEXT,
+                                textConfig = RenderTextConfig(
+                                    text = "Closing in ${thankYouRemainingSeconds}s...",
+                                    textStyleRef = "bodySmall",
+                                    textAlignment = TextAlignment.CENTER,
+                                )
+                            ),
+                        )
+                    )
+
+                    updateWidget(
+                        widgetAppId = thankYouWidgetId,
+                        newRender = widgetRender,
+                        spanColumns = -1,
+                        section = WidgetSection.BOTTOM,
+                        pinToBottom = true,
+                        backgroundColor = "#00000000",
+                        showBorder = false,
+                    )
+                } else {
+                    // Time’s up: remove widget and stop timer
+                    removeWidget(thankYouWidgetId)
+                    cancelTimer(thankYouTimerId)
+                }
                 ModuleResult.Continue
             }
             else -> ModuleResult.Continue

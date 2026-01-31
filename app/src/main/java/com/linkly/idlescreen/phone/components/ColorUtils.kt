@@ -41,10 +41,12 @@ fun String.toColor(): Color {
 }
 
 fun FontWeight.toCompose() = when (this) {
+    FontWeight.Light    -> androidx.compose.ui.text.font.FontWeight.Light
     FontWeight.Normal -> androidx.compose.ui.text.font.FontWeight.Normal
     FontWeight.Medium -> androidx.compose.ui.text.font.FontWeight.Medium
     FontWeight.SemiBold -> androidx.compose.ui.text.font.FontWeight.SemiBold
     FontWeight.Bold -> androidx.compose.ui.text.font.FontWeight.Bold
+    FontWeight.Black    -> androidx.compose.ui.text.font.FontWeight.Black
 }
 
 /**

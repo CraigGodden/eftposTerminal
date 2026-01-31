@@ -50,16 +50,11 @@ fun ToastCard(
     val iconSize = (toastStyle?.iconSizeDp ?: 20).dp
 
     // Resolve text style: use textStyleRef via theme mapping if provided, otherwise MaterialTheme.bodySmall
-    val textStyle = toastStyle?.textStyleRef
-        ?.let { refName -> theme?.resolveTextStyle(refName) }
-
-    val textFontSize = textStyle?.let { parseSpToInt(it.fontSize, 14).sp } ?: MaterialTheme.typography.bodySmall.fontSize
-    val textFontWeight = textStyle?.fontWeight?.toCompose() ?: MaterialTheme.typography.bodySmall.fontWeight
-    val textColor = textStyle?.color?.toColor()?.copy(alpha = (textStyle.alpha).toFloat())
-        ?: Color.White
+    val idleTextStyle: TextStyle? = toastStyle?.textStyleRef
+        ?.let { refName -> theme.resolveTextStyle(refName) ?: getDefaultTextStyle() }
 
     val bgColor = toastStyle?.background
-        ?.let { raw -> theme?.resolveThemeColor(raw) ?: raw.let { Color(android.graphics.Color.parseColor(it)) } }
+        ?.let { raw -> theme.resolveThemeColor(raw) ?: raw.let { Color(android.graphics.Color.parseColor(it)) } }
         ?: Color(0xEE222222)
 
     Card(
@@ -67,7 +62,6 @@ fun ToastCard(
             .fillMaxWidth()
             .shadow(elevation, RoundedCornerShape(cornerRadius))
             .clip(RoundedCornerShape(cornerRadius))
-            // Main card click should run the action + dismiss
             .clickable { onClicked(id, false) },
         colors = CardDefaults.cardColors(containerColor = bgColor)
     ) {
@@ -77,31 +71,27 @@ fun ToastCard(
         ) {
             // Optional icon on the left
             toast.icon?.let { iconPath ->
-                SimpleSquareImage(
-                    path = asset(iconPath),
-                    size = iconSize
-                )
+                SimpleSquareImage(path = asset(iconPath), size = iconSize)
                 Spacer(Modifier.width(8.dp))
             }
 
             // Text in the middle, takes remaining space
-            Text(
-                text = toast.text,
-                fontSize = textFontSize,
-                fontWeight = textFontWeight,
-                color = textColor,
-                modifier = Modifier.weight(1f)
-            )
+            if (idleTextStyle != null )
+            {
+                ThemedText(
+                    text = toast.text,
+                    style = idleTextStyle,
+                    theme = theme,
+                    modifier = Modifier.weight(1f),
+                )
+            }
 
             Spacer(Modifier.width(8.dp))
 
             // Dismiss icon: use themed asset if provided, else fallback to "×" text
             val dismissIconPath = toastStyle?.dismissIcon
             if (dismissIconPath != null) {
-                SimpleSquareImage(
-                    path = asset(dismissIconPath),
-                    size = iconSize,
-                )
+                SimpleSquareImage(path = asset(dismissIconPath),size = iconSize)
                 Spacer(Modifier.width(4.dp))
                 Box(
                     modifier = Modifier
@@ -109,12 +99,14 @@ fun ToastCard(
                         .clickable { onClicked(id, true) }
                 ) {}
             } else {
-                Text(
-                    text = "\u2715",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = Color.White.copy(alpha = 0.8f),
-                    modifier = Modifier.clickable { onClicked(id, true) }
-                )
+                if (idleTextStyle != null) {
+                    ThemedText(
+                        text = "\u2715",
+                        style = idleTextStyle,
+                        theme = theme,
+                        modifier = Modifier.clickable { onClicked(id, true) }
+                    )
+                }
             }
         }
     }

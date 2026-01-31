@@ -18,11 +18,11 @@
       "time": {
         "typographyRef": "bodyMedium",
         "fontSize": "64sp",
-        "fontFamily": "Digital",
-        "fontWeight": "SemiBold",
+        "fontFamily": "linkly",
+        "fontWeight": "Bold",
         "color": "statusBarText",
         "alpha": 0.98,
-        "letterSpacing": "0.2sp"
+        "letterSpacing": "0.5sp"
       },
       "date": {
         "typographyRef": "bodyMedium",
@@ -171,13 +171,13 @@
         "borderColor": "badgeBarBorder",
         "cornerRadiusDp": 0,
         "background": "badgeBarBackground"
-      },
-      "badgeDot": {
-        "background": "red",
-        "textColor": "white",
-        "sizeDp": 20,
-        "fontSize": "14sp"
       }
+    },
+    "badgeDot": {
+      "background": "red",
+      "textColor": "white",
+      "sizeDp": 20,
+      "fontSize": "14sp"
     },
     "toast": {
       "background": "toastBackground",
@@ -386,21 +386,16 @@
         "blueGray":    "#607D8B",
         "veryLightGray": "#FAFAFA",
         "midGray":       "#757575",
-
         "softBlue":      "#64B5F6",
         "softGreen":     "#81C784",
         "softRed":       "#E57373",
         "softYellow":    "#FFF59D",
-
         "turquoise":     "#26C6DA",
         "magenta":       "#D81B60",
         "violet":        "#7E57C2",
-
         "offWhite":      "#FDFDFD",
         "offBlack":      "#111111",
         "transparent": "rgba(0,0,0,0)"
-
-
 
       }
     },

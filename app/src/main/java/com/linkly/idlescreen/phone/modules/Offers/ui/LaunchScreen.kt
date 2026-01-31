@@ -1,23 +1,17 @@
 package com.linkly.idlescreen.phone.modules.Offers.ui
 
-import android.graphics.Bitmap
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
-import coil.compose.AsyncImage
-import com.google.zxing.BarcodeFormat
-import com.google.zxing.EncodeHintType
-import com.google.zxing.qrcode.QRCodeWriter
+import com.linkly.idlescreen.phone.app.CenteredQRCode
+import com.linkly.idlescreen.phone.app.QRCode
 
 /** Simple offer model for the Offers screen. */
 data class OfferUi(
@@ -46,7 +40,9 @@ fun OffersAppUi(offers: List<OfferUi>, onExit: () -> Unit) {
 
             if (offers.isEmpty()) {
                 Box(
-                    modifier = Modifier.weight(1f).fillMaxWidth(),
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth(),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
@@ -77,6 +73,7 @@ fun OffersAppUi(offers: List<OfferUi>, onExit: () -> Unit) {
         }
     }
 }
+
 @Composable
 private fun OfferCard(offer: OfferUi) {
     Card(
@@ -101,44 +98,12 @@ private fun OfferCard(offer: OfferUi) {
             }
             Spacer(Modifier.height(8.dp))
 
-            val qrBitmap = remember(offer.url) {
-                generateQrBitmap(offer.url, sizePx = 512)
-            }
-
-            if (qrBitmap != null) {
-                androidx.compose.foundation.Image(
-                    bitmap = qrBitmap.asImageBitmap(),
-                    contentDescription = "QR code for ${offer.title}",
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(160.dp),
-                    contentScale = ContentScale.Fit
-                )
-            } else {
-                Text(
-                    text = "Unable to generate QR",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = Color.Yellow
-                )
-            }
+            // Use shared QRCode composable from RenderHelpers.
+            CenteredQRCode(
+                url = offer.url,
+                size = 160.dp,
+                contentDescription = "QR code for ${offer.title}",
+            )
         }
-    }
-}
-
-private fun generateQrBitmap(text: String, sizePx: Int = 512): Bitmap? {
-    return try {
-        val hints = mapOf(EncodeHintType.MARGIN to 1)
-        val bitMatrix = QRCodeWriter().encode(text, BarcodeFormat.QR_CODE, sizePx, sizePx, hints)
-        val width = bitMatrix.width
-        val height = bitMatrix.height
-        val bmp = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
-        for (x in 0 until width) {
-            for (y in 0 until height) {
-                bmp.setPixel(x, y, if (bitMatrix[x, y]) android.graphics.Color.BLACK else android.graphics.Color.WHITE)
-            }
-        }
-        bmp
-    } catch (e: Exception) {
-        null
     }
 }

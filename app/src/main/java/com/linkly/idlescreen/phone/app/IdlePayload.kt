@@ -178,7 +178,9 @@ data class LaunchBarItem(
     val icon: String,
     val label: String? = null,
     val badge: Int? = null,
-    val onClick: Action? = null
+    val onClick: Action? = null,
+    val dotValue: Int? = null,
+    val badgeDotStyleOverride: BadgeDotStyle? = null,
 )
 
 @SuppressLint("UnsafeOptInUsageError")
@@ -235,12 +237,31 @@ data class Action(
     val type: ActionType,
     val appId: String? = null,
     val reason: String? = null,
-    val node:RenderNode? = null
+    val node:RenderNode? = null,
+
 )
 
 @Serializable enum class ActionType { OPEN_APP_LAUNCHER, LAUNCH_APP, CALL_MODULE }
 
-@Serializable enum class RenderType { CARD, TEXT, KV, ROW, FLOWROW,  IMAGE, PROGRESS_BAR, METRIC_ROW, ICON_ROW, BADGE_LIST, TABLE, DATE_TIME, PLUS_MINUS_ROW, TOGGLE_ROW, ICON_CHOOSER, SPACER }
+@Serializable enum class RenderType {
+    CARD,
+    TEXT,
+    ROW,
+    FLOWROW,
+    IMAGE,
+    PROGRESS_BAR,
+    METRIC_ROW,
+    ICON_ROW,
+    BADGE_LIST,
+    TABLE,
+    DATE_TIME,
+    PLUS_MINUS_ROW,
+    TOGGLE_ROW,
+    ICON_CHOOSER,
+    SPACER,
+    CAROUSEL,
+    QR_CODE,
+}
 
 @Serializable
 enum class ImageContentScale { FIT, CROP, FILL_WIDTH, FILL_HEIGHT, FILL_BOUNDS }
@@ -250,10 +271,13 @@ enum class ImageContentScale { FIT, CROP, FILL_WIDTH, FILL_HEIGHT, FILL_BOUNDS }
 data class RenderMetricConfig(
     // Optional icon shown on the left for METRIC_ROW
     val icon: String? = null,
+    val iconSizeDp: Int? = null,
     // Label text (left side)
     val label: String? = null,
+    val labelTextStyleRef: String? = null,
     // Value text (right side)
     val value: String? = null,
+    val valueTextStyleRef: String? = null,
 )
 
 @SuppressLint("UnsafeOptInUsageError")
@@ -351,6 +375,8 @@ data class RenderNode(
     val maxValue: Double? = null,
     // For PROGRESS_BAR: whether to show min/value/max labels under the bar (default true)
     val showRangeLabels: Boolean? = null,
+    val progressBarLabelTextStyleRef: String? = null,
+
     // METRIC_ROW config: icon + label + value
     val metric: RenderMetricConfig? = null,
     // For IMAGE: optional content scale and shape
@@ -378,6 +404,9 @@ data class RenderNode(
     val toggle: ToggleRowConfig? = null,
     val iconChooser: IconChooserConfig? = null,
     val spacer: SpacerConfig? = null,
+    val carousel: CarouselConfig? = null,
+    // NEW: QR code config when type == QR_CODE
+    val qrCode: QrCodeConfig? = null,
 )
 
 @SuppressLint("UnsafeOptInUsageError")
@@ -393,6 +422,8 @@ data class PlusMinusConfig(
     val minusAction: Action? = null,
     val plusAction: Action? = null,
     val iconSizeDp: Int? = null,
+    val minusLabel: String? = null,
+    val plusLabel: String? = null,
 )
 
 @SuppressLint("UnsafeOptInUsageError")
@@ -435,6 +466,7 @@ data class IconChoice(
 data class IconChooserConfig(
     val items: List<IconChoice> = emptyList(),
     val iconSizeDp: Int? = null,
+    val textStyleRef: String? = null,
     val gapDp: Int? = null,
 )
 
@@ -445,4 +477,37 @@ data class SpacerConfig(
   // val orientation: String = "VERTICAL", // "VERTICAL" or "HORIZONTAL"
     val verticalPadding: Boolean = true,
     val sizeDp: Int = 8,
+)
+
+@SuppressLint("UnsafeOptInUsageError")
+@Serializable
+data class CarouselConfig(
+    // Optional explicit list of slides. If null, RenderNode.children is used as slides.
+    val slides: List<RenderNode>? = null,
+    // Optional initial index; defaults to 0 when null.
+    val initialIndex: Int? = null,
+    // Optional auto-scroll interval in ms; when > 0, carousel will advance slides on a timer.
+    val autoScrollMs: Long? = null,
+    // When true, draw page indicators (dots) under the carousel.
+    val showIndicators: Boolean? = null,
+    // Optional fixed height for the carousel content in dp. When null, height is
+    // determined by the tallest slide; when set, all slides are constrained to
+    // this height to avoid vertical jumping.
+    val heightDp: Int? = null,
+)
+
+@SuppressLint("UnsafeOptInUsageError")
+@Serializable
+data class QrCodeConfig(
+    // URL or arbitrary text to encode into the QR.
+    val url: String,
+    // Optional square size of the QR image in dp; if null, renderer chooses a sensible default.
+    val sizeDp: Int? = null,
+    // Horizontal alignment for the QR within its row/box.
+    // START = left, CENTER = centered, END = right.
+    val horizontalAlignment: TextAlignment? = null,
+    // When true, treat the QR as inline content that takes only its intrinsic
+    // width and does not force a full-width row. When false (default), the QR
+    // is laid out as a block that can be aligned within the available width.
+    val inline: Boolean? = null,
 )

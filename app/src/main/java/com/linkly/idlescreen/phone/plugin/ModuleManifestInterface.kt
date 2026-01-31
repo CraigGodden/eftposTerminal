@@ -104,6 +104,8 @@ enum class StyleSection {
 interface ModuleManifestInterface {
     val moduleId: String
 
+    val mandatory: Boolean
+        get() = false
 
     val enabled: Boolean
         get() = true

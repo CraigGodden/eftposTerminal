@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -16,8 +15,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.unit.sp
-import com.linkly.idlescreen.phone.components.resolveThemeColor
-import com.linkly.idlescreen.phone.components.toColor
 import com.linkly.idlescreen.phone.components.toCompose
 import kotlinx.coroutines.delay
 
@@ -65,8 +62,14 @@ fun TimeDateBlock(
                         } else trimmed to ""
                     }
 
-                    val annotated = remember(timeMain, timeSuffix, ts.fontSize, ts.color, ts.alpha, ts.fontWeight) {
-                        // parse main style font size from Material-style string (e.g. "64sp")
+                    val annotated: AnnotatedString = remember(
+                        timeMain,
+                        timeSuffix,
+                        ts.fontSize,
+                        ts.fontWeight,
+                        ts.color,
+                        ts.alpha
+                    ) {
                         val mainSizeSp = parseSpToInt(ts.fontSize, 32).toFloat()
                         val suffixSizeSp = mainSizeSp * 0.5f
                         AnnotatedString.Builder().apply {
@@ -77,8 +80,7 @@ fun TimeDateBlock(
                                     SpanStyle(
                                         fontSize = suffixSizeSp.sp,
                                         fontWeight = ts.fontWeight.toCompose(),
-                                        color = (theme.resolveThemeColor(ts.color) ?: ts.color.toColor())
-                                            .copy(alpha = ts.alpha.toFloat())
+                                        // Color is handled by ThemedText base style, so leave color null here
                                     )
                                 )
                                 append(timeSuffix)
@@ -87,12 +89,10 @@ fun TimeDateBlock(
                         }.toAnnotatedString()
                     }
 
-                    Text(
+                    ThemedText(
                         text = annotated,
-                        fontSize = parseSpToInt(ts.fontSize, 32).sp,
-                        fontWeight = ts.fontWeight.toCompose(),
-                        color = (theme.resolveThemeColor(ts.color) ?: ts.color.toColor())
-                            .copy(alpha = ts.alpha.toFloat())
+                        style = ts,
+                        theme = theme,
                     )
                 }
             }
@@ -118,12 +118,10 @@ fun TimeDateBlock(
                         IdleAlignment.END    -> Arrangement.End
                     }
                 ) {
-                    Text(
+                    ThemedText(
                         text = currentDate,
-                        fontSize = parseSpToInt(ts.fontSize, 14).sp,
-                        fontWeight = ts.fontWeight.toCompose(),
-                        color = (theme.resolveThemeColor(ts.color) ?: ts.color.toColor())
-                            .copy(alpha = ts.alpha.toFloat())
+                        style = ts,
+                        theme = theme,
                     )
                 }
             }

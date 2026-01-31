@@ -22,7 +22,7 @@ fun parseSpToDouble(value: String?, default: Double): Double =
 @Serializable enum class Dock { TOP, FILL_REMAINING, BOTTOM }
 @Serializable enum class IdleAlignment { START, CENTER, END }
 @Serializable enum class IconPosition { LEFT, RIGHT, TOP, BOTTOM }
-@Serializable enum class FontWeight { Normal, Medium, SemiBold, Bold }
+@Serializable enum class FontWeight { Normal, Medium, SemiBold, Bold, Light, Black}
 @Serializable enum class Transition { FADE, SLIDE, NONE }
 
 @SuppressLint("UnsafeOptInUsageError")
@@ -107,6 +107,7 @@ data class Style(
     val advertising: AdvertisingStyle,
     val widgetSectionContainer: WidgetSectionContainerStyle = WidgetSectionContainerStyle(),
     val badgeBar: BadgeBarStyle? = null,
+    val badgeDot: BadgeDotStyle? = null,
     val cardLogoBar: CardLogoBarStyle? = null,
     val systemLine: SystemLineStyle? = null,
     val toast: ToastStyle? = null,
@@ -303,8 +304,7 @@ data class BadgeBarStyle(
     val cornerRadiusDp: Int = 0,
     val background: String? = null,
     // Optional per-badge style block loaded from theme.style.badgeBar.badge
-    val badge: BadgeStyle? = null,
-    val badgeDot: BadgeDotStyle? = null,
+    val badge: BadgeStyle? = null
 )
 
 @SuppressLint("UnsafeOptInUsageError")
@@ -620,3 +620,4 @@ fun getDefaultTextStyle(): TextStyle {
         underline  = false,
     )
 }
+
