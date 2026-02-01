@@ -1117,14 +1117,24 @@ fun WidgetGrid(
     theme: IdleScreenLayout,
     widgets: List<WidgetPayload>,
     asset: (String?) -> String?,
-    dispatch: (Action?) -> Unit
-) {
-    val section = theme.style.widgetSectionContainer
+    dispatch: (Action?) -> Unit,
+    useSecondaryScreen: Boolean = false,
+    ) {
+    val section = theme.style.secondaryScreen
+        ?.takeIf { useSecondaryScreen }
+        ?.widgetSectionContainer
+        ?: theme.style.widgetSectionContainer
     val outerPadding = (section.paddingDp?.dp) ?: 2.dp
     val gap = (section.gapDp?.dp) ?: 4.dp
 
+
+    var ws = theme.style.widgets
+    if (useSecondaryScreen) {
+        ws = theme.style.secondaryScreen?.widgets ?: ws
+    }
+
     // Use widget card style from theme so cards stand out
-    val ws = theme.style.widgets
+
     val defaultCardBg = ws.background?.let { raw -> theme.resolveThemeColor(raw) ?: raw.toColor() }
         ?: ws.background.let { raw -> theme.resolveThemeColor(raw) ?: raw.toColor() }
     val cardTopRadius = (ws.topCornerRadiusDp ?: ws.cornerRadiusDp).dp

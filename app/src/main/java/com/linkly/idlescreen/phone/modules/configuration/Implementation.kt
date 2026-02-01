@@ -1,15 +1,19 @@
 package com.linkly.idlescreen.phone.modules.configuration
 
+import com.linkly.idlescreen.phone.PayApp.PayCfg
 import com.linkly.idlescreen.phone.app.Action
 import com.linkly.idlescreen.phone.app.ActionType
 import com.linkly.idlescreen.phone.app.IconText
 import com.linkly.idlescreen.phone.app.ImageContentScale
 import com.linkly.idlescreen.phone.app.LaunchBarItem
+import com.linkly.idlescreen.phone.app.RenderIconRowConfig
 import com.linkly.idlescreen.phone.app.RenderImageConfig
 import com.linkly.idlescreen.phone.app.RenderNode
 import com.linkly.idlescreen.phone.app.RenderTextConfig
 import com.linkly.idlescreen.phone.app.RenderType
 import com.linkly.idlescreen.phone.app.TextAlignment
+
+import com.linkly.idlescreen.phone.app.WidgetSection
 import com.linkly.idlescreen.phone.plugin.PayAppBaseModule
 import com.linkly.idlescreen.phone.plugin.ModuleManifestInterface
 import com.linkly.idlescreen.phone.plugin.ModuleResult
@@ -83,7 +87,19 @@ class ConfigurationModule : PayAppBaseModule() {
 
         setCardLogos( items = PluginManager.getInUseLogos())
 
-        // Show the default Secondary Screen: header text plus ANZ banner image.
+
+        val ssExists: Boolean = PayCfg.theme
+            ?.style
+            ?.secondaryScreen
+            ?.exists
+            ?: false
+
+        val ssShowLastOnly: Boolean = PayCfg.theme
+            ?.style
+            ?.secondaryScreen
+            ?.showLastOnly
+            ?: false
+
         val secondaryScreen = RenderNode(
             type = RenderType.CARD,
             header = RenderNode(
@@ -101,7 +117,6 @@ class ConfigurationModule : PayAppBaseModule() {
                     type = RenderType.IMAGE,
                     imageConfig = RenderImageConfig(
                         file = "icons/anzwl_header3.png",
-
                         contentScale = ImageContentScale.FILL_WIDTH,
                         //widthMode = "BANNER",
                         fullWidth = true,
@@ -110,23 +125,46 @@ class ConfigurationModule : PayAppBaseModule() {
                 )
             )
         )
-
         addSecondaryScreen(
             node = secondaryScreen,
             removeOnExit = false,
             screenName = "banner",
         )
 
-        addSecondaryScreen(
-            node = RenderNode(
-                type = RenderType.DATE_TIME,
-                textConfig = RenderTextConfig(
-                    textStyleRef = "time",
-                    textAlignment = TextAlignment.CENTER
-                )
-            ),
-            removeOnExit = false
-        )
+        if (ssExists && ssShowLastOnly== false) {
+            // Show the default Secondary Screen: header text plus ANZ banner image.
+            addSecondaryScreen(
+                node = RenderNode(
+                    type = RenderType.DATE_TIME,
+                    textConfig = RenderTextConfig(
+                        textStyleRef = "time",
+                        textAlignment = TextAlignment.CENTER
+                    )
+                ),
+                removeOnExit = false
+            )
+
+
+            val widgetRender = RenderNode(
+                type = RenderType.CARD,
+                header = RenderNode(
+                    type = RenderType.ICON_ROW,
+                    iconRow = RenderIconRowConfig(
+                        items = PluginManager.getInUseLogos(),
+                        iconSizeDp = 86,
+                        horizontalGapDp = 4,
+                        verticalGapDp = 4,
+                        scrollIfOverflow = true,
+                        scrollSpeedMs = 30000,
+                        center = true,
+                    ),
+                ),
+            )
+            addSecondaryScreen(
+                node = widgetRender,
+                removeOnExit = false,
+            )
+        }
 
         return ModuleResult.Continue
     }
@@ -136,5 +174,6 @@ class ConfigurationModule : PayAppBaseModule() {
         // Health polling can occur frequently and shouldn't mutate the secondary-screen stack.
         return null
     }
+
 
 }

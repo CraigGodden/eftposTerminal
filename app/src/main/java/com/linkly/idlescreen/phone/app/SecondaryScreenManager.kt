@@ -19,6 +19,7 @@ data class SecondaryScreenEntry(
     val ownerId: String,
     val screenName: String?,
     val node: RenderNode,
+    val widgetWidth: Int = -1,
     val removeOnExit: Boolean
 )
 
@@ -38,12 +39,14 @@ class SecondaryScreenController(private val entriesState: MutableState<List<Seco
     }
 
     /** Push a new secondary screen RenderNode for the given owner. */
-    fun addSecondaryScreen(ownerId: String, node: RenderNode, removeOnExit: Boolean = true, screenName: String? = null) {
+    fun addSecondaryScreen(ownerId: String, node: RenderNode, removeOnExit: Boolean = true,
+                           screenName: String? = null, width:Int =-1) {
         entries = entries + SecondaryScreenEntry(
             ownerId = ownerId,
             screenName = screenName,
             node = node,
-            removeOnExit = removeOnExit
+            removeOnExit = removeOnExit,
+            widgetWidth = width
         )
         log("add(node owner=$ownerId, removeOnExit=$removeOnExit)")
     }
@@ -119,7 +122,7 @@ class SecondaryScreenController(private val entriesState: MutableState<List<Seco
                 appId = widgetId,
                 render = entry.node,
                 onClick = null,
-                spanColumns = spanColumns,
+                spanColumns = entry.widgetWidth.takeIf { it > 0 } ?: spanColumns,
                 section = section,
                 pinToTop = index == 0,
                 pinToBottom = index == list.lastIndex,

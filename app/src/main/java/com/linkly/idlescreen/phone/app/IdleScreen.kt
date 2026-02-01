@@ -506,8 +506,12 @@ fun IdleScreen(
             }
 
             override fun addSecondaryScreen(ownerModuleId: String, node: RenderNode,
-                                            removeOnExit: Boolean,screenName: String?) {
-                secondaryScreenController.addSecondaryScreen(ownerId = ownerModuleId, node = node, removeOnExit = removeOnExit)
+                                            removeOnExit: Boolean,screenName: String?, width:Int) {
+                secondaryScreenController.addSecondaryScreen(
+                    ownerId = ownerModuleId, node = node,
+                    removeOnExit = removeOnExit,
+                    screenName = screenName,
+                    width = width)
             }
 
             // remove by ModuleId and/or name
@@ -521,13 +525,15 @@ fun IdleScreen(
             }
 
             override fun updateSecondaryScreen(ownerModuleId: String, node: RenderNode, screenName: String?) {
-                secondaryScreenController.updateSecondaryScreen(ownerId = ownerModuleId, node = node)
+                secondaryScreenController.updateSecondaryScreen(ownerId = ownerModuleId, node = node, screenName)
             }
 
             override fun getWidgetGridAutoColumns(): Int = widgetGridAutoColumns
         }
     }
 
+    // Observe the full stack so updates/removals (including non-top entries) trigger a re-render.
+    val secondaryScreenStack: List<SecondaryScreenEntry> = secondaryScreensState.value
     // helper to expose current active secondary screen entry for rendering
     val activeSecondaryEntry: SecondaryScreenEntry? = secondaryScreenController.activeEntry
 
@@ -536,7 +542,7 @@ fun IdleScreen(
 
     // Keep it synced with the controller's active entry by mirroring the top RenderNode
     // into a single-item WidgetGrid.
-    LaunchedEffect(activeSecondaryEntry) {
+    LaunchedEffect(activeSecondaryEntry, secondaryScreenStack) {
         val showLastOnly = theme.style.secondaryScreen?.showLastOnly ?: true
         activeSecondaryContentState.value = secondaryScreenController.buildGridContent(showLastOnly = showLastOnly)
     }
@@ -1164,6 +1170,10 @@ private fun Background(theme: IdleScreenLayout, asset: (String?) -> String?) {
         }
     }
 }
+
+
+
+
 
 
 

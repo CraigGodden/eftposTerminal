@@ -121,7 +121,7 @@ interface ModuleCallbacks {
   //  fun removeSecondaryScreen()
 
     // Owner-aware secondary screen operations
-    fun addSecondaryScreen(ownerModuleId: String, node: RenderNode, removeOnExit: Boolean = true, screenName: String? = null)
+    fun addSecondaryScreen(ownerModuleId: String, node: RenderNode, removeOnExit: Boolean = true, screenName: String? = null, width:Int)
     fun removeSecondaryScreen(ownerModuleId: String,  screenName: String? = null)
     fun removeSecondaryScreen( screenName: String? = null)
 

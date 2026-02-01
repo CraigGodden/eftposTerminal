@@ -236,8 +236,8 @@ abstract class BaseModule : ModuleContract {
      * otherwise the updated node will be used when this module's screen
      * comes to the front.
      */
-    fun updateSecondaryScreen(node: RenderNode) {
-        PluginManager.updateSecondaryScreen(manifest.moduleId, node)
+    fun updateSecondaryScreen(node: RenderNode, screenName: String? = null) {
+        PluginManager.updateSecondaryScreen(manifest.moduleId, node, screenName)
     }
 
     //--------- TODO.... Replace with a proper UI system--------------

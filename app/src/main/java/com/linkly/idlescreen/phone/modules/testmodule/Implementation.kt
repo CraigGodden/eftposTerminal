@@ -259,12 +259,16 @@ class TestModule : PayAppBaseModule() {
 
 
     var volume = 9
-    fun volumeDown(){ if (volume>0) volume--; showBasketPlusMinusWidget()
+    fun volumeDown(){ if (volume>0) volume--;
+        showBasketPlusMinusWidget()
         updateLaunchBarDotValue( dotValue = volume)
+        updateSecondaryScreenVolume()
 
     }
-    fun volumeUp(){ if (volume< 11)volume++; showBasketPlusMinusWidget()
+    fun volumeUp(){ if (volume< 11)volume++;
+        showBasketPlusMinusWidget()
         updateLaunchBarDotValue( dotValue = volume)
+        updateSecondaryScreenVolume()
     }
 
     var isMuted = false;
@@ -294,12 +298,8 @@ class TestModule : PayAppBaseModule() {
     )
 
 
-
-
-
-    fun showBasketPlusMinusWidget() {
-
-        val widgetRender = RenderNode(
+    fun getBasketNodeWidgetUpdated(): RenderNode {
+        return RenderNode(
             type = RenderType.CARD,
             rows = listOf(
                 RenderNode(
@@ -309,7 +309,7 @@ class TestModule : PayAppBaseModule() {
                         plusLabel = "⬆️",
                         minusLabel = "⬇️",
                         iconSizeDp = 34,
-                   //     label = "$volume",
+                        //     label = "$volume",
                         labelTextStyleRef = "bodyMedium", // any textStyle key from your theme
                         minusAction = Action(
                             type = ActionType.CALL_MODULE,
@@ -328,10 +328,10 @@ class TestModule : PayAppBaseModule() {
                     divider = RenderDividerConfig(
                         thicknessDp = 2,
                         color = "black",
-                       // startInsetDp = 16,
-                       // endInsetDp = 16,
-                      //  paddingTopDp = 8,
-                      ///  paddingBottomDp = 8,
+                        // startInsetDp = 16,
+                        // endInsetDp = 16,
+                        //  paddingTopDp = 8,
+                        ///  paddingBottomDp = 8,
                     )
                 ),
                 RenderNode(
@@ -345,10 +345,14 @@ class TestModule : PayAppBaseModule() {
 
             )
         )
+    }
+
+
+    fun showBasketPlusMinusWidget() {
 
         updateWidget(
             widgetAppId = "basket_plus_minus",
-            newRender = widgetRender,
+            newRender = getBasketNodeWidgetUpdated(),
             spanColumns = 1,
             section = WidgetSection.BOTTOM,
         )
@@ -484,6 +488,11 @@ class TestModule : PayAppBaseModule() {
         )
     }
 
+    fun updateSecondaryScreenVolume(){
+        updateSecondaryScreen(
+            node = getBasketNodeWidgetUpdated(),
+        )
+    }
 
 
     override fun onModuleEnabled() {
@@ -531,6 +540,14 @@ class TestModule : PayAppBaseModule() {
             ),
             removeOnExit = true
         )
+
+        addSecondaryScreen(
+            node = getBasketNodeWidgetUpdated(),
+            removeOnExit = false,
+            width = 1
+        )
+
+
 
         updateInternationalCardBadge()
         // cardsWidget()

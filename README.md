@@ -62,8 +62,9 @@
 
 ## TODO:
 
-- secondary screen removeOnExit not working automatiucally.
-   - mostly an issue in here.
+- secondary screen removeOnExit not working automatically.
+   - mostly an issue in the demo.
+   - to work during a sale, modules must manually remove
  
 ### Modules to do:
 

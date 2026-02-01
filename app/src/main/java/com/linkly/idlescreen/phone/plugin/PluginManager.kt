@@ -116,10 +116,13 @@ object PluginManager {
     }
 
     /** Allow modules to add/remove a secondary screen via the idle host, per owner module. */
-    fun addSecondaryScreen(ownerModuleId: String,node: RenderNode, removeOnExit: Boolean = true, screenName: String? = null) {
+    fun addSecondaryScreen(ownerModuleId: String,node: RenderNode, removeOnExit: Boolean = true, screenName: String? = null, width:Int ) {
         idleHostCallbacks?.addSecondaryScreen(
             ownerModuleId = ownerModuleId,
-            node = node, removeOnExit = removeOnExit, screenName = screenName)
+            node = node, removeOnExit = removeOnExit,
+            screenName = screenName,
+            width = width
+        )
     }
      fun updateSecondaryScreen(ownerModuleId: String, node: RenderNode, screenName: String? = null) {
          idleHostCallbacks?.updateSecondaryScreen(ownerModuleId, node, screenName)

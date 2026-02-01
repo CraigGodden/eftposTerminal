@@ -277,13 +277,25 @@
       }
 
     },
-
-
     "secondaryScreen": {
-      "background": "secondaryScreenBackground",
-      "borderColor": "secondaryScreenBorder",
-      "borderWidthDp": 1,
-      "cornerRadiusDp": 8,
+      "widgetSectionContainer": {
+        "background": "secondaryScreenBackground",
+        "cornerRadiusDp": 0,
+        "topCornerRadiusDp": 0,
+        "bottomCornerRadiusDp": 0,
+        "borderColor": "secondaryScreenBorder",
+        "borderWidthDp": 0,
+        "gapDp": 1,
+        "paddingDp": 0
+      },
+      "widgets": {
+        "background": "lightBlue",
+        "cornerRadiusDp": 0,
+        "topCornerRadiusDp": 0,
+        "bottomCornerRadiusDp": 0,
+        "borderColor": "widgetBorder",
+        "borderWidthDp": 0
+      },
       "heightDp": 0,
       "widthDp": 0,
       "exists": true,

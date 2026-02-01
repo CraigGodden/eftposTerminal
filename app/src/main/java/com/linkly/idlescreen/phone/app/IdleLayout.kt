@@ -155,10 +155,13 @@ data class PoweredByStyle(
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable
 data class SecondaryScreenStyle(
-    val background: String = "#26000000",
-    val borderColor: String? = null,
-    val borderWidthDp: Int = 0,
-    val cornerRadiusDp: Int = 0,
+    val widgets: WidgetsStyle,
+    val widgetSectionContainer: WidgetSectionContainerStyle = WidgetSectionContainerStyle(),
+
+//    val background: String = "#26000000",
+//    val borderColor: String? = null,
+//    val borderWidthDp: Int = 0,
+//    val cornerRadiusDp: Int = 0,
     val heightDp: Int = 0,
     val widthDp: Int = 0,
     val clickable: Boolean = false,

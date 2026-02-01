@@ -134,6 +134,7 @@ private fun SecondaryDisplayContent(
                     widgets = widgets,
                     asset = asset,
                     dispatch = dispatch,
+                    useSecondaryScreen = true
                 )
             }
         }

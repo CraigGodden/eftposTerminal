@@ -353,19 +353,22 @@ interface ModuleContract {
     }
 
 
-    fun addSecondaryScreen(node: RenderNode, screenName:String? = null, removeOnExit: Boolean) {
+    fun addSecondaryScreen(node: RenderNode, screenName:String? = null,
+                           removeOnExit: Boolean, width: Int = -1) {
         PluginManager.addSecondaryScreen(
             ownerModuleId= manifest.moduleId,
             node = node,
             removeOnExit = removeOnExit,
-            screenName = screenName
+            screenName = screenName,
+            width = width
+
 
         )
     }
     fun removeSecondaryScreen(screenName:String? = null) {
         idleHostCallbacks?.removeSecondaryScreen(ownerModuleId = manifest.moduleId,screenName = screenName)
     }
-    
+
     fun removeSecondaryScreen() {
         idleHostCallbacks?.removeSecondaryScreen(ownerModuleId = manifest.moduleId)
     }
