@@ -547,8 +547,6 @@ fun IdleScreen(
         activeSecondaryContentState.value = secondaryScreenController.buildGridContent(showLastOnly = showLastOnly)
     }
 
-    // NOTE: SecondaryDisplayHost wiring has to be placed AFTER asset()/dispatch declarations.
-
     fun drawBadgesAsWidget() {
         val badges = moduleCallbacks.getStatusBarBadges()
         val badgeBarPosition = BadgeBarPosition.valueOf(theme.style.badgeBar?.position?:"ON_STATUS_BAR")
@@ -642,7 +640,6 @@ fun IdleScreen(
             showBorder = false
         )
     }
-
 
 
     // Register the module Callbacks once only
@@ -861,10 +858,7 @@ fun IdleScreen(
                     val (topSectionWidgets, bottomSectionWidgets1) = nonSystemBarWidgets.partition { it.section == WidgetSection.TOP }
                     val (bottomSectionWidgets, other) = bottomSectionWidgets1.partition { it.section == WidgetSection.BOTTOM }
 
-                    val (secondaryScreenSectionWidgets, none) = other.partition { it.section == WidgetSection.SECONDARY_SCREEN }
-
-
-
+//                    val (secondaryScreenSectionWidgets, none) = other.partition { it.section == WidgetSection.SECONDARY_SCREEN }
                     val containerStyle = theme.style.widgetSectionContainer
                     val gap = (containerStyle.gapDp?.dp) ?: 4.dp
 
@@ -885,7 +879,6 @@ fun IdleScreen(
                              theme.style.cardLogoBar?.position == CardLogoPosition.BOTTOM_OF_SCREEN.name ||
                              theme.style.cardLogoBar?.position == CardLogoPosition.AFTER_STATUS_BAR.name ||
                              theme.style.cardLogoBar?.position == CardLogoPosition.TOP_OF_SCREEN.name
-
                              )
                          {
                              drawCardLogoAsWidget()

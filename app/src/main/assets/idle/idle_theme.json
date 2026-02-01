@@ -16,7 +16,7 @@
       },
       "time": {
         "typographyRef": "bodyMedium",
-        "fontSize": "54sp",
+        "fontSize": "64sp",
         "fontFamily": "linkly",
         "fontWeight": "Bold",
         "color": "statusBarText",
@@ -103,7 +103,6 @@
       "launchBarTextStyle": {
         "typographyRef": "badgeBarTextStyle"
       },
-
       "button": {
         "typographyRef": "bodyMedium"
       },
@@ -264,12 +263,6 @@
 
     },
 
-    "eftpos":
-    {
-      "background": "primary",
-      "cardScreen": {
-      }
-    },
     "modules": {
       "Bricked": {
         "displayType": "WIDGETS",
@@ -302,7 +295,6 @@
       "showLastOnly": false
     }
   },
-
   "modes": {
     "light": {
       "colors": {

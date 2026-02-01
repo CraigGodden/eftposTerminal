@@ -131,7 +131,7 @@ class ConfigurationModule : PayAppBaseModule() {
             screenName = "banner",
         )
 
-        if (ssExists && ssShowLastOnly== false) {
+        if (ssExists && !ssShowLastOnly) {
             // Show the default Secondary Screen: header text plus ANZ banner image.
             addSecondaryScreen(
                 node = RenderNode(

@@ -65,6 +65,9 @@
 - secondary screen removeOnExit not working automatically.
    - mostly an issue in the demo.
    - to work during a sale, modules must manually remove
+
+- auto height small widgets on a row
+  - found an easy way, but it caused a crash! may not have been efficient either
  
 ### Modules to do:
 
