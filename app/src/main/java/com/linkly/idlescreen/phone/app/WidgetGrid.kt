@@ -106,11 +106,12 @@ private fun RenderNodeView(
                 text = textValue,
                 style = ts,
                 theme = theme,
-                baseFontSizeSp = requestedSizeSp,
-                minFontSizeSp = minSizeSp,
+              //  baseFontSizeSp = requestedSizeSp,
+              //  minFontSizeSp = minSizeSp,
                 modifier = Modifier.fillMaxWidth(),
                 textAlign = align,
-
+                overrideColor = cfg?.color,
+                overrideFontSizeSp = cfg?.fontSize,
 
             )
         } else {
@@ -277,7 +278,7 @@ private fun RenderNodeView(
             }
 
             ThemedText(
-                text = annotatedTime,
+                text = annotatedTime.toString(),
                 style = timeStyle,
                 theme = theme,
                 modifier = Modifier.fillMaxWidth(),

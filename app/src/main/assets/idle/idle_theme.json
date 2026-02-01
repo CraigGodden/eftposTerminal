@@ -16,7 +16,7 @@
       },
       "time": {
         "typographyRef": "bodyMedium",
-        "fontSize": "64sp",
+        "fontSize": "54sp",
         "fontFamily": "linkly",
         "fontWeight": "Bold",
         "color": "statusBarText",

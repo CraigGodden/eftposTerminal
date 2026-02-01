@@ -90,7 +90,7 @@ fun TimeDateBlock(
                     }
 
                     ThemedText(
-                        text = annotated,
+                        text = annotated.toString(),
                         style = ts,
                         theme = theme,
                     )

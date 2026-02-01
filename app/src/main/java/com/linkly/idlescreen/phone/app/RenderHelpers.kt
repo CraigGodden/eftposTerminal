@@ -40,22 +40,16 @@ import com.linkly.idlescreen.phone.components.toColor
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontStyle
 
 
 import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.core.graphics.createBitmap
 import kotlin.text.toFloat
-
-private val LinklyFontFamily = FontFamily(
-    Font(
-        resId = R.font.linklynatux_regular,
-        weight = FontWeight.Normal,
-        style = FontStyle.Normal
-    ),
-    Font(R.font.linklynatux_black, FontWeight.Black)
-)
+import kotlin.text.toInt
 
 /**
  * Shared small rendering helpers used across IdleRenderer, StatusBar, WidgetGrid, Toasts, etc.
@@ -360,6 +354,10 @@ fun SafeSquareImage(model: String?, size: Dp, contentScale: ContentScale = Conte
     SimpleSquareImage(model, size, contentScale = contentScale, clipShape = clipShape)
 }
 
+
+
+// ----- Base Call that actually draws
+
 @SuppressLint("UnusedBoxWithConstraintsScope")
 @Composable
 fun AutoShrinkText(
@@ -370,7 +368,7 @@ fun AutoShrinkText(
     fontWeight: FontWeight,
     textAlign: TextAlign? = null,
     textDecoration: androidx.compose.ui.text.style.TextDecoration? = null,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     var currentSize by remember(text) { mutableStateOf(baseFontSizeSp.toFloat()) }
     var settled    by remember(text) { mutableStateOf(false) }
@@ -424,48 +422,38 @@ fun AutoShrinkText(
     text: String,
     style: TextStyle,
     theme: IdleScreenLayout,
-    // Parsed base font size from style.fontSize; callers can override when needed.
-    baseFontSizeSp: Int = parseSpToInt(style.fontSize, 14),
-    // Minimum font size in sp to shrink to.
-    minFontSizeSp: Int = baseFontSizeSp,
     modifier: Modifier = Modifier,
     textAlign: TextAlign? = null,
-
     overrideFontSizeSp: String? = null,
     overrideColor: String? = null,
-
-
-
     ) {
-    // Resolve color and decoration similar to ThemedText
-    val color = (theme.resolveThemeColor(style.color) ?: style.color.toColor())
-        .copy(alpha = style.alpha.toFloat())
 
+        val color: Color = resolveTextColor(
+            baseColorRef = style.color,
+            baseAlpha = style.alpha.toFloat(),
+            overrideColorRef = overrideColor,
+            resolveColorRef = { raw -> theme.resolveThemeColor(raw) }
+        )
+        val fontSizeSp = resolveFontSizeSp(
+            baseFontSizeRef = style.fontSize,
+            overrideFontSizeRef = overrideFontSizeSp,
+            defaultSp = 14
+        )
+        val decoration = resolveTextDecoration(
+            underline = style.underline,
+            strikethrough = style.strikethrough
+        )
 
-
-    val decoration = when {
-        style.underline && style.strikethrough ->
-            androidx.compose.ui.text.style.TextDecoration.combine(
-                listOf(
-                    androidx.compose.ui.text.style.TextDecoration.Underline,
-                    androidx.compose.ui.text.style.TextDecoration.LineThrough,
-                )
-            )
-        style.underline      -> androidx.compose.ui.text.style.TextDecoration.Underline
-        style.strikethrough  -> androidx.compose.ui.text.style.TextDecoration.LineThrough
-        else                  -> androidx.compose.ui.text.style.TextDecoration.None
-    }
-
-    AutoShrinkText(
-        text = text,
-        baseFontSizeSp = baseFontSizeSp,
-        minFontSize = minFontSizeSp,
-        color = color,
-        fontWeight = style.fontWeight.toCompose(),
-        textAlign = textAlign,
-        textDecoration = decoration,
-        modifier = modifier,
-    )
+        AutoShrinkText(
+            text = text,
+            baseFontSizeSp = fontSizeSp.value.toInt(),
+            minFontSize = 8,
+            color = color,
+            fontWeight = style.fontWeight.toCompose(),
+            textAlign = textAlign,
+            textDecoration = decoration,
+            modifier = modifier,
+        )
 }
 
 @SuppressLint("UnusedBoxWithConstraintsScope")
@@ -713,70 +701,28 @@ fun ThemedText(
     maxLines: Int = Int.MAX_VALUE,
     softWrap: Boolean = true,
     overflow: TextOverflow = TextOverflow.Clip,
-
     overrideFontSizeSp: String? = null,
     overrideColor: String? = null,
+    overrideFamily: String? = null,
 
 ) {
-
-//    val baseColor: Color =
-//        (theme.resolveThemeColor(style.color) ?: style.color.toColor())
-//            .copy(alpha = style.alpha.toFloat())
-//
-//    // If overrideColor is provided, resolve it through the theme or hex; else use baseColor
-//    val resolvedOverrideColor: Color? = overrideColor
-//        ?.let { raw ->
-//            theme.resolveThemeColor(raw) ?: raw.toColor()
-//        }
-//    val color: Color = resolvedOverrideColor ?: baseColor
-
     val color: Color = resolveTextColor(
         baseColorRef = style.color,
         baseAlpha = style.alpha.toFloat(),
         overrideColorRef = overrideColor,
         resolveColorRef = { raw -> theme.resolveThemeColor(raw) }
     )
-
-    val composeFamily: FontFamily = when (style.fontFamily?.lowercase()) {
-        null, "system" -> FontFamily.Default
-        "sans-serif"   -> FontFamily.SansSerif
-        "serif"        -> FontFamily.Serif
-        "monospace"    -> FontFamily.Monospace
-        "linkly"       -> LinklyFontFamily
-        else           -> FontFamily.Default
-    }
-
-    val decoration = when {
-        style.underline && style.strikethrough ->
-            androidx.compose.ui.text.style.TextDecoration.combine(
-                listOf(
-                    androidx.compose.ui.text.style.TextDecoration.Underline,
-                    androidx.compose.ui.text.style.TextDecoration.LineThrough,
-                )
-            )
-        style.underline     -> androidx.compose.ui.text.style.TextDecoration.Underline
-        style.strikethrough -> androidx.compose.ui.text.style.TextDecoration.LineThrough
-        else                -> androidx.compose.ui.text.style.TextDecoration.None
-    }
-
-
-    // Base font size from style
-//    val baseFontSizeInt = parseSpToInt(style.fontSize, 14)
-//    // If overrideFontSizeSp is provided (e.g. "18sp"), parse that, else use base
-//    val effectiveFontSizeInt = overrideFontSizeSp
-//        ?.let { parseSpToInt(it, baseFontSizeInt) }
-//        ?: baseFontSizeInt
-//    val fontSizeSp = effectiveFontSizeInt.sp
-
+    val composeFamily = resolveFontFamily(style.fontFamily, overrideFamily)
+    val decoration = resolveTextDecoration(
+        underline = style.underline,
+        strikethrough = style.strikethrough
+    )
     val fontSizeSp = resolveFontSizeSp(
         baseFontSizeRef = style.fontSize,
         overrideFontSizeRef = overrideFontSizeSp,
         defaultSp = 14
     )
-
-    //val fontSizeSp = parseSpToInt(style.fontSize, 14).sp
     val letterSpacingSp = parseSpToDouble(style.letterSpacing ?: "0sp", 0.0).sp
-
     val lineHeightSp =
         style.lineHeight?.takeIf { it.isNotBlank() }?.let { parseSpToInt(it, fontSizeSp.value.toInt()).sp }
             ?: androidx.compose.ui.unit.TextUnit.Unspecified
@@ -794,66 +740,7 @@ fun ThemedText(
         textDecoration = decoration,
         maxLines = maxLines,
         softWrap = softWrap,
-        overflow = overflow,
-    )
-}
-
-@Composable
-fun ThemedText(
-    text: AnnotatedString,
-    style: TextStyle,
-    theme: IdleScreenLayout,
-    modifier: Modifier = Modifier,
-    textAlign: TextAlign? = null,
-    maxLines: Int = Int.MAX_VALUE,
-    softWrap: Boolean = true,
-    overflow: TextOverflow = TextOverflow.Clip,
-) {
-    val color = (theme.resolveThemeColor(style.color) ?: style.color.toColor())
-        .copy(alpha = style.alpha.toFloat())
-
-    val composeFamily: FontFamily = when (style.fontFamily?.lowercase()) {
-        null, "system" -> FontFamily.Default
-        "sans-serif"   -> FontFamily.SansSerif
-        "serif"        -> FontFamily.Serif
-        "monospace"    -> FontFamily.Monospace
-        "linkly"       -> FontFamily(Font(R.font.linklynatux_regular))
-        else            -> FontFamily.Default
-    }
-
-    val decoration = when {
-        style.underline && style.strikethrough ->
-            androidx.compose.ui.text.style.TextDecoration.combine(
-                listOf(
-                    androidx.compose.ui.text.style.TextDecoration.Underline,
-                    androidx.compose.ui.text.style.TextDecoration.LineThrough,
-                )
-            )
-        style.underline     -> androidx.compose.ui.text.style.TextDecoration.Underline
-        style.strikethrough -> androidx.compose.ui.text.style.TextDecoration.LineThrough
-        else                -> androidx.compose.ui.text.style.TextDecoration.None
-    }
-
-    val fontSizeSp = parseSpToInt(style.fontSize, 14).sp
-    val letterSpacingSp = parseSpToDouble(style.letterSpacing ?: "0sp", 0.0).sp
-    val lineHeightSp = (style.lineHeight ?: style.fontSize)
-        .let { parseSpToInt(it, fontSizeSp.value.toInt()) }
-        .sp
-
-    Text(
-        text = text,
-        modifier = modifier,
-        color = color,
-        fontSize = fontSizeSp,
-        fontWeight = style.fontWeight.toCompose(),
-        fontFamily = composeFamily,
-        letterSpacing = letterSpacingSp,
-        lineHeight = lineHeightSp,
-        textAlign = textAlign,
-        textDecoration = decoration,
-        maxLines = maxLines,
-        softWrap = softWrap,
-        overflow = if (softWrap) TextOverflow.Clip else TextOverflow.Ellipsis,
+        overflow = overflow
     )
 }
 
@@ -893,8 +780,23 @@ fun ThemedDivider(
     }
 }
 
-
-fun resolveTextColor(
+private fun resolveTextDecoration(
+    underline: Boolean,
+    strikethrough: Boolean
+): TextDecoration =
+    when {
+        underline && strikethrough ->
+            TextDecoration.combine(
+                listOf(
+                    TextDecoration.Underline,
+                    TextDecoration.LineThrough,
+                )
+            )
+        underline     -> TextDecoration.Underline
+        strikethrough -> TextDecoration.LineThrough
+        else          -> TextDecoration.None
+    }
+private fun resolveTextColor(
     baseColorRef: String?,
     baseAlpha: Float,
     overrideColorRef: String? = null,
@@ -912,7 +814,7 @@ fun resolveTextColor(
 
     return overrideColor ?: baseColor
 }
-fun resolveFontSizeSp(
+private fun resolveFontSizeSp(
     baseFontSizeRef: String?,
     overrideFontSizeRef: String? = null,
     defaultSp: Int = 14
@@ -926,4 +828,25 @@ fun resolveFontSizeSp(
     return effectiveSize.sp
 }
 
+private val LinklyFontFamily = FontFamily(
+    Font(R.font.linklynatux_regular, FontWeight.Normal),
+    Font(R.font.linklynatux_black, FontWeight.Black),
+)
 
+private fun resolveFontFamily(
+    baseFontFamily: String?,
+    overrideFontFamily: String?=null
+): FontFamily {
+    val effective = overrideFontFamily
+        ?.takeIf { it.isNotBlank() }
+        ?: baseFontFamily
+
+    return when (effective?.lowercase()) {
+        null, "system" -> FontFamily.Default
+        "sans-serif"  -> FontFamily.SansSerif
+        "serif"       -> FontFamily.Serif
+        "monospace"   -> FontFamily.Monospace
+        "linkly"      -> LinklyFontFamily
+        else          -> FontFamily.Default
+    }
+}
