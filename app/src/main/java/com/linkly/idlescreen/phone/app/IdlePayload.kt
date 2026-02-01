@@ -411,6 +411,8 @@ data class RenderNode(
     val header: RenderNode? = null,
     val rows: List<RenderNode>? = null,
     val footer: RenderNode? = null,
+
+    val metaData: Map<String, String>? = null,
    // val style: String? = null,
     // Simple text content for this node. When textConfig is also provided, textConfig.text takes precedence in renderers that support it.
     val text: String? = null,

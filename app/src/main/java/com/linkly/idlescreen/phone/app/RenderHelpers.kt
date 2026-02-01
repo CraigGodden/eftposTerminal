@@ -690,6 +690,202 @@ fun CenteredQRCode(
  * This centralizes how fontSize, weight, color, letterSpacing, lineHeight and
  * decorations are applied so widgets, status bar, launch bar, etc. stay consistent.
  */
+//
+//@Composable
+//fun ThemedText(
+//    text: String,
+//    style: TextStyle,
+//    theme: IdleScreenLayout,
+//    modifier: Modifier = Modifier,
+//    textAlign: TextAlign? = null,
+//    maxLines: Int = Int.MAX_VALUE,
+//    softWrap: Boolean = true,
+//    overflow: TextOverflow = TextOverflow.Clip,
+//    overrideFontSizeSp: String? = null,
+//    overrideColor: String? = null,
+//    overrideFamily: String? = null,
+//
+//) {
+//    val color: Color = resolveTextColor(
+//        baseColorRef = style.color,
+//        baseAlpha = style.alpha.toFloat(),
+//        overrideColorRef = overrideColor,
+//        resolveColorRef = { raw -> theme.resolveThemeColor(raw) }
+//    )
+//    val composeFamily = resolveFontFamily(style.fontFamily, overrideFamily)
+//    val decoration = resolveTextDecoration(
+//        underline = style.underline,
+//        strikethrough = style.strikethrough
+//    )
+//    val fontSizeSp = resolveFontSizeSp(
+//        baseFontSizeRef = style.fontSize,
+//        overrideFontSizeRef = overrideFontSizeSp,
+//        defaultSp = 14
+//    )
+//    val letterSpacingSp = parseSpToDouble(style.letterSpacing ?: "0sp", 0.0).sp
+//    val lineHeightSp =
+//        style.lineHeight?.takeIf { it.isNotBlank() }?.let { parseSpToInt(it, fontSizeSp.value.toInt()).sp }
+//            ?: androidx.compose.ui.unit.TextUnit.Unspecified
+//
+//    Text(
+//        text = text,
+//        modifier = modifier,
+//        color = color,
+//        fontSize = fontSizeSp,
+//        fontWeight = style.fontWeight.toCompose(),
+//        fontFamily = composeFamily,
+//        letterSpacing = letterSpacingSp,
+//        lineHeight = lineHeightSp,
+//        textAlign = textAlign,
+//        textDecoration = decoration,
+//        maxLines = maxLines,
+//        softWrap = softWrap,
+//        overflow = overflow
+//    )
+//}
+//
+//@Composable
+//fun ThemedText(
+//    text: AnnotatedString,
+//    style: TextStyle,
+//    theme: IdleScreenLayout,
+//    modifier: Modifier = Modifier,
+//    textAlign: TextAlign? = null,
+//    maxLines: Int = Int.MAX_VALUE,
+//    softWrap: Boolean = true,
+//    overflow: TextOverflow = TextOverflow.Clip,
+//    overrideFontSizeSp: String? = null,
+//    overrideColor: String? = null,
+//    overrideFamily: String? = null,
+//
+//    ) {
+//    val color: Color = resolveTextColor(
+//        baseColorRef = style.color,
+//        baseAlpha = style.alpha.toFloat(),
+//        overrideColorRef = overrideColor,
+//        resolveColorRef = { raw -> theme.resolveThemeColor(raw) }
+//    )
+//    val composeFamily = resolveFontFamily(style.fontFamily, overrideFamily)
+//    val decoration = resolveTextDecoration(
+//        underline = style.underline,
+//        strikethrough = style.strikethrough
+//    )
+//    val fontSizeSp = resolveFontSizeSp(
+//        baseFontSizeRef = style.fontSize,
+//        overrideFontSizeRef = overrideFontSizeSp,
+//        defaultSp = 14
+//    )
+//    val letterSpacingSp = parseSpToDouble(style.letterSpacing ?: "0sp", 0.0).sp
+//    val lineHeightSp =
+//        style.lineHeight?.takeIf { it.isNotBlank() }?.let { parseSpToInt(it, fontSizeSp.value.toInt()).sp }
+//            ?: androidx.compose.ui.unit.TextUnit.Unspecified
+//
+//    Text(
+//        text = text,
+//        modifier = modifier,
+//        color = color,
+//        fontSize = fontSizeSp,
+//        fontWeight = style.fontWeight.toCompose(),
+//        fontFamily = composeFamily,
+//        letterSpacing = letterSpacingSp,
+//        lineHeight = lineHeightSp,
+//        textAlign = textAlign,
+//        textDecoration = decoration,
+//        maxLines = maxLines,
+//        softWrap = softWrap,
+//        overflow = overflow
+//    )
+//}
+//
+
+data class ResolvedTextStyle(
+    val color: Color,
+    val fontSize: androidx.compose.ui.unit.TextUnit,
+    val fontWeight: androidx.compose.ui.text.font.FontWeight,
+    val fontFamily: androidx.compose.ui.text.font.FontFamily,
+    val letterSpacing: androidx.compose.ui.unit.TextUnit,
+    val lineHeight: androidx.compose.ui.unit.TextUnit,
+    val decoration: androidx.compose.ui.text.style.TextDecoration,
+)
+
+fun resolveComposeTextStyle(
+    style: TextStyle,
+    theme: IdleScreenLayout,
+    overrideFontSizeSp: String? = null,
+    overrideColor: String? = null,
+    overrideFamily: String? = null,
+): ResolvedTextStyle {
+    val color: Color = resolveTextColor(
+        baseColorRef = style.color,
+        baseAlpha = style.alpha.toFloat(),
+        overrideColorRef = overrideColor,
+        resolveColorRef = { raw -> theme.resolveThemeColor(raw) }
+    )
+
+    val fontSize = resolveFontSizeSp(
+        baseFontSizeRef = style.fontSize,
+        overrideFontSizeRef = overrideFontSizeSp,
+        defaultSp = 14
+    )
+
+    val letterSpacing = parseSpToDouble(style.letterSpacing ?: "0sp", 0.0).sp
+
+    val lineHeight =
+        style.lineHeight
+            ?.takeIf { it.isNotBlank() }
+            ?.let { parseSpToInt(it, fontSize.value.toInt()).sp }
+            ?: androidx.compose.ui.unit.TextUnit.Unspecified
+
+    return ResolvedTextStyle(
+        color = color,
+        fontSize = fontSize,
+        fontWeight = style.fontWeight.toCompose(),
+        fontFamily = resolveFontFamily(style.fontFamily, overrideFamily),
+        letterSpacing = letterSpacing,
+        lineHeight = lineHeight,
+        decoration = resolveTextDecoration(style.underline, style.strikethrough),
+    )
+}
+
+
+@Composable
+fun ThemedText(
+    text: AnnotatedString,
+    style: TextStyle,
+    theme: IdleScreenLayout,
+    modifier: Modifier = Modifier,
+    textAlign: TextAlign? = null,
+    maxLines: Int = Int.MAX_VALUE,
+    softWrap: Boolean = true,
+    overflow: TextOverflow = TextOverflow.Clip,
+    overrideFontSizeSp: String? = null,
+    overrideColor: String? = null,
+    overrideFamily: String? = null,
+) {
+    val rs = resolveComposeTextStyle(
+        style = style,
+        theme = theme,
+        overrideFontSizeSp = overrideFontSizeSp,
+        overrideColor = overrideColor,
+        overrideFamily = overrideFamily,
+    )
+
+    Text(
+        text = text,
+        modifier = modifier,
+        color = rs.color,
+        fontSize = rs.fontSize,
+        fontWeight = rs.fontWeight,
+        fontFamily = rs.fontFamily,
+        letterSpacing = rs.letterSpacing,
+        lineHeight = rs.lineHeight,
+        textAlign = textAlign,
+        textDecoration = rs.decoration,
+        maxLines = maxLines,
+        softWrap = softWrap,
+        overflow = overflow
+    )
+}
 
 @Composable
 fun ThemedText(
@@ -704,46 +900,31 @@ fun ThemedText(
     overrideFontSizeSp: String? = null,
     overrideColor: String? = null,
     overrideFamily: String? = null,
+    ) {
+        val rs = resolveComposeTextStyle(
+            style = style,
+            theme = theme,
+            overrideFontSizeSp = overrideFontSizeSp,
+            overrideColor = overrideColor,
+            overrideFamily = overrideFamily,
+        )
 
-) {
-    val color: Color = resolveTextColor(
-        baseColorRef = style.color,
-        baseAlpha = style.alpha.toFloat(),
-        overrideColorRef = overrideColor,
-        resolveColorRef = { raw -> theme.resolveThemeColor(raw) }
-    )
-    val composeFamily = resolveFontFamily(style.fontFamily, overrideFamily)
-    val decoration = resolveTextDecoration(
-        underline = style.underline,
-        strikethrough = style.strikethrough
-    )
-    val fontSizeSp = resolveFontSizeSp(
-        baseFontSizeRef = style.fontSize,
-        overrideFontSizeRef = overrideFontSizeSp,
-        defaultSp = 14
-    )
-    val letterSpacingSp = parseSpToDouble(style.letterSpacing ?: "0sp", 0.0).sp
-    val lineHeightSp =
-        style.lineHeight?.takeIf { it.isNotBlank() }?.let { parseSpToInt(it, fontSizeSp.value.toInt()).sp }
-            ?: androidx.compose.ui.unit.TextUnit.Unspecified
-
-    Text(
-        text = text,
-        modifier = modifier,
-        color = color,
-        fontSize = fontSizeSp,
-        fontWeight = style.fontWeight.toCompose(),
-        fontFamily = composeFamily,
-        letterSpacing = letterSpacingSp,
-        lineHeight = lineHeightSp,
-        textAlign = textAlign,
-        textDecoration = decoration,
-        maxLines = maxLines,
-        softWrap = softWrap,
-        overflow = overflow
-    )
+        Text(
+            text = text,
+            modifier = modifier,
+            color = rs.color,
+            fontSize = rs.fontSize,
+            fontWeight = rs.fontWeight,
+            fontFamily = rs.fontFamily,
+            letterSpacing = rs.letterSpacing,
+            lineHeight = rs.lineHeight,
+            textAlign = textAlign,
+            textDecoration = rs.decoration,
+            maxLines = maxLines,
+            softWrap = softWrap,
+            overflow = overflow
+        )
 }
-
 
 @Composable
 fun ThemedDivider(

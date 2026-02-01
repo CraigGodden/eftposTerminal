@@ -62,39 +62,7 @@
 
 ## TODO:
 
-onClick = Action(
-- type = ActionType.CALL_MODULE,  ---> DONE
-  - onActionClicked(reason)
-- 
-- type = ActionType.WIDGET
-
-Secondary Screen
-- add Meta Data to the screen so the IdleScreen could use it to draw on larger screens.
-   - tag to indicate 
-     - time display 
-     - a screen is only shown whist a module is on screen
-     - the screen is shown during the entire sale.
-     - banner display
-     - card logs
-- we put the time, card logo below the banner so they never get drawn on a simple SS
-  - But.. the renderer could draw them on a larger SS
-
-
-Built in Fonts
-
-
-
-Common Style options in the theme:
-- "background" (possibly statusbar and launch-bar would share this)
-- "borderColor" 
-- "borderWidthDp"
-- "cornerRadiusDp"  --> used by all except status bar
-- "topCornerRadiusDp"  --> only status bar
-- "bottomCornerRadiusDp" --> only status var
-
-
-- Widget enhancements
-    
+ 
 ### Modules to do:
 
 
