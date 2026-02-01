@@ -286,7 +286,8 @@
       "cornerRadiusDp": 8,
       "heightDp": 0,
       "widthDp": 0,
-      "exists": true
+      "exists": true,
+      "showLastOnly": false
     }
   },
 

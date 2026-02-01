@@ -62,6 +62,8 @@
 
 ## TODO:
 
+- secondary screen removeOnExit not working automatiucally.
+   - mostly an issue in here.
  
 ### Modules to do:
 

@@ -59,6 +59,16 @@ fun rememberWidgetGridAutoColumns(
 }
 
 @Composable
+fun WidgetGridRenderNodeViewBridge(
+    node: RenderNode,
+    theme: IdleScreenLayout,
+    asset: (String?) -> String?,
+    dispatch: (Action?) -> Unit,
+) {
+    RenderNodeView(node = node, theme = theme, asset = asset, dispatch = dispatch)
+}
+
+@Composable
 private fun RenderNodeView(
     node: RenderNode,
     theme: IdleScreenLayout,
@@ -557,6 +567,14 @@ private fun RenderNodeView(
                         else
                             scale
                     )
+                } else {
+                    // Asset couldn't be resolved; render a visible placeholder instead of a blank box.
+                    Box(modifier = modifier, contentAlignment = Alignment.Center) {
+                        Text(
+                            text = "[missing image]",
+                            color = Color.White.copy(alpha = 0.7f)
+                        )
+                    }
                 }
             } else {
                 // Treat as a large emoji/text icon centered in the banner box.
@@ -584,8 +602,14 @@ private fun RenderNodeView(
                             modifier = iconModifier.size(sz),
                             contentScale = scale
                         )
+                    } else {
+                        // Asset couldn't be resolved; placeholder
+                        Text(
+                            text = "[img]",
+                            color = Color.White.copy(alpha = 0.7f)
+                        )
                     }
-                }else{
+                } else {
                     SimpleIconOrEmoji(
                         iconValue = raw,
                         size = sz,

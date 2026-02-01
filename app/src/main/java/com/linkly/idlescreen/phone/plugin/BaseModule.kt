@@ -229,15 +229,6 @@ abstract class BaseModule : ModuleContract {
             msg
         )
 
-    // Convenience: forward secondary-screen helpers to the idle host via PluginManager/module callbacks.
-    fun addSecondaryScreen(node: RenderNode, removeOnExit: Boolean = true) {
-        PluginManager.addSecondaryScreen(manifest.moduleId, node, removeOnExit)
-    }
-
-    fun removeSecondaryScreen() {
-        PluginManager.removeSecondaryScreen(manifest.moduleId)
-    }
-
     /**
      * Update this module's stored secondary screen RenderNode without
      * changing whether it is currently visible. If one of this module's
@@ -341,7 +332,13 @@ abstract class BaseModule : ModuleContract {
 
 
 
-        if (moduleEnabled)  onModuleEnabled() else onModuleDisabled()
+        if (moduleEnabled) {
+            onModuleEnabled()
+        } else {
+            // When a module is disabled, ensure any removeOnExit=true secondary screens are removed.
+            PluginManager.removeSecondaryScreen(manifest.moduleId)
+            onModuleDisabled()
+        }
 
 
        // extractVarsFromConfig()

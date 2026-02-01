@@ -6,8 +6,10 @@ import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.Typography as MaterialTypography
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
+import com.linkly.idlescreen.phone.components.resolveThemeColor
 import kotlinx.serialization.Serializable
 import kotlin.collections.containsKey
 import kotlin.text.get
@@ -160,7 +162,9 @@ data class SecondaryScreenStyle(
     val heightDp: Int = 0,
     val widthDp: Int = 0,
     val clickable: Boolean = false,
-    val exists: Boolean = false
+    val exists: Boolean = false,
+    /** When true, render only the last pushed secondary screen; when false, render all in push order. */
+    val showLastOnly: Boolean = true
 
 )
 
@@ -635,6 +639,8 @@ private fun IdleScreenLayout.resolveBaseTextStyleFromRef(ref: String): TextStyle
                 ?: modes?.values?.firstOrNull()?.colors?.get(key)
         }
         val resolvedColorToken = paletteColor ?: alias.color ?: base.color
+        // If this is a palette token (e.g. "statusBarText"), resolve it to an actual hex string.
+        val resolvedColor: String = this.resolveThemeColor(resolvedColorToken)?.toHexArgb() ?: resolvedColorToken
 
         //     val overrideFontSize      = resolveFontSizeSp(base.fontSize, alias.fontSize)
         //     val overrideLineHeight    = alias.lineHeight     ?: base.lineHeight
@@ -652,7 +658,7 @@ private fun IdleScreenLayout.resolveBaseTextStyleFromRef(ref: String): TextStyle
 
         return base.copy(
             fontFamily    = overrideFontFamily,
-            color         = resolvedColorToken,
+            color         = resolvedColor,
             alpha         = overrideAlpha,
             fontSize      = overrideFontSize ?: base.fontSize,
             fontWeight    = overrideWeight,
@@ -689,6 +695,8 @@ fun IdleScreenLayout.resolveTextStyle(ref: String?): TextStyle? {
                     ?: modes?.values?.firstOrNull()?.colors?.get(keyColor)
             }
             val resolvedColorToken = paletteColor ?: alias.color ?: base.color
+            val resolvedColor: String = this.resolveThemeColor(resolvedColorToken)?.toHexArgb() ?: resolvedColorToken
+
             val mergedFontSize   =
                 resolveSpWithDelta(base.fontSize,   alias.fontSize,   4f, 160f) ?: base.fontSize
             val mergedLineHeight =
@@ -703,7 +711,7 @@ fun IdleScreenLayout.resolveTextStyle(ref: String?): TextStyle? {
 
             return base.copy(
                 fontFamily    = mergedFontFamily,
-                color         = resolvedColorToken,
+                color         = resolvedColor,
                 alpha         = mergedAlpha,
                 fontSize      = mergedFontSize,
                 fontWeight    = mergedWeight,
@@ -765,3 +773,8 @@ fun getDefaultTextStyle(): TextStyle {
     )
 }
 
+// Helper: turn a Compose Color into "#AARRGGBB" so it can be stored in our JSON TextStyle.color
+private fun Color.toHexArgb(): String {
+    val argb = toArgb()
+    return String.format("#%08X", argb)
+}

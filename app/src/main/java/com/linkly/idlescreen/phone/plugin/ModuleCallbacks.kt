@@ -117,19 +117,24 @@ interface ModuleCallbacks {
     fun updateCardLogos(newLogos: List<CardLogo>)
 
     // Secondary screen APIs: rendered as a widget-like area on the idle screen.
-    fun addSecondaryScreen(node: RenderNode, removeOnExit: Boolean = true)
-    fun removeSecondaryScreen()
+ //   fun addSecondaryScreen(node: RenderNode, removeOnExit: Boolean = true)
+  //  fun removeSecondaryScreen()
 
     // Owner-aware secondary screen operations
-    fun addSecondaryScreenForOwner(ownerModuleId: String, node: RenderNode, removeOnExit: Boolean = true)
-    fun removeSecondaryScreenForOwner(ownerModuleId: String)
+    fun addSecondaryScreen(ownerModuleId: String, node: RenderNode, removeOnExit: Boolean = true, screenName: String? = null)
+    fun removeSecondaryScreen(ownerModuleId: String,  screenName: String? = null)
+    fun removeSecondaryScreen( screenName: String? = null)
+
+
+    /** Remove all secondary screens for this owner that were registered with removeOnExit=true. */
+    //fun removeSecondaryScreensOnExit(ownerModuleId: String)
 
     /**
      * Update the stored secondary-screen RenderNode for this owner without
      * changing which entry is active. Useful when preparing the next view
      * while another module’s screen is on top.
      */
-    fun updateSecondaryScreenForOwner(ownerModuleId: String, node: RenderNode)
+    fun updateSecondaryScreen(ownerModuleId: String, node: RenderNode, screenName: String? = null)
 
     // Allow modules to query the current autoColumns used by WidgetGrid.
     fun getWidgetGridAutoColumns(): Int

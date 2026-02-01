@@ -35,15 +35,16 @@ class Weather : PayAppBaseModule() {
 
     private fun updateWeather()
     {
-        // Add a temporary secondary screen while this update runs.
-        addSecondaryScreen(
-            node = RenderNode(
-                type = RenderType.TEXT,
-                text = "Weather Module stole the screen"
-            ),
-            removeOnExit = true
-
-        )
+        // Weather shouldn't steal the secondary screen permanently.
+        // If you want Weather to show something on the secondary screen, prefer updateSecondaryScreen()
+        // so it only affects Weather's own entry (and doesn't keep stacking / changing top-of-stack).
+        // For now, don't push any secondary-screen UI here.
+        // updateSecondaryScreen(
+        //     node = RenderNode(
+        //         type = RenderType.TEXT,
+        //         text = "Weather Module stole the screen"
+        //     )
+        // )
 
 
         val key = manifest.moduleId
@@ -259,7 +260,9 @@ class Weather : PayAppBaseModule() {
         // When the event/update completes, remove the most recent
         // secondary screen added by this module so any underlying
         // secondary screen (or base idle) becomes visible again.
-        removeSecondaryScreen()
+        // NOTE: This was popping other modules' secondary screens during startup.
+        // Only call removeSecondaryScreen() when Weather actually owns the top screen.
+        // removeSecondaryScreen()
     }
 
     override fun onModuleEnabled() {

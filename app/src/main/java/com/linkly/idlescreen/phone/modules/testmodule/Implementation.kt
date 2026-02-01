@@ -524,7 +524,10 @@ class TestModule : PayAppBaseModule() {
         addSecondaryScreen(
             node = RenderNode(
                 type = RenderType.TEXT,
-                text = "TestModule stole the screen"
+                textConfig = RenderTextConfig(
+                    text = "This is a secondary screen from testModule",
+                    textStyleRef = "header1",
+                )
             ),
             removeOnExit = true
         )

@@ -84,9 +84,11 @@ fun IdleScreen(
     var toastsState by remember { mutableStateOf<List<IdleToast>>(emptyList()) }
     var toastsEnabled by remember { mutableStateOf(true) }
 
-    // Secondary screen state: managed via a controller, but rendered as a widget in the status-bar section.
-    var secondaryScreensState by remember { mutableStateOf<List<SecondaryScreenEntry>>(emptyList()) }
-    val secondaryScreenController = remember { SecondaryScreenController(entriesState = mutableStateOf(secondaryScreensState)) }
+    // Secondary screen state: managed via a controller.
+    // IMPORTANT: the controller must write into the same Compose state object that we read from,
+    // otherwise pops/removals won't trigger recomposition and the secondary display won't clear.
+    val secondaryScreensState = remember { mutableStateOf<List<SecondaryScreenEntry>>(emptyList()) }
+    val secondaryScreenController = remember { SecondaryScreenController(entriesState = secondaryScreensState) }
 
     // Track the current autoColumns value computed by WidgetGrid so
     // non-composable callbacks can expose it to modules.
@@ -503,25 +505,22 @@ fun IdleScreen(
                 // No-op or hook for future global logo row; currently unused.
             }
 
-            // Secondary screen APIs: delegate to controller. Owner is the plugin id; here we'll
-            // use a generic id until per-plugin callbacks are introduced.
-            override fun addSecondaryScreen(node: RenderNode, removeOnExit: Boolean) {
-                secondaryScreenController.addSecondaryScreen(ownerId = "__generic__", node = node, removeOnExit = removeOnExit)
-            }
-
-            override fun removeSecondaryScreen() {
-                secondaryScreenController.removeSecondaryScreen(ownerId = "__generic__")
-            }
-
-            override fun addSecondaryScreenForOwner(ownerModuleId: String, node: RenderNode, removeOnExit: Boolean) {
+            override fun addSecondaryScreen(ownerModuleId: String, node: RenderNode,
+                                            removeOnExit: Boolean,screenName: String?) {
                 secondaryScreenController.addSecondaryScreen(ownerId = ownerModuleId, node = node, removeOnExit = removeOnExit)
             }
 
-            override fun removeSecondaryScreenForOwner(ownerModuleId: String) {
-                secondaryScreenController.removeSecondaryScreen(ownerId = ownerModuleId)
+            // remove by ModuleId and/or name
+            override fun removeSecondaryScreen(ownerModuleId: String, screenName: String?) {
+                secondaryScreenController.removeSecondaryScreen(ownerId = ownerModuleId, screenName = screenName)
             }
 
-            override fun updateSecondaryScreenForOwner(ownerModuleId: String, node: RenderNode) {
+            // remove by Name.
+            override fun removeSecondaryScreen(screenName: String?) {
+                secondaryScreenController.removeSecondaryScreen(ownerId = "", screenName = screenName)
+            }
+
+            override fun updateSecondaryScreen(ownerModuleId: String, node: RenderNode, screenName: String?) {
                 secondaryScreenController.updateSecondaryScreen(ownerId = ownerModuleId, node = node)
             }
 
@@ -529,8 +528,20 @@ fun IdleScreen(
         }
     }
 
-    // helper to expose current active secondary screen node for rendering
-    val activeSecondaryScreen: RenderNode? = secondaryScreenController.activeEntry?.node
+    // helper to expose current active secondary screen entry for rendering
+    val activeSecondaryEntry: SecondaryScreenEntry? = secondaryScreenController.activeEntry
+
+    // State that the secondary-display Presentation reads (WidgetGrid content).
+    val activeSecondaryContentState = remember { mutableStateOf<SecondaryScreenContent?>(null) }
+
+    // Keep it synced with the controller's active entry by mirroring the top RenderNode
+    // into a single-item WidgetGrid.
+    LaunchedEffect(activeSecondaryEntry) {
+        val showLastOnly = theme.style.secondaryScreen?.showLastOnly ?: true
+        activeSecondaryContentState.value = secondaryScreenController.buildGridContent(showLastOnly = showLastOnly)
+    }
+
+    // NOTE: SecondaryDisplayHost wiring has to be placed AFTER asset()/dispatch declarations.
 
     fun drawBadgesAsWidget() {
         val badges = moduleCallbacks.getStatusBarBadges()
@@ -697,12 +708,11 @@ fun IdleScreen(
                     val manifest = engine.manifest
                     if (manifest.registeredEntryPoints.contains(ModuleEntryPoints.OnHealthMessageBuild)) {
                         val entry = engine.onHealthMessage()
-                        // After the module has handled the health message, remove any
-                        // transient secondary screens it marked as removeOnExit.
-                        secondaryScreenController.removeOnExit(ownerId = manifest.moduleId)
+                        // NOTE: Don't clear secondary screens here.
+                        // Health polling can occur while a module is still active, and removeOnExit=false
+                        // screens must never disappear. Even removeOnExit=true should only be applied
+                        // when the module actually exits.
                         if (entry != null) {
-                            // Use the entry.key (pluginId) as the field name and
-                            // the returned JsonObject as the value.
                             put(entry.key, entry.value)
                         }
                     }
@@ -745,9 +755,9 @@ fun IdleScreen(
 
                 // Unified callback: module figures out which timer by id
                 module.onTimedEvent(timer.logicalId)
-                // After the timed event completes for this module, remove any
-                // secondary screens it marked as removeOnExit.
-                secondaryScreenController.removeOnExit(ownerId = module.manifest.moduleId)
+                // NOTE: Don't clear secondary screens here.
+                // Timers can fire while the module is still active; removeOnExit should be applied
+                // only when the module exits (onDisabled/onExit), not on any timed event.
             }
         }
 
@@ -793,6 +803,23 @@ fun IdleScreen(
         }
     }
 
+    // --- Secondary display wiring (real Android secondary display) ---
+    val secondaryDisplayHost = remember {
+        SecondaryDisplayHost(
+            context = ctx,
+            idleTheme = theme,
+            activeContentState = activeSecondaryContentState,
+            asset = ::asset,
+            dispatch = dispatch,
+        )
+    }
+
+    LaunchedEffect(Unit) {
+        secondaryDisplayHost.start()
+    }
+    DisposableEffect(Unit) {
+        onDispose { secondaryDisplayHost.stop() }
+    }
 
     // Periodically (every 60s) fire the OnHealthMessageBuild entry point for
     // all modules that register it, aggregate their health JSON keyed by
@@ -823,8 +850,6 @@ fun IdleScreen(
                     // Partition widgets once into system-bar, top, and bottom sections based on explicit section.
                     val (systemBarWidgets, nonSystemBarWidgets) = widgetsState.partition {
                         it.section == WidgetSection.SYSTEM_BAR
-                        // test.. draw SS in system Bar for now
-                        //        ||  it.section == WidgetSection.SECONDARY_SCREEN
                     }
                    // val (topSectionWidgets, bottomSectionWidgets) = nonSystemBarWidgets.partition { it.section == WidgetSection.TOP }
                     val (topSectionWidgets, bottomSectionWidgets1) = nonSystemBarWidgets.partition { it.section == WidgetSection.TOP }
@@ -846,61 +871,20 @@ fun IdleScreen(
                         Spacer(Modifier.height(gap))
                     }
 
-                    statusBarState?.let {
-                        StatusBar(theme, it, ::asset, dispatch)
+                    statusBarState?.let { sb ->
+                        StatusBar(theme, sb, ::asset, dispatch)
 
-                        if (statusBarState!!.showBadges) {
-                            if (theme.style.badgeBar?.position != BadgeBarPosition.ON_STATUS_BAR.name &&
-                                theme.style.badgeBar?.position != BadgeBarPosition.NONE.name
-                            ) {
-                                drawBadgesAsWidget()
-                            }
-                        }
+                         // render card logo as widget if required.
+                         if (theme.style.cardLogoBar?.position != CardLogoPosition.NONE.name &&
+                             theme.style.cardLogoBar?.position == CardLogoPosition.BOTTOM_OF_SCREEN.name ||
+                             theme.style.cardLogoBar?.position == CardLogoPosition.AFTER_STATUS_BAR.name ||
+                             theme.style.cardLogoBar?.position == CardLogoPosition.TOP_OF_SCREEN.name
 
-                        // render card logo as widget if required.
-                        if (theme.style.cardLogoBar?.position != CardLogoPosition.NONE.name &&
-                            theme.style.cardLogoBar?.position == CardLogoPosition.BOTTOM_OF_SCREEN.name ||
-                            theme.style.cardLogoBar?.position == CardLogoPosition.AFTER_STATUS_BAR.name ||
-                            theme.style.cardLogoBar?.position == CardLogoPosition.TOP_OF_SCREEN.name
-
-                            )
-                        {
-                            drawCardLogoAsWidget()
-                        }
-
-                        val ss = theme.style.secondaryScreen
-                        // Use the configured background key (e.g. "secondaryScreenBackground") as the
-                        // widget backgroundColor string. WidgetGrid will resolve it via resolveThemeColor
-                        // when drawing, keeping behaviour consistent with other widgets.
-                        val bgColorKey = ss?.background ?: "secondaryScreenBackground"
-                        val showBorder = ss?.borderWidthDp ?: 0 > 0
-
-                        // If there's an active secondary screen, render it as a widget in the SYSTEM_BAR section.
-                        activeSecondaryScreen?.let { node ->
-
-
-                            // The Demo renders it as a widget above the Status Bar
-                            // - a real terminal would render it on the actual SS
-
-
-                            PluginManager.updateWidget(
-                                appId = "__secondary_screen__",
-                                newRender = node,
-                                onClick = null,
-                                spanColumns = -1,
-                                section = WidgetSection.NONE,
-                                pinToTop = true,
-                                pinToBottom = false,
-                                backgroundColor = bgColorKey,
-                                showBorder = showBorder
-                            )
-
-
-
-                        } ?: run {
-                            PluginManager.removeWidget("__secondary_screen__")
-                        }
-                 }
+                             )
+                         {
+                             drawCardLogoAsWidget()
+                         }
+                    }
 
                     // --- Top widget section (above advertising) ---
                     if (topSectionWidgets.isNotEmpty()) {
@@ -1074,6 +1058,16 @@ fun IdleScreen(
                     onFinished = {
                         // After END, always return to idle
                         activeApp = ActiveApp.IDLE
+                    },
+                    onEventComplete = {
+                        // Allow PayApp to explicitly notify completion.
+                        // Keep behaviour identical to onFinished for now.
+                       // activeApp = ActiveApp.IDLE
+
+                        // remove any widget in the secondary screen that has removeonExit = tru
+
+                        secondaryScreenController.removeOnExitScreens()
+
                     }
                 )
             }
@@ -1170,5 +1164,15 @@ private fun Background(theme: IdleScreenLayout, asset: (String?) -> String?) {
         }
     }
 }
+
+
+
+
+
+
+
+
+
+
 
 

@@ -21,7 +21,8 @@ fun PayAppScreen(
     onOk: () -> Unit,
     powerUpOnly: Boolean = false,
     isPowerUpComplete: Boolean = false,
-    transRecParam: TransRec? = null
+    transRecParam: TransRec? = null,
+    onEventComplete: () -> Unit = {}
 ) {
     val transRec = remember {
         // If the caller supplies a TransRec, reuse it; otherwise create a
@@ -105,7 +106,7 @@ fun PayAppScreen(
             for (module in modules) {
                 val engine = module.enginePlugin ?: continue
                 if (!engine.moduleEnabled) continue;
-                   engine.onTxn(transRec);  // should send Mpo2, but we dont have it.
+                engine.onTxn(transRec);  // should send Mpo2, but we dont have it.
             }
         }
         // When we leave POWER_UP into END during the boot session, treat
@@ -347,6 +348,7 @@ fun PayAppScreen(
 
    //     Log.d("PayAppScreen", "Applying transition from $currentState to $target with result $result")
 
+        onEventComplete()
 
         val oldState = currentState
         previousState = currentState
@@ -357,6 +359,14 @@ fun PayAppScreen(
         if (currentState != oldState) {
             skipScreen = false;
             resetPluginsRunFor(oldState)
+        }
+    }
+
+    // Ensure we only notify completion once per PayAppScreen instance.
+    var hasNotifiedEventComplete by remember { mutableStateOf(false) }
+    LaunchedEffect(currentState) {
+        if (!hasNotifiedEventComplete && currentState == PayState.END) {
+            hasNotifiedEventComplete = true
         }
     }
 
@@ -599,10 +609,16 @@ fun PayAppScreen(
                                 if (powerUpOnly) {
                                     // In power-up-only mode, don't render ResultScreen or
                                     // any other PayApp UI; just return immediately to Idle.
-                                    LaunchedEffect(Unit) { onOk() }
+                                    LaunchedEffect(Unit) {
+                                        // onEventComplete is fired by the state observer above.
+                                        onOk()
+                                    }
                                 } else {
                                     // Normal transaction END flow
-                                    LaunchedEffect(Unit) { onOk() }
+                                    LaunchedEffect(Unit) {
+                                        // onEventComplete is fired by the state observer above.
+                                        onOk()
+                                    }
                                     val (result, _) = ResultScreen(
                                         transRec = transRec,
                                         modifier = Modifier.padding(24.dp)

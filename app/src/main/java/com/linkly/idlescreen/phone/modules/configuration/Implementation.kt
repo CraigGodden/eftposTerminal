@@ -113,49 +113,27 @@ class ConfigurationModule : PayAppBaseModule() {
 
         addSecondaryScreen(
             node = secondaryScreen,
-            removeOnExit = false
+            removeOnExit = false,
+            screenName = "banner",
         )
 
         addSecondaryScreen(
             node = RenderNode(
                 type = RenderType.DATE_TIME,
                 textConfig = RenderTextConfig(
-                    textStyleRef = "time",             // or header/body alias
+                    textStyleRef = "time",
                     textAlignment = TextAlignment.CENTER
                 )
             ),
             removeOnExit = false
         )
 
-
         return ModuleResult.Continue
     }
 
-    private var removeSS = false;
     override fun onHealthMessage(): Map.Entry<String, JsonObject>? {
-
-        return null
-
-
-        if (removeSS)
-        {
-            debug("Removing Secondary Screen")
-            removeSecondaryScreen()
-            return null
-        };
-        removeSS = true;
-
-        debug("onHealthMessage")
-        addSecondaryScreen(
-            node = RenderNode(
-                type = RenderType.TEXT,
-                text = "Health Message from Configuration Module"
-            ),
-            removeOnExit = false
-
-        )
-
-
+        // Do not remove/add secondary screens from a periodic health callback.
+        // Health polling can occur frequently and shouldn't mutate the secondary-screen stack.
         return null
     }
 

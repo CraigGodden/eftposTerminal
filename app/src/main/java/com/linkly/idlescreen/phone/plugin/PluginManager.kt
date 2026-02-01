@@ -116,13 +116,25 @@ object PluginManager {
     }
 
     /** Allow modules to add/remove a secondary screen via the idle host, per owner module. */
-    fun addSecondaryScreen(ownerModuleId: String, node: RenderNode, removeOnExit: Boolean = true) {
-        idleHostCallbacks?.addSecondaryScreenForOwner(ownerModuleId, node, removeOnExit)
+    fun addSecondaryScreen(ownerModuleId: String,node: RenderNode, removeOnExit: Boolean = true, screenName: String? = null) {
+        idleHostCallbacks?.addSecondaryScreen(
+            ownerModuleId = ownerModuleId,
+            node = node, removeOnExit = removeOnExit, screenName = screenName)
+    }
+     fun updateSecondaryScreen(ownerModuleId: String, node: RenderNode, screenName: String? = null) {
+         idleHostCallbacks?.updateSecondaryScreen(ownerModuleId, node, screenName)
+     }
+
+
+    fun removeSecondaryScreen(ownerModuleId: String, screenName: String? = null) {
+        idleHostCallbacks?.removeSecondaryScreen(ownerModuleId, screenName)
     }
 
-    fun removeSecondaryScreen(ownerModuleId: String) {
-        idleHostCallbacks?.removeSecondaryScreenForOwner(ownerModuleId)
-    }
+    /** Remove all secondary screens for a module that were registered with removeOnExit=true. */
+//    fun removeSecondaryScreensOnExit(ownerModuleId: String) {
+//        // Delegate to the idle host; host decides what to remove.
+//        idleHostCallbacks?.removeSecondaryScreensOnExit(ownerModuleId)
+//    }
 
     /** Globally enable or disable all module-driven widgets on the idle screen. */
     fun setWidgetsEnabled(enabled: Boolean) {
@@ -535,7 +547,7 @@ object PluginManager {
         return null
     }
 
-    fun updateSecondaryScreen(ownerModuleId: String, node: RenderNode) {
-        idleHostCallbacks?.updateSecondaryScreenForOwner(ownerModuleId, node)
-    }
+//    fun updateSecondaryScreen(ownerModuleId: String, node: RenderNode) {
+//        idleHostCallbacks?.updateSecondaryScreen(ownerModuleId, node)
+//    }
 }

@@ -13,13 +13,15 @@ object DefaultPayAppHost : PayAppHost {
         transRec: TransRec,
         powerUpOnly: Boolean,
         isPowerUpComplete: Boolean,
-        onFinished: () -> Unit
+        onFinished: () -> Unit,
+        onEventComplete: () -> Unit
     ) {
         PayAppScreen(
             onOk = { onFinished() },
             powerUpOnly = powerUpOnly,
             isPowerUpComplete = isPowerUpComplete,
-            transRecParam = transRec
+            transRecParam = transRec,
+            onEventComplete = onEventComplete
         )
     }
 }

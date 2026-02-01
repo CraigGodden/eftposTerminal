@@ -10,6 +10,7 @@ import com.linkly.idlescreen.phone.app.RenderNode
 import com.linkly.idlescreen.phone.app.StatusBarBanner
 import com.linkly.idlescreen.phone.app.StatusBarCardLogos
 import com.linkly.idlescreen.phone.app.WidgetSection
+import com.linkly.idlescreen.phone.plugin.PluginManager.idleHostCallbacks
 import kotlinx.serialization.json.JsonObject
 
 /**
@@ -350,6 +351,25 @@ interface ModuleContract {
     fun getStatusBarBadges(): List<AppLineBadge> {
         return PluginManager.getStatusBarBadges()
     }
+
+
+    fun addSecondaryScreen(node: RenderNode, screenName:String? = null, removeOnExit: Boolean) {
+        PluginManager.addSecondaryScreen(
+            ownerModuleId= manifest.moduleId,
+            node = node,
+            removeOnExit = removeOnExit,
+            screenName = screenName
+
+        )
+    }
+    fun removeSecondaryScreen(screenName:String? = null) {
+        idleHostCallbacks?.removeSecondaryScreen(ownerModuleId = manifest.moduleId,screenName = screenName)
+    }
+    
+    fun removeSecondaryScreen() {
+        idleHostCallbacks?.removeSecondaryScreen(ownerModuleId = manifest.moduleId)
+    }
+
 }
 
 /** Simple description of a plugin-added button on the GetCard screen. */

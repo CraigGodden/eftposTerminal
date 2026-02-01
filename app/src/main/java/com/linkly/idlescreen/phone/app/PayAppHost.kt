@@ -14,6 +14,7 @@ interface PayAppHost {
         transRec: TransRec,
         powerUpOnly: Boolean,
         isPowerUpComplete: Boolean,
-        onFinished: () -> Unit
+        onFinished: () -> Unit,
+        onEventComplete: () -> Unit
     )
 }

@@ -7,6 +7,9 @@ import com.linkly.idlescreen.phone.PayApp.ReceiptContent
 import com.linkly.idlescreen.phone.PayApp.ReceiptFontSize
 import com.linkly.idlescreen.phone.PayApp.ReceiptLine
 import com.linkly.idlescreen.phone.PayApp.TransRec
+import com.linkly.idlescreen.phone.app.RenderNode
+import com.linkly.idlescreen.phone.app.RenderTextConfig
+import com.linkly.idlescreen.phone.app.RenderType
 import com.linkly.idlescreen.phone.modules.multimerchant.ui.MultiMerchantScreen
 import com.linkly.idlescreen.phone.plugin.ModuleManifestInterface
 import com.linkly.idlescreen.phone.plugin.ModuleResult
@@ -31,6 +34,17 @@ class MultiMerchantModule : PayAppBaseModule() {
 
         debug("MultiMerchant onTxnStart")
 
+        addSecondaryScreen(
+            node = RenderNode(
+                type = RenderType.TEXT,
+                textConfig = RenderTextConfig(
+                    text = "Waiting For Merchant Selection",
+                    textStyleRef = "header1",
+                )
+            ),
+            removeOnExit = true
+        )
+
         return showScreen { tr: TransRec, modifier: Modifier, onFinished: (ModuleResult) -> Unit ->
             MultiMerchantScreen(
                 transRec = tr,
@@ -50,6 +64,7 @@ class MultiMerchantModule : PayAppBaseModule() {
                         )
                     )
 
+                    removeSecondaryScreen()
                     onFinished(ModuleResult.Continue)
                 },
                 onCancel = {
