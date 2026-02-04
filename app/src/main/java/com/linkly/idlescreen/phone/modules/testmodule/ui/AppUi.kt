@@ -13,7 +13,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.linkly.idlescreen.phone.PayApp.PayState
 import com.linkly.idlescreen.phone.PayApp.TransRec
+import com.linkly.idlescreen.phone.app.asComposeTextStyle
+import com.linkly.idlescreen.phone.app.toComposeTextStyle
 import com.linkly.idlescreen.phone.plugin.ModuleResult
+import com.linkly.idlescreen.phone.plugin.PluginManager
 import kotlinx.coroutines.delay
 
 @Composable
@@ -111,6 +114,27 @@ fun TestModulePowerUpScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
             modifier = Modifier.padding(24.dp)
         ) {
+            Text(
+                text = "Style test",
+                style = "launchBarTextStyle".asComposeTextStyle()
+            )
+
+
+            val dateStyle =
+                PluginManager.getTheme()?.toComposeTextStyle("time")
+                    ?: MaterialTheme.typography.bodyMedium
+
+            Text(
+                text = "time test",
+                style = dateStyle
+            )
+
+            Text(
+                text = "Default test",
+                style = PluginManager.getTheme()?.toComposeTextStyle("date") ?:MaterialTheme.typography.bodyMedium
+            )
+
+
             Text(title, style = MaterialTheme.typography.headlineSmall, color = Color.White)
             Text(body, style = MaterialTheme.typography.bodyMedium, color = Color.White)
             Row(

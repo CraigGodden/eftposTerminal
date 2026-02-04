@@ -11,6 +11,8 @@ import com.linkly.idlescreen.phone.modules.dcc.ui.DccScreen
 import com.linkly.idlescreen.phone.plugin.ModuleManifestInterface
 import com.linkly.idlescreen.phone.plugin.ModuleResult
 import com.linkly.idlescreen.phone.plugin.PayAppBaseModule
+import com.linkly.idlescreen.phone.plugin.PluginManager
+import kotlinx.serialization.json.JsonObject
 import java.text.NumberFormat
 import java.util.Locale
 
@@ -44,6 +46,11 @@ class DccModule : PayAppBaseModule() {
                 onChoice = { useUsd ->
 
                     if (useUsd) {
+
+                        // signal to the PayApp to use US EMV tags if chio.
+                  //      tr.FixForeignCardForDCC()
+                        PluginManager.payCfg
+
                         tr.requestedNextState = PayState.PROCESSING;
                         dccWasUsed = true;
                         dccAmount = transRec.tamounts.amount * 0.65 // mock conversion rate
@@ -84,6 +91,7 @@ class DccModule : PayAppBaseModule() {
         }
         return ModuleResult.Continue
     }
+
 
 
     // Without this, screens won't draw. No idea why!!!!

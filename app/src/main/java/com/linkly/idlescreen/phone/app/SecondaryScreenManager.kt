@@ -41,14 +41,21 @@ class SecondaryScreenController(private val entriesState: MutableState<List<Seco
     /** Push a new secondary screen RenderNode for the given owner. */
     fun addSecondaryScreen(ownerId: String, node: RenderNode, removeOnExit: Boolean = true,
                            screenName: String? = null, width:Int =-1) {
-        entries = entries + SecondaryScreenEntry(
-            ownerId = ownerId,
-            screenName = screenName,
-            node = node,
-            removeOnExit = removeOnExit,
-            widgetWidth = width
-        )
-        log("add(node owner=$ownerId, removeOnExit=$removeOnExit)")
+
+
+        // TODO... update if already exists?
+//        if (entries.any { it.ownerId == ownerId && it.screenName == screenName }) {
+//            updateSecondaryScreen(ownerId, node, screenName)
+//            return
+//        }
+            entries = entries + SecondaryScreenEntry(
+                ownerId = ownerId,
+                screenName = screenName,
+                node = node,
+                removeOnExit = removeOnExit,
+                widgetWidth = width
+            )
+            log("add(node owner=$ownerId, removeOnExit=$removeOnExit)")
     }
 
     /** Update the stored RenderNode for all entries owned by [ownerId]. */

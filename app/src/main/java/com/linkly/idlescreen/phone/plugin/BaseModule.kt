@@ -7,6 +7,7 @@ import com.linkly.idlescreen.phone.PayApp.PayCfg
 import com.linkly.idlescreen.phone.PayApp.TransRec
 import com.linkly.idlescreen.phone.app.Action
 import com.linkly.idlescreen.phone.app.ActionType
+import com.linkly.idlescreen.phone.app.BadgeDotStyle
 import com.linkly.idlescreen.phone.app.RenderNode
 import kotlinx.serialization.json.*
 import java.util.AbstractMap
@@ -333,23 +334,57 @@ abstract class BaseModule : ModuleContract {
 
 
         if (moduleEnabled) {
+            addLaunchCapabilities(manifest.launchableScreens);
             onModuleEnabled()
         } else {
             // When a module is disabled, ensure any removeOnExit=true secondary screens are removed.
             PluginManager.removeSecondaryScreen(manifest.moduleId)
+
+
+
             onModuleDisabled()
         }
 
 
        // extractVarsFromConfig()
     }
-    fun addToLauncher(enabled: Boolean) {
-        if (!manifest.supportLaunch && enabled) return
 
-        val label = manifest.moduleId
-        val icon = manifest.launchIcon.ifBlank { "icons/apps.png" }
-        PluginManager.setLauncherEntryEnabled(manifest.moduleId, label, icon, enabled)
+    private fun addLaunchCapabilities(screens: List<LaunchableScreen>)
+    {
+        if (!manifest.supportLaunch ) return
+        screens.forEach { screen ->
+            if (screen.onLauncher)
+                addToLauncher(screen)
+
+            if(screen.onLaunchBarForAutoBuild)
+                addToLaunchBar(screen)
+        }
     }
+    private fun removeLaunchCapabilities(screens: List<LaunchableScreen>)
+    {
+        if (!manifest.supportLaunch ) return
+        screens.forEach { screen ->
+            if (screen.onLauncher)
+                addToLauncher(screen)
+
+            if(screen.onLaunchBarForAutoBuild)
+                addToLaunchBar(screen)
+        }
+    }
+    private fun addToLaunchBar(screen: LaunchableScreen) {
+        PluginManager.setLaunchBarEntryEnabled(manifest.moduleId,screen)
+    }
+   private  fun addToLauncher(screen: LaunchableScreen) {
+        PluginManager.setLauncherEntryEnabled(manifest.moduleId, screen)
+    }
+    fun removeFromLaunchBar(screen: LaunchableScreen) {
+
+    }
+
+    fun updateLaunchIconBadge( screen: LaunchableScreen,  dotValue: Int? = null, dotStyle: BadgeDotStyle? = null, ) {
+        PluginManager.updateLaunchBarDotValue(manifest.moduleId, screen, dotValue, dotStyle)
+    }
+
     /**
      * Enforce pluginManifest capabilities vs TMS desires.
      */
@@ -358,7 +393,7 @@ abstract class BaseModule : ModuleContract {
         if (allowLaunch && !manifest.supportLaunch) {
             allowLaunch = false
         }
-        addToLauncher(allowLaunch)
+      // addToLauncher(allowLaunch)
 
         // Widgets
         if (allowWidget && !manifest.supportWidgets) {
@@ -404,20 +439,6 @@ abstract class BaseModule : ModuleContract {
 
     fun buildHealthEntry(value: JsonObject): Map.Entry<String, JsonObject> =
         AbstractMap.SimpleEntry(manifest.moduleId, value)
-
-    fun addToLaunchBar(enabled: Boolean) {
-        if (!manifest.supportLaunch && enabled) return
-
-        val id = manifest.moduleId
-        val label = manifest.launchName
-        val icon = manifest.launchIcon.ifBlank { "icons/apps.png" }
-        // Default onClick is to launch this module's app by id.
-        val onClick = Action(
-            type = ActionType.LAUNCH_APP,
-            appId = id
-        )
-        PluginManager.setLaunchBarEntryEnabled(id, label, icon, onClick, enabled)
-    }
 
 
     /**

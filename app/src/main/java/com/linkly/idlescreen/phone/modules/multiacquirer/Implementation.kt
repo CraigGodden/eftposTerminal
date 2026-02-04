@@ -31,7 +31,6 @@ class MultiAcquirer : PayAppBaseModule() {
         allowAnz = getConfigVar("allowAnz", allowAnz)
 
         setConfigVar("saCount", saCount)
-        addToLauncher(false)
     }
 
     override fun onPowerUp(): ModuleResult {

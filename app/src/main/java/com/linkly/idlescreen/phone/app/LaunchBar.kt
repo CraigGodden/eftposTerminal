@@ -118,14 +118,21 @@ fun LaunchBar(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f, fill = !wrapHeight),
-            horizontalArrangement = Arrangement.SpaceBetween
+            horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             // Resolve label text style once per bar using the theme’s mapping.
             val labelTextStyle = theme.resolveTextStyle(lb.labelTextStyleRef) ?: getDefaultTextStyle()
 
+            // Give items a sensible minimum width so FlowRow wraps instead of compressing.
+            // This is intentionally conservative for small screens.
+            val minItemWidth = 72.dp
+
             effectiveLaunchBar.items.forEachIndexed { idx, item ->
                 Box(
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier
+                        .defaultMinSize(minWidth = minItemWidth)
+                        .wrapContentWidth(),
                     contentAlignment = Alignment.Center
                 ) {
                     Column(
@@ -135,9 +142,16 @@ fun LaunchBar(
                             .padding(horizontal = 8.dp, vertical = 6.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
+                        val iconValue: String? =
+                            if (item.icon.contains('/') || item.icon.contains('.')) {
+                                asset(item.icon) ?: item.icon
+                            } else {
+                                item.icon
+                            }
+
                         // Use the shared IconWithText so launch bar icons/labels match badge styling.
                         IconWithText(
-                            iconPath = asset(item.icon),
+                            iconPath = iconValue,
                             text = item.label,
                             iconSize = iconSize,
                             textStyle = labelTextStyle,
@@ -148,7 +162,7 @@ fun LaunchBar(
                         )
                     }
                 }
-                if (idx != effectiveLaunchBar.items.lastIndex) Spacer(Modifier.width(6.dp))
+                // spacing handled by FlowRow.horizontalArrangement
             }
         }
 

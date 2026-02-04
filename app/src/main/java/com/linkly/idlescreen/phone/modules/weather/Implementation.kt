@@ -103,7 +103,7 @@ class Weather : PayAppBaseModule() {
                         type = RenderType.IMAGE,
 
                         imageConfig = RenderImageConfig(
-                            file = manifest.launchIcon,
+                            file = "🚗",
 
                             shape = "ROUNDED",
                             contentScale = ImageContentScale.FIT,
@@ -266,14 +266,11 @@ class Weather : PayAppBaseModule() {
     }
 
     override fun onModuleEnabled() {
-//        addToLauncher(allowLaunch)
-        addToLaunchBar(true)
         useCelcius = getConfigVarFromManifest("useCelsius") as Boolean;
         updateWeather();
     }
     override fun onModuleDisabled() {
         // remove anything we may have created
-        addToLauncher(false)
         removeWidget("weather")
         removeWidget("weather2")
         removeWidget("weather3")

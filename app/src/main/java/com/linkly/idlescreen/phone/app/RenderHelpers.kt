@@ -30,6 +30,7 @@ import coil.compose.AsyncImage
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.graphics.Shape
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.EncodeHintType
@@ -39,6 +40,7 @@ import com.linkly.idlescreen.phone.components.toCompose
 import com.linkly.idlescreen.phone.components.toColor
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.ParagraphStyle
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.buildAnnotatedString
@@ -47,9 +49,17 @@ import androidx.compose.ui.text.font.FontStyle
 
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.unit.TextUnit
 import androidx.core.graphics.createBitmap
+import com.linkly.idlescreen.phone.plugin.PluginManager
+import com.linkly.idlescreen.phone.plugin.PluginManager.payCfg
 import kotlin.text.toFloat
 import kotlin.text.toInt
+
+import androidx.compose.ui.text.TextStyle as ComposeTextStyle
+import androidx.compose.ui.text.font.FontWeight as ComposeFontWeight
+
+
 
 /**
  * Shared small rendering helpers used across IdleRenderer, StatusBar, WidgetGrid, Toasts, etc.
@@ -961,7 +971,7 @@ fun ThemedDivider(
     }
 }
 
-private fun resolveTextDecoration(
+fun resolveTextDecoration(
     underline: Boolean,
     strikethrough: Boolean
 ): TextDecoration =
@@ -995,7 +1005,7 @@ private fun resolveTextColor(
 
     return overrideColor ?: baseColor
 }
-private fun resolveFontSizeSp(
+fun resolveFontSizeSp(
     baseFontSizeRef: String?,
     overrideFontSizeRef: String? = null,
     defaultSp: Int = 14
@@ -1031,3 +1041,29 @@ private fun resolveFontFamily(
         else          -> FontFamily.Default
     }
 }
+
+
+@Composable
+fun String?.asComposeTextStyle(
+    overrideColor: String? = null,
+    overrideFontSizeSp: String? = null,
+    overrideFamily: String? = null,
+    defaultSp: Int = 14,
+    fallback: ComposeTextStyle = MaterialTheme.typography.bodyMedium,
+
+    ): androidx.compose.ui.text.TextStyle {
+    val theme = PluginManager.getTheme()
+
+    val resolved= theme?.resolveTextStyle(this)
+
+
+
+    return resolved?.toComposeTextStyle(
+        theme = theme,
+        overrideColor = overrideColor,
+        overrideFontSizeSp = overrideFontSizeSp,
+        overrideFamily = overrideFamily
+    ) ?: fallback
+}
+
+

@@ -259,15 +259,16 @@ class TestModule : PayAppBaseModule() {
 
 
     var volume = 9
-    fun volumeDown(){ if (volume>0) volume--;
+    fun volumeDown(){
+        if (volume>0) volume--;
         showBasketPlusMinusWidget()
-        updateLaunchBarDotValue( dotValue = volume)
+       // updateLaunchBarDotValue( dotValue = volume)
         updateSecondaryScreenVolume()
 
     }
     fun volumeUp(){ if (volume< 11)volume++;
         showBasketPlusMinusWidget()
-        updateLaunchBarDotValue( dotValue = volume)
+     //   updateLaunchBarDotValue( dotValue = volume)
         updateSecondaryScreenVolume()
     }
 
@@ -497,7 +498,6 @@ class TestModule : PayAppBaseModule() {
 
     override fun onModuleEnabled() {
         internationalCardReadCount = getConfigVar("internationalCardReadCount", 0)
-        addToLauncher(true)
         addGetCardButton(GetCardButton(label = "International Card", cardType = "INTERNATIONAL"))
 
         showBasketPlusMinusWidget();
@@ -529,17 +529,20 @@ class TestModule : PayAppBaseModule() {
         if (spriteCount > 0)
             updateSprites("testSpriteSet", spriteImage, spriteCount)
 
-        // test secondary Screen
-        addSecondaryScreen(
-            node = RenderNode(
-                type = RenderType.TEXT,
-                textConfig = RenderTextConfig(
-                    text = "This is a secondary screen from testModule",
-                    textStyleRef = "header1",
-                )
-            ),
-            removeOnExit = true
-        )
+//        // test secondary Screen
+//        addSecondaryScreen(
+//            node = RenderNode(
+//                type = RenderType.TEXT,
+//                textConfig = RenderTextConfig(
+//                    text = "This is a secondary screen from testModule",
+//                    textStyleRef = "header1",
+//                )
+//            ),
+//            removeOnExit = true
+//        )
+//
+//        removeSecondaryScreen()
+
 
         addSecondaryScreen(
             node = getBasketNodeWidgetUpdated(),
@@ -554,11 +557,11 @@ class TestModule : PayAppBaseModule() {
         // BannerWidget()
 
         // launch bar entry with dot
-        setLaunchBarEntryEnabled(
-            enabled = true,
-            dotValue = volume,
-            dotStyle = null,
-        )
+//        setLaunchBarEntryEnabled(
+//            enabled = true,
+//            dotValue = volume,
+//            dotStyle = null,
+//        )
 
         // sprite test
         updateSprites("cardsSpriteSet", "icons/ant.gif", 0)
@@ -644,7 +647,6 @@ class TestModule : PayAppBaseModule() {
     override fun onModuleDisabled() {
         removeStatusBarBadge("intlCards")
         // remove launch bar entry when disabled
-        setLaunchBarEntryEnabled(enabled = false)
         removeGetCardButton(cardType = "INTERNATIONAL")
     }
     override fun onPowerUp(): ModuleResult {
@@ -653,12 +655,31 @@ class TestModule : PayAppBaseModule() {
   //      scheduleIntervalTimer(id = "updateBasket", intervalMs = 3000)
 
         debug("onAfterPowerUp: currentVars=$currentVars")
+
+        // test secondary Screen
+        addSecondaryScreen(
+            node = RenderNode(
+                type = RenderType.TEXT,
+                textConfig = RenderTextConfig(
+                    text = "This is a secondary screen from testModule",
+                    textStyleRef = "header1",
+                )
+            ),
+            removeOnExit = true
+        )
+
         // Use composable-based showScreen helper for power-up
         return showScreen() { tr, modifier, onFinished ->
             TestModulePowerUpScreen(
                 transRec = tr,
                 modifier = modifier,
-                onFinished = { result -> onFinished(result) }
+                onFinished =
+                    {
+                        result: ModuleResult ->
+                        removeSecondaryScreen()
+                        onFinished(result)
+                    }
+
             )
         }
     }
@@ -765,10 +786,6 @@ class TestModule : PayAppBaseModule() {
         return super.onFinancialCardRead(transRec)
     }
 
-    override fun onAmountChanged(transRec: TransRec) {
-
-    }
-
     override fun onAccountSelect(transRec: TransRec): ModuleResult {
         debug( "onSelectAccount called")
         return ModuleResult.Continue
@@ -843,6 +860,29 @@ class TestModule : PayAppBaseModule() {
         }
     }
 
+
+
+
+
+    override fun onLaunchScreen(action:Action)
+    {
+        debug("onLaunchScreen: action=$action")
+        when(action.reason)
+        {
+            "ShowTestScreen" -> {
+                // Show the module's launchable UI full-screen via the host's FullScreenDisplay path.
+                pendingFullScreen = { tr, modifier, onFinished ->
+                    TestModuleAppUi(
+                        onExit = { onFinished(ModuleResult.Continue) }
+                    )
+                }
+            }
+        }
+
+
+    }
+
+
     override fun onActionClicked(action: Action?) {
 
         actionClickedHandlers.find { it.first == action?.reason }?.second?.invoke()
@@ -853,9 +893,12 @@ class TestModule : PayAppBaseModule() {
     // Launchable UI from AppLauncher/LaunchBar
     override val pluginUiLaunchable: PluginUiLaunchable?
         get() = object : PluginUiLaunchable {
+
             @Composable
             override fun Content(onExit: () -> Unit) {
-                TestModuleAppUi(onExit = onExit)
+                TestModuleAppUi(
+                    onExit =  onExit
+                )
             }
         }
 

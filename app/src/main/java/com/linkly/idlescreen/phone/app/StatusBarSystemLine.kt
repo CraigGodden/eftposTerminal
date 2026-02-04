@@ -11,6 +11,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.unit.Dp
 
+
 @Composable
 fun StatusBarSystemLine(
     theme: IdleScreenLayout,
@@ -40,9 +41,20 @@ fun StatusBarSystemLine(
                         .clickable { dispatch(payloadMenu.action) }
                         .padding(menuPadding)
                 ) {
-                    SimpleSquareImage(asset(resolvedIconPath), menuIconSize)
+                    var iVal: String? = resolvedIconPath
+                    if (resolvedIconPath.contains('/') == true || resolvedIconPath.contains('.') == true) {
+                        iVal = asset(resolvedIconPath)
+                    }
+                    SimpleIconOrEmoji(
+                        iconValue = iVal,
+                        size = menuIconSize
+                    )
+                   // SimpleSquareImage(asset(resolvedIconPath), menuIconSize)
                 }
             }
         }
     }
 }
+
+
+

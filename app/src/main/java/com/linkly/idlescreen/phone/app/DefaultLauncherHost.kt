@@ -3,7 +3,7 @@ package com.linkly.idlescreen.phone.app
 import androidx.compose.runtime.Composable
 import com.linkly.idlescreen.phone.components.AppLauncher
 
-public data class LauncherEntry(val label: String, val icon: String?)
+public data class LauncherEntry(val label: String, val icon: String?, val reason: String?)
 
 /**
  * Default launcher implementation that preserves the existing behaviour

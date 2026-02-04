@@ -2,17 +2,22 @@ package com.linkly.idlescreen.phone.app
 
 import android.annotation.SuppressLint
 import android.util.Log
+import androidx.compose.animation.core.AnimationEndReason
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.Typography as MaterialTypography
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
 import com.linkly.idlescreen.phone.components.resolveThemeColor
+import com.linkly.idlescreen.phone.components.toCompose
 import kotlinx.serialization.Serializable
 import kotlin.collections.containsKey
 import kotlin.text.get
+
+import androidx.compose.ui.text.TextStyle as ComposeTextStyle
 
 // Helper to parse Material-style "Nsp" strings into Int or Double.
 fun parseSpToInt(value: String?, default: Int): Int =
@@ -257,11 +262,19 @@ data class LaunchBarStyle(
 )
 
 @Serializable
-data class LaunchBarItemConfig(
+data class launchAction(
     val type: String? = null,
+    val appId: String? = null,
+    val reason: String? = null,
+
+)
+
+@Serializable
+data class LaunchBarItemConfig(
     val icon: String? = null,
+    val screenName: String? = null,
     val label: String? = null,
-    val action: String? = null,
+    val action: launchAction?=null,
 )
 
 @SuppressLint("UnsafeOptInUsageError")
@@ -463,7 +476,6 @@ private val defaultTertiaryColour = Color(0xFF6750A4)
 private val defaultOnTertiaryColour = Color.White
 private val defaultScrimColour = Color(0x66000000)
 
-
 private fun Map<String, String>.resolveColor(
     key: String,
     fallback: Color,
@@ -477,17 +489,53 @@ private fun Map<String, String>.resolveColor(
 
     repeat(maxHops) {
         val next = this[current]?.trim()
-        if (next.isNullOrBlank()) return@repeat
-        if (!seen.add(current)) return fallback // loop
+
+        // If `current` is NOT an alias key in the map, stop resolving.
+        if (next.isNullOrBlank()) {
+            return try {
+                current.toComposeColor(fallback)
+            } catch (_: Throwable) {
+                fallback
+            }
+        }
+
+        // Loop detection
+        if (!seen.add(current)) return fallback
+
         current = next
     }
 
+    // maxHops exceeded; try parse whatever we ended on
     return try {
-        current.toComposeColor()
+        current.toComposeColor(fallback)
     } catch (_: Throwable) {
         fallback
     }
 }
+//private fun Map<String, String>.resolveColor(
+//    key: String,
+//    fallback: Color,
+//    maxHops: Int = 8
+//): Color {
+//    val start = this[key]?.trim().orEmpty()
+//    if (start.isBlank()) return fallback
+//
+//    var current = start
+//    val seen = HashSet<String>()
+//
+//    repeat(maxHops) {
+//        val next = this[current]?.trim()
+//        if (next.isNullOrBlank()) return@repeat
+//        if (!seen.add(current)) return fallback // loop
+//        current = next
+//    }
+//
+//    return try {
+//        current.toComposeColor()
+//    } catch (_: Throwable) {
+//        fallback
+//    }
+//}
 
 // -- Convert our theme colors into Material Versions
 fun IdleScreenLayout.toMaterialColorScheme(mode: String = "light"): ColorScheme {
@@ -781,3 +829,128 @@ private fun Color.toHexArgb(): String {
     val argb = toArgb()
     return String.format("#%08X", argb)
 }
+
+
+
+
+
+
+
+fun IdleScreenLayout.toComposeTextStyle(
+    styleName: String?,
+    overrideFontSizeSp: String? = null,
+    overrideColor: String? = null,
+    overrideFamily: String? = null,
+    defaultSp: Int = 14,
+    fallback: ComposeTextStyle = ComposeTextStyle.Default,
+): ComposeTextStyle {
+    // 1) Lookup the style (aliases first if you have them, then base styles)
+    val resolved: TextStyle = resolveTextStyle(styleName) ?: getDefaultTextStyle()
+
+    // 2) Convert the resolved data class style -> Compose style
+    return runCatching {
+        val resolved: TextStyle = resolveTextStyle(styleName) ?: getDefaultTextStyle()
+        resolved.toComposeTextStyle(
+            theme = this,
+            overrideFontSizeSp = overrideFontSizeSp,
+            overrideColor = overrideColor,
+            overrideFamily = overrideFamily,
+            defaultFontSizeSp = defaultSp
+        )
+    }.getOrElse {
+        fallback
+    }
+}
+
+fun TextStyle.toComposeTextStyle(
+    theme: IdleScreenLayout,
+    overrideFontSizeSp: String? = null,
+    overrideColor: String? = null,
+    overrideFamily: String? = null,
+    defaultFontSizeSp: Int = 14,
+): ComposeTextStyle {
+
+    /* ---------- COLOR ---------- */
+
+    val baseColor: Color =
+        (theme.resolveThemeColor(color) ?: color.toComposeColor())
+            .copy(alpha = alpha.toFloat())
+
+    val finalColor: Color =
+        overrideColor
+            ?.let { theme.resolveThemeColor(it) ?: it.toComposeColor() }
+            ?: baseColor
+
+
+    /* ---------- FONT FAMILY ---------- */
+
+//    val fontFamily: FontFamily =
+//        resolveFontFamily(
+//            fontFamily = fontFamily,
+//            overrideFamily = overrideFamily
+//        )
+
+
+    /* ---------- FONT SIZE ---------- */
+
+    val fontSize: TextUnit =
+        resolveFontSizeSp(
+            baseFontSizeRef = fontSize,
+            overrideFontSizeRef = overrideFontSizeSp,
+            defaultSp = defaultFontSizeSp
+        )
+
+
+    /* ---------- LETTER SPACING ---------- */
+
+    val letterSpacing: TextUnit =
+        parseSpToDouble(letterSpacing ?: "0sp", 0.0).sp
+
+
+    /* ---------- LINE HEIGHT ---------- */
+
+    val lineHeight: TextUnit =
+        lineHeight
+            ?.takeIf { it.isNotBlank() }
+            ?.let { parseSpToInt(it, fontSize.value.toInt()).sp }
+            ?: TextUnit.Unspecified
+
+
+    /* ---------- DECORATION ---------- */
+
+    val decoration: TextDecoration =
+        resolveTextDecoration(
+            underline = underline,
+            strikethrough = strikethrough
+        )
+
+
+    /* ---------- COMPOSE STYLE ---------- */
+
+    return ComposeTextStyle(
+        color = finalColor,
+        fontSize = fontSize,
+        fontWeight = fontWeight.toCompose(),
+     //   fontFamily = fontFamily,
+        letterSpacing = letterSpacing,
+        lineHeight = lineHeight,
+        textDecoration = decoration
+    )
+}
+
+data class ColorMap(
+    val name:String,
+    val color: Color
+)
+
+val colorMap = mutableListOf<ColorMap>(
+    ColorMap("primary", Color(0xFF6200EE),),
+    ColorMap("NAB", Color(0xFF03DAC6)),
+    ColorMap("onNAB", Color(0xFF03DAC6)),
+    ColorMap("NabRed", Color(0xFF27DA03)),
+    ColorMap("CBA", Color(0xFF03DAC6)),
+    ColorMap("onCBA", Color(0xFF03DAC6)),
+    ColorMap("westpac", Color(0xFF03DAC6)),
+)
+
+

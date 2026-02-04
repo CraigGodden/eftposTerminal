@@ -10,8 +10,6 @@ import com.linkly.idlescreen.phone.plugin.ModuleVarType
 class ConfigurationManifest : ModuleManifestInterface {
     override val moduleId: String = "Configuration"
 
-    override val launchIcon: String = "icons/menu.png"
-    override val launchName: String = "Configuration"
     override val supportLaunch: Boolean = false
     override val supportWidgets: Boolean = true
     override val supportBadges: Boolean = true

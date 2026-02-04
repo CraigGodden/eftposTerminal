@@ -63,16 +63,26 @@ interface ModuleCallbacks {
     fun loadModuleVars(pluginId: String): JsonObject?
     fun storeModuleVars(pluginId: String, vars: JsonObject)
 
-    fun setLauncherEntryEnabled(pluginId: String, label: String, icon: String?, enabled: Boolean)
-    fun setLaunchBarEntryEnabled(
-        id: String,
-        label: String,
-        icon: String,
-        onClick: Action?,
-        enabled: Boolean,
-        dotValue: Int? = null,
-        dotStyle: BadgeDotStyle? = null,
-    )
+//    fun setLauncherEntryEnabled(pluginId: String, label: String, icon: String?, enabled: Boolean)
+
+    fun setLauncherEntryEnabled(pluginId: String, screen: LaunchableScreen)
+
+    fun setLaunchBarEntryEnabled(id: String, screen: LaunchableScreen)
+
+    fun removeLaunchBarEntry(screen: LaunchableScreen)
+
+
+    fun updateLaunchBarDotValue(id: String, screen: LaunchableScreen, dotValue: Int? = null, dotStyle: BadgeDotStyle? = null)
+
+//    fun setLaunchBarEntryEnabled(
+//        id: String,
+//        label: String,
+//        icon: String,
+//        onClick: Action?,
+//        enabled: Boolean,
+//        dotValue: Int? = null,
+//        dotStyle: BadgeDotStyle? = null,
+//    )
 
   //  fun updateLaunchBarBadgeValue(id:String, value: Any?)
 

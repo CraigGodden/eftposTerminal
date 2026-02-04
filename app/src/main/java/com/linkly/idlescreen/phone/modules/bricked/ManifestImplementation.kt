@@ -18,8 +18,6 @@ enum class BrickedDisplayType{
 
 class BrickedManifest : ModuleManifestInterface {
     override val moduleId: String = "Bricked"
-    override val launchIcon: String = ""
-    override val launchName: String = "Bricked"
     override val supportLaunch: Boolean = false
     override val supportWidgets: Boolean = true
     override val supportBadges: Boolean = true

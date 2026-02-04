@@ -103,7 +103,9 @@ interface ModuleContract {
     fun onBasketData(basket: kotlinx.serialization.json.JsonObject){ }
     fun onGetTokenList(): JsonObject? = null
 
-    fun onAmountChanged(transRec: TransRec){}
+//    fun onAmountChanged(transRec: TransRec){}
+
+    fun onLaunchScreen(action: IdleAction){ }
 
     fun onActionClicked(action: IdleAction?){}
 
@@ -310,20 +312,9 @@ interface ModuleContract {
     }
 
     // --- Launch Bar helpers ---
-    /** Request a launch bar entry (bottom row) for this module. */
-    fun setLaunchBarEntryEnabled(
-        id: String = manifest.moduleId,
-        label: String = manifest.launchName,
-        icon: String = manifest.launchIcon,
-        onClick: IdleAction? = null,
-        enabled: Boolean,
-        dotValue: Int? = null,
-        dotStyle: BadgeDotStyle? = null,
-    ) {
-        PluginManager.setLaunchBarEntryEnabled(id, label, icon, onClick, enabled, dotValue, dotStyle)
-    }
-    fun updateLaunchBarDotValue( dotValue: Int? = null,dotStyle: BadgeDotStyle? = null, ){
-        setLaunchBarEntryEnabled(enabled = true, dotValue = dotValue, dotStyle = dotStyle)
+
+    fun updateLaunchBarDotValue( screen: LaunchableScreen,  dotValue: Int? = null,dotStyle: BadgeDotStyle? = null, ){
+        PluginManager.updateLaunchBarDotValue(manifest.moduleId, screen)
     }
 
     // --- Advertising helpers ---

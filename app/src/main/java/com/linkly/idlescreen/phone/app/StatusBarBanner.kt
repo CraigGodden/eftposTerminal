@@ -67,13 +67,8 @@ fun StatusBarBanner(
                     contentScale = cs
                 )
 
-                // Reuse existing menu button composable if available; otherwise, draw nothing.
                 val mb = theme.style.buttons?.menuButton
                 if (mb != null) {
-//                    Spacer(Modifier.width(4.dp))
-
-                    val menuIconPath = asset(mb.icon)
-                    if (menuIconPath != null) {
                         val buttonSize = mb.iconSizeDp.dp + (mb.paddingDp.dp * 2)
                         Box(
                             modifier = Modifier
@@ -89,14 +84,15 @@ fun StatusBarBanner(
                                 },
                             contentAlignment = Alignment.Center
                         ) {
-                            coil.compose.AsyncImage(
-                                model = menuIconPath,
-                                contentDescription = null,
-                                modifier = Modifier.size(mb.iconSizeDp.dp),
-                                contentScale = androidx.compose.ui.layout.ContentScale.Fit
+                            var iVal = mb.icon
+                            if (mb.icon?.contains('/') == true || mb.icon?.contains('.') == true) {
+                                iVal = asset(mb.icon)
+                            }
+                            SimpleIconOrEmoji(
+                                iconValue = iVal,
+                                size = mb.iconSizeDp.dp
                             )
                         }
-                    }
                 }
             }
         } else {

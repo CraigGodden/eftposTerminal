@@ -1,5 +1,6 @@
 package com.linkly.idlescreen.phone.modules.purchase
 
+import com.linkly.idlescreen.phone.plugin.LaunchableScreen
 import com.linkly.idlescreen.phone.plugin.ModuleControlType
 import com.linkly.idlescreen.phone.plugin.ModuleEntryPoints
 import com.linkly.idlescreen.phone.plugin.ModuleManifestInterface
@@ -8,8 +9,16 @@ import com.linkly.idlescreen.phone.plugin.ModuleVarType
 
 class PurchaseManifest : ModuleManifestInterface {
     override val moduleId: String = "Purchase"
-    override val launchIcon: String = "icons/pay-48.png"
-    override val launchName: String = "EFTPOS"
+    override val launchableScreens  = listOf<LaunchableScreen>(
+        LaunchableScreen(
+            onLaunchBarForAutoBuild = true, // on LaunchBar if autoBuild is true
+            onLauncher = true,  // will be on the launcher unless supportLaunch from TMS is false
+            moduleId = moduleId,
+            label  = "Eftpos", // Name that will show on the LaunchBar / Launcher
+            icon = "💰️󠁳󠁣󠁴󠁿",   // Emoji or icon path
+            reason ="PurchaseScreen"  // info for module to know how to launch
+        ),
+    )
     override val supportLaunch: Boolean = true
     override val supportWidgets: Boolean = false
     override val supportBadges: Boolean = false

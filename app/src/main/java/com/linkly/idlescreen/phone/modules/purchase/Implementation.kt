@@ -21,7 +21,8 @@ class Purchase : PayAppBaseModule() {
 
     override fun onModuleEnabled() {
         // No-op for now; could set up badges later.
-        addToLaunchBar(true)
+     //   addToLaunchBar(true)
+
 
     }
 
@@ -70,6 +71,7 @@ class Purchase : PayAppBaseModule() {
      */
     override val pluginUiLaunchable: PluginUiLaunchable
         get() = object : PluginUiLaunchable {
+
             @Composable
             override fun Content(onExit: () -> Unit) {
                 PurchaseAmountScreen(

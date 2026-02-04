@@ -107,6 +107,11 @@
         "typographyRef": "bodyMedium"
       },
 
+      "eftposTextStyle":{
+        "typographyRef": "body",
+        "colorRef": "white"
+
+      },
 
       "testStyle": {
         "typographyRef": "header",
@@ -126,7 +131,7 @@
       "paddingDp": 12,
       "topCornerRadiusDp": 0,
       "bottomCornerRadiusDp": 24,
-      "menuButtonPosition": "RIGHT_OF_TIME"
+      "menuButtonPosition": "RIGHT_OF_CARD_LOGO"
     },
     "timeLine": {
       "alignment": "CENTER",
@@ -144,8 +149,22 @@
         "iconSizeDp": 48,
         "paddingDp": 6,
         "cornerRadiusDp": 10,
-        "icon": "icons/icons8-menu-40.png",
+        "icon": "☰",
         "text": "Apps"
+      },
+      "eftposKeypad": {
+        "iconSizeDp": 48,
+        "paddingDp": 6,
+        "color": "eftposKeyPadButtonColor",
+        "cornerRadiusDp": 10,
+        "icon": "icons/eftpos.png",
+        "text": "Eftpos"
+      },
+      "eftposAccountButton": {
+        "iconSizeDp": 48,
+        "paddingDp": 6,
+        "color": "eftposAccountButtonColor",
+        "cornerRadiusDp": 10
       }
     },
     "systemLine": {
@@ -206,21 +225,29 @@
       "bottomCornerRadiusDp": 0,
       "borderColor": "launchBarBorder",
       "borderWidthDp": 1,
-      "heightDp": 92,
+      "heightDp": 0,
       "wrapContentHeight": true,
       "autoBuild": true,
       "items": [
         {
-          "type": "icon",
+          "screenName": "PurchaseScreen",
           "icon": null,
           "label": "Purchase",
-          "action": "launch"
+          "action": {
+            "type": "launchApp",
+            "appId": "Purchase",
+            "reason": "PURCHASE"
+          }
         },
         {
-          "type": "icon",
           "icon": null,
           "label": "Apps",
-          "action": "openLauncher"
+
+          "action": {
+            "type": "openLauncher",
+            "appId": "",
+            "reason": ""
+          }
 
         }
 
@@ -262,6 +289,23 @@
       }
 
     },
+
+    "eftpos": {
+
+      "textStyle": "eftposTextStyle",
+      "background": "eftpos",
+
+      "accountScreen":{
+
+      },
+
+      "getCard": {
+        "logoPosition": "TOP_LEFT"
+
+      }
+
+    },
+
 
     "modules": {
       "Bricked": {
@@ -343,8 +387,6 @@
         "inputText": "#000000",
         "inputBorder": "#CCCCCC",
         "inputPlaceholder": "#888888",
-
-
         "statusBar": "#016EA3",
         "statusBarText": "#FFFFFF",
         "approved": "#00C851",
@@ -357,6 +399,29 @@
         "onCancelled": "#FFFFFF",
         "timeout": "#FF8800",
         "onTimeout": "#FFFFFF",
+
+
+        "idleScreenBackground": "primary",
+        "onIdleScreenBackground": "onPrimary",
+
+
+        "eftpos": "primary",
+        "onEftpos": "onPrimary",
+
+        "eftposPopup": "primary",
+        "onEftposPopup": "onPrimary",
+
+
+
+
+        "westpacBackground": "primary",
+
+
+        "accountButton": "primary",
+        "onAccountButton": "onPrimary",
+
+
+
         "widgetBackground": "background",
         "widgetBorder": "#2080FFFFFF",
         "widgetSectionBackground": "rgba(0,0,0,0.1)",
@@ -365,14 +430,15 @@
         "launchBarBorder": "#40FFFFFF",
         "launchBarFont": "white",
         "toastBackground": "secondary",
-        "toastBorder": "#00000000",
+        "onToastBackground": "onSecondary",
+
         "toastFont": "onSecondary",
+        "toastBorder": "#00000000",
+
         "statusBarBackground": "primary",
         "statusBarBorder": "#60FFFFFF",
         "badgeBarBackground": "rgba(0,0,0,0.0)",
         "badgeBarBorder": "#60FFFFFF",
-        "quickLaunchBarBackground": "rgba(0,0,0,0.2)",
-        "quickLaunchBarBorder": "#60FFFFFF",
         "cardLogoBarBackground": "#00000000",
         "cardLogoBarBorder": "#00000000",
         "advertisingBackground": "#00000000",
@@ -416,6 +482,12 @@
         "violet":        "#7E57C2",
         "offWhite":      "#FDFDFD",
         "offBlack":      "#111111",
+
+        "linklyGreen":   "#00C851",
+        "linklyOrange":  "#FF4444",
+        "linklyBlue":    "#FF4444",
+        "linkly":        "linklyBlue",
+
         "transparent": "rgba(0,0,0,0)"
 
       }

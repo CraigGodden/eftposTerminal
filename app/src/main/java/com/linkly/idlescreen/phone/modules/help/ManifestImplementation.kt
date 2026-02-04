@@ -1,5 +1,6 @@
 package com.linkly.idlescreen.phone.modules.help
 
+import com.linkly.idlescreen.phone.plugin.LaunchableScreen
 import com.linkly.idlescreen.phone.plugin.ModuleControlType
 import com.linkly.idlescreen.phone.plugin.ModuleVarSpec
 import com.linkly.idlescreen.phone.plugin.ModuleEntryPoints
@@ -8,9 +9,19 @@ import com.linkly.idlescreen.phone.plugin.ModuleVarType
 
 class HelpManifest : ModuleManifestInterface {
     override val moduleId: String = "Help"
-    override val launchIcon: String = "icons/help-40.png"
-    override val launchName: String = "Help"
     override val supportLaunch: Boolean = true
+    override val launchableScreens = listOf<LaunchableScreen>(
+        LaunchableScreen(
+            onLaunchBarForAutoBuild = true, // on LaunchBar if autoBuild is true
+            onLauncher = true,  // will be on the launcher unless supportLaunch from TMS is false
+            moduleId = moduleId,
+            label  = "Help", // Name that will show on the LaunchBar / Launcher
+            icon = "🏴？󠁢󠁳󠁣󠁴󠁿",   // Emoji or icon path
+            reason ="showHelpScreen"  // info for module to know how to launch
+        ),
+    )
+
+
     override val supportWidgets: Boolean = false
     override val supportBadges: Boolean = false
     override val mustHaveMerchantPassword: Boolean = false

@@ -101,6 +101,16 @@ enum class StyleSection {
 
 }
 
+// Details on the Launchable Screen
+data class LaunchableScreen(
+    val onLaunchBarForAutoBuild: Boolean = true,
+    val onLauncher: Boolean = true,
+    val moduleId: String,
+    val label: String,
+    val icon: String,
+    val reason: String = ""
+)
+
 interface ModuleManifestInterface {
     val moduleId: String
 
@@ -109,6 +119,16 @@ interface ModuleManifestInterface {
 
     val enabled: Boolean
         get() = true
+
+    val launchableScreens: List<LaunchableScreen>
+        get() = emptyList<LaunchableScreen>()
+
+    fun findIconForScreen(screenName: String?): String? {
+        return launchableScreens.find { it.reason == screenName }?.icon
+    }
+    fun findScreenByName(screenName: String?): LaunchableScreen? {
+        return launchableScreens.find { it.reason == screenName }
+    }
 
     // Human-readable name for the module. Defaults to moduleId to keep
     // existing manifests working without change.
@@ -155,10 +175,10 @@ interface ModuleManifestInterface {
 
 
     //--- All of these define what the module can do.
-    val launchIcon: String
-        get() = "icons/apps.png"
-    val launchName: String
-        get() = moduleId
+//    val launchIcon: String
+//        get() = "icons/apps.png"
+//    val launchName: String
+//        get() = moduleId
     val supportLaunch: Boolean
         get() = false
     val supportWidgets: Boolean

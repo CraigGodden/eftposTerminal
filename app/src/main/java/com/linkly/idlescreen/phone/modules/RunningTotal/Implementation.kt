@@ -36,9 +36,9 @@ class RunningTotal : PayAppBaseModule() {
         return ModuleResult.Continue
     }
 
-    override fun onAmountChanged(transRec: TransRec) {
-        drawSecondaryScreen(transRec)
-    }
+
+    // remove this and replace with many On Events to handle possible changes.
+
 
     fun drawSecondaryScreen(transRec: TransRec) {
 

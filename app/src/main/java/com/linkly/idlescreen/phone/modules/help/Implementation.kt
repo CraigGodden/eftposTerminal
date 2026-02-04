@@ -17,15 +17,14 @@ class Help : PayAppBaseModule() {
         moduleEnabled = true
 
         // Ensure Help appears in the app launcher whenever the module is enabled.
-        addToLauncher(true)
-        addToLaunchBar(true)
+       // addToLauncher(true)
+
 
         saveVars()
     }
 
     override fun onPowerUp(): ModuleResult {
         // Keep launcher entry in sync at power-up as well.
-        addToLauncher(true)
         return ModuleResult.Continue
     }
 

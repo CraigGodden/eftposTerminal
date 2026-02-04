@@ -65,9 +65,31 @@
 - secondary screen removeOnExit not working automatically.
    - mostly an issue in the demo.
    - to work during a sale, modules must manually remove
+   - or let modules remove it on their own.
+
+- Secondary Screen Idle Layout
+   - configured by TMS
+   - either:
+     - send the entire widget down
+     - send flags (card logo, banner, time, etc) and let the module build the widget
+     - or Both
 
 - auto height small widgets on a row
   - found an easy way, but it caused a crash! may not have been efficient either
+
+- Menu near Card logo 
+
+- eftpos style section
+   - eftpos common Font , colour etc
+   - eftpos section styles ( Card, Account, Pin etc)
+- Launchable App Common Style
+   - similar to eftpos, but for launchable apps
+
+- color section of style
+   - add eftpos section ( eftpos and onEftpos etc...)
+   - rename existing colors to be blah and onBlah etc
+
+
  
 ### Modules to do:
 

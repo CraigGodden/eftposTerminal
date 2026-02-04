@@ -110,6 +110,7 @@ fun TmsLogonScreen(onExit: () -> Unit) {
                 TextButton(onClick = onExit) { Text("Cancel") }
                 Spacer(modifier = Modifier.width(8.dp))
                 Button(onClick = {
+
                     // On OK: for each module, invoke OnNewConfiguration with a copy
                     // of currentVars, but force the moduleEnabled flag to match
                     // the checkbox state (true if checked, false if not).

@@ -79,7 +79,7 @@ fun StatusBar(
 
 
         // BEFORE_BANNER slot
-        CardLogoSection(theme = theme, statusBar = statusBar, asset = asset, position = CardLogoPosition.BEFORE_BANNER, padding = padding)
+        CardLogoSection(theme = theme, statusBar = statusBar, asset = asset, position = CardLogoPosition.BEFORE_BANNER, padding = padding, dispatch = dispatch)
 
         // Optional configurable top banner, if provided in the payload
         statusBar.topBanner?.let { banner ->
@@ -94,7 +94,7 @@ fun StatusBar(
         }
 
         // AFTER_BANNER slot
-        CardLogoSection(theme = theme, statusBar = statusBar, asset = asset, position = CardLogoPosition.AFTER_BANNER, padding = padding)
+        CardLogoSection(theme = theme, statusBar = statusBar, asset = asset, position = CardLogoPosition.AFTER_BANNER, padding = padding, dispatch = dispatch)
 
         statusBar.systemLine?.let { sys ->
             StatusBarSystemLine(
@@ -107,7 +107,7 @@ fun StatusBar(
         }
 
         // AFTER_DATE slot
-        CardLogoSection(theme = theme, statusBar = statusBar, asset = asset, position = CardLogoPosition.AFTER_DATE, padding = padding)
+        CardLogoSection(theme = theme, statusBar = statusBar, asset = asset, position = CardLogoPosition.AFTER_DATE, padding = padding, dispatch = dispatch)
 
     //    Spacer(Modifier.height(rowGap))
 
@@ -115,10 +115,10 @@ fun StatusBar(
         BadgeBarSection(theme = theme, statusBar = statusBar, asset = asset, dispatch = dispatch)
 
         // AFTER_BADGES slot
-        CardLogoSection(theme = theme, statusBar = statusBar, asset = asset, position = CardLogoPosition.AFTER_BADGES, padding = padding)
+        CardLogoSection(theme = theme, statusBar = statusBar, asset = asset, position = CardLogoPosition.AFTER_BADGES, padding = padding, dispatch = dispatch)
 
 
-        CardLogoSection(theme = theme, statusBar = statusBar, asset = asset, position = CardLogoPosition.END_OF_STATUS_BAR, padding = padding)
+        CardLogoSection(theme = theme, statusBar = statusBar, asset = asset, position = CardLogoPosition.END_OF_STATUS_BAR, padding = padding, dispatch = dispatch)
 
     }
 }

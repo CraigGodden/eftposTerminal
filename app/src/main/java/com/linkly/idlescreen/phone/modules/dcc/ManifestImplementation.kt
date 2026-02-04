@@ -9,13 +9,6 @@ import com.linkly.idlescreen.phone.plugin.ModuleVarType
 class DccManifest : ModuleManifestInterface {
     // Unique ID for this module within the terminal.
     override val moduleId: String = "DCC"
-
-    override val launchIcon: String
-        get() = "icons/apps.png"
-
-    override val launchName: String
-        get() = "DCC"
-
     override val supportLaunch: Boolean = false
     override val supportWidgets: Boolean = false
     override val supportBadges: Boolean = false
@@ -25,14 +18,6 @@ class DccManifest : ModuleManifestInterface {
 
     // No TMS-configurable vars yet for DCC; placeholder for future.
     override var moduleVars: List<ModuleVarSpec> = listOf(
-        // Example of how you would define vars, kept empty for now.
-        // ModuleVarSpec(
-        //     name = "enabled",
-        //     type = ModuleVarType.BOOLEAN,
-        //     defaultValue = true,
-        //     description = "Whether DCC is enabled",
-        //     controlType = ModuleControlType.SWITCH
-        // )
     )
 
     // OnEvents that this Module registers for.

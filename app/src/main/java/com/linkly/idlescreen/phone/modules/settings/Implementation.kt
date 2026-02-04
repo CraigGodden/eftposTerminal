@@ -16,12 +16,10 @@ class Settings : PayAppBaseModule() {
     override fun onModuleEnabled() {
         moduleEnabled = true
 
-        addToLauncher(allowLaunch)
        saveVars();
     }
 
     override fun onPowerUp(): ModuleResult {
-        addToLauncher(allowLaunch)
         return ModuleResult.Continue
     }
 

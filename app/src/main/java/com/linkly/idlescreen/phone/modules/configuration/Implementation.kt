@@ -158,6 +158,7 @@ class ConfigurationModule : PayAppBaseModule() {
                         scrollSpeedMs = 30000,
                         center = true,
                     ),
+
                 ),
             )
             addSecondaryScreen(

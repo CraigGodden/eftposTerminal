@@ -43,8 +43,8 @@ private fun buildSystemSettingsJsonGeneric(manifest: ModuleManifestInterface): J
         )
     }
 
-    addSetting("launchIcon", manifest.launchIcon, "Icon path for launching the module from UI")
-    addSetting("launchName", manifest.launchName, "Display name for the module in launchers")
+  //  addSetting("launchIcon", manifest.launchIcon, "Icon path for launching the module from UI")
+   // addSetting("launchName", manifest.launchName, "Display name for the module in launchers")
     addSetting("supportLaunch", manifest.supportLaunch, "Whether this module can be launched as an app")
     addSetting("supportWidgets", manifest.supportWidgets, "Whether this module can provide widgets")
     addSetting("supportBadges", manifest.supportBadges, "Whether this module can provide status bar badges")
@@ -85,8 +85,8 @@ private fun buildManifestJson(manifest: ModuleManifestInterface): JsonObject = b
 
 
     // Existing core capability fields
-    put("launchIcon", manifest.launchIcon)
-    put("launchName", manifest.launchName)
+//    put("launchIcon", manifest.launchIcon)
+ //   put("launchName", manifest.launchName)
     put("supportLaunch", manifest.supportLaunch)
     put("supportWidgets", manifest.supportWidgets)
     put("supportBadges", manifest.supportBadges)

@@ -1,6 +1,7 @@
 package com.linkly.idlescreen.phone.modules.testmodule
 
 import com.linkly.idlescreen.phone.modules.bricked.BrickedDisplayType
+import com.linkly.idlescreen.phone.plugin.LaunchableScreen
 import com.linkly.idlescreen.phone.plugin.ModuleCategory
 import com.linkly.idlescreen.phone.plugin.ModuleControlType
 import com.linkly.idlescreen.phone.plugin.ModuleVarSpec
@@ -16,12 +17,32 @@ import kotlinx.serialization.json.put
  */
 class TestModuleManifest : ModuleManifestInterface {
     override val moduleId: String = "TestModule"
-    override val launchIcon: String = "icons/ant.gif"
-    override val launchName: String = "Test"
+
+    override val mandatory: Boolean = false
+
+    // tells TMS we have launchable Screens and it can tell us not to show them
+    // on the LaunchBar (autBuild) or the Launcher
     override val supportLaunch: Boolean = true
+    // The list of Launchable Screens and where we put them automatically
+    override val launchableScreens = listOf<LaunchableScreen>(
+        LaunchableScreen(
+            onLaunchBarForAutoBuild = true, // on LaunchBar if autoBuild is true
+            onLauncher = true,  // will be on the launcher unless supportLaunch from TMS is false
+            moduleId = moduleId,
+            label  = "Test", // Name that will show on the LaunchBar / Launcher
+            icon = "icons/ant.gif󠁳󠁣󠁴󠁿",   // Emoji or icon path
+            reason ="ShowTestScreen"  // info for module to know how to launch
+        )
+    )
+
+    // says our Module can support Widgets. TMS can tell us not to.
     override val supportWidgets: Boolean = false
+
+    // says our Module can support badges. TMS can tell us not to.
     override val supportBadges: Boolean = true
+
     override val supportToasts: Boolean = false
+
     override val mustHaveMerchantPassword: Boolean = false
     override val onlyLaunchIfStandalone: Boolean = false
 
@@ -155,7 +176,6 @@ class TestModuleManifest : ModuleManifestInterface {
         ModuleEntryPoints.OnSystemReady,
         ModuleEntryPoints.OnBasketData,
         ModuleEntryPoints.OnGetTokenList,
-        ModuleEntryPoints.OnAmountChanged,
         ModuleEntryPoints.OnFinancialCardRead
 
 

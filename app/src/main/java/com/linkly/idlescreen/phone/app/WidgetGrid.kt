@@ -484,28 +484,6 @@ private fun RenderNodeView(
             } else {
                 TableBody(bodyRows)
             }
-
-
-
-//            if (maxBodyRows != null && effectiveRows.size >= maxBodyRows) {
-//                val scrollState = rememberScrollState()
-//
-//                LaunchedEffect(effectiveRows.size) {
-//                    scrollState.scrollTo(Int.MAX_VALUE)
-//                }
-//
-//                Box(
-//                    modifier = Modifier
-//                        .fillMaxWidth()
-//                        .verticalScroll(scrollState)
-//                ) {
-//                    Column {
-//                        TableBody(effectiveRows)
-//                    }
-//                }
-//            } else {
-//                TableBody(effectiveRows)
-//            }
         }
     }
 
@@ -1063,11 +1041,11 @@ private fun RenderNodeView(
             Column(modifier = cardModifier) {
                 node.header?.let { RenderNodeView(it, theme, asset, dispatch) }
                 node.rows.orEmpty().forEach { row ->
-                    Spacer(Modifier.height(4.dp))
+        //            Spacer(Modifier.height(4.dp))
                     RenderNodeView(row, theme, asset, dispatch)
                 }
                 node.footer?.let {
-                    Spacer(Modifier.height(4.dp))
+              //     Spacer(Modifier.height(4.dp))
                     RenderNodeView(it, theme, asset, dispatch)
                 }
             }

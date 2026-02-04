@@ -240,23 +240,37 @@ object PluginManager {
         idleHostCallbacks?.setStatusBarCardLogos(cfg)
     }
 
-    // New: plugin-driven app launcher registration
-    fun setLauncherEntryEnabled(pluginId: String, label: String, icon: String?, enabled: Boolean) {
-        idleHostCallbacks?.setLauncherEntryEnabled(pluginId, label, icon, enabled)
+//    fun setLauncherEntryEnabled(pluginId: String, label: String, icon: String?, enabled: Boolean) {
+//        idleHostCallbacks?.setLauncherEntryEnabled(pluginId, label, icon, enabled)
+//    }
+    fun setLauncherEntryEnabled(pluginId: String, screen: LaunchableScreen) {
+        idleHostCallbacks?.setLauncherEntryEnabled(pluginId, screen)
     }
 
-    // New: plugin-driven launch bar registration
-    fun setLaunchBarEntryEnabled(
-        id: String,
-        label: String,
-        icon: String,
-        onClick: IdleAction?,
-        enabled: Boolean,
-        dotValue: Int? = null,
-        dotStyle: BadgeDotStyle? = null,
-    ) {
-        idleHostCallbacks?.setLaunchBarEntryEnabled(id, label, icon, onClick, enabled, dotValue, dotStyle)
+    fun setLaunchBarEntryEnabled(id: String, screen: LaunchableScreen) {
+        idleHostCallbacks?.setLaunchBarEntryEnabled(id, screen)
     }
+    fun removeLaunchBarEntry(screen: LaunchableScreen) {
+        idleHostCallbacks?.removeLaunchBarEntry(screen)
+    }
+
+    fun updateLaunchBarDotValue(id: String,  screen: LaunchableScreen, dotValue: Int? = null, dotStyle: BadgeDotStyle? = null, ) {
+        idleHostCallbacks?.updateLaunchBarDotValue(id, screen, dotValue, dotStyle)
+    }
+
+
+    // New: plugin-driven launch bar registration
+//    fun setLaunchBarEntryEnabled(
+//        id: String,
+//        label: String,
+//        icon: String,
+//        onClick: IdleAction?,
+//        enabled: Boolean,
+//        dotValue: Int? = null,
+//        dotStyle: BadgeDotStyle? = null,
+//    ) {
+//        idleHostCallbacks?.setLaunchBarEntryEnabled(id, label, icon, onClick, enabled, dotValue, dotStyle)
+//    }
 
     /** Clear all plugin-driven entries from the launch bar. */
     fun clearLaunchBarEntries() {

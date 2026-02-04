@@ -90,7 +90,8 @@ enum class MenuIconPosition {
     RIGHT_OF_TIME,
     RIGHT_OF_BANNER,
     LAUNCH_BAR_RIGHT,
-    LAUNCH_BAR_LEFT
+    LAUNCH_BAR_LEFT,
+    RIGHT_OF_CARD_LOGO
 }
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable

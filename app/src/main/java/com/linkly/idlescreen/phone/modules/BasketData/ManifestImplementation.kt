@@ -6,8 +6,6 @@ import com.linkly.idlescreen.phone.plugin.ModuleManifestInterface
 
 class BasketDataManifest : ModuleManifestInterface {
     override val moduleId: String = "BasketData"
-    override val launchIcon: String = ""
-    override val launchName: String = "BasketData"
     override val supportLaunch: Boolean = false
     override val supportWidgets: Boolean = true
     override val supportBadges: Boolean = true
