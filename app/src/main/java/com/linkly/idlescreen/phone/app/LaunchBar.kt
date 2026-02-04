@@ -1,5 +1,6 @@
 package com.linkly.idlescreen.phone.app
 
+import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -117,7 +118,10 @@ fun LaunchBar(
         FlowRow(
             modifier = Modifier
                 .fillMaxWidth()
-                .weight(1f, fill = !wrapHeight),
+                .let { base ->
+                    // In wrap-height mode, never use weight: it can collapse height and hide content.
+                    if (wrapHeight) base.wrapContentHeight() else base.weight(1f)
+                },
             horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
@@ -148,6 +152,8 @@ fun LaunchBar(
                             } else {
                                 item.icon
                             }
+
+                        Log.d("LaunchBar", "Item ${idx} using icon path: $iconValue")
 
                         // Use the shared IconWithText so launch bar icons/labels match badge styling.
                         IconWithText(

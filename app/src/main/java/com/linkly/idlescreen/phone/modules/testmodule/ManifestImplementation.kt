@@ -17,7 +17,6 @@ import kotlinx.serialization.json.put
  */
 class TestModuleManifest : ModuleManifestInterface {
     override val moduleId: String = "TestModule"
-
     override val mandatory: Boolean = false
 
     // tells TMS we have launchable Screens and it can tell us not to show them
@@ -30,7 +29,7 @@ class TestModuleManifest : ModuleManifestInterface {
             onLauncher = true,  // will be on the launcher unless supportLaunch from TMS is false
             moduleId = moduleId,
             label  = "Test", // Name that will show on the LaunchBar / Launcher
-            icon = "icons/ant.gif󠁳󠁣󠁴󠁿",   // Emoji or icon path
+            icon = "icons/rain.jpeg󠁳󠁣󠁴󠁿",   // Emoji or icon path
             reason ="ShowTestScreen"  // info for module to know how to launch
         )
     )
@@ -40,7 +39,6 @@ class TestModuleManifest : ModuleManifestInterface {
 
     // says our Module can support badges. TMS can tell us not to.
     override val supportBadges: Boolean = true
-
     override val supportToasts: Boolean = false
 
     override val mustHaveMerchantPassword: Boolean = false

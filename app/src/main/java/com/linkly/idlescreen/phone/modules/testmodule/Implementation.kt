@@ -870,18 +870,14 @@ class TestModule : PayAppBaseModule() {
         when(action.reason)
         {
             "ShowTestScreen" -> {
-                // Show the module's launchable UI full-screen via the host's FullScreenDisplay path.
-                pendingFullScreen = { tr, modifier, onFinished ->
-                    TestModuleAppUi(
-                        onExit = { onFinished(ModuleResult.Continue) }
-                    )
-                }
-            }
-        }
+
+                // TODO............
+
+             }
+         }
 
 
-    }
-
+     }
 
     override fun onActionClicked(action: Action?) {
 
