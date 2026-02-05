@@ -20,7 +20,7 @@ class WeatherManifest : ModuleManifestInterface {
             moduleId = moduleId,
             label  = "Weather", // Name that will show on the LaunchBar / Launcher
             icon = "☀️️󠁳󠁣󠁴󠁿",   // Emoji or icon path
-            reason ="showWeather"  // info for module to know how to launch
+            id ="showWeather"  // info for module to know how to launch
         ),
     )
 

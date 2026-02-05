@@ -16,7 +16,7 @@ class PurchaseManifest : ModuleManifestInterface {
             moduleId = moduleId,
             label  = "Eftpos", // Name that will show on the LaunchBar / Launcher
             icon = "💰️󠁳󠁣󠁴󠁿",   // Emoji or icon path
-            reason ="PurchaseScreen"  // info for module to know how to launch
+            id ="PurchaseScreen"  // info for module to know how to launch
         ),
     )
     override val supportLaunch: Boolean = true

@@ -227,30 +227,23 @@
       "borderWidthDp": 1,
       "heightDp": 0,
       "wrapContentHeight": true,
-      "autoBuild": true,
+      "autoBuild": false,
       "items": [
         {
+          "appId": "Purchase",
           "screenName": "PurchaseScreen",
-          "icon": null,
-          "label": "Purchase",
-          "action": {
-            "type": "launchApp",
-            "appId": "Purchase",
-            "reason": "PURCHASE"
-          }
+          "type": "launchApp"
         },
         {
+          "appId": "Weather",
+          "screenName": "WeatherScreen",
+          "type": "launchApp"
+        },
+        {
+          "type": "openLauncher",
           "icon": null,
-          "label": "Apps",
-
-          "action": {
-            "type": "openLauncher",
-            "appId": "",
-            "reason": ""
-          }
-
+          "label": "Apps"
         }
-
       ]
     },
     "widgetSectionContainer": {

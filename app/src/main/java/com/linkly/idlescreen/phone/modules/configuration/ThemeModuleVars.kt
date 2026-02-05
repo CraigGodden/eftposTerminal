@@ -39,6 +39,12 @@ fun getThemeModuleVars(): List<ModuleVarSpec> = listOf(
         controlType = ModuleControlType.TEXT,
         description = "Fonts that the terminal has built in"
     ),
+
+
+
+
+
+    // --- Color Theme Var example
     ModuleVarSpec(
         name = "widgetBackground",
         themePath = "theme.colors",

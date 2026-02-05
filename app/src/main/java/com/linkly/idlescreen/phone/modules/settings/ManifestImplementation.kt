@@ -19,7 +19,7 @@ class SettingsManifest : ModuleManifestInterface {
             moduleId = moduleId,
             label  = "Settings", // Name that will show on the LaunchBar / Launcher
             icon = "☰󠁳󠁣󠁴󠁿",   // Emoji or icon path
-            reason ="showPurchase"  // info for module to know how to launch
+            id ="showPurchase"  // info for module to know how to launch
         ),
     )
 

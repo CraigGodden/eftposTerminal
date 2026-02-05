@@ -262,19 +262,13 @@ data class LaunchBarStyle(
 )
 
 @Serializable
-data class launchAction(
+data class LaunchBarItemConfig(
+
     val type: String? = null,
     val appId: String? = null,
-    val reason: String? = null,
-
-)
-
-@Serializable
-data class LaunchBarItemConfig(
     val icon: String? = null,
     val screenName: String? = null,
     val label: String? = null,
-    val action: launchAction?=null,
 )
 
 @SuppressLint("UnsafeOptInUsageError")

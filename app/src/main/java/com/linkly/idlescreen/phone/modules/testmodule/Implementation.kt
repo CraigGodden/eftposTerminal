@@ -864,20 +864,18 @@ class TestModule : PayAppBaseModule() {
 
 
 
-    override fun onLaunchScreen(action:Action)
-    {
+    override fun onLaunchScreen(action: Action) {
         debug("onLaunchScreen: action=$action")
-        when(action.reason)
-        {
-            "ShowTestScreen" -> {
-
-                // TODO............
-
-             }
-         }
-
-
-     }
+        when(action.reason) {
+            "testPowerUpScreen" -> {
+                launchScreen { modifier, onFinished ->
+                    TestModuleAppUi {
+                        onFinished(false)
+                    }
+                }
+            }
+        }
+    }
 
     override fun onActionClicked(action: Action?) {
 

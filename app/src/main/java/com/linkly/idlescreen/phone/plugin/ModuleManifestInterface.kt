@@ -105,10 +105,10 @@ enum class StyleSection {
 data class LaunchableScreen(
     val onLaunchBarForAutoBuild: Boolean = true,
     val onLauncher: Boolean = true,
-    val moduleId: String,
-    val label: String,
-    val icon: String,
-    val reason: String = ""
+    val moduleId: String? = null,
+    val label: String?= null ,
+    val icon: String? = null,
+    val id: String = ""
 )
 
 interface ModuleManifestInterface {
@@ -124,10 +124,10 @@ interface ModuleManifestInterface {
         get() = emptyList<LaunchableScreen>()
 
     fun findIconForScreen(screenName: String?): String? {
-        return launchableScreens.find { it.reason == screenName }?.icon
+        return launchableScreens.find { it.id == screenName }?.icon
     }
     fun findScreenByName(screenName: String?): LaunchableScreen? {
-        return launchableScreens.find { it.reason == screenName }
+        return launchableScreens.find { it.id == screenName }
     }
 
     // Human-readable name for the module. Defaults to moduleId to keep
@@ -179,8 +179,13 @@ interface ModuleManifestInterface {
 //        get() = "icons/apps.png"
 //    val launchName: String
 //        get() = moduleId
+
+
+    // deprecated in favor of launchableScreens, but still here for legacy modules that haven't switched yet.
     val supportLaunch: Boolean
         get() = false
+
+
     val supportWidgets: Boolean
         get() = false
     val supportBadges: Boolean

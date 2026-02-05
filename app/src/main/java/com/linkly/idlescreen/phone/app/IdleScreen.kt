@@ -101,6 +101,12 @@ fun IdleScreen(
     val moduleCallbacks = remember {
         object : ModuleCallbacks {
 
+
+            override fun setUiScreenRequest(uiRequest: PluginUi){}
+
+            override fun setUiScreenRequestIdle(uiRequest: PluginUi){}
+
+
             override fun setWidgetsEnabled(enabled: Boolean) {
                 widgetsEnabled = enabled
                 if (!enabled) {
@@ -378,7 +384,7 @@ fun IdleScreen(
             }
             override fun setLauncherEntryEnabled(pluginId: String, screen: LaunchableScreen) {
                 launcherEntries =
-                    launcherEntries + (pluginId to LauncherEntry(label = screen.label, icon = screen.icon, reason = screen.reason))
+                    launcherEntries + (pluginId to LauncherEntry(label = screen.label ?:"", icon = screen.icon, reason = screen.id))
 
             }
             override fun setLaunchBarEntryEnabled(id: String, screen: LaunchableScreen){
@@ -394,7 +400,7 @@ fun IdleScreen(
 //                     icon = if (screen.icon.contains('/') || screen.icon.contains('.')) {
 //                        resolveAsset(screen.icon) ?: screen.icon
 //                     } else {
-                      icon =   screen.icon,
+                      icon =   screen.icon ?: "",
 
 
                      label = screen.label,
@@ -402,7 +408,7 @@ fun IdleScreen(
                          // IMPORTANT: dispatch routes LAUNCH_APP to the owning module by matching appId to manifest.moduleId.
                          // `id` is just the launch-bar entry id; `screen.moduleId` is the module's id.
                          appId = screen.moduleId,
-                         reason = screen.reason)
+                         reason = screen.id)
                  )
                  // Insert or replace by id
                  launchBarPluginEntries = launchBarPluginEntries
@@ -1005,17 +1011,18 @@ fun IdleScreen(
                                         val module = modules.find { it.enginePlugin?.manifest?.moduleId == idFromCfg }
                                         val manifest = module?.enginePlugin?.manifest
                                         val screen = manifest?.findScreenByName(cfg.screenName)
-                                        val action = when (cfg.action?.type) {
+
+                                        val action = when (cfg.type) {
                                             "launchApp" -> Action(
                                                 type = ActionType.LAUNCH_APP,
-                                                appId = cfg.action.appId,
-                                                reason = cfg.action.reason
+                                                appId = cfg.appId,
+                                                reason = cfg.screenName
                                             )
                                             "openLauncher" -> Action(type = ActionType.OPEN_APP_LAUNCHER)
                                             else -> null
                                         } ?: Action(type = ActionType.OPEN_APP_LAUNCHER)
 
-                                        val launchIcon: String =  screen?.icon ?: "icons/apps.png"
+                                        val launchIcon: String = cfg.icon ?: screen?.icon ?: "icons/apps.png"
                                         val label: String = cfg.label ?: screen?.label ?: "App"
 
                                         LaunchBarItem(
@@ -1115,6 +1122,9 @@ fun IdleScreen(
                         // remove any widget in the secondary screen that has removeonExit = tru
 
                         secondaryScreenController.removeOnExitScreens()
+
+
+                    //    secondaryScreenController.clearAll()
 
                     }
                 )

@@ -17,7 +17,7 @@ class HelpManifest : ModuleManifestInterface {
             moduleId = moduleId,
             label  = "Help", // Name that will show on the LaunchBar / Launcher
             icon = "🏴？󠁢󠁳󠁣󠁴󠁿",   // Emoji or icon path
-            reason ="showHelpScreen"  // info for module to know how to launch
+            id ="showHelpScreen"  // info for module to know how to launch
         ),
     )
 

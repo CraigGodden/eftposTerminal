@@ -43,7 +43,7 @@ class ConfigurationManifest : ModuleManifestInterface {
                 name = "defaultLaunchModule",
                 group = globalGroup,
                 type = ModuleVarType.STRING,
-                defaultValue = "purchase",
+                defaultValue = "purchase:PurchaseScreen",
                 controlType = ModuleControlType.TEXT,
                 description = "Default App that launches on background click"
             ),

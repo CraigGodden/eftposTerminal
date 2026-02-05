@@ -39,6 +39,7 @@ class DccModule : PayAppBaseModule() {
         if (transRec.cardType != "INTERNATIONAL")
             return ModuleResult.Continue
 
+
         return showScreen() { tr, modifier, onFinished ->
             DccScreen(
                 transRec = tr,

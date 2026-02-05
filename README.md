@@ -90,6 +90,10 @@
    - rename existing colors to be blah and onBlah etc
 
 
+- remove mode.etc
+- doco theme
+- doTx API
+
  
 ### Modules to do:
 

@@ -148,4 +148,17 @@ interface ModuleCallbacks {
 
     // Allow modules to query the current autoColumns used by WidgetGrid.
     fun getWidgetGridAutoColumns(): Int
+
+
+
+
+
+    //val uiRequestState: StateFlow<PluginUi?>
+    //val uiRequestStateIdle: StateFlow<PluginUi?>
+
+    fun setUiScreenRequest(uiRequest: PluginUi)
+
+    fun setUiScreenRequestIdle(uiRequest: PluginUi)
+
+
 }

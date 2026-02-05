@@ -41,9 +41,17 @@ class ConfigurationModule : PayAppBaseModule() {
 
         // --------- General PayApp Configuration --------------
         val defaultLaunchModule = getConfigVarFromManifest("defaultLaunchModule") as String
+
+        // split defaultLaunchModule into appId and screenId
+        val parts = defaultLaunchModule.split(":")
+        val defaultLaunchModuleAppId = parts.getOrNull(0) ?: defaultLaunchModule
+        val defaultLaunchModuleScreenId = parts.getOrNull(1) ?: "MainScreen"
+
         val action = Action(
             type = ActionType.LAUNCH_APP,
-            appId = defaultLaunchModule
+            appId = defaultLaunchModuleAppId,
+            reason = defaultLaunchModuleScreenId
+
         )
         PluginManager.setAdvertisingImageClick(action)
 

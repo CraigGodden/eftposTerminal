@@ -30,7 +30,7 @@ class TestModuleManifest : ModuleManifestInterface {
             moduleId = moduleId,
             label  = "Test", // Name that will show on the LaunchBar / Launcher
             icon = "icons/rain.jpeg󠁳󠁣󠁴󠁿",   // Emoji or icon path
-            reason ="ShowTestScreen"  // info for module to know how to launch
+            id ="ShowTestScreen"  // info for module to know how to launch
         )
     )
 

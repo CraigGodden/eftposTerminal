@@ -50,6 +50,9 @@ class Purchase : PayAppBaseModule() {
 
     override fun onPayAppReturn(transRec: TransRec) {
 
+         // if ( re-diplay purchase screen on return from PayApp,)
+        //    re-draw the purchase screen for 20 seconds
+
         // test. to allow a Module like Split Bill to keep going.
 
         debug("Purchase.onAppReturn")

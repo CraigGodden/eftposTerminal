@@ -23,7 +23,7 @@ import androidx.compose.ui.unit.sp
 import com.linkly.idlescreen.phone.app.Action
 import com.linkly.idlescreen.phone.app.LaunchBarPayload
 import com.linkly.idlescreen.phone.app.BadgeDot
-import com.linkly.idlescreen.phone.app.SimpleSquareImage
+import com.linkly.idlescreen.phone.app.SimpleIconOrEmoji
 
 /**
  * Standalone App Launcher overlay composable, extracted from IdleRenderer.
@@ -68,7 +68,14 @@ fun AppLauncher(
                             },
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        SimpleSquareImage(asset(item.icon), 32.dp)
+                        val iconValue: String? =
+                            if (item.icon.contains('/') || item.icon.contains('.')) {
+                                asset(item.icon) ?: item.icon
+                            } else {
+                                item.icon
+                            }
+
+                        SimpleIconOrEmoji(iconValue = iconValue, size = 32.dp)
                         Spacer(Modifier.width(12.dp))
                         Text(
                             item.label ?: item.id,

@@ -17,7 +17,7 @@ class OffersManifest : ModuleManifestInterface {
             moduleId = moduleId,
             label  = "Offers", // Name that will show on the LaunchBar / Launcher
             icon = "🕊️󠁳󠁣󠁴󠁿",   // Emoji or icon path
-            reason ="showOffers"  // info for module to know how to launch
+            id ="showOffers"  // info for module to know how to launch
         ),
     )
     override val supportWidgets: Boolean = true

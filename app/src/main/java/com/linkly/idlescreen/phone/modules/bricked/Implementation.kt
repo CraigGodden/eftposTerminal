@@ -59,6 +59,8 @@ class BrickedModule : PayAppBaseModule() {
         updateSprites(brickedName, "icons/redbrick.png", 0)
         removeWidget(brickedName)
         debug("onModuleDisabled")
+
+
     }
 
     override fun onTxnStart(transRec: TransRec): ModuleResult {

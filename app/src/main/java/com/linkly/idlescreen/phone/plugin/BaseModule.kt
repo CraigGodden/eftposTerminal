@@ -14,6 +14,14 @@ import java.util.AbstractMap
 import kotlin.reflect.KClass
 
 
+
+
+typealias ScreenOnBack = (Boolean) -> Unit
+typealias ScreenContent = @Composable (Modifier, ScreenOnBack) -> Unit
+typealias BlockingScreenOnComplete = () -> Unit
+typealias BlockingScreenContent = @Composable (Modifier, ScreenOnBack, BlockingScreenOnComplete) -> Unit
+
+
 abstract class BaseModule : ModuleContract {
 
     // holds all vars we get from TMS as well as any we create locally that we want to store
@@ -21,7 +29,10 @@ abstract class BaseModule : ModuleContract {
 
     // These are extracted from currentVars into these.
     final override var moduleEnabled: Boolean = false
+
+    // to be deprecated
     final override var allowLaunch: Boolean = false
+
     final override var allowWidget: Boolean = false
     final override var allowBadge: Boolean = false
     final override var allowToasts: Boolean = false
@@ -29,6 +40,16 @@ abstract class BaseModule : ModuleContract {
     final override var onlyLaunchIfStandalone: Boolean = false
     final override var widgetNodeName: String = ""
     final override var widgetFileName: String = ""
+
+    // new vars from TMS?
+
+    // Let TMS specify the LaunchableScreens for this module,
+    var launchableScreens: MutableList<LaunchableScreen> = mutableListOf()
+
+
+
+
+
 
     /**
      * Typed helper to read a value from currentVars with a default.
@@ -241,7 +262,9 @@ abstract class BaseModule : ModuleContract {
         PluginManager.updateSecondaryScreen(manifest.moduleId, node, screenName)
     }
 
-    //--------- TODO.... Replace with a proper UI system--------------
+
+    //--------- Implementation Specific UI helpers for Modules ---------
+    // --- Different between the Demo and the real terminal
     // --- UI vars for the Demo.
     // - Need to replace with a proper UI system
     final override var wantsFullScreenUi: Boolean = false
@@ -254,10 +277,48 @@ abstract class BaseModule : ModuleContract {
     protected fun showScreen(
         screen: @Composable (TransRec, Modifier, (ModuleResult) -> Unit) -> Unit
     ): ModuleResult {
+
+
+
+        // setUiScreenRequestI
+
         pendingFullScreen = screen
         useFullScreenUi()
         return ModuleResult.Continue
     }
+
+
+    fun launchScreen(
+    content: ScreenContent
+    ) {
+
+        // use this to get to the idles screen
+     //   setUiScreenRequestIdle
+
+        showScreen() { transRec, modifier, onComplete ->
+            content(modifier) { shouldClose ->
+                if (shouldClose) {
+                    onComplete(ModuleResult.Continue)
+                }
+            }
+        }
+
+//        applicationCallbacks.setUiScreenRequestIdle(
+//            object : PluginUiComposable {
+//                override fun getNavEntry(
+//                    modifier: Modifier,
+//                    onBack: (Boolean) -> Unit
+//                ): NavEntry<Any> = NavEntry(
+//                    key = manifest.moduleId,
+//                    content = {
+//                        content(modifier, onBack)
+//                    }
+//                )
+//            }
+//        )
+    }
+
+
 
     // ---- UI intent helpers
     fun useFullScreenUi() {
@@ -329,6 +390,19 @@ abstract class BaseModule : ModuleContract {
         widgetNodeName = currentVars?.get("widgetNodeName")?.jsonPrimitive?.content ?: ""
         widgetFileName = currentVars?.get("widgetFileName")?.jsonPrimitive?.content ?: ""
 
+
+        // New....
+        launchableScreens = currentVars?.get("launchableScreens")?.jsonArray?.mapNotNull { elem ->
+            try {
+                Json.decodeFromJsonElement<LaunchableScreen>(elem)
+            } catch (e: Exception) {
+                Log.e(manifest.moduleId, "Failed to decode LaunchableScreen from config: $elem", e)
+                null
+            }
+        }?.toMutableList() ?: mutableListOf()
+
+
+
         updateIdleScreenSettings()
 
 
@@ -340,6 +414,7 @@ abstract class BaseModule : ModuleContract {
             // When a module is disabled, ensure any removeOnExit=true secondary screens are removed.
             PluginManager.removeSecondaryScreen(manifest.moduleId)
 
+            // ensure we are not in the launchbar or launcher
 
 
             onModuleDisabled()
@@ -393,6 +468,12 @@ abstract class BaseModule : ModuleContract {
         if (allowLaunch && !manifest.supportLaunch) {
             allowLaunch = false
         }
+        // check if tms want u on the launcher for all screens
+        // if we dont get the screen from tms, use the manifest version
+        launchableScreens.forEach { screen ->
+
+        }
+
       // addToLauncher(allowLaunch)
 
         // Widgets
