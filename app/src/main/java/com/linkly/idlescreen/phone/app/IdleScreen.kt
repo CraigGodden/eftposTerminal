@@ -42,6 +42,19 @@ object ModuleUI {
     fun getUiScreenRequestIdle(): PluginUiLaunchable? {
         return uiLaunchable
     }
+
+    // Lets use this object to allow my TMS t call here and clear the SS
+    var ssCallback: () -> Unit = {}
+    fun resetSecondaryScreen()
+    {
+        ssCallback();
+    }
+    fun onResetSecondaryScreen( callback: () -> Unit)
+    {
+        ssCallback = callback;
+    }
+
+
 }
 
 
@@ -837,47 +850,6 @@ fun IdleScreen(
     }
 
 
-//
-//     fun sanitizeAssetRelPath(input: String): String {
-//        // Keep only common safe filename/path chars
-//        // letters, digits, underscore, dash, dot, slash
-//        return buildString(input.length) {
-//            input.forEach { ch ->
-//                if (
-//                    ch.isLetterOrDigit() ||
-//                    ch == '_' || ch == '-' || ch == '.' || ch == '/'
-//                ) append(ch)
-//            }
-//        }
-//            .replace('\\', '/')
-//            .replace(Regex("/+"), "/")
-//            .trim()
-//    }
-//
-//    fun asset(rel: String?): String? {
-//        val raw0 = rel?.trim().orEmpty()
-//        if (raw0.isBlank()) return null
-//
-//        // If already absolute, just return it
-//        if (
-//            raw0.startsWith("file://") ||
-//            raw0.startsWith("content://") ||
-//            raw0.startsWith("android.resource://") ||
-//            raw0.startsWith("http://") ||
-//            raw0.startsWith("https://")
-//        ) return raw0
-//
-//        var raw = sanitizeAssetRelPath(raw0)
-//
-//        // strip leading "/" if any
-//        raw = raw.removePrefix("/")
-//
-//        // prevent double idle/idle/
-//        if (raw.startsWith("idle/")) raw = raw.removePrefix("idle/")
-//
-//        return "file:///android_asset/idle/$raw"
-//    }
-
 
     fun asset(rel: String?): String? {
         val raw = rel?.trim().orEmpty()
@@ -897,9 +869,6 @@ fun IdleScreen(
 
         return "file:///android_asset/idle/$rel2"
     }
-
-
-
     fun openAppLauncher() {   isLauncherOpen = true }
     fun closeAppLauncher() {  isLauncherOpen = false }
     fun callModule(action: Action) {
@@ -965,6 +934,10 @@ fun IdleScreen(
             asset = ::asset,
             dispatch = dispatch,
         )
+    }
+    // Put a callback into the ModuleUI object to allow it to clear the secondary screen
+    ModuleUI.onResetSecondaryScreen {
+        secondaryScreenController.clearAll()
     }
 
     LaunchedEffect(Unit) {

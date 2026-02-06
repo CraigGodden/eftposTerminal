@@ -8,6 +8,7 @@ import com.linkly.idlescreen.phone.app.StatusBarBanner
 import com.linkly.idlescreen.phone.app.StatusBarCardLogos
 import com.linkly.idlescreen.phone.app.WidgetSection
 import com.linkly.idlescreen.phone.app.BadgeDotStyle
+import com.linkly.idlescreen.phone.app.IdleToast
 import com.linkly.idlescreen.phone.modules.PluginUiComposable
 import kotlinx.serialization.json.JsonObject
 

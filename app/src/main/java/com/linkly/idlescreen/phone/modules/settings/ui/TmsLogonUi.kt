@@ -9,6 +9,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.linkly.idlescreen.phone.app.ModuleUI
 import com.linkly.idlescreen.phone.plugin.BaseModule
 import com.linkly.idlescreen.phone.plugin.PayAppInterface
 import com.linkly.idlescreen.phone.plugin.PayAppModuleRegistry
@@ -111,6 +112,7 @@ fun TmsLogonScreen(onExit: () -> Unit) {
                 Spacer(modifier = Modifier.width(8.dp))
                 Button(onClick = {
 
+                    ModuleUI.resetSecondaryScreen();
                     // On OK: for each module, invoke OnNewConfiguration with a copy
                     // of currentVars, but force the moduleEnabled flag to match
                     // the checkbox state (true if checked, false if not).

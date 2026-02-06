@@ -5,6 +5,7 @@ import com.linkly.idlescreen.phone.app.AdItem
 import com.linkly.idlescreen.phone.app.AppLineBadge
 import com.linkly.idlescreen.phone.app.BadgeDotStyle
 import com.linkly.idlescreen.phone.app.IconText
+import com.linkly.idlescreen.phone.app.IdleToast
 import com.linkly.idlescreen.phone.app.Action as IdleAction
 import com.linkly.idlescreen.phone.app.RenderNode
 import com.linkly.idlescreen.phone.app.StatusBarBanner

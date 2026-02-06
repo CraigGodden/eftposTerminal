@@ -17,11 +17,20 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.linkly.idlescreen.phone.components.resolveThemeColor
-import com.linkly.idlescreen.phone.components.toColor
-import com.linkly.idlescreen.phone.components.toCompose
-import com.linkly.idlescreen.phone.plugin.IdleToast
-import kotlinx.coroutines.delay
 
+import kotlinx.coroutines.delay
+import java.util.UUID
+
+// Simple toast model usable by modules
+data class IdleToast(
+    val id: String = UUID.randomUUID().toString(),
+    val ownerModuleId: String? = null,
+    val icon: String? = null,
+    val text: String,
+    val onClick: Action? = null,
+    /** Timeout in ms; 0 means persist until clicked */
+    val timeoutMs: Long = 3000L
+)
 /**
  * Toast card UI extracted from IdleRenderer to keep that file smaller.
  */

@@ -1,9 +1,6 @@
 package com.linkly.idlescreen.phone.plugin
 
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
 import com.linkly.idlescreen.phone.PayApp.PayCfg
-import com.linkly.idlescreen.phone.PayApp.TransRec
 import com.linkly.idlescreen.phone.app.RenderNode
 import com.linkly.idlescreen.phone.app.Action
 import com.linkly.idlescreen.phone.app.AdItem
@@ -16,18 +13,7 @@ import com.linkly.idlescreen.phone.app.StatusBarCardLogos
 import com.linkly.idlescreen.phone.app.WidgetSection
 import com.linkly.idlescreen.phone.app.Action as IdleAction
 import kotlinx.serialization.json.JsonObject
-import java.util.UUID
-
-// Simple toast model usable by modules
-data class IdleToast(
-    val id: String = UUID.randomUUID().toString(),
-    val ownerModuleId: String? = null,
-    val icon: String? = null,
-    val text: String,
-    val onClick: Action? = null,
-    /** Timeout in ms; 0 means persist until clicked */
-    val timeoutMs: Long = 3000L
-)
+import com.linkly.idlescreen.phone.app.IdleToast
 
 // Controls our plugin management. Only should be ever one.
 object PluginManager {
