@@ -77,20 +77,10 @@
 - auto height small widgets on a row
   - found an easy way, but it caused a crash! may not have been efficient either
 
-- Menu near Card logo 
-
-- eftpos style section
-   - eftpos common Font , colour etc
-   - eftpos section styles ( Card, Account, Pin etc)
-- Launchable App Common Style
-   - similar to eftpos, but for launchable apps
-
-- color section of style
-   - add eftpos section ( eftpos and onEftpos etc...)
-   - rename existing colors to be blah and onBlah etc
-
-
-- remove mode.etc
+    
+- launcher needs category etc so it can present better.
+- baseModule needs to add and remove from launcher and launch bar automatically.
+- remove mode.etc  -- DONE
 - doco theme
 - doTx API
 

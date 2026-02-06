@@ -185,16 +185,26 @@ class TestModule : PayAppBaseModule() {
     fun testScreen(wechat: Boolean= false): ModuleResult {
 
 
-
-        return showScreen() { tr, modifier, onFinished ->
+        return showScreen { tr, modifier, onFinished ->
             TestModuleFullScreen(
                 transRec = tr,
                 modifier = modifier,
                 internationalCardReadCount = internationalCardReadCount,
                 wechat = wechat,
-                onFinished = { result -> onFinished(result) }
+                onFinished = onFinished
             )
         }
+
+//
+//        return showScreen() { tr, modifier, onFinished ->
+//            TestModuleFullScreen(
+//                transRec = tr,
+//                modifier = modifier,
+//                internationalCardReadCount = internationalCardReadCount,
+//                wechat = wechat,
+//                onFinished = { result -> onFinished(result) }
+//            )
+//        }
     }
 
     var showingStyles = false;
@@ -840,42 +850,23 @@ class TestModule : PayAppBaseModule() {
 
 
 
-    // ---- Without these, it won't show in the demo system.......
-    @Composable
-    override fun FullScreenDisplay(
-        transRec: TransRec,
-        modifier: Modifier,
-        onFinished: (ModuleResult) -> Unit
-    ) {
-        val custom = pendingFullScreen
-        if (custom != null) {
-            // one-shot: clear before invoking so we don't loop
-            pendingFullScreen = null
-            custom(transRec, modifier) { result ->
-                useNoUi()
-                onFinished(result)
-            }
-        } else {
-            onFinished(ModuleResult.Continue)
-        }
-    }
-
-
-
-
 
     override fun onLaunchScreen(action: Action) {
         debug("onLaunchScreen: action=$action")
         when(action.reason) {
-            "testPowerUpScreen" -> {
-                launchScreen { modifier, onFinished ->
-                    TestModuleAppUi {
-                        onFinished(false)
-                    }
-                }
-            }
-        }
-    }
+            "ShowTestScreen" -> {
+                launchScreen { onExit ->
+                    TestModuleAppUi(
+                        onExit = onExit,
+                        onLaunchFullScreen = {
+                            // Push the module-provided fullscreen composable.
+                            testScreen(false)
+                        }
+                     )
+                 }
+             }
+         }
+     }
 
     override fun onActionClicked(action: Action?) {
 
@@ -883,21 +874,6 @@ class TestModule : PayAppBaseModule() {
 
         debug("onActionClicked: action=$action")
     }
-
-    // Launchable UI from AppLauncher/LaunchBar
-    override val pluginUiLaunchable: PluginUiLaunchable?
-        get() = object : PluginUiLaunchable {
-
-            @Composable
-            override fun Content(onExit: () -> Unit) {
-                TestModuleAppUi(
-                    onExit =  onExit
-                )
-            }
-        }
-
-
-//
 
     val basketWidgetAppId = "basket_demo"
 

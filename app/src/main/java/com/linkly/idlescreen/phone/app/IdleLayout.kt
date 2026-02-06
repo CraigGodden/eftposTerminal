@@ -40,7 +40,8 @@ data class IdleScreenLayout(
     val themeVersion: String,
     val name: String,
     val style: Style,
-    val modes: Map<String, ThemeMode>? = null,
+    val colors: Map<String, String>,
+   // val modes: Map<String, ThemeMode>? = null,
     // Use a serializable theme-typography model instead of Compose Typography
     val typography: ThemeTypography? = null,
     val branding: Branding? = null,
@@ -506,41 +507,23 @@ private fun Map<String, String>.resolveColor(
         fallback
     }
 }
-//private fun Map<String, String>.resolveColor(
-//    key: String,
-//    fallback: Color,
-//    maxHops: Int = 8
-//): Color {
-//    val start = this[key]?.trim().orEmpty()
-//    if (start.isBlank()) return fallback
-//
-//    var current = start
-//    val seen = HashSet<String>()
-//
-//    repeat(maxHops) {
-//        val next = this[current]?.trim()
-//        if (next.isNullOrBlank()) return@repeat
-//        if (!seen.add(current)) return fallback // loop
-//        current = next
-//    }
-//
-//    return try {
-//        current.toComposeColor()
-//    } catch (_: Throwable) {
-//        fallback
-//    }
-//}
+
 
 // -- Convert our theme colors into Material Versions
 fun IdleScreenLayout.toMaterialColorScheme(mode: String = "light"): ColorScheme {
-    val colors: Map<String, String> = when {
-        modes.isNullOrEmpty() -> emptyMap()
-        modes.containsKey(mode)          -> modes[mode]!!.colors
-        else -> {
-            Log.w("IdleLayout", "Theme mode '$mode' not found; falling back to first available mode.")
-            modes.values.first().colors
-        }
-    }
+//    val colors: Map<String, String> = when {
+//        modes.isNullOrEmpty() -> emptyMap()
+//        modes.containsKey(mode)          -> modes[mode]!!.colors
+//        else -> {
+//            Log.w("IdleLayout", "Theme mode '$mode' not found; falling back to first available mode.")
+//            modes.values.first().colors
+//        }
+//    }
+//    val colors = colors.ifEmpty {
+//        Log.w("IdleLayout", "No colors defined in theme; using empty color map.")
+//        emptyMap()
+//    }
+
     return lightColorScheme(
         primary              = colors.resolveColor("primary",              defaultPrimaryColour),
         onPrimary            = colors.resolveColor("onPrimary",            defaultOnPrimaryColour),
@@ -679,16 +662,17 @@ private fun IdleScreenLayout.resolveBaseTextStyleFromRef(ref: String): TextStyle
         // Recursively resolve the typographyRef to a base TextStyle, then apply overrides.
         val base = resolveBaseTextStyleFromRef(alias.typographyRef)
 
+//        val paletteColor = alias.colorRef?.let { key ->
+//            modes?.get("light")?.colors?.get(key)
+//                ?: modes?.values?.firstOrNull()?.colors?.get(key)
+//        }
         val paletteColor = alias.colorRef?.let { key ->
-            modes?.get("light")?.colors?.get(key)
-                ?: modes?.values?.firstOrNull()?.colors?.get(key)
+            colors[key]
+              //  ?: colors?.get(key)
         }
         val resolvedColorToken = paletteColor ?: alias.color ?: base.color
         // If this is a palette token (e.g. "statusBarText"), resolve it to an actual hex string.
         val resolvedColor: String = this.resolveThemeColor(resolvedColorToken)?.toHexArgb() ?: resolvedColorToken
-
-        //     val overrideFontSize      = resolveFontSizeSp(base.fontSize, alias.fontSize)
-        //     val overrideLineHeight    = alias.lineHeight     ?: base.lineHeight
 
         val overrideFontSize   = resolveSpWithDelta(base.fontSize, alias.fontSize, 8f, 120f)
         val overrideLineHeight = resolveSpWithDelta(base.lineHeight, alias.lineHeight, 8f, 160f)
@@ -736,8 +720,8 @@ fun IdleScreenLayout.resolveTextStyle(ref: String?): TextStyle? {
             val base = resolveBaseTextStyleFromRef(alias.typographyRef)
 
             val paletteColor = alias.colorRef?.let { keyColor ->
-                modes?.get("light")?.colors?.get(keyColor)
-                    ?: modes?.values?.firstOrNull()?.colors?.get(keyColor)
+                colors[keyColor]
+                //    ?: modes?.values?.firstOrNull()?.colors?.get(keyColor)
             }
             val resolvedColorToken = paletteColor ?: alias.color ?: base.color
             val resolvedColor: String = this.resolveThemeColor(resolvedColorToken)?.toHexArgb() ?: resolvedColorToken

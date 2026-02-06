@@ -10,7 +10,7 @@ import androidx.compose.runtime.Composable
 interface LauncherHost {
     @Composable
     fun LauncherSurface(
-        launcherEntries: Map<String, LauncherEntry>,
+        launcherEntries: List<LauncherEntry>,
         launchBarState: LaunchBarPayload?,
         asset: (String?) -> String?,
         onDismiss: () -> Unit,

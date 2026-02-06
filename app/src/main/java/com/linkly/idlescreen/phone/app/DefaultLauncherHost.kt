@@ -3,13 +3,13 @@ package com.linkly.idlescreen.phone.app
 import androidx.compose.runtime.Composable
 import com.linkly.idlescreen.phone.components.AppLauncher
 
-public data class LauncherEntry(val label: String, val icon: String?, val reason: String?)
-public data class LauncherEntry2(
+public data class LauncherEntry(
+    val label: String,
+    val icon: String?,
+    val id: String?,
     val category: String,
-    val label: String, val icon: String?, val reason: String?
-
+    val moduleId: String
 )
-
 
 /**
  * Default launcher implementation that preserves the existing behaviour
@@ -18,15 +18,15 @@ public data class LauncherEntry2(
 object DefaultLauncherHost : LauncherHost {
     @Composable
     override fun LauncherSurface(
-        launcherEntries: Map<String, LauncherEntry>,
+        launcherEntries: List<LauncherEntry>,
         launchBarState: LaunchBarPayload?,
         asset: (String?) -> String?,
         onDismiss: () -> Unit,
         dispatch: (Action?) -> Unit
     ) {
-        val entriesList = launcherEntries.values.toList()
-        if (entriesList.isNotEmpty()) {
-            val items = entriesList.map { entry ->
+     //   val entriesList = launcherEntries
+        if (launcherEntries.isNotEmpty()) {
+            val items = launcherEntries.map { entry ->
                 LaunchBarItem(
                     id = entry.label,
                     appId = entry.label,

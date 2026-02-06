@@ -60,7 +60,7 @@ fun FontWeight.toCompose() = when (this) {
 fun IdleScreenLayout.resolveThemeColor(raw: String?, mode: String = "light"): Color? {
     if (raw.isNullOrBlank()) return null
 
-    val colors = modes?.get(mode)?.colors ?: emptyMap()
+    val colors = colors ?: emptyMap()
     val visited = mutableSetOf<String>()
 
     fun resolveToken(token: String): String {

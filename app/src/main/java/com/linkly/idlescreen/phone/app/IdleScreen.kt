@@ -15,30 +15,44 @@ import com.linkly.idlescreen.phone.PayApp.Mpos2ToTransRec
 import com.linkly.idlescreen.phone.PayApp.TransRec
 import com.linkly.idlescreen.phone.components.AppLauncher
 import com.linkly.idlescreen.phone.components.resolveThemeColor
-import com.linkly.idlescreen.phone.components.toColor
 import com.linkly.idlescreen.phone.plugin.*
 import kotlinx.coroutines.delay
 import kotlinx.serialization.json.*
-import com.linkly.idlescreen.phone.app.BadgeDotStyle
-import kotlin.text.get
 
 private sealed class ActiveApp {
     object IDLE : ActiveApp()
     object PAY : ActiveApp()
-    data class MODULE(val appId: String, val action: Action) : ActiveApp()
+    data class MODULE(val appId: String) : ActiveApp()
 
 }
+
+// Module Screen Handler
+object ModuleUI {
+    var uiLaunchable: PluginUiLaunchable ? = null
+    var screens = mutableListOf<PluginUiShowScreen>()
+    fun getUiScreens(): List<PluginUiShowScreen> {
+        val returnVal = screens.toList()
+        screens.clear()
+        return returnVal
+
+    }
+    fun clearUiScreenRequestIdle() {
+        uiLaunchable = null
+    }
+    fun getUiScreenRequestIdle(): PluginUiLaunchable? {
+        return uiLaunchable
+    }
+}
+
 
 @Composable
 fun IdleScreen(
     theme: IdleScreenLayout,
-    payAppHost: PayAppHost = DefaultPayAppHost,
-    launcherHost: LauncherHost = DefaultLauncherHost
+    payAppHost: PayAppHost = DefaultPayAppHost
+    //launcherHost: LauncherHost = DefaultLauncherHost
 ) {
- //  val assetsBasePath = "idle"
-
     // Default status bar state, used instead of payload-driven statusBar
-    val defaultStatusBar: StatusBarPayload? = remember {
+    val defaultStatusBar: StatusBarPayload = remember {
         StatusBarPayload(
             systemLine = SystemLine(
 
@@ -55,7 +69,7 @@ fun IdleScreen(
     }
 
     // Default advertising: empty payload, modules/host can populate it later
-    val defaultAdvertising: AdvertisingPayload? = remember {
+    val defaultAdvertising: AdvertisingPayload = remember {
         AdvertisingPayload(onClick = null, items = emptyList())
     }
 
@@ -75,10 +89,11 @@ fun IdleScreen(
     // Track auto-dismiss deadlines per widget appId (epoch millis when the widget should be removed).
     var widgetAutoDismissDeadlines by remember { mutableStateOf<Map<String, Long>>(emptyMap()) }
     var widgetsEnabled by remember { mutableStateOf(true) }
-    var launchBarState by remember { mutableStateOf<LaunchBarPayload?>(LaunchBarPayload(items = emptyList())) }
     var statusBarState by remember { mutableStateOf<StatusBarPayload?>(defaultStatusBar) }
-    var launcherEntries by remember { mutableStateOf<Map<String, LauncherEntry>>(emptyMap()) }
- //   var launchBarPluginEntries by remember { mutableStateOf<Map<String, LaunchBarItem>>(emptyMap()) }
+
+    var launcherEntries by remember { mutableStateOf<List<LauncherEntry>>(emptyList()) }
+
+    var launchBarState by remember { mutableStateOf<LaunchBarPayload?>(LaunchBarPayload(items = emptyList())) }
     var launchBarPluginEntries by remember { mutableStateOf<List<LaunchBarItem>>(emptyList()) }
 
     var advertisingState by remember { mutableStateOf<AdvertisingPayload?>(defaultAdvertising) }
@@ -101,10 +116,12 @@ fun IdleScreen(
     val moduleCallbacks = remember {
         object : ModuleCallbacks {
 
-
-            override fun setUiScreenRequest(uiRequest: PluginUi){}
-
-            override fun setUiScreenRequestIdle(uiRequest: PluginUi){}
+            override fun setUiScreenRequest(uiRequest: PluginUiShowScreen){
+                ModuleUI.screens.add(uiRequest)
+            }
+            override fun setUiScreenRequestIdle(uiRequest: PluginUiLaunchable){
+                ModuleUI.uiLaunchable = uiRequest
+            }
 
 
             override fun setWidgetsEnabled(enabled: Boolean) {
@@ -382,11 +399,26 @@ fun IdleScreen(
                 }
                 prefs.edit().putString(pluginId, raw).apply()
             }
-            override fun setLauncherEntryEnabled(pluginId: String, screen: LaunchableScreen) {
-                launcherEntries =
-                    launcherEntries + (pluginId to LauncherEntry(label = screen.label ?:"", icon = screen.icon, reason = screen.id))
+            override fun setLauncherEntryEnabled(category: String, screen: LaunchableScreen) {
+
+                val newLaunchEntry = LauncherEntry(
+                    label = screen.label ?:"",
+                    icon = screen.icon,
+                    id = screen.id,
+                    moduleId = screen.moduleId?:"",
+                    category = category
+                )
+
+                launcherEntries += newLaunchEntry
 
             }
+            override fun removeLauncherEntry(screen: LaunchableScreen)
+            {
+                launcherEntries = launcherEntries.filterNot { entry ->
+                    entry.id == screen.id && entry.moduleId == screen.moduleId
+                }
+            }
+
             override fun setLaunchBarEntryEnabled(id: String, screen: LaunchableScreen){
 //                fun resolveAsset(rel: String?): String? {
 //                    val rel2 = rel?.removePrefix("/")
@@ -817,49 +849,55 @@ fun IdleScreen(
         val rel2 = rel?.removePrefix("/")
         return "file:///android_asset/idle/$rel2"
     }
+    fun openAppLauncher() {   isLauncherOpen = true }
+    fun closeAppLauncher() {  isLauncherOpen = false }
+    fun callModule(action: Action) {
+        modules.forEach { module ->
+            if (module.enginePlugin?.manifest?.moduleId == action.appId) {
+                module.enginePlugin?.onActionClicked(action);
+                return@forEach
+            }
+        }
+    }
+    fun launchViaModule(actionToLaunch: Action, rawAppId: String): Boolean {
+        val plugin = modules.firstOrNull { wrapper ->
+            wrapper.enginePlugin?.manifest?.moduleId?.equals(rawAppId, ignoreCase = true) == true
+        }?.enginePlugin
+        return if (plugin != null) {
+            plugin.onLaunchScreen(actionToLaunch)
+            activeApp = ActiveApp.MODULE(rawAppId)
+            true
+        } else false
+    }
+    fun launchApp(action: Action) {
+        val rawAppId = action.appId?.trim().orEmpty()
+        if (rawAppId.isNotBlank() && launchViaModule(action, rawAppId)) {
+            closeAppLauncher()
+            activeApp = ActiveApp.MODULE(rawAppId)
+        }
+    }
+
     val dispatch: (Action?) -> Unit = { action ->
         when (action?.type) {
-            ActionType.OPEN_APP_LAUNCHER -> {
-                isLauncherOpen = true
-            }
-            ActionType.LAUNCH_APP -> {
-
-                val targetId = action.appId?.lowercase() ?: ""
-                val launchable = targetId?.let { PluginManager.getLaunchableUi(it) }
-                if (launchable != null && targetId != null) {
-                    isLauncherOpen = false
-                    activeApp = ActiveApp.MODULE(targetId, action)
-
-                } else {
-                    isLauncherOpen = false
-                }
-
-//                fun launchViaModule(actionToLaunch: Action, rawAppId: String): Boolean {
-//                    val plugin = modules.firstOrNull { wrapper ->
-//                        wrapper.enginePlugin?.manifest?.moduleId?.equals(rawAppId, ignoreCase = true) == true
-//                    }?.enginePlugin
-//                    return if (plugin != null) {
-//                        plugin.onLaunchScreen(actionToLaunch)
-//                        true
-//                    } else false
-//                }
-//
-//                 val rawAppId = action.appId?.trim().orEmpty()
-//                 if (rawAppId.isNotBlank() && launchViaModule(action, rawAppId)) {
-//                    isLauncherOpen = false
-
-             }
-            ActionType.CALL_MODULE -> {
-                modules.forEach { module ->
-                    if (module.enginePlugin?.manifest?.moduleId == action.appId) {
-                        module.enginePlugin?.onActionClicked(action);
-                        return@forEach
-                    }
-                }
-            }
+            ActionType.OPEN_APP_LAUNCHER -> {   openAppLauncher()  }
+            ActionType.LAUNCH_APP -> {   launchApp(action)   }
+            ActionType.CALL_MODULE -> {  callModule(action)  }
             null -> {}
         }
     }
+
+    @Composable
+    fun OpenLauncher(launcherEntries: List<LauncherEntry>,) {
+        DefaultLauncherHost.LauncherSurface(
+            launcherEntries = launcherEntries,
+            launchBarState = launchBarState,
+            asset = ::asset,
+            onDismiss = { closeAppLauncher() },
+            dispatch = dispatch
+        )
+    }
+
+
 
     // --- Secondary display wiring (real Android secondary display) ---
     val secondaryDisplayHost = remember {
@@ -1005,12 +1043,12 @@ fun IdleScreen(
                                 // Theme-driven mode: build items from theme.style.launchBar.items
                                    val themeItems: List<LaunchBarItem> =
                                     themeLaunchBarStyle.items?.mapIndexed { index, cfg ->
-                                        val idFromCfg = cfg.label ?: cfg.icon ?: "themeItem$index"
-
                                         // Try to resolve a module whose moduleId matches this idFromCfg.
-                                        val module = modules.find { it.enginePlugin?.manifest?.moduleId == idFromCfg }
+                                        val module = modules.find { it.enginePlugin?.manifest?.moduleId == cfg.appId }
                                         val manifest = module?.enginePlugin?.manifest
                                         val screen = manifest?.findScreenByName(cfg.screenName)
+                                        val launchIcon: String = cfg.icon ?: screen?.icon ?: "icons/apps.png"
+                                        val label: String = cfg.label ?: screen?.label ?: "App"
 
                                         val action = when (cfg.type) {
                                             "launchApp" -> Action(
@@ -1022,8 +1060,6 @@ fun IdleScreen(
                                             else -> null
                                         } ?: Action(type = ActionType.OPEN_APP_LAUNCHER)
 
-                                        val launchIcon: String = cfg.icon ?: screen?.icon ?: "icons/apps.png"
-                                        val label: String = cfg.label ?: screen?.label ?: "App"
 
                                         LaunchBarItem(
                                             id = label,
@@ -1041,13 +1077,6 @@ fun IdleScreen(
                             }
                                 else
                                 {
-
-                                    // Rewrite needed.
-
-
-                                    // Auto-build mode: ignore theme.items, let modules populate via callbacks.
-                                    // Combine plugin-provided entries with any existing baseLaunchBar items.
-                         //           val pluginItems = launchBarPluginEntries.values.toList()
                                     val combinedItems = launchBarPluginEntries + baseLaunchBar.items
                                     baseLaunchBar.copy(items = combinedItems)
                                 }
@@ -1060,42 +1089,7 @@ fun IdleScreen(
                 }
 
                 if (isLauncherOpen) {
-                    // Prefer dynamic launcherEntries from modules; fall back to launchBarState
-                    val entriesList = launcherEntries.values.toList()
-                    if (entriesList.isNotEmpty()) {
-                        val items = entriesList.map { entry ->
-                            LaunchBarItem(
-                                id = entry.label,
-                                appId = entry.label,
-                                icon = entry.icon ?: "icons/apps.png",
-                                label = entry.label,
-                                badge = null,
-                                onClick = Action(type = ActionType.LAUNCH_APP, appId = entry.label)
-                            )
-                        }
-                        AppLauncher(
-                            launchBar = LaunchBarPayload(
-                                items = items
-                            ),
-                            asset = ::asset,
-                            onDismiss = { isLauncherOpen = false },
-                            onLaunch = { action ->
-                                isLauncherOpen = false
-                                dispatch(action)
-                            }
-                        )
-                    } else if (launchBarState?.items?.isNotEmpty() == true) {
-                        val nonNullLaunchBar = launchBarState!!
-                        AppLauncher(
-                            launchBar = nonNullLaunchBar,
-                            asset = ::asset,
-                            onDismiss = { isLauncherOpen = false },
-                            onLaunch = { action ->
-                                isLauncherOpen = false
-                                dispatch(action)
-                            }
-                        )
-                    }
+                    OpenLauncher(launcherEntries)
                 }
 
                 // Wandering sprites over idle screen, driven by all active spriteConfigs
@@ -1130,16 +1124,14 @@ fun IdleScreen(
                 )
             }
             is ActiveApp.MODULE -> {
-
-                // need to find the module here and gets it Content to show on this screen,
-
-
-
-
-                // Look up the launchable UI and render it if present; otherwise bounce back to idle.
-                val launchable = remember(app.appId) { PluginManager.getLaunchableUi(app.appId) }
+                val launchable = remember(app.appId) {
+                    ModuleUI.getUiScreenRequestIdle()
+                }
                 if (launchable != null) {
-                    launchable.Content(onExit = { activeApp = ActiveApp.IDLE })
+                    launchable.Content(onExit = {
+                        activeApp = ActiveApp.IDLE
+                        ModuleUI.clearUiScreenRequestIdle()
+                    })
                 } else {
                     activeApp = ActiveApp.IDLE
                 }
@@ -1161,22 +1153,7 @@ fun IdleScreen(
                             // If the click is from the main body and the toast has an onClick action, handle it.
                             if (!dismissOnly) {
                                 toast.onClick?.let { action ->
-                                    when (action.type) {
-                                        ActionType.LAUNCH_APP -> {
-                                            val targetId = action.appId?.lowercase()
-                                            if (targetId != null) {
-                                                val launchable = PluginManager.getLaunchableUi(targetId)
-                                                if (launchable != null) {
-                                                   isLauncherOpen = false
-                                                    activeApp = ActiveApp.MODULE(targetId, action)
-                                                }
-                                            }
-                                        }
-                                        ActionType.CALL_MODULE -> {  }
-                                        ActionType.OPEN_APP_LAUNCHER -> {
-                                            isLauncherOpen = true
-                                        }
-                                    }
+                                    dispatch(action)
                                 }
                             }
                             // Always clear the toast on any click (auto-dismiss, body, or X).

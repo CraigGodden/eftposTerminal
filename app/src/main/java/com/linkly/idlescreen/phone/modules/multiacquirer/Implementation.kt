@@ -94,26 +94,5 @@ class MultiAcquirer : PayAppBaseModule() {
         return buildHealthEntry(json)
     }
 
-    @Composable
-    override fun FullScreenDisplay(
-        transRec: TransRec,
-        modifier: Modifier,
-        onFinished: (ModuleResult) -> Unit
-    ) {
-        val custom = pendingFullScreen
-        if (custom != null) {
-            pendingFullScreen = null
-            custom(transRec, modifier) { result ->
-                useNoUi()
-                onFinished(result)
-            }
-        } else {
-            onFinished(ModuleResult.Continue)
-        }
-    }
-
-
-    override val pluginUiLaunchable: PluginUiLaunchable?
-        get() = null
 
 }

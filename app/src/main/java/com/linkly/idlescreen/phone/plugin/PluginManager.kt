@@ -1,6 +1,9 @@
 package com.linkly.idlescreen.phone.plugin
 
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import com.linkly.idlescreen.phone.PayApp.PayCfg
+import com.linkly.idlescreen.phone.PayApp.TransRec
 import com.linkly.idlescreen.phone.app.RenderNode
 import com.linkly.idlescreen.phone.app.Action
 import com.linkly.idlescreen.phone.app.AdItem
@@ -29,10 +32,6 @@ data class IdleToast(
 // Controls our plugin management. Only should be ever one.
 object PluginManager {
     val entryPointToPluginsMap: MutableMap<ModuleEntryPoints, MutableList<ModuleContract>> = mutableMapOf()
-    // Do we like this?
-    val uiEntries: MutableMap<String, PluginUi> = mutableMapOf()
-    // Launchable app UIs keyed by pluginId/appId
-    val uiLaunchable: MutableMap<String, PluginUiLaunchable> = mutableMapOf()
     // Extra buttons that modules can add to the GetCard screen.
     private val getCardButtons: MutableList<GetCardButton> = mutableListOf()
 
@@ -92,15 +91,6 @@ object PluginManager {
             pluginsForEntryPoint.add(plugin)
         }
 
-        // Register any inline UI (If available)
-        plugin.pluginUi?.let { ui ->
-            uiEntries[plugin.manifest.moduleId] = ui
-        }
-
-        // Register any launchable UI (app-level) if available
-        plugin.pluginUiLaunchable?.let { ui ->
-            uiLaunchable[plugin.manifest.moduleId.lowercase()] = ui
-        }
     }
 
 
@@ -132,12 +122,6 @@ object PluginManager {
     fun removeSecondaryScreen(ownerModuleId: String, screenName: String? = null) {
         idleHostCallbacks?.removeSecondaryScreen(ownerModuleId, screenName)
     }
-
-    /** Remove all secondary screens for a module that were registered with removeOnExit=true. */
-//    fun removeSecondaryScreensOnExit(ownerModuleId: String) {
-//        // Delegate to the idle host; host decides what to remove.
-//        idleHostCallbacks?.removeSecondaryScreensOnExit(ownerModuleId)
-//    }
 
     /** Globally enable or disable all module-driven widgets on the idle screen. */
     fun setWidgetsEnabled(enabled: Boolean) {
@@ -207,23 +191,15 @@ object PluginManager {
     fun removeWidget(appId: String) {
         idleHostCallbacks?.removeWidget(appId)
     }
-    /**
-     * Generic appLine update: key is the appLine entry name (e.g. "weather",
-     * ), icon/text are the new values to apply.
-     */
     fun updateStatusBarBadge(key: String, icon: String?, text: String?, onClick: IdleAction? = null, badgeValue: Int? = null, badgeDotStyleOverride: BadgeDotStyle? = null) {
         lastBadgeUpdateMs = System.currentTimeMillis()
         idleHostCallbacks?.updateStatusBarBadge(key, icon, text, onClick, badgeValue, badgeDotStyleOverride)
     }
-    /**
-     * Remove a named appLine badge via the IdleHost callbacks.
-     */
     fun removeStatusBarBadge(key: String) {
         lastBadgeUpdateMs = System.currentTimeMillis()
         idleHostCallbacks?.removeStatusBarBadge(key)
     }
 
-    // New: status bar time/date/banner controls
     fun updateStatusBarTime(show: Boolean? = null, format: String? = null, icon: String? = null) {
         idleHostCallbacks?.updateStatusBarTime(show, format, icon)
     }
@@ -240,11 +216,11 @@ object PluginManager {
         idleHostCallbacks?.setStatusBarCardLogos(cfg)
     }
 
-//    fun setLauncherEntryEnabled(pluginId: String, label: String, icon: String?, enabled: Boolean) {
-//        idleHostCallbacks?.setLauncherEntryEnabled(pluginId, label, icon, enabled)
-//    }
-    fun setLauncherEntryEnabled(pluginId: String, screen: LaunchableScreen) {
-        idleHostCallbacks?.setLauncherEntryEnabled(pluginId, screen)
+    fun setLauncherEntryEnabled(category: String, screen: LaunchableScreen) {
+        idleHostCallbacks?.setLauncherEntryEnabled(category, screen)
+    }
+    fun removeLauncherEntry(screen: LaunchableScreen) {
+        idleHostCallbacks?.removeLauncherEntry(screen)
     }
 
     fun setLaunchBarEntryEnabled(id: String, screen: LaunchableScreen) {
@@ -258,35 +234,15 @@ object PluginManager {
         idleHostCallbacks?.updateLaunchBarDotValue(id, screen, dotValue, dotStyle)
     }
 
-
-    // New: plugin-driven launch bar registration
-//    fun setLaunchBarEntryEnabled(
-//        id: String,
-//        label: String,
-//        icon: String,
-//        onClick: IdleAction?,
-//        enabled: Boolean,
-//        dotValue: Int? = null,
-//        dotStyle: BadgeDotStyle? = null,
-//    ) {
-//        idleHostCallbacks?.setLaunchBarEntryEnabled(id, label, icon, onClick, enabled, dotValue, dotStyle)
-//    }
-
     /** Clear all plugin-driven entries from the launch bar. */
     fun clearLaunchBarEntries() {
         idleHostCallbacks?.clearLaunchBarEntries()
     }
 
-    /**
-     * Return the launchable UI for a given appId (pluginId), if one
-     * has been registered by a module.
-     */
-    fun getLaunchableUi(appId: String): PluginUiLaunchable? =
-        uiLaunchable[appId.lowercase()]
+    // to remove....
+//    fun getLaunchableUi(appId: String): PluginUiLaunchable? =
+//        uiLaunchable[appId.lowercase()]
 
-    /**
-     * Add or update a system-line icon (systemLine.systemIcons) for this appId.
-     */
     fun addSystemIcon(id: String, icon: String, text: String?) {
         idleHostCallbacks?.addSystemIcon(id, icon, text)
     }
@@ -564,7 +520,31 @@ object PluginManager {
         return null
     }
 
-//    fun updateSecondaryScreen(ownerModuleId: String, node: RenderNode) {
-//        idleHostCallbacks?.updateSecondaryScreen(ownerModuleId, node)
+
+    // New UI screen request handling
+    // New UI screen Request Handling
+//    var uiLaunchable1: PluginUiLaunchable ? = null
+//    private val uiScreens1 = mutableListOf<PluginUiShowScreen>()
+//    fun clearUiScreenRequestIdle() {
+//        uiLaunchable1 = null
 //    }
+//    fun getUiScreenRequestIdle(): PluginUiLaunchable? {
+//        return uiLaunchable1
+//    }
+    //    fun getUiScreens(): List<PluginUiShowScreen> {
+//        val returnVal = uiScreens1.toList()
+//        uiScreens1.clear()
+//        return returnVal
+//    }
+
+    fun setUiScreenRequestIdle(uiRequest: PluginUiLaunchable){
+   //     uiLaunchable1 = uiRequest
+        idleHostCallbacks?.setUiScreenRequestIdle(uiRequest)
+    }
+    fun setUiScreenRequest(uiRequest: PluginUiShowScreen) {
+    //    uiScreens1.add(uiRequest)
+        idleHostCallbacks?.setUiScreenRequest(uiRequest)
+    }
+
+
 }

@@ -1,7 +1,5 @@
 package com.linkly.idlescreen.phone.modules.AliPay
 
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
 import com.linkly.idlescreen.phone.PayApp.ReceiptAlign
 import com.linkly.idlescreen.phone.PayApp.ReceiptContent
 import com.linkly.idlescreen.phone.PayApp.ReceiptFontSize
@@ -70,7 +68,6 @@ class AliPay : PayAppBaseModule() {
             transRec.standardCard = false;
             showScreen { rec, modifier, onFinished ->
                 AliPayFullScreen(rec, modifier) { result: ModuleResult ->
-                    useNoUi()
                     onFinished(result)
                 }
             }
@@ -85,23 +82,4 @@ class AliPay : PayAppBaseModule() {
         return buildHealthEntry(json)
     }
 
-    @Composable
-    override fun FullScreenDisplay(
-        transRec: TransRec,
-        modifier: Modifier,
-        onFinished: (ModuleResult) -> Unit
-    ) {
-        val custom = pendingFullScreen
-        if (custom != null) {
-            pendingFullScreen = null
-            custom(transRec, modifier) { result ->
-                useNoUi()
-                onFinished(result)
-            }
-        } else {
-            onFinished(ModuleResult.Continue)
-        }
-    }
-
-    // No launcher UI for AliPay at the moment.
 }

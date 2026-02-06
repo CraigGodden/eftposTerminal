@@ -20,9 +20,20 @@ import kotlinx.coroutines.delay
  * is pressed.
  */
 @Composable
-fun TestModuleAppUi(onExit: () -> Unit) {
+fun TestModuleAppUi(
+    onExit: () -> Unit,
+    onLaunchFullScreen: () -> Unit = {},
+) {
     var currentScreen by remember { mutableStateOf(1) }
+    var showAltScreen by remember { mutableStateOf(false) }
 
+    if (showAltScreen) {
+        TestModuleAltScreen(
+            onBack = { showAltScreen = false },
+            onExit = onExit,
+        )
+        return
+    }
 
     Box(
         modifier = Modifier
@@ -51,6 +62,9 @@ fun TestModuleAppUi(onExit: () -> Unit) {
                         Button(onClick = onExit) {
                             Text("OK")
                         }
+                        Button(onClick = { showAltScreen = true }) {
+                            Text("Alt screen")
+                        }
                         Button(onClick = { currentScreen = 2 }) {
                             Text("Screen 2")
                         }
@@ -76,6 +90,9 @@ fun TestModuleAppUi(onExit: () -> Unit) {
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         Button(onClick = { currentScreen = 1 }) {
                             Text("Back")
+                        }
+                        Button(onClick = { showAltScreen = true }) {
+                            Text("Alt screen")
                         }
                         Button(onClick = onExit) {
                             Text("Exit")

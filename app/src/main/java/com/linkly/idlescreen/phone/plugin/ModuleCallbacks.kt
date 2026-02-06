@@ -8,6 +8,7 @@ import com.linkly.idlescreen.phone.app.StatusBarBanner
 import com.linkly.idlescreen.phone.app.StatusBarCardLogos
 import com.linkly.idlescreen.phone.app.WidgetSection
 import com.linkly.idlescreen.phone.app.BadgeDotStyle
+import com.linkly.idlescreen.phone.modules.PluginUiComposable
 import kotlinx.serialization.json.JsonObject
 
 /**
@@ -65,7 +66,9 @@ interface ModuleCallbacks {
 
 //    fun setLauncherEntryEnabled(pluginId: String, label: String, icon: String?, enabled: Boolean)
 
-    fun setLauncherEntryEnabled(pluginId: String, screen: LaunchableScreen)
+    fun setLauncherEntryEnabled(category: String, screen: LaunchableScreen)
+
+    fun removeLauncherEntry(screen: LaunchableScreen)
 
     fun setLaunchBarEntryEnabled(id: String, screen: LaunchableScreen)
 
@@ -156,9 +159,9 @@ interface ModuleCallbacks {
     //val uiRequestState: StateFlow<PluginUi?>
     //val uiRequestStateIdle: StateFlow<PluginUi?>
 
-    fun setUiScreenRequest(uiRequest: PluginUi)
+    fun setUiScreenRequest(uiRequest: PluginUiShowScreen)
 
-    fun setUiScreenRequestIdle(uiRequest: PluginUi)
+    fun setUiScreenRequestIdle(uiRequest: PluginUiLaunchable)
 
 
 }

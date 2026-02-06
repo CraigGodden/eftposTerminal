@@ -25,6 +25,10 @@ interface ModuleContract {
     // IdleScreen / TMS-controlled settings
     var moduleEnabled: Boolean
     var allowLaunch: Boolean
+
+   // var launchableScreens: MutableList<List<LaunchableScreen>>
+
+
     var allowWidget: Boolean
     var allowBadge: Boolean
 
@@ -33,10 +37,6 @@ interface ModuleContract {
     var onlyLaunchIfStandalone: Boolean
     var widgetNodeName: String
     var widgetFileName: String
-
-    // UI intent flags (demo/phone)
-    var wantsFullScreenUi: Boolean
-    var wantsPopupUi: Boolean
 
     // ---- Auto events that fire when a module is enabled or disabled via TMS
     fun onModuleEnabled(){}
@@ -145,13 +145,6 @@ interface ModuleContract {
     fun doMPOS2Request(mpos2Request: JsonObject){
         PluginManager.doMpos2Request(mpos2Request, manifest.moduleId);
     }
-
-    // Optional UI surfaces (unchanged)
-    val pluginUi: PluginUi?
-        get() = null
-
-    val pluginUiLaunchable: PluginUiLaunchable?
-        get() = null
 
     // ---- Convenience helpers that do NOT require stored state (just PluginManager)
     fun updateWidget(

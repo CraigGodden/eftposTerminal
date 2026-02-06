@@ -11,5 +11,5 @@ import com.linkly.idlescreen.phone.plugin.PluginUi
  */
 interface PluginUiComposable : PluginUi {
     @Composable
-    fun DisplayScreen(modifier: Modifier)
+    fun Content(modifier: Modifier)
 }

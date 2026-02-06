@@ -40,7 +40,7 @@ class DccModule : PayAppBaseModule() {
             return ModuleResult.Continue
 
 
-        return showScreen() { tr, modifier, onFinished ->
+        return showScreen { tr, modifier, onFinished ->
             DccScreen(
                 transRec = tr,
                 modifier = modifier,
@@ -91,28 +91,6 @@ class DccModule : PayAppBaseModule() {
             debug("DCC printing receipt in DCC currency: $usdText")
         }
         return ModuleResult.Continue
-    }
-
-
-
-    // Without this, screens won't draw. No idea why!!!!
-    @Composable
-    override fun FullScreenDisplay(
-        transRec: TransRec,
-        modifier: Modifier,
-        onFinished: (ModuleResult) -> Unit
-    ) {
-        val custom = pendingFullScreen
-        if (custom != null) {
-            // one-shot: clear before invoking so we don't loop
-            pendingFullScreen = null
-            custom(transRec, modifier) { result ->
-                useNoUi()
-                onFinished(result)
-            }
-        } else {
-            onFinished(ModuleResult.Continue)
-        }
     }
 
 }

@@ -133,21 +133,4 @@ class Cloud2 : PayAppBaseModule() {
         return buildHealthEntry(json)
     }
 
-    @Composable
-    override fun FullScreenDisplay(
-        transRec: TransRec,
-        modifier: Modifier,
-        onFinished: (ModuleResult) -> Unit
-    ) {
-        val custom = pendingFullScreen
-        if (custom != null) {
-            pendingFullScreen = null
-            custom(transRec, modifier) { result ->
-                useNoUi()
-                onFinished(result)
-            }
-        } else {
-            onFinished(ModuleResult.Continue)
-        }
-    }
 }

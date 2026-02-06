@@ -75,23 +75,5 @@ class MultiMerchantModule : PayAppBaseModule() {
         }
     }
 
-    // Without this, screens won't draw due to the current PayAppBaseModule
-    // usage pattern; keep the boilerplate FullScreenDisplay override.
-    @Composable
-    override fun FullScreenDisplay(
-        transRec: TransRec,
-        modifier: Modifier,
-        onFinished: (ModuleResult) -> Unit
-    ) {
-        val custom = pendingFullScreen
-        if (custom != null) {
-            pendingFullScreen = null
-            custom(transRec, modifier) { result ->
-                useNoUi()
-                onFinished(result)
-            }
-        } else {
-            onFinished(ModuleResult.Continue)
-        }
-    }
+
 }

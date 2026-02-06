@@ -6,7 +6,6 @@ import androidx.compose.ui.Modifier
 import com.linkly.idlescreen.phone.PayApp.PayCfg
 import com.linkly.idlescreen.phone.PayApp.TransRec
 import com.linkly.idlescreen.phone.app.Action
-import com.linkly.idlescreen.phone.app.ActionType
 import com.linkly.idlescreen.phone.app.BadgeDotStyle
 import com.linkly.idlescreen.phone.app.RenderNode
 import kotlinx.serialization.json.*
@@ -44,9 +43,28 @@ abstract class BaseModule : ModuleContract {
     // new vars from TMS?
 
     // Let TMS specify the LaunchableScreens for this module,
-    var launchableScreens: MutableList<LaunchableScreen> = mutableListOf()
+    //var launchableScreens: MutableList<LaunchableScreen> = mutableListOf()
 
+    //override var launchableScreens = emptyList<LaunchableScreen>()
+    var launchableScreens: List<LaunchableScreen> = emptyList()
+    @kotlinx.serialization.Serializable
+    data class LaunchableScreenPatch(
+        val id: String,
+        val onLaunchBarForAutoBuild: Boolean? = null,
+        val onLauncher: Boolean? = null,
+        val moduleId: String? = null,
+        val label: String? = null,
+        val icon: String? = null,
+    )
 
+    private fun LaunchableScreen.applyPatch(p: LaunchableScreen): LaunchableScreen =
+        copy(
+            onLaunchBarForAutoBuild = p.onLaunchBarForAutoBuild ?: onLaunchBarForAutoBuild,
+            onLauncher              = p.onLauncher              ?: onLauncher,
+            moduleId                = p.moduleId                ?: moduleId,
+            label                   = p.label                   ?: label,
+            icon                    = p.icon                    ?: icon,
+        )
 
 
 
@@ -262,82 +280,30 @@ abstract class BaseModule : ModuleContract {
         PluginManager.updateSecondaryScreen(manifest.moduleId, node, screenName)
     }
 
-
     //--------- Implementation Specific UI helpers for Modules ---------
-    // --- Different between the Demo and the real terminal
-    // --- UI vars for the Demo.
-    // - Need to replace with a proper UI system
-    final override var wantsFullScreenUi: Boolean = false
-    final override var wantsPopupUi: Boolean = false
-
-    var pendingFullScreen: (@Composable (TransRec, Modifier, (ModuleResult) -> Unit) -> Unit)? = null
-    var pendingPopup: (@Composable (TransRec, Modifier, () -> Unit) -> Unit)? = null
-
-
     protected fun showScreen(
         screen: @Composable (TransRec, Modifier, (ModuleResult) -> Unit) -> Unit
     ): ModuleResult {
-
-
-
-        // setUiScreenRequestI
-
-        pendingFullScreen = screen
-        useFullScreenUi()
-        return ModuleResult.Continue
-    }
-
-
-    fun launchScreen(
-    content: ScreenContent
-    ) {
-
-        // use this to get to the idles screen
-     //   setUiScreenRequestIdle
-
-        showScreen() { transRec, modifier, onComplete ->
-            content(modifier) { shouldClose ->
-                if (shouldClose) {
-                    onComplete(ModuleResult.Continue)
-                }
+        val uir = object : PluginUiShowScreen {
+            @Composable
+            override fun Content(tr: TransRec, modifier: Modifier, onExit: (ModuleResult) -> Unit) {
+                screen(tr, modifier, onExit)
             }
         }
-
-//        applicationCallbacks.setUiScreenRequestIdle(
-//            object : PluginUiComposable {
-//                override fun getNavEntry(
-//                    modifier: Modifier,
-//                    onBack: (Boolean) -> Unit
-//                ): NavEntry<Any> = NavEntry(
-//                    key = manifest.moduleId,
-//                    content = {
-//                        content(modifier, onBack)
-//                    }
-//                )
-//            }
-//        )
+        PluginManager.setUiScreenRequest(uir)
+        return ModuleResult.Continue
+    }
+    fun launchScreen( content: @Composable (onExit: () -> Unit) -> Unit) {
+        val uir = object: PluginUiLaunchable {
+            @Composable
+            override fun Content(onExit: () -> Unit) {
+                content(onExit)
+            }
+        }
+        PluginManager.setUiScreenRequestIdle(uir)
     }
 
-
-
-    // ---- UI intent helpers
-    fun useFullScreenUi() {
-        wantsPopupUi = false
-        wantsFullScreenUi = true
-    }
-
-    fun usePopupUi() {
-        wantsPopupUi = true
-        wantsFullScreenUi = false
-    }
-
-    fun useNoUi() {
-        wantsPopupUi = false
-        wantsFullScreenUi = false
-    }
 //-------------------------------------------------------------------
-
-
 
     // ---- Built-in handlers (kept from your interface)
     fun PowerUpEvent(): ModuleResult {
@@ -382,7 +348,7 @@ abstract class BaseModule : ModuleContract {
             moduleEnabled = false
 
 
-        allowLaunch = currentVars?.get("allowLaunch")?.jsonPrimitive?.boolean ?: false
+    //    allowLaunch = currentVars?.get("allowLaunch")?.jsonPrimitive?.boolean ?: false
         allowWidget = currentVars?.get("allowWidget")?.jsonPrimitive?.boolean ?: false
         allowBadge = currentVars?.get("allowBadge")?.jsonPrimitive?.boolean ?: false
         requiresMerchantPassword = currentVars?.get("requiresMerchantPassword")?.jsonPrimitive?.boolean ?: false
@@ -392,7 +358,10 @@ abstract class BaseModule : ModuleContract {
 
 
         // New....
-        launchableScreens = currentVars?.get("launchableScreens")?.jsonArray?.mapNotNull { elem ->
+
+        launchableScreens = manifest.launchableScreens;
+
+        val tmsLaunchableScreensPatches = currentVars?.get("launchableScreens")?.jsonArray?.mapNotNull { elem ->
             try {
                 Json.decodeFromJsonElement<LaunchableScreen>(elem)
             } catch (e: Exception) {
@@ -400,23 +369,35 @@ abstract class BaseModule : ModuleContract {
                 null
             }
         }?.toMutableList() ?: mutableListOf()
+        val base = launchableScreens // manifest list
+        val patches: MutableList<LaunchableScreen> = tmsLaunchableScreensPatches
+        val patchById = patches.associateBy { it.id }
 
+        // Keep manifest order, patched
+        val mergedBase: List<LaunchableScreen> =
+            base.map { s -> patchById[s.id]?.let { s.applyPatch(it) } ?: s }
 
+        // Add any new screens that exist only in TMS (optional, if you allow TMS to add)
+        val baseIds = base.map { it.id }.toSet()
+        val mergedExtras: List<LaunchableScreen> =
+            patches.filter { it.id !in baseIds }
+                .map { p ->
+                    // create a new screen from defaults, then apply patch
+                    LaunchableScreen(id = p.id).applyPatch(p)
+                }
+
+        launchableScreens = (mergedBase + mergedExtras).toMutableList()
 
         updateIdleScreenSettings()
 
 
-
         if (moduleEnabled) {
-            addLaunchCapabilities(manifest.launchableScreens);
+            addLaunchCapabilities(launchableScreens);
             onModuleEnabled()
         } else {
             // When a module is disabled, ensure any removeOnExit=true secondary screens are removed.
             PluginManager.removeSecondaryScreen(manifest.moduleId)
-
-            // ensure we are not in the launchbar or launcher
-
-
+            removeLaunchCapabilities(launchableScreens);
             onModuleDisabled()
         }
 
@@ -426,7 +407,6 @@ abstract class BaseModule : ModuleContract {
 
     private fun addLaunchCapabilities(screens: List<LaunchableScreen>)
     {
-        if (!manifest.supportLaunch ) return
         screens.forEach { screen ->
             if (screen.onLauncher)
                 addToLauncher(screen)
@@ -437,13 +417,8 @@ abstract class BaseModule : ModuleContract {
     }
     private fun removeLaunchCapabilities(screens: List<LaunchableScreen>)
     {
-        if (!manifest.supportLaunch ) return
         screens.forEach { screen ->
-            if (screen.onLauncher)
-                addToLauncher(screen)
-
-            if(screen.onLaunchBarForAutoBuild)
-                addToLaunchBar(screen)
+            removeFromLaunchBar(screen)
         }
     }
     private fun addToLaunchBar(screen: LaunchableScreen) {
@@ -453,7 +428,7 @@ abstract class BaseModule : ModuleContract {
         PluginManager.setLauncherEntryEnabled(manifest.moduleId, screen)
     }
     fun removeFromLaunchBar(screen: LaunchableScreen) {
-
+        PluginManager.removeLaunchBarEntry(screen)
     }
 
     fun updateLaunchIconBadge( screen: LaunchableScreen,  dotValue: Int? = null, dotStyle: BadgeDotStyle? = null, ) {
@@ -464,34 +439,16 @@ abstract class BaseModule : ModuleContract {
      * Enforce pluginManifest capabilities vs TMS desires.
      */
     fun updateIdleScreenSettings() {
-        // App launcher
-        if (allowLaunch && !manifest.supportLaunch) {
-            allowLaunch = false
-        }
-        // check if tms want u on the launcher for all screens
-        // if we dont get the screen from tms, use the manifest version
-        launchableScreens.forEach { screen ->
-
-        }
-
-      // addToLauncher(allowLaunch)
-
-        // Widgets
         if (allowWidget && !manifest.supportWidgets) {
             allowWidget = false
         }
-
-        // Badges
         if (allowBadge && !manifest.supportBadges) {
             allowBadge = false
         }
-
-        // toasts
-        if (allowToasts && !manifest.supportToasts)
+        if (allowToasts && !manifest.supportToasts) {
             allowToasts = false
-
+        }
     }
-
     // ---- Persistence helpers
 
     fun loadVars(): JsonObject? {
@@ -579,9 +536,5 @@ abstract class BaseModule : ModuleContract {
     fun cancelAllMyTimers() {
         PluginManager.cancelTimersForModule(manifest.moduleId)
     }
-
-
-
-
 
 }

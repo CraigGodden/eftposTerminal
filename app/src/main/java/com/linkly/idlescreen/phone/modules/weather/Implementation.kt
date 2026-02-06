@@ -16,6 +16,7 @@ import com.linkly.idlescreen.phone.app.RenderMetricConfig
 import com.linkly.idlescreen.phone.app.RenderNode
 import com.linkly.idlescreen.phone.app.RenderType
 import com.linkly.idlescreen.phone.app.WidgetSection
+import com.linkly.idlescreen.phone.modules.testmodule.ui.TestModuleAppUi
 import com.linkly.idlescreen.phone.modules.weather.ui.WeatherAppUi
 import com.linkly.idlescreen.phone.modules.weather.ui.WeatherPowerUpScreen
 import com.linkly.idlescreen.phone.plugin.PluginManager
@@ -35,19 +36,7 @@ class Weather : PayAppBaseModule() {
 
     private fun updateWeather()
     {
-        // Weather shouldn't steal the secondary screen permanently.
-        // If you want Weather to show something on the secondary screen, prefer updateSecondaryScreen()
-        // so it only affects Weather's own entry (and doesn't keep stacking / changing top-of-stack).
-        // For now, don't push any secondary-screen UI here.
-        // updateSecondaryScreen(
-        //     node = RenderNode(
-        //         type = RenderType.TEXT,
-        //         text = "Weather Module stole the screen"
-        //     )
-        // )
-
-
-        val key = manifest.moduleId
+           val key = manifest.moduleId
         temp++
         if (temp > 40) temp = 24
 
@@ -286,13 +275,12 @@ class Weather : PayAppBaseModule() {
     override fun onPowerUp(): ModuleResult {
         if (moduleEnabled) {
             // show a full screen on Power up for no good reason.
-            return showScreen() { tr, modifier, onFinished ->
+            return showScreen { tr, modifier, onFinished ->
                 WeatherPowerUpScreen(
                     modifier = modifier,
                     temp = temp,
                     onOk = {
                         // Done with Weather’s power-up UI, tell PayApp to move on.
-                        useNoUi()
                         onFinished(ModuleResult.Continue)
                     }
                 )
@@ -343,36 +331,10 @@ class Weather : PayAppBaseModule() {
         debug("onActionClicked: action=$action")
 
     }
-
-
-    // --- Launchable UI from the app launcher or App Launch Bar ---
-    override val pluginUiLaunchable: PluginUiLaunchable?
-        get() = object : PluginUiLaunchable {
-            @Composable
-            override fun Content(onExit: () -> Unit) {
-                WeatherAppUi(onExit = onExit)
-            }
-        }
-
-    @Composable
-    override fun FullScreenDisplay(
-        transRec: TransRec,
-        modifier: Modifier,
-        onFinished: (ModuleResult) -> Unit
-    ) {
-        val custom = pendingFullScreen
-        if (custom != null) {
-            // one-shot: clear before invoking so we don't loop
-            pendingFullScreen = null
-            custom(transRec, modifier) { result ->
-                useNoUi()
-                onFinished(result)
-            }
-        } else {
-            onFinished(ModuleResult.Continue)
+    override fun onLaunchScreen(action: Action) {
+        launchScreen { onExit ->
+            WeatherAppUi(onExit = onExit)
         }
     }
-
-
 
 }

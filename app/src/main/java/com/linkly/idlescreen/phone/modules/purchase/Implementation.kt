@@ -3,10 +3,12 @@ package com.linkly.idlescreen.phone.modules.purchase
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.linkly.idlescreen.phone.PayApp.TransRec
+import com.linkly.idlescreen.phone.app.Action
 import com.linkly.idlescreen.phone.plugin.ModuleManifestInterface
 import com.linkly.idlescreen.phone.plugin.ModuleResult
 import com.linkly.idlescreen.phone.plugin.PayAppBaseModule
 import com.linkly.idlescreen.phone.modules.purchase.ui.PurchaseAmountScreen
+import com.linkly.idlescreen.phone.modules.testmodule.ui.TestModuleAppUi
 import com.linkly.idlescreen.phone.plugin.PluginUiLaunchable
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
@@ -68,47 +70,47 @@ class Purchase : PayAppBaseModule() {
         doMPOS2Request(mpos2)
 
     }
-    /**
-     * Launchable UI: a simple keypad that starts at 0 and returns either a
-     * valid amount or a cancelled result to the caller.
-     */
-    override val pluginUiLaunchable: PluginUiLaunchable
-        get() = object : PluginUiLaunchable {
 
-            @Composable
-            override fun Content(onExit: () -> Unit) {
-                PurchaseAmountScreen(
-                    modifier = Modifier,
-                    onFinished = { result, amountCents, txnType ->
-                        when (result) {
-                            ModuleResult.Continue -> {
 
-                                val mpos2 = buildJsonObject {
-                                    put("txnType", txnType)
-                                    put("amountCents", amountCents)
+    override fun onLaunchScreen(action: Action) {
+        when(action.reason) {
+            manifest.launchableScreens[0].id -> {
+                launchScreen { onExit ->
+                            PurchaseAmountScreen(
+                                modifier = Modifier,
+                                onFinished = { result, amountCents, txnType ->
+                                    when (result) {
+                                        ModuleResult.Continue -> {
+
+                                            val mpos2 = buildJsonObject {
+                                                put("txnType", txnType)
+                                                put("amountCents", amountCents)
+                                            }
+
+                                            // Hand the request off to Idle/PayApp. Do NOT immediately
+                                            // call onExit() here; let PayApp take over the UI.
+                                            doMPOS2Request(mpos2)
+
+                                            debug("Launchable Purchase completed: type=$txnType amountCents=$amountCents")
+
+                                            // Early-return so we do not fall through to onExit().
+                                            return@PurchaseAmountScreen
+                                        }
+                                        ModuleResult.EndCancel -> {
+                                            debug("Launchable Purchase cancelled by user (type=$txnType)")
+                                        }
+                                        else -> {
+                                            debug("Launchable Purchase finished with result=$result type=$txnType amountCents=$amountCents")
+                                        }
+                                    }
+                                    // Only exit the launchable UI when the transaction was not
+                                    // handed off to PayApp (e.g. cancelled or error).
+                                    onExit()
                                 }
-
-                                // Hand the request off to Idle/PayApp. Do NOT immediately
-                                // call onExit() here; let PayApp take over the UI.
-                                doMPOS2Request(mpos2)
-
-                                debug("Launchable Purchase completed: type=$txnType amountCents=$amountCents")
-
-                                // Early-return so we do not fall through to onExit().
-                                return@PurchaseAmountScreen
-                            }
-                            ModuleResult.EndCancel -> {
-                                debug("Launchable Purchase cancelled by user (type=$txnType)")
-                            }
-                            else -> {
-                                debug("Launchable Purchase finished with result=$result type=$txnType amountCents=$amountCents")
-                            }
-                        }
-                        // Only exit the launchable UI when the transaction was not
-                        // handed off to PayApp (e.g. cancelled or error).
-                        onExit()
-                    }
-                )
+                            )
+                }
             }
         }
+    }
+
 }
