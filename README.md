@@ -78,8 +78,8 @@
   - found an easy way, but it caused a crash! may not have been efficient either
 
     
-- launcher needs category etc so it can present better.
-- baseModule needs to add and remove from launcher and launch bar automatically.
+- launcher needs category etc so it can present better.  -- DONE
+- baseModule needs to add and remove from launcher and launch bar automatically -- DONE
 - remove mode.etc  -- DONE
 - doco theme
 - doTx API

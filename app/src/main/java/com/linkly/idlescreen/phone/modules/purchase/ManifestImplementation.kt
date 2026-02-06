@@ -19,7 +19,6 @@ class PurchaseManifest : ModuleManifestInterface {
             id ="PurchaseScreen"  // info for module to know how to launch
         ),
     )
-    override val supportLaunch: Boolean = true
     override val supportWidgets: Boolean = false
     override val supportBadges: Boolean = false
     override val supportToasts: Boolean = false

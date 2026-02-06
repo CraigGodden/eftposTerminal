@@ -7,7 +7,6 @@ import com.linkly.idlescreen.phone.plugin.ModuleVarSpec
 class MultiMerchantManifest : ModuleManifestInterface {
     // Unique ID for this module within the terminal.
     override val moduleId: String = "MultiMerchant"
-    override val supportLaunch: Boolean = false
     override val supportWidgets: Boolean = false
     override val supportBadges: Boolean = false
     override val supportToasts: Boolean = false

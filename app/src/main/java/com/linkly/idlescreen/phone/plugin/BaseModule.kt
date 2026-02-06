@@ -40,33 +40,7 @@ abstract class BaseModule : ModuleContract {
     final override var widgetNodeName: String = ""
     final override var widgetFileName: String = ""
 
-    // new vars from TMS?
-
-    // Let TMS specify the LaunchableScreens for this module,
-    //var launchableScreens: MutableList<LaunchableScreen> = mutableListOf()
-
-    //override var launchableScreens = emptyList<LaunchableScreen>()
     var launchableScreens: List<LaunchableScreen> = emptyList()
-    @kotlinx.serialization.Serializable
-    data class LaunchableScreenPatch(
-        val id: String,
-        val onLaunchBarForAutoBuild: Boolean? = null,
-        val onLauncher: Boolean? = null,
-        val moduleId: String? = null,
-        val label: String? = null,
-        val icon: String? = null,
-    )
-
-    private fun LaunchableScreen.applyPatch(p: LaunchableScreen): LaunchableScreen =
-        copy(
-            onLaunchBarForAutoBuild = p.onLaunchBarForAutoBuild ?: onLaunchBarForAutoBuild,
-            onLauncher              = p.onLauncher              ?: onLauncher,
-            moduleId                = p.moduleId                ?: moduleId,
-            label                   = p.label                   ?: label,
-            icon                    = p.icon                    ?: icon,
-        )
-
-
 
 
     /**
@@ -123,7 +97,6 @@ abstract class BaseModule : ModuleContract {
         }
         saveVars(newVars)
     }
-
 
 
     /**
@@ -357,37 +330,43 @@ abstract class BaseModule : ModuleContract {
         widgetFileName = currentVars?.get("widgetFileName")?.jsonPrimitive?.content ?: ""
 
 
-        // New....
+        launchableScreens = manifest.launchableScreens
 
-        launchableScreens = manifest.launchableScreens;
+        // Create a local launchableScreens list by merging the manifest's launchableScreens with any patches from TMS.
+        val patches: List<LaunchableScreenPatch> =
+            currentVars?.get("launchableScreens")?.jsonArray
+                ?.mapNotNull { elem ->
+                    try {
+                        Json.decodeFromJsonElement<LaunchableScreenPatch>(elem)
+                    } catch (e: Exception) {
+                        Log.e(manifest.moduleId, "Failed to decode LaunchableScreenPatch: $elem", e)
+                        null
+                    }
+                }
+                .orEmpty()
 
-        val tmsLaunchableScreensPatches = currentVars?.get("launchableScreens")?.jsonArray?.mapNotNull { elem ->
-            try {
-                Json.decodeFromJsonElement<LaunchableScreen>(elem)
-            } catch (e: Exception) {
-                Log.e(manifest.moduleId, "Failed to decode LaunchableScreen from config: $elem", e)
-                null
-            }
-        }?.toMutableList() ?: mutableListOf()
-        val base = launchableScreens // manifest list
-        val patches: MutableList<LaunchableScreen> = tmsLaunchableScreensPatches
         val patchById = patches.associateBy { it.id }
 
-        // Keep manifest order, patched
+        // 1) Keep manifest order, patched
         val mergedBase: List<LaunchableScreen> =
-            base.map { s -> patchById[s.id]?.let { s.applyPatch(it) } ?: s }
+            launchableScreens.map { s ->
+                patchById[s.id]?.let { p -> s.applyPatch(p) } ?: s
+            }
 
-        // Add any new screens that exist only in TMS (optional, if you allow TMS to add)
-        val baseIds = base.map { it.id }.toSet()
+        // 2) Optional: allow TMS to add new screens (append, not reorder)
+        val baseIds = launchableScreens.map { it.id }.toSet()
         val mergedExtras: List<LaunchableScreen> =
-            patches.filter { it.id !in baseIds }
+            patches
+                .filter { it.id !in baseIds }
                 .map { p ->
-                    // create a new screen from defaults, then apply patch
-                    LaunchableScreen(id = p.id).applyPatch(p)
+                    // choose sensible defaults for new screens created by TMS
+                    LaunchableScreen(
+                        id = p.id,
+                        moduleId = manifest.moduleId
+                    ).applyPatch(p)
                 }
 
-        launchableScreens = (mergedBase + mergedExtras).toMutableList()
-
+        launchableScreens = (mergedBase + mergedExtras)
         updateIdleScreenSettings()
 
 
@@ -408,10 +387,10 @@ abstract class BaseModule : ModuleContract {
     private fun addLaunchCapabilities(screens: List<LaunchableScreen>)
     {
         screens.forEach { screen ->
-            if (screen.onLauncher)
+            if (screen.onLauncher == true)
                 addToLauncher(screen)
 
-            if(screen.onLaunchBarForAutoBuild)
+            if(screen.onLaunchBarForAutoBuild ==true)
                 addToLaunchBar(screen)
         }
     }

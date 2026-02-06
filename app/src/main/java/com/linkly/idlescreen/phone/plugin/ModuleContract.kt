@@ -264,13 +264,13 @@ interface ModuleContract {
     }
 
     // --- Status bar time/date/banner helpers ---
-    fun updateStatusBarTime(show: Boolean? = null, format: String? = null, icon: String? = null) {
-        PluginManager.updateStatusBarTime(show, format, icon)
-    }
-
-    fun updateStatusBarDate(show: Boolean? = null, format: String? = null, icon: String? = null) {
-        PluginManager.updateStatusBarDate(show, format, icon)
-    }
+//    fun updateStatusBarTime(show: Boolean? = null, format: String? = null, icon: String? = null) {
+//        PluginManager.updateStatusBarTime(show, format, icon)
+//    }
+//
+//    fun updateStatusBarDate(show: Boolean? = null, format: String? = null, icon: String? = null) {
+//        PluginManager.updateStatusBarDate(show, format, icon)
+//    }
 
     fun setStatusBarBanner(
         file: String,

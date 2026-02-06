@@ -6,7 +6,6 @@ import com.linkly.idlescreen.phone.plugin.ModuleManifestInterface
 
 class Cloud2Manifest : ModuleManifestInterface {
     override val moduleId: String = "Cloud2"
-    override val supportLaunch: Boolean = false
     override val supportWidgets: Boolean = false
     override val supportBadges: Boolean = false
     override val mustHaveMerchantPassword: Boolean = false

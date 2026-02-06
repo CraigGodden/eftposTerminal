@@ -1,5 +1,6 @@
 package com.linkly.idlescreen.phone.app
 
+import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -72,6 +73,7 @@ fun BadgeBarSection(
                 // with any per-badge BadgeDotStyle overrides and resolve colors via the theme.
                 val themeDotStyle = themeDot
 
+                Log.d("BadgeBarSection", "Rendering BadgeIconGrid with themeDotStyle: $themeDotStyle")
                 BadgeIconGrid(
                     badges = app.badges,
                     iconSize = badgeIconSize,

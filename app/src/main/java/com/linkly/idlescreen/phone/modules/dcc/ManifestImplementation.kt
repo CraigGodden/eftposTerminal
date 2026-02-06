@@ -9,7 +9,6 @@ import com.linkly.idlescreen.phone.plugin.ModuleVarType
 class DccManifest : ModuleManifestInterface {
     // Unique ID for this module within the terminal.
     override val moduleId: String = "DCC"
-    override val supportLaunch: Boolean = false
     override val supportWidgets: Boolean = false
     override val supportBadges: Boolean = false
     override val supportToasts: Boolean = false

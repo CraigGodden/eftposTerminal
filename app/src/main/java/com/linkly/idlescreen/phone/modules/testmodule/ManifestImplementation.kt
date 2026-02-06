@@ -1,5 +1,6 @@
 package com.linkly.idlescreen.phone.modules.testmodule
 
+import com.linkly.idlescreen.phone.app.debugCodePoints
 import com.linkly.idlescreen.phone.modules.bricked.BrickedDisplayType
 import com.linkly.idlescreen.phone.plugin.LaunchableScreen
 import com.linkly.idlescreen.phone.plugin.ModuleCategory
@@ -19,17 +20,17 @@ class TestModuleManifest : ModuleManifestInterface {
     override val moduleId: String = "TestModule"
     override val mandatory: Boolean = false
 
-    // tells TMS we have launchable Screens and it can tell us not to show them
-    // on the LaunchBar (autBuild) or the Launcher
-    override val supportLaunch: Boolean = true
+//    init {
+//        android.util.Log.e("ICONDBG_MANIFEST", "TestModuleManifest constructed")
+//    }
     // The list of Launchable Screens and where we put them automatically
-    override val launchableScreens = listOf<LaunchableScreen>(
+    override val launchableScreens = listOf(
         LaunchableScreen(
             onLaunchBarForAutoBuild = true, // on LaunchBar if autoBuild is true
             onLauncher = true,  // will be on the launcher unless supportLaunch from TMS is false
             moduleId = moduleId,
             label  = "Test", // Name that will show on the LaunchBar / Launcher
-            icon = "icons/rain.jpeg󠁳󠁣󠁴󠁿",   // Emoji or icon path
+            icon = "icons/ant.gif",//.also { it.debugCodePoints("ICONDBG_MANIFEST") },
             id ="ShowTestScreen"  // info for module to know how to launch
         )
     )

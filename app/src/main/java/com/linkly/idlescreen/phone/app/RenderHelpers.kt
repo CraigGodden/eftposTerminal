@@ -2,7 +2,9 @@ package com.linkly.idlescreen.phone.app
 
 import com.linkly.idlescreen.phone.R
 import android.annotation.SuppressLint
+import android.content.Context
 import android.graphics.Bitmap
+import android.util.Log
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -59,11 +61,11 @@ import kotlin.text.toInt
 import androidx.compose.ui.text.TextStyle as ComposeTextStyle
 import androidx.compose.ui.text.font.FontWeight as ComposeFontWeight
 
+fun String.debugCodePoints(tag: String) {
+    val cps = this.codePoints().toArray()
+    android.util.Log.d(tag, cps.joinToString(" ") { "U+%04X".format(it) } + " value=[$this]")
+}
 
-
-/**
- * Shared small rendering helpers used across IdleRenderer, StatusBar, WidgetGrid, Toasts, etc.
- */
 @Composable
 fun SimpleSquareImage(
     path: String?,
@@ -71,9 +73,11 @@ fun SimpleSquareImage(
     contentScale: ContentScale = ContentScale.Fit,
     clipShape: Shape? = null
 ) {
-    if (path == null) return
+    if (path.isNullOrBlank()) return
+
     val base = Modifier.size(size)
     val modifier = if (clipShape != null) base.clip(clipShape) else base
+
     AsyncImage(
         model = path,
         contentDescription = null,
@@ -349,7 +353,8 @@ fun SafeSquareImage(model: String?, size: Dp, contentScale: ContentScale = Conte
 
     // model is of the form "file:///android_asset/idle/relPath"; extract relPath
     val relPath = model.removePrefix("file:///android_asset/idle/")
-    if (relPath.isBlank()) return
+    if (relPath.isBlank())
+        return
 
     // Best-effort existence check using the same relative path structure as assets/idle
     val ctx = LocalContext.current

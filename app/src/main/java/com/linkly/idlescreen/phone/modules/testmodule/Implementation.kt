@@ -25,6 +25,7 @@ import com.linkly.idlescreen.phone.app.SpacerConfig
 import com.linkly.idlescreen.phone.app.TextAlignment
 import com.linkly.idlescreen.phone.app.ToggleRowConfig
 import com.linkly.idlescreen.phone.app.WidgetSection
+import com.linkly.idlescreen.phone.app.debugCodePoints
 import com.linkly.idlescreen.phone.plugin.GetCardButton
 import com.linkly.idlescreen.phone.plugin.PayAppBaseModule
 import com.linkly.idlescreen.phone.plugin.PluginManager.addGetCardButton
@@ -506,7 +507,12 @@ class TestModule : PayAppBaseModule() {
     }
 
 
+
+
+
     override fun onModuleEnabled() {
+
+
         internationalCardReadCount = getConfigVar("internationalCardReadCount", 0)
         addGetCardButton(GetCardButton(label = "International Card", cardType = "INTERNATIONAL"))
 
@@ -661,7 +667,7 @@ class TestModule : PayAppBaseModule() {
     }
     override fun onPowerUp(): ModuleResult {
 
-        // Start the updateBasket Demo
+       // Start the updateBasket Demo
   //      scheduleIntervalTimer(id = "updateBasket", intervalMs = 3000)
 
         debug("onAfterPowerUp: currentVars=$currentVars")
@@ -689,7 +695,6 @@ class TestModule : PayAppBaseModule() {
                         removeSecondaryScreen()
                         onFinished(result)
                     }
-
             )
         }
     }
@@ -767,7 +772,6 @@ class TestModule : PayAppBaseModule() {
     override fun onTxnStart(transRec: TransRec): ModuleResult {
         debug("onTxnStart: instance=${System.identityHashCode(this)} currentVars=$currentVars")
         updatePosDialog("checking Stuff")
-
         return ModuleResult.Continue
     }
 
@@ -847,9 +851,6 @@ class TestModule : PayAppBaseModule() {
         }
         return buildHealthEntry(json)
     }
-
-
-
 
     override fun onLaunchScreen(action: Action) {
         debug("onLaunchScreen: action=$action")

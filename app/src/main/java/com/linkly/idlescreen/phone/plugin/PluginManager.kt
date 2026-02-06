@@ -200,13 +200,13 @@ object PluginManager {
         idleHostCallbacks?.removeStatusBarBadge(key)
     }
 
-    fun updateStatusBarTime(show: Boolean? = null, format: String? = null, icon: String? = null) {
-        idleHostCallbacks?.updateStatusBarTime(show, format, icon)
-    }
-
-    fun updateStatusBarDate(show: Boolean? = null, format: String? = null, icon: String? = null) {
-        idleHostCallbacks?.updateStatusBarDate(show, format, icon)
-    }
+//    fun updateStatusBarTime(show: Boolean? = null, format: String? = null, icon: String? = null) {
+//        idleHostCallbacks?.updateStatusBarTime(show, format, icon)
+//    }
+//
+//    fun updateStatusBarDate(show: Boolean? = null, format: String? = null, icon: String? = null) {
+//        idleHostCallbacks?.updateStatusBarDate(show, format, icon)
+//    }
 
     fun setStatusBarBanner(banner: StatusBarBanner?) {
         idleHostCallbacks?.setStatusBarBanner(banner)

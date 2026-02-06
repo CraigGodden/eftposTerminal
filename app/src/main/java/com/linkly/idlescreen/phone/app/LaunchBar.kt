@@ -146,14 +146,13 @@ fun LaunchBar(
                             .padding(horizontal = 8.dp, vertical = 6.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
+
                         val iconValue: String? =
                             if (item.icon.contains('/') || item.icon.contains('.')) {
                                 asset(item.icon) ?: item.icon
                             } else {
                                 item.icon
                             }
-
-                        Log.d("LaunchBar", "Item ${idx} using icon path: $iconValue")
 
                         // Use the shared IconWithText so launch bar icons/labels match badge styling.
                         IconWithText(

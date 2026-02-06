@@ -183,6 +183,17 @@ data class LaunchBarItem(
     val dotValue: Int? = null,
     val badgeDotStyleOverride: BadgeDotStyle? = null,
 )
+@SuppressLint("UnsafeOptInUsageError")
+@Serializable
+data class LauncherItem(
+    val label: String,
+    val icon: String,
+    val id: String,
+    val category: String,
+    val moduleId: String
+)
+@SuppressLint("UnsafeOptInUsageError")
+@Serializable data class LauncherPayload(val items: List<LauncherItem>)
 
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable

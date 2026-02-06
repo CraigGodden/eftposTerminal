@@ -1,5 +1,6 @@
 package com.linkly.idlescreen.phone.components
 
+import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -21,8 +22,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.linkly.idlescreen.phone.app.Action
-import com.linkly.idlescreen.phone.app.LaunchBarPayload
 import com.linkly.idlescreen.phone.app.BadgeDot
+import com.linkly.idlescreen.phone.app.LauncherItem
 import com.linkly.idlescreen.phone.app.SimpleIconOrEmoji
 
 /**
@@ -34,11 +35,13 @@ import com.linkly.idlescreen.phone.app.SimpleIconOrEmoji
  */
 @Composable
 fun AppLauncher(
-    launchBar: LaunchBarPayload,
+    //launchBar: LaunchBarPayload,
+    launchBar: List<LauncherItem>,
     asset: (String?) -> String?,
     onDismiss: () -> Unit,
-    onLaunch: (Action?) -> Unit
+    onLaunch: (LauncherItem?) -> Unit
 ) {
+
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -55,26 +58,29 @@ fun AppLauncher(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             // Exclude any item whose label is exactly "Apps" (case-insensitive)
-            launchBar.items
-                .filter { item -> item.label?.equals("Apps", ignoreCase = true) != true }
-                .forEach { item ->
+
+            launchBar
+                .filter { item -> !item.label.equals("Apps", ignoreCase = true) }
+                .forEach { item ->{
+                }
+
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(vertical = 8.dp)
                             .clickable {
                                 onDismiss()
-                                onLaunch(item.onClick)
+                                onLaunch(item)
                             },
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         val iconValue: String? =
                             if (item.icon.contains('/') || item.icon.contains('.')) {
-                                asset(item.icon) ?: item.icon
+                                val str = item.icon.trim()
+                                asset(str) ?: str
                             } else {
                                 item.icon
                             }
-
                         SimpleIconOrEmoji(iconValue = iconValue, size = 32.dp)
                         Spacer(Modifier.width(12.dp))
                         Text(
@@ -84,9 +90,47 @@ fun AppLauncher(
                             color = Color.White
                         )
                         Spacer(Modifier.weight(1f))
-                        item.badge?.let { BadgeDot(it.toString()) }
                     }
-                }
+
+
+            }
+
+
+//            launchBar.items
+//                .filter { item -> item.label?.equals("Apps", ignoreCase = true) != true }
+//                .forEach { item ->
+//
+//                    Log.d("AppLauncher", "Processing item: ${item}")
+//
+//                    Row(
+//                        modifier = Modifier
+//                            .fillMaxWidth()
+//                            .padding(vertical = 8.dp)
+//                            .clickable {
+//                                onDismiss()
+//                                onLaunch(item.onClick)
+//                            },
+//                        verticalAlignment = Alignment.CenterVertically
+//                    ) {
+//                        val iconValue: String? =
+//                            if (item.icon.contains('/') || item.icon.contains('.')) {
+//                                val str = item.icon.trim()
+//                                asset(str) ?: str
+//                            } else {
+//                                item.icon
+//                            }
+//                        SimpleIconOrEmoji(iconValue = iconValue, size = 32.dp)
+//                        Spacer(Modifier.width(12.dp))
+//                        Text(
+//                            item.label ?: item.id,
+//                            fontSize = 16.sp,
+//                            fontWeight = FontWeight.Medium,
+//                            color = Color.White
+//                        )
+//                        Spacer(Modifier.weight(1f))
+//                        item.badge?.let { BadgeDot(it.toString()) }
+//                    }
+//                }
         }
     }
 }

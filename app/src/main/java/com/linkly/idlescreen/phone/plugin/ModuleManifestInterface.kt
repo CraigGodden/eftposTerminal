@@ -103,13 +103,34 @@ enum class StyleSection {
 
 // Details on the Launchable Screen
 data class LaunchableScreen(
-    val onLaunchBarForAutoBuild: Boolean = true,
-    val onLauncher: Boolean = true,
+    val id: String = "",
+    val onLaunchBarForAutoBuild: Boolean? = null,
+    val onLauncher: Boolean? = null,
     val moduleId: String? = null,
     val label: String?= null ,
-    val icon: String? = null,
-    val id: String = ""
+    val icon: String? = null
 )
+fun LaunchableScreen.applyPatch(p: LaunchableScreenPatch): LaunchableScreen =
+    copy(
+        onLaunchBarForAutoBuild = p.onLaunchBarForAutoBuild ?: onLaunchBarForAutoBuild,
+        onLauncher              = p.onLauncher              ?: onLauncher,
+        moduleId                = p.moduleId                ?: moduleId,
+        label                   = p.label                   ?: label,
+        icon                    = p.icon                    ?: icon,
+    )
+
+data class LaunchableScreenPatch(
+    val id: String,
+    val onLaunchBarForAutoBuild: Boolean? = null,
+    val onLauncher: Boolean? = null,
+    val moduleId: String? = null,
+    val label: String? = null,
+    val icon: String? = null,
+)
+
+
+
+
 
 interface ModuleManifestInterface {
     val moduleId: String
@@ -182,8 +203,8 @@ interface ModuleManifestInterface {
 
 
     // deprecated in favor of launchableScreens, but still here for legacy modules that haven't switched yet.
-    val supportLaunch: Boolean
-        get() = false
+//    val supportLaunch: Boolean
+//        get() = false
 
 
     val supportWidgets: Boolean

@@ -49,7 +49,6 @@ object ModuleUI {
 fun IdleScreen(
     theme: IdleScreenLayout,
     payAppHost: PayAppHost = DefaultPayAppHost
-    //launcherHost: LauncherHost = DefaultLauncherHost
 ) {
     // Default status bar state, used instead of payload-driven statusBar
     val defaultStatusBar: StatusBarPayload = remember {
@@ -91,7 +90,7 @@ fun IdleScreen(
     var widgetsEnabled by remember { mutableStateOf(true) }
     var statusBarState by remember { mutableStateOf<StatusBarPayload?>(defaultStatusBar) }
 
-    var launcherEntries by remember { mutableStateOf<List<LauncherEntry>>(emptyList()) }
+    var launcherEntries by remember { mutableStateOf<List<LauncherItem>>(emptyList()) }
 
     var launchBarState by remember { mutableStateOf<LaunchBarPayload?>(LaunchBarPayload(items = emptyList())) }
     var launchBarPluginEntries by remember { mutableStateOf<List<LaunchBarItem>>(emptyList()) }
@@ -277,49 +276,46 @@ fun IdleScreen(
                 }
             }
 
-            override fun updateStatusBarTime(show: Boolean?, format: String?, icon: String?) {
-                statusBarState = statusBarState?.let { sb ->
-                    val oldSys = sb.systemLine ?: SystemLine()
-                    val oldTime = oldSys.time ?: TimeConfig()
-                    val newTime = oldTime.copy(
-                        show = show ?: oldTime.show,
-                        format = format ?: oldTime.format,
-                        icon = icon ?: oldTime.icon
-                    )
-                    sb.copy(systemLine = oldSys.copy(time = newTime))
-                } ?: StatusBarPayload(
-                    systemLine = SystemLine(
-                        time = TimeConfig(
-                            show = show ?: true,
-                            format = format,
-                            icon = icon
-                        )
-                    )
-                )
-            }
-
-
-
-            override fun updateStatusBarDate(show: Boolean?, format: String?, icon: String?) {
-                statusBarState = statusBarState?.let { sb ->
-                    val oldSys = sb.systemLine ?: SystemLine()
-                    val oldDate = oldSys.date ?: DateConfig()
-                    val newDate = oldDate.copy(
-                        show = show ?: oldDate.show,
-                        format = format ?: oldDate.format,
-                        icon = icon ?: oldDate.icon
-                    )
-                    sb.copy(systemLine = oldSys.copy(date = newDate))
-                } ?: StatusBarPayload(
-                    systemLine = SystemLine(
-                        date = DateConfig(
-                            show = show ?: false,
-                            format = format,
-                            icon = icon
-                        )
-                    )
-                )
-            }
+//            override fun updateStatusBarTime(show: Boolean?, format: String?, icon: String?) {
+//                statusBarState = statusBarState?.let { sb ->
+//                    val oldSys = sb.systemLine ?: SystemLine()
+//                    val oldTime = oldSys.time ?: TimeConfig()
+//                    val newTime = oldTime.copy(
+//                        show = show ?: oldTime.show,
+//                        format = format ?: oldTime.format,
+//                        icon = icon ?: oldTime.icon
+//                    )
+//                    sb.copy(systemLine = oldSys.copy(time = newTime))
+//                } ?: StatusBarPayload(
+//                    systemLine = SystemLine(
+//                        time = TimeConfig(
+//                            show = show ?: true,
+//                            format = format,
+//                            icon = icon
+//                        )
+//                    )
+//                )
+//            }
+//            override fun updateStatusBarDate(show: Boolean?, format: String?, icon: String?) {
+//                statusBarState = statusBarState?.let { sb ->
+//                    val oldSys = sb.systemLine ?: SystemLine()
+//                    val oldDate = oldSys.date ?: DateConfig()
+//                    val newDate = oldDate.copy(
+//                        show = show ?: oldDate.show,
+//                        format = format ?: oldDate.format,
+//                        icon = icon ?: oldDate.icon
+//                    )
+//                    sb.copy(systemLine = oldSys.copy(date = newDate))
+//                } ?: StatusBarPayload(
+//                    systemLine = SystemLine(
+//                        date = DateConfig(
+//                            show = show ?: false,
+//                            format = format,
+//                            icon = icon
+//                        )
+//                    )
+//                )
+//            }
 
             override fun setStatusBarBanner(banner: StatusBarBanner?) {
                 statusBarState = statusBarState?.copy(topBanner = banner)
@@ -356,7 +352,7 @@ fun IdleScreen(
                         put("widgetNodeName",  "")
                         put("widgetFileName",  "")
 
-                        put("allowLaunch", module?.enginePlugin?.manifest?.supportLaunch ?: false)
+                   //     put("allowLaunch", module?.enginePlugin?.manifest?.supportLaunch ?: false)
                      //   put("launchName", module?.enginePlugin?.manifest?.launchName ?: "")
                         put("allowWidget", module?.enginePlugin?.manifest?.supportWidgets ?: false)
                         put("allowBadge", module?.enginePlugin?.manifest?.supportBadges ?: false)
@@ -401,9 +397,9 @@ fun IdleScreen(
             }
             override fun setLauncherEntryEnabled(category: String, screen: LaunchableScreen) {
 
-                val newLaunchEntry = LauncherEntry(
+                val newLaunchEntry = LauncherItem(
                     label = screen.label ?:"",
-                    icon = screen.icon,
+                    icon = screen.icon?: "",
                     id = screen.id,
                     moduleId = screen.moduleId?:"",
                     category = category
@@ -420,21 +416,10 @@ fun IdleScreen(
             }
 
             override fun setLaunchBarEntryEnabled(id: String, screen: LaunchableScreen){
-//                fun resolveAsset(rel: String?): String? {
-//                    val rel2 = rel?.removePrefix("/")
-//                    return "file:///android_asset/idle/$rel2"
-//                }
                  val item = LaunchBarItem(
                      id = id,
                      appId = screen.moduleId,
-                     // Ensure icons like "icons/foo.png" resolve from android_asset.
-                     // The LaunchBar renderer expects asset-prefixed URIs when an icon contains a path.
-//                     icon = if (screen.icon.contains('/') || screen.icon.contains('.')) {
-//                        resolveAsset(screen.icon) ?: screen.icon
-//                     } else {
-                      icon =   screen.icon ?: "",
-
-
+                     icon =   screen.icon ?: "",
                      label = screen.label,
                      onClick = Action(type = ActionType.LAUNCH_APP,
                          // IMPORTANT: dispatch routes LAUNCH_APP to the owning module by matching appId to manifest.moduleId.
@@ -443,7 +428,11 @@ fun IdleScreen(
                          reason = screen.id)
                  )
                  // Insert or replace by id
-                 launchBarPluginEntries = launchBarPluginEntries
+
+
+
+
+                launchBarPluginEntries = launchBarPluginEntries
                      .filterNot { it.id == id }
                      .plus(item)
             }
@@ -468,6 +457,7 @@ fun IdleScreen(
                         )
                     } else item
                 }
+
              }
 
             override fun clearLaunchBarEntries() {
@@ -845,10 +835,71 @@ fun IdleScreen(
             }
         }
     }
+
+
+//
+//     fun sanitizeAssetRelPath(input: String): String {
+//        // Keep only common safe filename/path chars
+//        // letters, digits, underscore, dash, dot, slash
+//        return buildString(input.length) {
+//            input.forEach { ch ->
+//                if (
+//                    ch.isLetterOrDigit() ||
+//                    ch == '_' || ch == '-' || ch == '.' || ch == '/'
+//                ) append(ch)
+//            }
+//        }
+//            .replace('\\', '/')
+//            .replace(Regex("/+"), "/")
+//            .trim()
+//    }
+//
+//    fun asset(rel: String?): String? {
+//        val raw0 = rel?.trim().orEmpty()
+//        if (raw0.isBlank()) return null
+//
+//        // If already absolute, just return it
+//        if (
+//            raw0.startsWith("file://") ||
+//            raw0.startsWith("content://") ||
+//            raw0.startsWith("android.resource://") ||
+//            raw0.startsWith("http://") ||
+//            raw0.startsWith("https://")
+//        ) return raw0
+//
+//        var raw = sanitizeAssetRelPath(raw0)
+//
+//        // strip leading "/" if any
+//        raw = raw.removePrefix("/")
+//
+//        // prevent double idle/idle/
+//        if (raw.startsWith("idle/")) raw = raw.removePrefix("idle/")
+//
+//        return "file:///android_asset/idle/$raw"
+//    }
+
+
     fun asset(rel: String?): String? {
-        val rel2 = rel?.removePrefix("/")
+        val raw = rel?.trim().orEmpty()
+        if (raw.isBlank()) return null
+
+        // If the caller already gave us an absolute URI/URL, don't try to re-wrap it.
+        if (
+            raw.startsWith("file://") ||
+            raw.startsWith("content://") ||
+            raw.startsWith("android.resource://") ||
+            raw.startsWith("http://") ||
+            raw.startsWith("https://")
+        ) {
+            return raw
+        }
+        val rel2 = raw.removePrefix("/")
+
         return "file:///android_asset/idle/$rel2"
     }
+
+
+
     fun openAppLauncher() {   isLauncherOpen = true }
     fun closeAppLauncher() {  isLauncherOpen = false }
     fun callModule(action: Action) {
@@ -887,17 +938,23 @@ fun IdleScreen(
     }
 
     @Composable
-    fun OpenLauncher(launcherEntries: List<LauncherEntry>,) {
-        DefaultLauncherHost.LauncherSurface(
-            launcherEntries = launcherEntries,
-            launchBarState = launchBarState,
+    fun OpenLauncher(launcherEntries: List<LauncherItem>,) {
+
+        AppLauncher(
+            launchBar = launcherEntries,
             asset = ::asset,
             onDismiss = { closeAppLauncher() },
-            dispatch = dispatch
+            onLaunch = { item ->
+                closeAppLauncher()
+                val action = Action(
+                    type = ActionType.LAUNCH_APP,
+                    appId = item?.moduleId,
+                    reason = item?.id
+                )
+                dispatch(action)
+            }
         )
     }
-
-
 
     // --- Secondary display wiring (real Android secondary display) ---
     val secondaryDisplayHost = remember {
@@ -1205,19 +1262,5 @@ private fun Background(theme: IdleScreenLayout, asset: (String?) -> String?) {
         }
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 

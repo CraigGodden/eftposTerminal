@@ -15,7 +15,6 @@ enum class BrickedDisplayType{
 
 class RunningTotalManifest : ModuleManifestInterface {
     override val moduleId: String = "RunningTotal"
-    override val supportLaunch: Boolean = false
     override val supportWidgets: Boolean = true
     override val supportBadges: Boolean = false
     override val mustHaveMerchantPassword: Boolean = false

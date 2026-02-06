@@ -56,8 +56,8 @@ interface ModuleCallbacks {
     fun removeSystemIcon(name: String)
 
     // New: status bar time/date/banner controls
-    fun updateStatusBarTime(show: Boolean? = null, format: String? = null, icon: String? = null)
-    fun updateStatusBarDate(show: Boolean? = null, format: String? = null, icon: String? = null)
+//    fun updateStatusBarTime(show: Boolean? = null, format: String? = null, icon: String? = null)
+//    fun updateStatusBarDate(show: Boolean? = null, format: String? = null, icon: String? = null)
     fun setStatusBarBanner(banner: StatusBarBanner?)
     fun setStatusBarCardLogos(cfg: StatusBarCardLogos)
 

@@ -6,7 +6,6 @@ import com.linkly.idlescreen.phone.plugin.ModuleManifestInterface
 
 class MultiAcquirerManifest : ModuleManifestInterface {
     override val moduleId: String = "MultiAcquirer"
-    override val supportLaunch: Boolean = false
     override val supportWidgets: Boolean = false
     override val supportBadges: Boolean = true
     override val mustHaveMerchantPassword: Boolean = false

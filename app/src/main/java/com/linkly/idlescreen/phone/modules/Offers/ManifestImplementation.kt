@@ -9,7 +9,6 @@ import com.linkly.idlescreen.phone.plugin.ModuleVarType
 
 class OffersManifest : ModuleManifestInterface {
     override val moduleId: String = "Offers"
-    override val supportLaunch: Boolean = true
     override val launchableScreens  = listOf<LaunchableScreen>(
         LaunchableScreen(
             onLaunchBarForAutoBuild = true, // on LaunchBar if autoBuild is true
