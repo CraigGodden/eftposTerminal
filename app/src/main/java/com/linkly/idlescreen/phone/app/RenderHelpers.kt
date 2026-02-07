@@ -322,7 +322,8 @@ fun IconRowRenderer(
                     }
                 }
             }
-        } else {
+        }
+        else {
             // Simple non-scrolling row of icons. Center them if requested.
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -368,8 +369,6 @@ fun SafeSquareImage(model: String?, size: Dp, contentScale: ContentScale = Conte
 
     SimpleSquareImage(model, size, contentScale = contentScale, clipShape = clipShape)
 }
-
-
 
 // ----- Base Call that actually draws
 

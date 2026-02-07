@@ -4,6 +4,8 @@ import android.annotation.SuppressLint
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -19,6 +21,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.input.pointer.pointerInput
 
 /**
  * Standalone composables for rendering card logos inside the status bar, in specific
@@ -35,6 +38,8 @@ fun CardLogoSection(
     position: CardLogoPosition,
     padding: Dp,
     dispatch: (Action?) -> Unit,
+    forcedDraw: Boolean = false,  // Force it to draw here.
+    forcedSize: Int? = null,      // Force the icon size
 ) {
     val cardLogoCfg = statusBar.cardLogos ?: return
     val logos = cardLogoCfg.items
@@ -45,8 +50,10 @@ fun CardLogoSection(
     // Determine effective position from theme; default to NONE if not set
     val themePosStr: String = cardLogoBarStyle?.position ?: "NONE"
     val effectivePosition = CardLogoPosition.valueOf(themePosStr)
-    if (effectivePosition != position) {
-        return
+    if (!forcedDraw) {
+        if (effectivePosition != position) {
+            return
+        }
     }
 
     // Horizontal gap is theme-driven; default to 6dp
@@ -56,7 +63,7 @@ fun CardLogoSection(
 
     val menuButtonPosition = theme.style.statusBar.menuButtonPosition
     val mb = theme.style.buttons?.menuButton
-    val shouldShowMenuRightOfLogos = (menuButtonPosition == MenuIconPosition.RIGHT_OF_CARD_LOGO)
+    val shouldShowMenuRightOfLogos = !forcedDraw && (menuButtonPosition == MenuIconPosition.RIGHT_OF_CARD_LOGO)
     val menuGap = 4.dp
     val menuButtonSize: Dp = if (shouldShowMenuRightOfLogos && mb != null) {
         mb.iconSizeDp.dp + (mb.paddingDp.dp * 2)
@@ -73,7 +80,7 @@ fun CardLogoSection(
             // Determine icon size for card logos, driven by theme:
             // 1) Use theme.style.cardLogoBar.iconSizeDp; 0 means "auto-fit"
             // 2) Else fall back to 24dp
-            val rawThemeSize = cardLogoBarStyle?.iconSizeDp ?: 0
+            val rawThemeSize = forcedSize ?: cardLogoBarStyle?.iconSizeDp ?: 0
             val hasFixedSize = rawThemeSize > 0
             val baseSizeDp = if (hasFixedSize) rawThemeSize.dp else 24.dp
 
@@ -104,8 +111,27 @@ fun CardLogoSection(
             // Constrain the rendered logo area so it can't draw under the menu button.
             val logoAreaModifier = Modifier.width(contentWidthDp + (padding * 2))
 
-            // Hoist marquee measurement state.
+            // Hoist marquee state so clicks/recomposition don't restart the scroll.
+            val scrollState = rememberScrollState()
+            var marqueeSingleSetWidthPx by remember { mutableStateOf(0) }
+            var marqueeViewportWidthPx by remember { mutableStateOf(0) }
             val baseSpeedMs = themeScrollMs.coerceIn(2000, 120000)
+            val logosSignature = remember(logos) { logos.joinToString("|") { it.icon } }
+
+            LaunchedEffect(shouldScroll, logosSignature, marqueeSingleSetWidthPx, marqueeViewportWidthPx, baseSpeedMs) {
+                if (!shouldScroll) return@LaunchedEffect
+                if (marqueeSingleSetWidthPx == 0 || marqueeViewportWidthPx == 0) return@LaunchedEffect
+                if (marqueeSingleSetWidthPx <= marqueeViewportWidthPx) return@LaunchedEffect
+
+                val totalScrollDistance = marqueeSingleSetWidthPx
+                while (true) {
+                    scrollState.animateScrollTo(
+                        value = totalScrollDistance,
+                        animationSpec = tween(durationMillis = baseSpeedMs, easing = LinearEasing)
+                    )
+                    scrollState.scrollTo(0)
+                }
+            }
 
             // Put logos and menu in the same Row so they share identical vertical alignment.
             Row(
@@ -113,44 +139,36 @@ fun CardLogoSection(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 if (shouldScroll) {
-                    // Continuous marquee: duplicate the logo row and scroll across one full set.
-                    val scrollState = rememberScrollState()
-                    var singleSetWidthPx by remember { mutableStateOf(0) }
-                    var viewportWidthPx by remember { mutableStateOf(0) }
-
-                    val baseSpeedMs = baseSpeedMs
-
-                    LaunchedEffect(shouldScroll, singleSetWidthPx, viewportWidthPx, baseSpeedMs) {
-
-                        if (singleSetWidthPx == 0 || viewportWidthPx == 0) return@LaunchedEffect
-                        if (singleSetWidthPx <= viewportWidthPx) return@LaunchedEffect
-
-                        val totalScrollDistance = singleSetWidthPx
-                        while (true) {
-                            scrollState.animateScrollTo(
-                                value = totalScrollDistance,
-                                animationSpec = tween(durationMillis = baseSpeedMs, easing = LinearEasing)
-                            )
-                            scrollState.scrollTo(0)
-                        }
-                    }
-
                     Box(
                         modifier = logoAreaModifier
-                            .onSizeChanged { viewportWidthPx = it.width }
+                            .onSizeChanged { marqueeViewportWidthPx = it.width }
                     ) {
                         Row(
-                            modifier = Modifier.horizontalScroll(scrollState),
+                            modifier = Modifier.horizontalScroll(scrollState, enabled = false),
                             horizontalArrangement = Arrangement.Start,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Row(
-                                modifier = Modifier.onSizeChanged { singleSetWidthPx = it.width },
+                                modifier = Modifier.onSizeChanged { marqueeSingleSetWidthPx = it.width },
                                 horizontalArrangement = Arrangement.spacedBy(hGap),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 logos.forEach { logo ->
-                                    SimpleSquareImage(asset(logo.icon), logoIconSize)
+                                    Box(
+                                        modifier = Modifier
+                                            .size(logoIconSize)
+                                            .pointerInput(Unit) {
+                                                awaitEachGesture {
+                                                    awaitFirstDown(requireUnconsumed = false)
+                                                    // swallow touch so it doesn't interrupt the marquee
+                                                }
+                                            }
+                                    ) {
+                                        SimpleSquareImage(
+                                            path = asset(logo.icon),
+                                            size = logoIconSize,
+                                        )
+                                    }
                                 }
                             }
                             Row(
@@ -158,7 +176,20 @@ fun CardLogoSection(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 logos.forEach { logo ->
-                                    SimpleSquareImage(asset(logo.icon), logoIconSize)
+                                    Box(
+                                        modifier = Modifier
+                                            .size(logoIconSize)
+                                            .pointerInput(Unit) {
+                                                awaitEachGesture {
+                                                    awaitFirstDown(requireUnconsumed = false)
+                                                }
+                                            }
+                                    ) {
+                                        SimpleSquareImage(
+                                            path = asset(logo.icon),
+                                            size = logoIconSize,
+                                        )
+                                    }
                                 }
                             }
                         }

@@ -1060,7 +1060,6 @@ private fun RenderNodeView(
             IconRowRenderer(node) { iconPath -> asset(iconPath) }
         }
         RenderType.BADGE_LIST -> {
-
             renderBadgeList(node)
         }
         RenderType.TABLE -> {
@@ -1086,6 +1085,24 @@ private fun RenderNodeView(
         }
         RenderType.QR_CODE -> {
             renderQrCodeNode(node)
+        }
+        RenderType.CARD_LOGO_SECTION->{
+            val cfg = node.cardLogo ?: return
+            val items: List<IconText> = cfg.icons.orEmpty()
+            if (items.isEmpty()) return
+
+            CardLogoSection(
+                theme = theme,
+                statusBar = StatusBarPayload(
+                    cardLogos = StatusBarCardLogos( items = items)
+                ),
+                asset = asset,
+                position = CardLogoPosition.NONE,  // Not used in this...
+                padding = 2.dp,
+                dispatch = dispatch,
+                forcedDraw = true,
+                forcedSize = cfg.iconSizeDp
+            )
         }
     }
 }

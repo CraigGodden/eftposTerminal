@@ -277,6 +277,7 @@ data class Action(
     CAROUSEL,
     QR_CODE,
     DIVIDER,
+    CARD_LOGO_SECTION,
 }
 
 @Serializable
@@ -347,6 +348,12 @@ data class RenderIconRowConfig(
     val scrollSpeedMs: Int? = null,
     // When true (and not scrolling), center the icon row within its container
     val center: Boolean? = null,
+)
+@SuppressLint("UnsafeOptInUsageError")
+@Serializable
+data class RenderCardLogoConfig(
+    val icons: List<IconText>? = null,
+    val iconSizeDp: Int? = null,
 )
 
 @SuppressLint("UnsafeOptInUsageError")
@@ -458,6 +465,9 @@ data class RenderNode(
     // NEW: QR code config when type == QR_CODE
     val qrCode: QrCodeConfig? = null,
     val divider: RenderDividerConfig? = null,
+
+    val cardLogo: RenderCardLogoConfig? = null,
+
 )
 
 @SuppressLint("UnsafeOptInUsageError")

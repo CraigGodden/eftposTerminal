@@ -131,7 +131,7 @@
       "paddingDp": 12,
       "topCornerRadiusDp": 0,
       "bottomCornerRadiusDp": 24,
-      "menuButtonPosition": "RIGHT_OF_BANNER"
+      "menuButtonPosition": "RIGHT_OF_CARD_LOGO"
     },
     "timeLine": {
       "alignment": "CENTER",
@@ -175,7 +175,7 @@
       "heightDp": 0
     },
     "badgeBar": {
-      "position": "ON_STATUS_BAR",
+      "position": "BOTTOM_OF_SCREEN",
       "borderColor": "badgeBarBorder",
       "borderWidthDp": 0,
       "cornerRadiusDp": 0,

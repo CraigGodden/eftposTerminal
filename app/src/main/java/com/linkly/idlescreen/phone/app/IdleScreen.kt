@@ -599,6 +599,10 @@ fun IdleScreen(
                     badges = badges
                 )
             )
+            val badgeWidgetRender2 = RenderNode(
+                type = RenderType.BADGE_LIST,
+                    badges = badges
+            )
 
             var widgetSection = WidgetSection.BOTTOM
             if (badgeBarPosition == BadgeBarPosition.BEFORE_STATUS_BAR) {
@@ -611,7 +615,7 @@ fun IdleScreen(
 
             PluginManager.updateWidget(
                 appId = "payapp_badges",
-                newRender = badgeWidgetRender,
+                newRender = badgeWidgetRender2,
                 spanColumns = -1,
                 section = widgetSection,
                 pinToBottom = true,
@@ -625,29 +629,16 @@ fun IdleScreen(
         }
     }
     fun drawCardLogoAsWidget() {
-        // Decide whether to let the icon row auto-size or use an explicit icon size.
-        // If logoSize <= 0 we delegate sizing to IconRowRenderer; otherwise we pass logoSize.
         val logoSize = theme.style.cardLogoBar?.iconSizeDp ?: 0
         val iconRowSizeDp = if (logoSize > 0) logoSize else null
 
-        val logos = statusBarState?.cardLogos?.items
-
-        val widgetRender = RenderNode(
-            type = RenderType.CARD,
-            header = RenderNode(
-                type = RenderType.ICON_ROW,
-                iconRow = RenderIconRowConfig(
-                    items = logos,
-                    iconSizeDp = iconRowSizeDp,
-                    horizontalGapDp = 4,
-                    verticalGapDp = 4,
-                    scrollIfOverflow = true,
-                    scrollSpeedMs = 30000,
-                    center = true,
-                ),
+        val cardLogoRender = RenderNode(
+            type = RenderType.CARD_LOGO_SECTION,
+            cardLogo = RenderCardLogoConfig(
+                icons = PluginManager.getInUseLogos(),
+                iconSizeDp = iconRowSizeDp,
             ),
         )
-
         var pinToBottom = false
         var pinToTop = false
 
@@ -668,8 +659,8 @@ fun IdleScreen(
 
 
        PluginManager.updateWidget(
-            appId = "cardLogoWidget",
-            newRender = widgetRender,
+            appId = "_cardLogoWidget_",
+            newRender = cardLogoRender,
             spanColumns = -1,
             section = ws,
             pinToBottom = pinToBottom,
@@ -962,15 +953,30 @@ fun IdleScreen(
                     statusBarState?.let { sb ->
                         StatusBar(theme, sb, ::asset, dispatch)
 
-                         // render card logo as widget if required.
-                         if (theme.style.cardLogoBar?.position != CardLogoPosition.NONE.name &&
-                             theme.style.cardLogoBar?.position == CardLogoPosition.BOTTOM_OF_SCREEN.name ||
-                             theme.style.cardLogoBar?.position == CardLogoPosition.AFTER_STATUS_BAR.name ||
-                             theme.style.cardLogoBar?.position == CardLogoPosition.TOP_OF_SCREEN.name
-                             )
-                         {
-                             drawCardLogoAsWidget()
-                         }
+                        val cardLogoPos = theme.style.cardLogoBar?.position ?: CardLogoPosition.NONE.name
+                        val badgePos = theme.style.badgeBar?.position ?: BadgeBarPosition.NONE.name
+                        val badgeOnStatusBar = (badgePos == BadgeBarPosition.ON_STATUS_BAR.name)
+
+                        // Render card logos and badges as widgets (outside the status bar) only when configured.
+                        // Do this in a side-effect so we don't update widgets on every recomposition.
+                        LaunchedEffect(cardLogoPos, badgePos) {
+                            val shouldDrawCardLogosAsWidget =
+                                cardLogoPos != CardLogoPosition.NONE.name &&
+                                    (cardLogoPos == CardLogoPosition.BOTTOM_OF_SCREEN.name ||
+                                        cardLogoPos == CardLogoPosition.AFTER_STATUS_BAR.name ||
+                                        cardLogoPos == CardLogoPosition.TOP_OF_SCREEN.name)
+
+                            if (shouldDrawCardLogosAsWidget) {
+                                drawCardLogoAsWidget()
+                            }
+
+                            val shouldDrawBadgesAsWidget =
+                                badgePos != BadgeBarPosition.NONE.name && !badgeOnStatusBar
+
+                            if (shouldDrawBadgesAsWidget) {
+                                drawBadgesAsWidget()
+                            }
+                        }
                     }
 
                     // --- Top widget section (above advertising) ---
@@ -1200,5 +1206,7 @@ private fun Background(theme: IdleScreenLayout, asset: (String?) -> String?) {
         }
     }
 }
+
+
 
 

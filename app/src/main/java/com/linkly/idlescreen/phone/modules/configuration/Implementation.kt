@@ -8,6 +8,7 @@ import com.linkly.idlescreen.phone.app.IconText
 import com.linkly.idlescreen.phone.app.ImageContentScale
 import com.linkly.idlescreen.phone.app.LaunchBarItem
 import com.linkly.idlescreen.phone.app.QrCodeConfig
+import com.linkly.idlescreen.phone.app.RenderCardLogoConfig
 import com.linkly.idlescreen.phone.app.RenderIconRowConfig
 import com.linkly.idlescreen.phone.app.RenderImageConfig
 import com.linkly.idlescreen.phone.app.RenderNode
@@ -156,23 +157,15 @@ class ConfigurationModule : PayAppBaseModule() {
             )
 
 
-            val widgetRender = RenderNode(
-                type = RenderType.CARD,
-                header = RenderNode(
-                    type = RenderType.ICON_ROW,
-                    iconRow = RenderIconRowConfig(
-                        items = PluginManager.getInUseLogos(),
-                        iconSizeDp = 86,
-                        horizontalGapDp = 4,
-                        verticalGapDp = 4,
-                        scrollIfOverflow = true,
-                        scrollSpeedMs = 30000,
-                        center = true,
-                    ),
 
+            val widgetRender2 = RenderNode(
+                type = RenderType.CARD_LOGO_SECTION,
+                cardLogo = RenderCardLogoConfig(
+                    icons = PluginManager.getInUseLogos(),
+                    iconSizeDp = 86,
                 ),
             )
-            addSecondaryScreen(node = widgetRender )
+            addSecondaryScreen(node = widgetRender2 )
 
           //  addSecondaryScreen(node = widgetRender )
 
