@@ -24,17 +24,26 @@ import kotlinx.coroutines.delay
 @Composable
 fun TimeDateBlock(
     theme: IdleScreenLayout,
-    systemLine: SystemLine,
+
+    // Overrides
+    timeFormat: String? = null,
+    dateFormat: String? = null,
+    showTime: Boolean?= null,
+    showDate: Boolean?= null,
+    dateAboveTime: Boolean? = null,
 ) {
     val timeLineStyle = theme.style.timeLine
     val dateLineStyle = theme.style.dateLine
     val systemLineStyle = theme.style.systemLine
-
     val rowGap = theme.style.statusBar.rowGapDp.dp
-
-   // val rowGap: Modifier = theme.style.statusBar.rowGapDp.dp.let { Modifier.height(it) } ?: Modifier.height(4.dp)
-
     val sysAlign = systemLineStyle?.alignment ?: timeLineStyle.alignment
+
+
+    val displayTime = showTime ?: theme.style.timeLine.show
+    val displayDate = (showDate == true) ||
+                (showDate == null && theme.style.dateLine.aboveTime != null)
+
+    val datePosition: Boolean? = dateAboveTime ?: theme.style.dateLine.aboveTime
 
     Column(
         modifier = Modifier.fillMaxWidth(),
@@ -45,12 +54,14 @@ fun TimeDateBlock(
         }
     ) {
         val timeRow: @Composable () -> Unit = {
-            systemLine.time?.takeIf { it.show }?.let {
+           // systemLine.time?.takeIf { it.show }?.let {
+            displayTime.let {
                 val ts = theme.resolveTextStyle(timeLineStyle.textStyleRef) ?: getDefaultTextStyle()
                 var currentTime by remember { mutableStateOf("") }
 
                 LaunchedEffect(Unit) {
-                    val fmtPattern = timeLineStyle.timeFormat
+                   // val fmtPattern = timeLineStyle.timeFormat
+                    val fmtPattern = timeFormat ?: timeLineStyle.timeFormat
                     val formatter = java.text.SimpleDateFormat(fmtPattern, java.util.Locale.getDefault())
                     while (true) {
                         currentTime = formatter.format(java.util.Date())
@@ -106,12 +117,13 @@ fun TimeDateBlock(
         }
 
         val dateRow: @Composable () -> Unit = {
-            systemLine.date?.takeIf { it.show }?.let {
-                val ts = theme.resolveTextStyle(dateLineStyle.textStyleRef)
-                    ?: getDefaultTextStyle()
+           // systemLine.date?.takeIf { it.show }?.let {
+            displayDate.let {
+                val ts = theme.resolveTextStyle(dateLineStyle.textStyleRef) ?: getDefaultTextStyle()
                 val formatter = remember {
                     java.text.SimpleDateFormat(
-                        dateLineStyle.dateFormat,
+                        //dateLineStyle.dateFormat,
+                        dateFormat ?: dateLineStyle.dateFormat,
                         java.util.Locale.getDefault()
                     )
                 }
@@ -135,12 +147,12 @@ fun TimeDateBlock(
             }
         }
 
-        if (dateLineStyle.aboveTime == true) {
+        if (datePosition == true) {
             dateRow()
             timeRow()
         } else {
             timeRow()
-            if (dateLineStyle.aboveTime == false) {
+            if (datePosition == false) {
                 dateRow()
             }
         }

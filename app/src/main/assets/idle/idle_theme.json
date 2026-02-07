@@ -175,7 +175,7 @@
       "heightDp": 0
     },
     "badgeBar": {
-      "position": "BOTTOM_OF_SCREEN",
+      "position": "ON_STATUS_BAR",
       "borderColor": "badgeBarBorder",
       "borderWidthDp": 0,
       "cornerRadiusDp": 0,

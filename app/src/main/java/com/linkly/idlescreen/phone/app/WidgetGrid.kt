@@ -36,6 +36,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
+import com.linkly.idlescreen.phone.app.DateConfig
+import com.linkly.idlescreen.phone.app.TimeConfig
 import com.linkly.idlescreen.phone.components.resolveThemeColor
 import com.linkly.idlescreen.phone.components.toColor
 import com.linkly.idlescreen.phone.components.toCompose
@@ -214,97 +216,16 @@ private fun RenderNodeView(
     }
 
     @Composable
-    fun renderDateTimeNode(cfg: RenderTextConfig?) {
-        val timeStyleRef = cfg?.textStyleRef ?: theme.style.timeLine.textStyleRef
-        val timeStyle = resolveTextStyleRef(timeStyleRef)
-
-        val dateLineStyle = theme.style.dateLine
-        val dateStyleRef = dateLineStyle.textStyleRef
-        val dateStyle = resolveTextStyleRef(dateStyleRef)
-
-        val align = when (cfg?.textAlignment ?: TextAlignment.CENTER) {
-            TextAlignment.START  -> androidx.compose.ui.text.style.TextAlign.Start
-            TextAlignment.CENTER -> androidx.compose.ui.text.style.TextAlign.Center
-            TextAlignment.END    -> androidx.compose.ui.text.style.TextAlign.End
-        }
-
-        var currentTime by remember { mutableStateOf("") }
-        var currentDate by remember { mutableStateOf("") }
-
-        LaunchedEffect(Unit) {
-            val timeFmt = theme.style.timeLine.timeFormat
-            val dateFmt = dateLineStyle.dateFormat
-            val timeFormatter = java.text.SimpleDateFormat(timeFmt, java.util.Locale.getDefault())
-            val dateFormatter = java.text.SimpleDateFormat(dateFmt, java.util.Locale.getDefault())
-
-            while (true) {
-                val now = java.util.Date()
-                currentTime = timeFormatter.format(now)
-                currentDate = dateFormatter.format(now)
-                kotlinx.coroutines.delay(1000L)
-            }
-        }
-
-        val showDate = dateLineStyle.aboveTime != null
-        val dateAboveTime = dateLineStyle.aboveTime == true
-
-        Column(modifier = Modifier.fillMaxWidth()) {
-            if (showDate && dateAboveTime) {
-                ThemedText(
-                    text = currentDate,
-                    style = dateStyle,
-                    theme = theme,
-                    modifier = Modifier.fillMaxWidth(),
-                    textAlign = align,
-                )
-            }
-
-            val trimmed = currentTime.trim()
-            val lastSpace = trimmed.lastIndexOf(' ')
-            val baseFontSizeSp = parseSpToInt(timeStyle.fontSize, 64)
-            val suffixFontSizeSp = (baseFontSizeSp * 0.5f).toInt().coerceAtLeast(8)
-
-            val annotatedTime: AnnotatedString = if (lastSpace > 0 && lastSpace < trimmed.lastIndex) {
-                val head = trimmed.substring(0, lastSpace)
-                val tail = trimmed.substring(lastSpace + 1)
-                if (tail.length in 1..3) {
-                    buildAnnotatedString {
-                        append(head)
-                        append(" ")
-                        pushStyle(
-                            SpanStyle(
-                                fontSize = suffixFontSizeSp.sp,
-                                fontWeight = timeStyle.fontWeight.toCompose(),
-                            )
-                        )
-                        append(tail)
-                        pop()
-                    }
-                } else {
-                    AnnotatedString(trimmed)
-                }
-            } else {
-                AnnotatedString(trimmed)
-            }
-
-            ThemedText(
-                text = annotatedTime.toString(),
-                style = timeStyle,
-                theme = theme,
-                modifier = Modifier.fillMaxWidth(),
-                textAlign = align,
-            )
-
-            if (showDate && !dateAboveTime) {
-                ThemedText(
-                    text = currentDate,
-                    style = dateStyle,
-                    theme = theme,
-                    modifier = Modifier.fillMaxWidth(),
-                    textAlign = align,
-                )
-            }
-        }
+    fun renderDateTimeNode(cfg: RenderDateTimeConfig?) {
+        TimeDateBlock(
+            theme = theme,
+            // Define Possible Overrides to the theme
+            dateFormat = cfg?.timeFormat,
+            timeFormat = cfg?.timeFormat,
+            dateAboveTime = cfg?.dateAboveTime,
+            showDate = cfg?.showDate,
+            showTime = cfg?.showTime
+        )
     }
 
     @Composable
@@ -393,7 +314,6 @@ private fun RenderNodeView(
             fun TableBody(bodyRows: List<List<String>>) {
                 val bodyFontSizeStr = cfg.fontSize ?: bodyStyleBase.fontSize
                 val bodyStyle = bodyStyleBase.copy(fontSize = bodyFontSizeStr)
-
                 val alternateRowHighlight = cfg.alternateRowHighlight == true
 
                 bodyRows.forEachIndexed { rowIndex, rowValues ->
@@ -401,7 +321,6 @@ private fun RenderNodeView(
                         if (alternateRowHighlight && rowIndex % 2 == 0) {
                             // lighter than header (header is alpha 0.15f)
                             Color.Transparent
-
                         } else {
                             Color.White.copy(alpha = 0.06f)
                         }
@@ -444,7 +363,7 @@ private fun RenderNodeView(
                 }
             }
 
-
+            // Draw a Header To Body Divider if required
             val dividerThickness = cfg.headerDividerThicknessDp?.dp ?: 0.dp
             if (dividerThickness != 0.dp) {
                 ThemedDivider(
@@ -452,7 +371,6 @@ private fun RenderNodeView(
                     theme = theme,
                     thickness = dividerThickness
                 )
-
             }
 
             val shouldScroll = cfg.allowScroll == true && maxBodyRows != null && rows.size > maxBodyRows
@@ -465,12 +383,10 @@ private fun RenderNodeView(
             if (shouldScroll) {
                 val scrollState = rememberScrollState()
                 val density = androidx.compose.ui.platform.LocalDensity.current
-
                 val rowVerticalPadding = 4.dp // you use padding(vertical = 2.dp)
                 val lineHeightSpInt = parseSpToInt(bodyStyleBase.lineHeight ?: bodyStyleBase.fontSize, 14)
                 val lineHeightDp = with(density) { lineHeightSpInt.sp.toDp() }
                 val estimatedRowHeightDp = lineHeightDp + rowVerticalPadding + 2.dp
-
                 val bodyMaxHeight = estimatedRowHeightDp * maxBodyRows!!
 
                 Box(
@@ -489,113 +405,88 @@ private fun RenderNodeView(
 
     @Composable
     fun renderImageNode(node: RenderNode) {
-        val imageCfg = node.imageConfig
-        val raw = imageCfg?.file ?: return
-        // Heuristic: if it looks like an asset path (contains '/' or '.'), treat as image asset,
-        // otherwise treat as an emoji/text icon rendered at the requested size.
+        val cfg = node.imageConfig ?: return
+        val raw = cfg.file?.trim().orEmpty()
+        if (raw.isBlank()) return
+
         val looksLikePath = raw.contains('/') || raw.contains('.')
 
-
-        val shape = when (imageCfg.shape) {
+        val shape = when (cfg.shape) {
             "CIRCLE"  -> androidx.compose.foundation.shape.CircleShape
-            "ROUNDED" -> RoundedCornerShape((imageCfg.cornerRadiusDp ?: 8).dp)
-            else       -> null
+            "ROUNDED" -> RoundedCornerShape((cfg.cornerRadiusDp ?: 8).dp)
+            else      -> null
         }
 
-        val scale = when (imageCfg.contentScale?.name?.uppercase()) {
+        val scale = when (cfg.contentScale?.name?.uppercase()) {
             "CROP"        -> ContentScale.Crop
             "FILL_WIDTH"  -> ContentScale.FillWidth
             "FILL_HEIGHT" -> ContentScale.FillHeight
             "FILL_BOUNDS" -> ContentScale.FillBounds
-            else           -> ContentScale.Fit
+            else          -> ContentScale.Fit
         }
 
-     //   val widthMode = imageCfg.widthMode ?: "ICON"
+        fun Modifier.clickIfNeeded(): Modifier =
+            if (node.onClick != null) clickable { dispatch(node.onClick) } else this
 
-        val fullWidth = imageCfg.fullWidth ?: false
+        fun Modifier.clipIfNeeded(): Modifier =
+            if (shape != null) clip(shape) else this
 
-
-        val baseClickable: Modifier.() -> Modifier = {
-            if (node.onClick != null) {
-                this.clickable { dispatch(node.onClick) }
-            } else this
-        }
-
-        // Banner / non-icon image: fill width of the parent and use an explicit height.
-        //if (widthMode == "BANNER" || widthMode == "FULL_WIDTH") {
-
-        if (fullWidth) {
-            val bannerHeight = (imageCfg?.heightDp ?: 120).dp
-            val base = Modifier
-                .fillMaxWidth()
-                .height(bannerHeight)
-                .baseClickable()
-            val modifier = if (shape != null) base.clip(shape) else base
-
+        @Composable
+        fun RenderImage(mod: Modifier, contentScale: ContentScale) {
             if (looksLikePath) {
                 val path = asset(raw)
                 if (path != null) {
                     AsyncImage(
                         model = path,
                         contentDescription = null,
-                        modifier = modifier,
-                        // Default to Crop for banners when contentScale not explicitly set
-                        contentScale = if (imageCfg?.contentScale == ImageContentScale.FIT || imageCfg?.contentScale == null)
-                            ContentScale.Crop
-                        else
-                            scale
+                        modifier = mod,
+                        contentScale = contentScale
                     )
                 } else {
-                    // Asset couldn't be resolved; render a visible placeholder instead of a blank box.
-                    Box(modifier = modifier, contentAlignment = Alignment.Center) {
-                        Text(
-                            text = "[missing image]",
-                            color = Color.White.copy(alpha = 0.7f)
-                        )
+                    Box(mod, contentAlignment = Alignment.Center) {
+                        Text("[missing image]", color = Color.White.copy(alpha = 0.7f))
                     }
                 }
             } else {
-                // Treat as a large emoji/text icon centered in the banner box.
-                Box(modifier = modifier, contentAlignment = Alignment.Center) {
-                    SimpleIconOrEmoji(
-                        iconValue = raw,
-                        size = bannerHeight,
-                    )
+                // Emoji / text icon
+                Box(mod, contentAlignment = Alignment.Center) {
+                    // For icons we want size to be the box size; caller controls box size.
+                    // SimpleIconOrEmoji already centers itself inside the given size.
+                    SimpleIconOrEmoji(iconValue = raw, size = 24.dp) // overwritten by parent size visually
                 }
             }
         }
-        else {
-            // ICON-style image: prefer explicit dp hints for size when present.
-            val sz: Dp = (imageCfg.size ?: 32.dp) as Dp
-            val iconModifier = Modifier.baseClickable()
 
-            Box(modifier = iconModifier) {
+        if (cfg.fullWidth == true) {
+            val h = (cfg.heightDp ?: 120).dp
 
-                if (looksLikePath) {
-                    val path = asset(raw)
-                    if (path != null) {
-                        AsyncImage(
-                            model = path,
-                            contentDescription = null,
-                            modifier = iconModifier.size(sz),
-                            contentScale = scale
-                        )
-                    } else {
-                        // Asset couldn't be resolved; placeholder
-                        Text(
-                            text = "[img]",
-                            color = Color.White.copy(alpha = 0.7f)
-                        )
-                    }
-                } else {
-                    SimpleIconOrEmoji(
-                        iconValue = raw,
-                        size = sz,
-                    )
+            val mod = Modifier
+                .fillMaxWidth()
+                .height(h)
+                .clickIfNeeded()
+                .clipIfNeeded()
 
-                }
+            // Default banners to Crop unless explicitly set
+            val bannerScale =
+                if (cfg.contentScale == null || cfg.contentScale == ImageContentScale.FIT) ContentScale.Crop
+                else scale
 
-            }
+            RenderImage(mod, bannerScale)
+        } else {
+            // RenderImageConfig.size is a String (e.g. "32" or "32dp"), so parse it into Dp.
+            val sz: Dp = cfg.size
+                ?.trim()
+                ?.removeSuffix("dp")
+                ?.toIntOrNull()
+                ?.dp
+                ?: 32.dp
+
+            val mod = Modifier
+                .size(sz)
+                .clickIfNeeded()
+                .clipIfNeeded()
+
+            RenderImage(mod, scale)
         }
     }
 
@@ -750,11 +641,6 @@ private fun RenderNodeView(
         // Resolve label text style for choices, if provided; otherwise fall back to default.
 
         val labelStyle: TextStyle = resolveTextStyleRef(cfg.textStyleRef)
-
-//        val labelStyle: TextStyle = cfg.textStyleRef?.let { ref ->
-//            theme.resolveTextStyle(ref)
-//        } ?: getDefaultTextStyle()
-
         Column(modifier = Modifier.fillMaxWidth()) {
             val items = cfg.items
             if (items.isNotEmpty()) {
@@ -1066,7 +952,7 @@ private fun RenderNodeView(
             renderTableNode(node)
         }
         RenderType.DATE_TIME -> {
-            renderDateTimeNode(node.textConfig)
+            renderDateTimeNode(node.dateTime)
         }
         RenderType.PLUS_MINUS_ROW -> {
             renderPlusMinusRow(node)
@@ -1081,7 +967,8 @@ private fun RenderNodeView(
             renderSpacer(node)
         }
         RenderType.CAROUSEL -> {
-            CarouselNodeView(node, theme, asset, dispatch)
+          //  node.carousel?.let { CarouselNodeView(it, theme, asset, dispatch) }
+           CarouselNodeView(node, theme, asset, dispatch)
         }
         RenderType.QR_CODE -> {
             renderQrCodeNode(node)

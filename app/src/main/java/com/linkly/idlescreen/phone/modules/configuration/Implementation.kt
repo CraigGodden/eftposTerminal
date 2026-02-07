@@ -9,6 +9,7 @@ import com.linkly.idlescreen.phone.app.ImageContentScale
 import com.linkly.idlescreen.phone.app.LaunchBarItem
 import com.linkly.idlescreen.phone.app.QrCodeConfig
 import com.linkly.idlescreen.phone.app.RenderCardLogoConfig
+import com.linkly.idlescreen.phone.app.RenderDateTimeConfig
 import com.linkly.idlescreen.phone.app.RenderIconRowConfig
 import com.linkly.idlescreen.phone.app.RenderImageConfig
 import com.linkly.idlescreen.phone.app.RenderNode
@@ -149,9 +150,8 @@ class ConfigurationModule : PayAppBaseModule() {
             addSecondaryScreen(
                 node = RenderNode(
                     type = RenderType.DATE_TIME,
-                    textConfig = RenderTextConfig(
-                        textStyleRef = "time",
-                        textAlignment = TextAlignment.CENTER
+                    dateTime = RenderDateTimeConfig(
+                        timeFormat = "HH:mm"
                     )
                 )
             )

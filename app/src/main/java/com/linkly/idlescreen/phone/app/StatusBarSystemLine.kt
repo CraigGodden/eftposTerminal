@@ -29,7 +29,7 @@ fun StatusBarSystemLine(
     val menuCornerRadius = (menuStyle?.cornerRadiusDp ?: 10).dp
 
     Box(modifier = Modifier.fillMaxWidth()) {
-        TimeDateBlock(theme = theme, systemLine = systemLine)
+        TimeDateBlock(theme = theme)
 
         if (theme.style.statusBar.menuButtonPosition == MenuIconPosition.RIGHT_OF_TIME) {
             systemLine.menuButton?.let { payloadMenu ->

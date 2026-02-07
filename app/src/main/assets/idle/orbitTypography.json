@@ -1,0 +1,98 @@
+{
+  "model": "default",
+  "typography": {
+    "fontFamily": "System",
+    "styles": {
+      "displayLarge": {
+        "fontSize": "44sp",
+        "fontWeight": "bold",
+        "lineHeight": "52sp",
+        "letterSpacing": "0sp"
+      },
+      "displayMedium": {
+        "fontSize": "36sp",
+        "fontWeight": "bold",
+        "lineHeight": "44sp",
+        "letterSpacing": "0sp"
+      },
+      "displaySmall": {
+        "fontSize": "30sp",
+        "fontWeight": "semiBold",
+        "lineHeight": "38sp",
+        "letterSpacing": "0sp"
+      },
+      "headlineLarge": {
+        "fontSize": "28sp",
+        "fontWeight": "bold",
+        "lineHeight": "34sp",
+        "letterSpacing": "0sp"
+      },
+      "headlineMedium": {
+        "fontSize": "24sp",
+        "fontWeight": "semiBold",
+        "lineHeight": "30sp",
+        "letterSpacing": "0sp"
+      },
+      "headlineSmall": {
+        "fontSize": "20sp",
+        "fontWeight": "semiBold",
+        "lineHeight": "26sp",
+        "letterSpacing": "0sp"
+      },
+      "titleLarge": {
+        "fontSize": "18sp",
+        "fontWeight": "semiBold",
+        "lineHeight": "24sp",
+        "letterSpacing": "0sp"
+      },
+      "titleMedium": {
+        "fontSize": "16sp",
+        "fontWeight": "medium",
+        "lineHeight": "22sp",
+        "letterSpacing": "0sp"
+      },
+      "titleSmall": {
+        "fontSize": "14sp",
+        "fontWeight": "medium",
+        "lineHeight": "20sp",
+        "letterSpacing": "0sp"
+      },
+      "bodyLarge": {
+        "fontSize": "16sp",
+        "fontWeight": "medium",
+        "lineHeight": "22sp",
+        "letterSpacing": "0sp"
+      },
+      "bodyMedium": {
+        "fontSize": "14sp",
+        "fontWeight": "normal",
+        "lineHeight": "20sp",
+        "letterSpacing": "0sp"
+      },
+      "bodySmall": {
+        "fontSize": "12sp",
+        "fontWeight": "normal",
+        "lineHeight": "16sp",
+        "letterSpacing": "0sp"
+      },
+      "labelLarge": {
+        "fontSize": "14sp",
+        "fontWeight": "semiBold",
+        "lineHeight": "18sp",
+        "letterSpacing": "0sp"
+      },
+      "labelMedium": {
+        "fontSize": "12sp",
+        "fontWeight": "medium",
+        "lineHeight": "16sp",
+        "letterSpacing": "0sp"
+      },
+      "labelSmall": {
+        "fontSize": "11sp",
+        "fontWeight": "medium",
+        "lineHeight": "14sp",
+        "letterSpacing": "0sp"
+      }
+    }
+  }
+}

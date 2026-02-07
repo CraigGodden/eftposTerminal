@@ -393,6 +393,7 @@ data class TimeLineStyle(
     val alignment: IdleAlignment,
     val textStyleRef: String,
     val timeFormat: String = "HH:mm a",
+    val show: Boolean = true,
 )
 
 @SuppressLint("UnsafeOptInUsageError")

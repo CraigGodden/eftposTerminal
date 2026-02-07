@@ -64,7 +64,7 @@
 
 - secondary screen removeOnExit not working automatically.
    - mostly an issue in the demo.
-   - to work during a sale, modules must manually remove
+   - to work during a sale, modules must be manually removed
    - or let modules remove it on their own.
 
 - Secondary Screen Idle Layout

@@ -355,6 +355,17 @@ data class RenderCardLogoConfig(
     val icons: List<IconText>? = null,
     val iconSizeDp: Int? = null,
 )
+@SuppressLint("UnsafeOptInUsageError")
+@Serializable
+data class RenderDateTimeConfig(
+
+    // Overrides to the theme Time and Date
+    val showTime: Boolean? = null,
+    val showDate: Boolean? = null,
+    val dateAboveTime: Boolean? = null,
+    val dateFormat: String? = null,
+    val timeFormat: String? = null,
+)
 
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable
@@ -467,6 +478,7 @@ data class RenderNode(
     val divider: RenderDividerConfig? = null,
 
     val cardLogo: RenderCardLogoConfig? = null,
+    val dateTime: RenderDateTimeConfig? = null,
 
 )
 

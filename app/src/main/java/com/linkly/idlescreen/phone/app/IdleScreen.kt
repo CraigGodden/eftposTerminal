@@ -67,17 +67,14 @@ fun IdleScreen(
     val defaultStatusBar: StatusBarPayload = remember {
         StatusBarPayload(
 
-
             systemLine = SystemLine(
-
-
-            time = TimeConfig(show = true, format = "HH:mm"),
-            date = DateConfig(show = true, format = "dd MMM yyyy"),
-            menuButton = MenuButton(
-                icon = "icons/icons8-menu-40.png",
-                action = Action(
-                    type = ActionType.OPEN_APP_LAUNCHER
-                )
+                time = TimeConfig(show = true, format = "HH:mm"),
+                date = DateConfig(show = true, format = "dd MMM yyyy"),
+                menuButton = MenuButton(
+                    icon = "icons/icons8-menu-40.png",
+                    action = Action(
+                        type = ActionType.OPEN_APP_LAUNCHER
+                    )
             )
         )
        )
