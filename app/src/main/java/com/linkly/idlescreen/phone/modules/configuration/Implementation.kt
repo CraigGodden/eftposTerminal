@@ -3,9 +3,11 @@ package com.linkly.idlescreen.phone.modules.configuration
 import com.linkly.idlescreen.phone.PayApp.PayCfg
 import com.linkly.idlescreen.phone.app.Action
 import com.linkly.idlescreen.phone.app.ActionType
+import com.linkly.idlescreen.phone.app.CarouselConfig
 import com.linkly.idlescreen.phone.app.IconText
 import com.linkly.idlescreen.phone.app.ImageContentScale
 import com.linkly.idlescreen.phone.app.LaunchBarItem
+import com.linkly.idlescreen.phone.app.QrCodeConfig
 import com.linkly.idlescreen.phone.app.RenderIconRowConfig
 import com.linkly.idlescreen.phone.app.RenderImageConfig
 import com.linkly.idlescreen.phone.app.RenderNode
@@ -124,7 +126,7 @@ class ConfigurationModule : PayAppBaseModule() {
                 RenderNode(
                     type = RenderType.IMAGE,
                     imageConfig = RenderImageConfig(
-                        file = "icons/anzwl_header3.png",
+                        file = "icons/banner.png",
                         contentScale = ImageContentScale.FILL_WIDTH,
                         //widthMode = "BANNER",
                         fullWidth = true,
@@ -135,9 +137,11 @@ class ConfigurationModule : PayAppBaseModule() {
         )
         addSecondaryScreen(
             node = secondaryScreen,
-            removeOnExit = false,
             screenName = "banner",
         )
+
+        showCarouselDemo()
+
 
         if (ssExists && !ssShowLastOnly) {
             // Show the default Secondary Screen: header text plus ANZ banner image.
@@ -148,8 +152,7 @@ class ConfigurationModule : PayAppBaseModule() {
                         textStyleRef = "time",
                         textAlignment = TextAlignment.CENTER
                     )
-                ),
-                removeOnExit = false
+                )
             )
 
 
@@ -169,20 +172,93 @@ class ConfigurationModule : PayAppBaseModule() {
 
                 ),
             )
-            addSecondaryScreen(
-                node = widgetRender,
-                removeOnExit = false,
-            )
+            addSecondaryScreen(node = widgetRender )
+
+          //  addSecondaryScreen(node = widgetRender )
+
         }
 
         return ModuleResult.Continue
     }
+
+
+
 
     override fun onHealthMessage(): Map.Entry<String, JsonObject>? {
         // Do not remove/add secondary screens from a periodic health callback.
         // Health polling can occur frequently and shouldn't mutate the secondary-screen stack.
         return null
     }
+
+    fun showCarouselDemo() {
+
+        val qrNode = RenderNode(
+            type = RenderType.QR_CODE,
+            //   text = "Scan for offer", // optional description for contentDescription
+            qrCode = QrCodeConfig(
+                url = "https://example.com/my-offer",
+                sizeDp = 160,
+                horizontalAlignment = TextAlignment.CENTER,
+            )
+        )
+
+        val slides = listOf(
+            RenderNode(
+                type = RenderType.CARD,
+                rows = listOf(
+                    RenderNode(
+                        type = RenderType.TEXT,
+                        textConfig = RenderTextConfig(
+                            text = "Welcome Screen",
+                            textStyleRef = "header1",
+                            textAlignment = TextAlignment.CENTER,
+                        )
+                    )
+                ),
+                onClick = Action(
+                    type = ActionType.LAUNCH_APP,
+                    appId = manifest.moduleId.lowercase()
+                )
+            ),
+            qrNode,
+            RenderNode(
+                type = RenderType.IMAGE,
+                imageConfig = RenderImageConfig(
+                    file = "icons/pay.png",
+                    contentScale = ImageContentScale.FILL_BOUNDS,
+                    fullWidth = true,
+                    shape = "ROUNDED",
+
+                    ),
+                onClick = Action(
+                    type = ActionType.LAUNCH_APP,
+                    appId = manifest.moduleId.lowercase()
+                )
+            ),
+        )
+
+        val carouselNode = RenderNode(
+            type = RenderType.CAROUSEL,
+            // Use children as slides to keep JSON/model simple.
+            children = slides,
+            carousel = CarouselConfig(
+                slides = null,
+                showIndicators = true,
+                autoScrollMs = 3000L,
+                heightDp = 0
+                // heightDp = 120, // fix height so the card doesn’t jump between slides
+            )
+        )
+
+        val widgetRender = RenderNode(
+            type = RenderType.CARD,
+            rows = listOf(carouselNode),
+        )
+
+        addSecondaryScreen(node = widgetRender, screenName = "carousel_demo")
+
+    }
+
 
 
 }

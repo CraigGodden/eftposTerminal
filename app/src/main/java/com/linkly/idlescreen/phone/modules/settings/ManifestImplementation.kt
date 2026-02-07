@@ -11,6 +11,8 @@ import com.linkly.idlescreen.phone.plugin.ModuleManifestInterface
  */
 class SettingsManifest : ModuleManifestInterface {
     override val moduleId: String = "Settings"
+    override val mandatory: Boolean = true
+
     override val launchableScreens  = listOf<LaunchableScreen>(
         LaunchableScreen(
             onLaunchBarForAutoBuild = true, // on LaunchBar if autoBuild is true
@@ -22,8 +24,9 @@ class SettingsManifest : ModuleManifestInterface {
         ),
     )
 
-    override val supportWidgets: Boolean = false
-    override val supportBadges: Boolean = false
+    override val supportWidgets: Boolean = true
+    override val supportBadges: Boolean = true
+    override val supportToasts: Boolean = true
     override val mustHaveMerchantPassword: Boolean = false
     override val onlyLaunchIfStandalone: Boolean = false
 

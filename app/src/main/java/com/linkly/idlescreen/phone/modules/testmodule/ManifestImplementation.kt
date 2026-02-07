@@ -19,28 +19,12 @@ import kotlinx.serialization.json.put
 class TestModuleManifest : ModuleManifestInterface {
     override val moduleId: String = "TestModule"
     override val mandatory: Boolean = false
-
-//    init {
-//        android.util.Log.e("ICONDBG_MANIFEST", "TestModuleManifest constructed")
-//    }
-    // The list of Launchable Screens and where we put them automatically
-    override val launchableScreens = listOf(
-        LaunchableScreen(
-            onLaunchBarForAutoBuild = true, // on LaunchBar if autoBuild is true
-            onLauncher = true,  // will be on the launcher unless supportLaunch from TMS is false
-            moduleId = moduleId,
-            label  = "Test", // Name that will show on the LaunchBar / Launcher
-            icon = "icons/ant.gif",//.also { it.debugCodePoints("ICONDBG_MANIFEST") },
-            id ="ShowTestScreen"  // info for module to know how to launch
-        )
-    )
-
     // says our Module can support Widgets. TMS can tell us not to.
-    override val supportWidgets: Boolean = false
+    override val supportWidgets: Boolean = true
 
     // says our Module can support badges. TMS can tell us not to.
     override val supportBadges: Boolean = true
-    override val supportToasts: Boolean = false
+    override val supportToasts: Boolean = true
 
     override val mustHaveMerchantPassword: Boolean = false
     override val onlyLaunchIfStandalone: Boolean = false
@@ -64,6 +48,18 @@ class TestModuleManifest : ModuleManifestInterface {
         get() = listOf(
             "Linkly"
         )
+    // The list of Launchable Screens and where we put them automatically
+    override val launchableScreens = listOf(
+        LaunchableScreen(
+            onLaunchBarForAutoBuild = true, // on LaunchBar if autoBuild is true
+            onLauncher = true,  // will be on the launcher unless supportLaunch from TMS is false
+            moduleId = moduleId,
+            label  = "Test", // Name that will show on the LaunchBar / Launcher
+            icon = "icons/ant.gif",//.also { it.debugCodePoints("ICONDBG_MANIFEST") },
+            id ="ShowTestScreen"  // info for module to know how to launch
+        )
+    )
+
     // --- Variables that the TMS will give us and their format.
     // - defined here so that we have a source of truth for the var definitions
     @kotlinx.serialization.Transient

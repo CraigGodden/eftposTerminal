@@ -22,17 +22,10 @@ interface ModuleContract {
     val manifest: ModuleManifestInterface
 
     var currentVars: JsonObject?
-
-    // IdleScreen / TMS-controlled settings
     var moduleEnabled: Boolean
-    var allowLaunch: Boolean
-
-   // var launchableScreens: MutableList<List<LaunchableScreen>>
-
 
     var allowWidget: Boolean
     var allowBadge: Boolean
-
     var allowToasts: Boolean
     var requiresMerchantPassword: Boolean
     var onlyLaunchIfStandalone: Boolean
@@ -160,6 +153,8 @@ interface ModuleContract {
         showBorder: Boolean? = null,
         autoDismissAfterMs: Long? = null,
     ) {
+        if (!allowWidget) return
+
         // Forward section, span, pin hints, background override, and border override so IdleRenderer can position and style widgets.
         PluginManager.updateWidget(
             widgetAppId,
@@ -187,6 +182,7 @@ interface ModuleContract {
         badgeValue: Int? = null,
         badgeDotStyleOverride: BadgeDotStyle? = null,
     ) {
+        if (!allowBadge) return
         PluginManager.updateStatusBarBadge(key, icon, text, onClick, badgeValue, badgeDotStyleOverride)
     }
 
@@ -245,6 +241,9 @@ interface ModuleContract {
             onClick = onClick,
             timeoutMs = timeoutMs
         )
+
+
+       if (!allowToasts) return ""
         PluginManager.addToast(toast)
         return toast.id
     }
@@ -263,15 +262,6 @@ interface ModuleContract {
     fun getMyToastCount(): Int {
         return PluginManager.getToastCountForModule(manifest.moduleId)
     }
-
-    // --- Status bar time/date/banner helpers ---
-//    fun updateStatusBarTime(show: Boolean? = null, format: String? = null, icon: String? = null) {
-//        PluginManager.updateStatusBarTime(show, format, icon)
-//    }
-//
-//    fun updateStatusBarDate(show: Boolean? = null, format: String? = null, icon: String? = null) {
-//        PluginManager.updateStatusBarDate(show, format, icon)
-//    }
 
     fun setStatusBarBanner(
         file: String,
@@ -339,11 +329,12 @@ interface ModuleContract {
 
 
     fun addSecondaryScreen(node: RenderNode, screenName:String? = null,
-                           removeOnExit: Boolean, width: Int = -1) {
+                           //removeOnExit: Boolean,
+                           width: Int = -1) {
         PluginManager.addSecondaryScreen(
             ownerModuleId= manifest.moduleId,
             node = node,
-            removeOnExit = removeOnExit,
+            //removeOnExit = removeOnExit,
             screenName = screenName,
             width = width
 

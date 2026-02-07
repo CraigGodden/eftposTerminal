@@ -29,9 +29,6 @@ abstract class BaseModule : ModuleContract {
     // These are extracted from currentVars into these.
     final override var moduleEnabled: Boolean = false
 
-    // to be deprecated
-    final override var allowLaunch: Boolean = false
-
     final override var allowWidget: Boolean = false
     final override var allowBadge: Boolean = false
     final override var allowToasts: Boolean = false
@@ -300,9 +297,6 @@ abstract class BaseModule : ModuleContract {
             cfg.forEach { (k, v) -> put(k, v) }
         }
         currentVars = merged
-
-        Log.d(manifest.moduleId, "onNewConfig: currentVars=$currentVars")
-
         extractIdleScreenVars()
         saveVars(merged)
     }
@@ -313,62 +307,63 @@ abstract class BaseModule : ModuleContract {
      */
     fun extractIdleScreenVars() {
         // Keep moduleEnabled in sync with persisted vars; default to true if absent
-        moduleEnabled = currentVars?.get("moduleEnabled")?.jsonPrimitive?.booleanOrNull ?: true
 
-        // chek for enabled flag from TMS
+   //    moduleEnabled = currentVars?.get("moduleEnabled")?.jsonPrimitive?.booleanOrNull ?: true
+
+        // check for enabled flag from TMS
         val enabled = currentVars?.get("enabled")?.jsonPrimitive?.booleanOrNull ?: false
-        if (!enabled)
-            moduleEnabled = false
+        moduleEnabled = enabled
 
+        // We are Enabled if we are a mandatory module.
+        if (manifest.mandatory)
+            moduleEnabled = true
 
-    //    allowLaunch = currentVars?.get("allowLaunch")?.jsonPrimitive?.boolean ?: false
         allowWidget = currentVars?.get("allowWidget")?.jsonPrimitive?.boolean ?: false
         allowBadge = currentVars?.get("allowBadge")?.jsonPrimitive?.boolean ?: false
+        allowToasts = currentVars?.get("allowToasts")?.jsonPrimitive?.boolean ?: false
+
         requiresMerchantPassword = currentVars?.get("requiresMerchantPassword")?.jsonPrimitive?.boolean ?: false
         onlyLaunchIfStandalone = currentVars?.get("onlyLaunchIfStandalone")?.jsonPrimitive?.boolean ?: false
         widgetNodeName = currentVars?.get("widgetNodeName")?.jsonPrimitive?.content ?: ""
         widgetFileName = currentVars?.get("widgetFileName")?.jsonPrimitive?.content ?: ""
 
 
+        // Start with the manifest's launchable screens.
         launchableScreens = manifest.launchableScreens
 
-        // Create a local launchableScreens list by merging the manifest's launchableScreens with any patches from TMS.
-        val patches: List<LaunchableScreenPatch> =
-            currentVars?.get("launchableScreens")?.jsonArray
-                ?.mapNotNull { elem ->
-                    try {
-                        Json.decodeFromJsonElement<LaunchableScreenPatch>(elem)
-                    } catch (e: Exception) {
-                        Log.e(manifest.moduleId, "Failed to decode LaunchableScreenPatch: $elem", e)
-                        null
+        if (currentVars?.contains("launchableScreens") == true) {
+            val fromTmsLaunchableScreens = currentVars?.get("launchableScreens")?.jsonArray?.mapNotNull { elem ->
+                try {
+                    Json.decodeFromJsonElement<LaunchableScreen>(elem)
+                } catch (e: Exception) {
+                    Log.e(manifest.moduleId, "Failed to decode LaunchableScreen: $elem", e)
+                    null
+                }
+            }
+            // merge what we got from TMS with launchableScreens
+            launchableScreens = launchableScreens.toMutableList().apply {
+                fromTmsLaunchableScreens?.forEach { patch ->
+                    val existingIndex = indexOfFirst { it.id == patch.id }
+                    if (existingIndex != -1) {
+                        this[existingIndex] = patch
+                    } else {
+                        add(patch)
                     }
                 }
-                .orEmpty()
-
-        val patchById = patches.associateBy { it.id }
-
-        // 1) Keep manifest order, patched
-        val mergedBase: List<LaunchableScreen> =
-            launchableScreens.map { s ->
-                patchById[s.id]?.let { p -> s.applyPatch(p) } ?: s
             }
+        }
 
-        // 2) Optional: allow TMS to add new screens (append, not reorder)
-        val baseIds = launchableScreens.map { it.id }.toSet()
-        val mergedExtras: List<LaunchableScreen> =
-            patches
-                .filter { it.id !in baseIds }
-                .map { p ->
-                    // choose sensible defaults for new screens created by TMS
-                    LaunchableScreen(
-                        id = p.id,
-                        moduleId = manifest.moduleId
-                    ).applyPatch(p)
-                }
+        val jsonLaunchableScreens: JsonElement =
+            Json.encodeToJsonElement(launchableScreens)
 
-        launchableScreens = (mergedBase + mergedExtras)
+        currentVars = buildJsonObject {
+            currentVars?.forEach { (k, v) ->
+                put(k, v)
+            }
+            put("launchableScreens", jsonLaunchableScreens)
+        }
         updateIdleScreenSettings()
-
+        saveVars(currentVars)
 
         if (moduleEnabled) {
             addLaunchCapabilities(launchableScreens);
@@ -401,10 +396,10 @@ abstract class BaseModule : ModuleContract {
         }
     }
     private fun addToLaunchBar(screen: LaunchableScreen) {
-        PluginManager.setLaunchBarEntryEnabled(manifest.moduleId,screen)
+        PluginManager.setLaunchBarEntry(manifest.moduleId,screen)
     }
    private  fun addToLauncher(screen: LaunchableScreen) {
-        PluginManager.setLauncherEntryEnabled(manifest.moduleId, screen)
+        PluginManager.setLauncherEntry(manifest.moduleId, screen)
     }
     fun removeFromLaunchBar(screen: LaunchableScreen) {
         PluginManager.removeLaunchBarEntry(screen)

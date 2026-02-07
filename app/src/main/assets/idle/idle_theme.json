@@ -131,7 +131,7 @@
       "paddingDp": 12,
       "topCornerRadiusDp": 0,
       "bottomCornerRadiusDp": 24,
-      "menuButtonPosition": "RIGHT_OF_CARD_LOGO"
+      "menuButtonPosition": "RIGHT_OF_BANNER"
     },
     "timeLine": {
       "alignment": "CENTER",
@@ -208,7 +208,7 @@
       "dismissIcon": "icons/cancel.png"
     },
     "cardLogoBar": {
-      "iconSizeDp": 48,
+      "iconSizeDp": 56,
       "position": "BEFORE_BANNER",
       "scrollSpeed": 30000,
       "borderColor": "cardLogoBarBorder",
@@ -596,6 +596,4 @@
       }
     }
   }
-
-
 }

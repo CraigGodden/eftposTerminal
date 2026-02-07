@@ -66,7 +66,10 @@ fun IdleScreen(
     // Default status bar state, used instead of payload-driven statusBar
     val defaultStatusBar: StatusBarPayload = remember {
         StatusBarPayload(
+
+
             systemLine = SystemLine(
+
 
             time = TimeConfig(show = true, format = "HH:mm"),
             date = DateConfig(show = true, format = "dd MMM yyyy"),
@@ -202,6 +205,12 @@ fun IdleScreen(
                 // Clear any pending auto-dismiss deadline for this widget.
                 widgetAutoDismissDeadlines = widgetAutoDismissDeadlines - appId
             }
+
+            override fun removeAllWidgets() {
+                widgetsState = emptyList()
+                widgetAutoDismissDeadlines = emptyMap()
+            }
+
             override fun updateStatusBarBadge(
                 key: String,
                 icon: String?,
@@ -267,6 +276,9 @@ fun IdleScreen(
             override fun getStatusBarBadges(): List<AppLineBadge> {
                 return statusBarState?.appLine?.badges ?: emptyList()
             }
+            override fun clearStatusBarBadges() {
+                statusBarState = statusBarState?.copy(appLine = AppLine(badges = emptyList()))
+            }
 
             override fun addSystemIcon(name: String, icon: String, text: String?) {
                 statusBarState = statusBarState?.let { sb ->
@@ -288,48 +300,6 @@ fun IdleScreen(
                     sb.copy(systemLine = sys.copy(systemIcons = updated))
                 }
             }
-
-//            override fun updateStatusBarTime(show: Boolean?, format: String?, icon: String?) {
-//                statusBarState = statusBarState?.let { sb ->
-//                    val oldSys = sb.systemLine ?: SystemLine()
-//                    val oldTime = oldSys.time ?: TimeConfig()
-//                    val newTime = oldTime.copy(
-//                        show = show ?: oldTime.show,
-//                        format = format ?: oldTime.format,
-//                        icon = icon ?: oldTime.icon
-//                    )
-//                    sb.copy(systemLine = oldSys.copy(time = newTime))
-//                } ?: StatusBarPayload(
-//                    systemLine = SystemLine(
-//                        time = TimeConfig(
-//                            show = show ?: true,
-//                            format = format,
-//                            icon = icon
-//                        )
-//                    )
-//                )
-//            }
-//            override fun updateStatusBarDate(show: Boolean?, format: String?, icon: String?) {
-//                statusBarState = statusBarState?.let { sb ->
-//                    val oldSys = sb.systemLine ?: SystemLine()
-//                    val oldDate = oldSys.date ?: DateConfig()
-//                    val newDate = oldDate.copy(
-//                        show = show ?: oldDate.show,
-//                        format = format ?: oldDate.format,
-//                        icon = icon ?: oldDate.icon
-//                    )
-//                    sb.copy(systemLine = oldSys.copy(date = newDate))
-//                } ?: StatusBarPayload(
-//                    systemLine = SystemLine(
-//                        date = DateConfig(
-//                            show = show ?: false,
-//                            format = format,
-//                            icon = icon
-//                        )
-//                    )
-//                )
-//            }
-
             override fun setStatusBarBanner(banner: StatusBarBanner?) {
                 statusBarState = statusBarState?.copy(topBanner = banner)
                     ?: StatusBarPayload(topBanner = banner)
@@ -408,8 +378,8 @@ fun IdleScreen(
                 }
                 prefs.edit().putString(pluginId, raw).apply()
             }
-            override fun setLauncherEntryEnabled(category: String, screen: LaunchableScreen) {
-
+            override fun setLauncherEntry(category: String, screen: LaunchableScreen) {
+                removeLauncherEntry(screen)
                 val newLaunchEntry = LauncherItem(
                     label = screen.label ?:"",
                     icon = screen.icon?: "",
@@ -417,9 +387,7 @@ fun IdleScreen(
                     moduleId = screen.moduleId?:"",
                     category = category
                 )
-
                 launcherEntries += newLaunchEntry
-
             }
             override fun removeLauncherEntry(screen: LaunchableScreen)
             {
@@ -428,26 +396,24 @@ fun IdleScreen(
                 }
             }
 
-            override fun setLaunchBarEntryEnabled(id: String, screen: LaunchableScreen){
+            override fun setLaunchBarEntry(id: String, screen: LaunchableScreen){
+
+                removeLaunchBarEntry(screen)
                  val item = LaunchBarItem(
                      id = id,
                      appId = screen.moduleId,
                      icon =   screen.icon ?: "",
                      label = screen.label,
                      onClick = Action(type = ActionType.LAUNCH_APP,
-                         // IMPORTANT: dispatch routes LAUNCH_APP to the owning module by matching appId to manifest.moduleId.
-                         // `id` is just the launch-bar entry id; `screen.moduleId` is the module's id.
                          appId = screen.moduleId,
                          reason = screen.id)
                  )
-                 // Insert or replace by id
-
-
-
-
                 launchBarPluginEntries = launchBarPluginEntries
-                     .filterNot { it.id == id }
-                     .plus(item)
+                    .plus(item)
+
+//                launchBarPluginEntries = launchBarPluginEntries
+//                     .filterNot { it.id == id }
+//                     .plus(item)
             }
             override  fun removeLaunchBarEntry(screen: LaunchableScreen){
                 // Remove launch-bar entry for this screen.
@@ -470,7 +436,6 @@ fun IdleScreen(
                         )
                     } else item
                 }
-
              }
 
             override fun clearLaunchBarEntries() {
@@ -1145,7 +1110,7 @@ fun IdleScreen(
 
                         // remove any widget in the secondary screen that has removeonExit = tru
 
-                        secondaryScreenController.removeOnExitScreens()
+//                        secondaryScreenController.removeOnExitScreens()
 
 
                     //    secondaryScreenController.clearAll()

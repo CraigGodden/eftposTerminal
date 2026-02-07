@@ -504,7 +504,9 @@ fun BadgeIconGrid(
                             Modifier
                                 .weight(1f)
                                 .wrapContentHeight()
-                                .clickable { dispatch(badge.onClick) }
+                                .clickable {
+                                    dispatch(badge.onClick)
+                                }
                         } else {
                             Modifier
                                 .weight(1f)
@@ -520,7 +522,6 @@ fun BadgeIconGrid(
                             }
 
                         val hasText = badge.text.isNotBlank()
-
                         val override = badge.badgeDotStyleOverride
 
                         // Merge themeDotStyle and override at the data level; colors are resolved at draw time.
@@ -1024,6 +1025,14 @@ fun resolveFontSizeSp(
     return effectiveSize.sp
 }
 
+
+enum class SupportedFontFamilies {
+    system,
+    sansSerif,
+    serif,
+    monospace,
+    linkly
+}
 private val LinklyFontFamily = FontFamily(
     Font(R.font.linklynatux_regular, FontWeight.Normal),
     Font(R.font.linklynatux_black, FontWeight.Black),

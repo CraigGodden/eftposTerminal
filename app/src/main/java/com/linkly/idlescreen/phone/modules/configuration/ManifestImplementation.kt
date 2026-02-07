@@ -47,7 +47,7 @@ class ConfigurationManifest : ModuleManifestInterface {
                 description = "Default App that launches on background click"
             ),
             ModuleVarSpec(
-                name = "defaultSecondaryScreen",
+                name = "defaultSecondaryScreenWidget",
                 group = globalGroup,
                 type = ModuleVarType.JSON,
                 defaultValue = "",
@@ -85,17 +85,7 @@ class ConfigurationManifest : ModuleManifestInterface {
                 defaultValue = false,
                 controlType = ModuleControlType.SWITCH,
                 description = "Disable all Badges from Idle Screen"
-            ),
-            ModuleVarSpec(
-                name = "disableQuickLaunch",
-                group = globalGroup,
-                type = ModuleVarType.BOOLEAN,
-                defaultValue = false,
-                controlType = ModuleControlType.SWITCH,
-                description = "Disable all Modules from being on the QuickLaunchBar"
-            ),
-
-
+            )
         )
     }
 

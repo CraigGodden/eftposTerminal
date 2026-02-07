@@ -20,8 +20,8 @@ object PluginManager {
     val entryPointToPluginsMap: MutableMap<ModuleEntryPoints, MutableList<ModuleContract>> = mutableMapOf()
     // Extra buttons that modules can add to the GetCard screen.
     private val getCardButtons: MutableList<GetCardButton> = mutableListOf()
-
     private val inUseLogos: MutableList<IconText> = mutableListOf()
+
     fun getInUseLogos(): List<IconText> = inUseLogos.toList()
     fun setInUseLogos(logos: List<IconText>) { inUseLogos.clear(); inUseLogos.addAll(logos) }
     fun clearInUseLogos() { inUseLogos.clear() }
@@ -100,11 +100,9 @@ object PluginManager {
             width = width
         )
     }
-     fun updateSecondaryScreen(ownerModuleId: String, node: RenderNode, screenName: String? = null) {
+    fun updateSecondaryScreen(ownerModuleId: String, node: RenderNode, screenName: String? = null) {
          idleHostCallbacks?.updateSecondaryScreen(ownerModuleId, node, screenName)
      }
-
-
     fun removeSecondaryScreen(ownerModuleId: String, screenName: String? = null) {
         idleHostCallbacks?.removeSecondaryScreen(ownerModuleId, screenName)
     }
@@ -115,24 +113,15 @@ object PluginManager {
     }
 
     // --- Toast helpers forwarded to idle host ---
-    fun addToast(toast: IdleToast) {
-        idleHostCallbacks?.addToast(toast)
-    }
-
+    fun addToast(toast: IdleToast) { idleHostCallbacks?.addToast(toast) }
     fun removeToast(id: String) {
         idleHostCallbacks?.removeToast(id)
     }
-
-    /** Remove all toasts that belong to a given moduleId. */
     fun removeAllToastsForModule(moduleId: String) {
         idleHostCallbacks?.removeToastsByOwner(moduleId)
     }
-
-    /** Get the current number of active toasts for a given moduleId. */
     fun getToastCountForModule(moduleId: String): Int =
         idleHostCallbacks?.getToastCountForOwner(moduleId) ?: 0
-
-    /** Globally enable or disable all module-driven toasts on the idle screen. */
     fun setToastsEnabled(enabled: Boolean) {
         idleHostCallbacks?.setToastsEnabled(enabled)
     }
@@ -177,6 +166,9 @@ object PluginManager {
     fun removeWidget(appId: String) {
         idleHostCallbacks?.removeWidget(appId)
     }
+    fun removeAllWidgets(){
+        idleHostCallbacks?.removeAllWidgets()
+    }
     fun updateStatusBarBadge(key: String, icon: String?, text: String?, onClick: IdleAction? = null, badgeValue: Int? = null, badgeDotStyleOverride: BadgeDotStyle? = null) {
         lastBadgeUpdateMs = System.currentTimeMillis()
         idleHostCallbacks?.updateStatusBarBadge(key, icon, text, onClick, badgeValue, badgeDotStyleOverride)
@@ -185,79 +177,42 @@ object PluginManager {
         lastBadgeUpdateMs = System.currentTimeMillis()
         idleHostCallbacks?.removeStatusBarBadge(key)
     }
-
-//    fun updateStatusBarTime(show: Boolean? = null, format: String? = null, icon: String? = null) {
-//        idleHostCallbacks?.updateStatusBarTime(show, format, icon)
-//    }
-//
-//    fun updateStatusBarDate(show: Boolean? = null, format: String? = null, icon: String? = null) {
-//        idleHostCallbacks?.updateStatusBarDate(show, format, icon)
-//    }
-
     fun setStatusBarBanner(banner: StatusBarBanner?) {
         idleHostCallbacks?.setStatusBarBanner(banner)
     }
-
     fun setStatusBarCardLogos(cfg: StatusBarCardLogos) {
         idleHostCallbacks?.setStatusBarCardLogos(cfg)
     }
 
-    fun setLauncherEntryEnabled(category: String, screen: LaunchableScreen) {
-        idleHostCallbacks?.setLauncherEntryEnabled(category, screen)
+    fun setLauncherEntry(category: String, screen: LaunchableScreen) {
+        idleHostCallbacks?.setLauncherEntry(category, screen)
     }
     fun removeLauncherEntry(screen: LaunchableScreen) {
         idleHostCallbacks?.removeLauncherEntry(screen)
     }
 
-    fun setLaunchBarEntryEnabled(id: String, screen: LaunchableScreen) {
-        idleHostCallbacks?.setLaunchBarEntryEnabled(id, screen)
+    fun setLaunchBarEntry(id: String, screen: LaunchableScreen) {
+        idleHostCallbacks?.setLaunchBarEntry(id, screen)
     }
     fun removeLaunchBarEntry(screen: LaunchableScreen) {
         idleHostCallbacks?.removeLaunchBarEntry(screen)
     }
-
     fun updateLaunchBarDotValue(id: String,  screen: LaunchableScreen, dotValue: Int? = null, dotStyle: BadgeDotStyle? = null, ) {
         idleHostCallbacks?.updateLaunchBarDotValue(id, screen, dotValue, dotStyle)
     }
 
-    /** Clear all plugin-driven entries from the launch bar. */
-    fun clearLaunchBarEntries() {
-        idleHostCallbacks?.clearLaunchBarEntries()
-    }
+    fun clearLaunchBarEntries() { idleHostCallbacks?.clearLaunchBarEntries() }
 
-    // to remove....
-//    fun getLaunchableUi(appId: String): PluginUiLaunchable? =
-//        uiLaunchable[appId.lowercase()]
+    fun addSystemIcon(id: String, icon: String, text: String?) { idleHostCallbacks?.addSystemIcon(id, icon, text) }
+    fun removeSystemIcon(id: String) { idleHostCallbacks?.removeSystemIcon(id) }
 
-    fun addSystemIcon(id: String, icon: String, text: String?) {
-        idleHostCallbacks?.addSystemIcon(id, icon, text)
-    }
-
-    /**
-     * Remove a system-line icon previously added for this appId.
-     */
-    fun removeSystemIcon(id: String) {
-        idleHostCallbacks?.removeSystemIcon(id)
-    }
-
-    /**
-     * Convenience wrapper used by PluginContract.addToSystemBar: builds the
-     * display text from label+hint and forwards to addSystemIcon.
-     */
     fun addSystemBarEntry(id: String, label: String?, icon: String?, hint: String?) {
         val text = if (!hint.isNullOrBlank()) "$label — $hint" else label
         val iconPath = icon ?: "icons/apps.png"
         addSystemIcon(id, iconPath, text)
     }
+    fun removeSystemBarEntry(id: String) {  removeSystemIcon(id) }
 
-    /**
-     * Convenience wrapper used by PluginContract.removeFromSystemBar.
-     */
-    fun removeSystemBarEntry(id: String) {
-        removeSystemIcon(id)
-    }
-
-    /** Allow plugins to register extra buttons for the Get Card screen. */
     fun addGetCardButton(button: GetCardButton) {
         synchronized(getCardButtons) {
             // Avoid duplicates: same label & cardType means it's already registered.
@@ -269,15 +224,12 @@ object PluginManager {
             }
         }
     }
-
-    /** Allow plugins to remove buttons previously registered for the Get Card screen. */
     fun removeGetCardButton(predicate: (GetCardButton) -> Boolean) {
         synchronized(getCardButtons) {
             getCardButtons.removeAll(predicate)
         }
     }
 
-    // --- GetCard extra buttons exposed for PayAppScreen ---
     @JvmStatic
     fun getGetCardButtons(): List<GetCardButton> = synchronized(getCardButtons) {
         getCardButtons.toList()
@@ -303,7 +255,7 @@ object PluginManager {
         )
     }
 
-    // ---- Simple in-memory timer scheduler (10s resolution) ----
+    // ---- Simple in-memory timer scheduler ----
     data class ScheduledTimer(
         val timerId: String,
         val ownerModuleId: String,
@@ -314,7 +266,6 @@ object PluginManager {
     )
 
     private val timers = mutableListOf<ScheduledTimer>()
-
     private fun removeExistingTimer(ownerModuleId: String, logicalId: String) {
         timers.removeAll { it.ownerModuleId == ownerModuleId && it.logicalId == logicalId }
     }
@@ -334,7 +285,6 @@ object PluginManager {
         )
         return timerId
     }
-
     fun scheduleOneShotTimer(ownerModuleId: String, id: String, atEpochMillis: Long): String {
         // Ensure uniqueness per module+logicalId by removing any existing timer with same id
         removeExistingTimer(ownerModuleId, id)
@@ -349,11 +299,9 @@ object PluginManager {
         )
         return timerId
     }
-
     fun cancelTimer(timerId: String) {
         timers.removeAll { it.timerId == timerId }
     }
-
     fun cancelTimersForModule(ownerModuleId: String) {
         timers.removeAll { it.ownerModuleId == ownerModuleId }
     }
@@ -385,7 +333,6 @@ object PluginManager {
 
     // Card logos registered by modules for the idle screen.
     private val cardLogos: MutableList<CardLogo> = mutableListOf()
-
     fun addCardLogo(ownerModuleId: String, icon: String, hint: String? = null) {
         val exists = cardLogos.any { it.ownerModuleId == ownerModuleId && it.icon == icon && it.hint == hint }
         if (!exists) {
@@ -393,7 +340,6 @@ object PluginManager {
             idleHostCallbacks?.updateCardLogos(cardLogos.toList())
         }
     }
-
     fun removeCardLogosForModule(ownerModuleId: String) {
         val changed = cardLogos.removeAll { it.ownerModuleId == ownerModuleId }
         if (changed) {
@@ -413,7 +359,6 @@ object PluginManager {
     fun appendAdvertisingItems(extraItems: List<AdItem>) {
         idleHostCallbacks?.appendAdvertisingItems(extraItems)
     }
-
     fun setAdvertisingImage(
         file: String,
         durationMs: Long? = null,
@@ -421,7 +366,6 @@ object PluginManager {
     ) {
         idleHostCallbacks?.setAdvertisingImage(file, durationMs, onClick)
     }
-
     fun setOrAppendAdvertisingImage(
         file: String,
         durationMs: Long? = null,
@@ -430,14 +374,9 @@ object PluginManager {
         idleHostCallbacks?.setOrAppendAdvertisingImage(file, durationMs, onClick)
     }
 
-    /**
-     * Update only the onClick handler for the current advertising content,
-     * leaving the existing images/items unchanged.
-     */
     fun setAdvertisingImageClick(onClick: IdleAction?) {
         idleHostCallbacks?.setAdvertisingImageClick(onClick)
     }
-
     fun clearAdvertising() {
         idleHostCallbacks?.updateAdvertisingItems(emptyList(), null)
     }
@@ -471,19 +410,17 @@ object PluginManager {
             spriteConfigs.remove(key)
         }
     }
-
-    /** Return a snapshot of all active sprite configs. */
     fun getSpriteConfigs(): List<SpriteConfig> = spriteConfigs.values.toList()
 
     fun setStatusBarBadgesEnabled(enabled: Boolean) {
         idleHostCallbacks?.setStatusBarBadgesEnabled(enabled)
     }
-
     fun getStatusBarBadges(): List<AppLineBadge> {
         return idleHostCallbacks?.getStatusBarBadges() ?: emptyList()
     }
-
-    /** Return the epoch millis when any status-bar badge was last updated or removed. */
+    fun clearStatusBarBadges() {
+        idleHostCallbacks?.clearStatusBarBadges()
+    }
     fun getLastBadgeUpdateMs(): Long = lastBadgeUpdateMs
 
     fun getWidgetGridAutoColumns(): Int =
@@ -507,30 +444,11 @@ object PluginManager {
     }
 
 
-    // New UI screen request handling
-    // New UI screen Request Handling
-//    var uiLaunchable1: PluginUiLaunchable ? = null
-//    private val uiScreens1 = mutableListOf<PluginUiShowScreen>()
-//    fun clearUiScreenRequestIdle() {
-//        uiLaunchable1 = null
-//    }
-//    fun getUiScreenRequestIdle(): PluginUiLaunchable? {
-//        return uiLaunchable1
-//    }
-    //    fun getUiScreens(): List<PluginUiShowScreen> {
-//        val returnVal = uiScreens1.toList()
-//        uiScreens1.clear()
-//        return returnVal
-//    }
-
     fun setUiScreenRequestIdle(uiRequest: PluginUiLaunchable){
-   //     uiLaunchable1 = uiRequest
         idleHostCallbacks?.setUiScreenRequestIdle(uiRequest)
     }
     fun setUiScreenRequest(uiRequest: PluginUiShowScreen) {
-    //    uiScreens1.add(uiRequest)
         idleHostCallbacks?.setUiScreenRequest(uiRequest)
     }
-
 
 }

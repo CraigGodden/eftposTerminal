@@ -19,8 +19,6 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
-import com.linkly.idlescreen.phone.components.resolveThemeColor
-import com.linkly.idlescreen.phone.components.toColor
 
 /**
  * Standalone composables for rendering card logos inside the status bar, in specific
@@ -106,6 +104,9 @@ fun CardLogoSection(
             // Constrain the rendered logo area so it can't draw under the menu button.
             val logoAreaModifier = Modifier.width(contentWidthDp + (padding * 2))
 
+            // Hoist marquee measurement state.
+            val baseSpeedMs = themeScrollMs.coerceIn(2000, 120000)
+
             // Put logos and menu in the same Row so they share identical vertical alignment.
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -117,9 +118,10 @@ fun CardLogoSection(
                     var singleSetWidthPx by remember { mutableStateOf(0) }
                     var viewportWidthPx by remember { mutableStateOf(0) }
 
-                    val baseSpeedMs = themeScrollMs.coerceIn(2000, 120000)
+                    val baseSpeedMs = baseSpeedMs
 
-                    LaunchedEffect(singleSetWidthPx, viewportWidthPx, baseSpeedMs) {
+                    LaunchedEffect(shouldScroll, singleSetWidthPx, viewportWidthPx, baseSpeedMs) {
+
                         if (singleSetWidthPx == 0 || viewportWidthPx == 0) return@LaunchedEffect
                         if (singleSetWidthPx <= viewportWidthPx) return@LaunchedEffect
 
@@ -144,20 +146,18 @@ fun CardLogoSection(
                         ) {
                             Row(
                                 modifier = Modifier.onSizeChanged { singleSetWidthPx = it.width },
-                                horizontalArrangement = Arrangement.Start,
+                                horizontalArrangement = Arrangement.spacedBy(hGap),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                logos.forEachIndexed { index, logo ->
-                                    if (index > 0) Spacer(Modifier.width(hGap))
+                                logos.forEach { logo ->
                                     SimpleSquareImage(asset(logo.icon), logoIconSize)
                                 }
                             }
                             Row(
-                                horizontalArrangement = Arrangement.Start,
+                                horizontalArrangement = Arrangement.spacedBy(hGap),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                logos.forEachIndexed { index, logo ->
-                                    if (index > 0) Spacer(Modifier.width(hGap))
+                                logos.forEach { logo ->
                                     SimpleSquareImage(asset(logo.icon), logoIconSize)
                                 }
                             }
@@ -186,30 +186,30 @@ fun CardLogoSection(
                 // Trailing menu button (takes the reserved space)
                 if (menuButtonSize > 0.dp && mb != null) {
                     Spacer(Modifier.width(menuGap))
-                      Box(
-                            modifier = Modifier
-                                .size(menuButtonSize)
-                                .clip(RoundedCornerShape(mb.cornerRadiusDp.dp))
-                                .clickable {
-                                    dispatch(
-                                        Action(
-                                            type = ActionType.OPEN_APP_LAUNCHER,
-                                            reason = "menuFromBanner",
-                                        )
+                    Box(
+                        modifier = Modifier
+                            .size(menuButtonSize)
+                            .clip(RoundedCornerShape(mb.cornerRadiusDp.dp))
+                            .clickable {
+                                dispatch(
+                                    Action(
+                                        type = ActionType.OPEN_APP_LAUNCHER,
+                                        reason = "menuFromBanner",
                                     )
-                                },
-                            contentAlignment = Alignment.Center
-                        ) {
-                            var iVal = mb.icon
-                            if (mb.icon?.contains('/') == true || mb.icon?.contains('.') == true) {
-                                iVal = asset(mb.icon)
-                            }
-                            SimpleIconOrEmoji(
-                                iconValue = iVal,
-                                size = cardLogoBarStyle?.iconSizeDp?.dp ?: 24.dp
-                            )
+                                )
+                            },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        var iVal = mb.icon
+                        if (mb.icon?.contains('/') == true || mb.icon?.contains('.') == true) {
+                            iVal = asset(mb.icon)
                         }
+                        SimpleIconOrEmoji(
+                            iconValue = iVal,
+                            size = cardLogoBarStyle?.iconSizeDp?.dp ?: 24.dp
+                        )
                     }
+                }
             }
         }
     }

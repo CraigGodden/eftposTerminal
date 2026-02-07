@@ -4,14 +4,13 @@ import com.linkly.idlescreen.phone.app.BadgeBarPosition
 import com.linkly.idlescreen.phone.app.CardLogoPosition
 import com.linkly.idlescreen.phone.app.MenuIconPosition
 import com.linkly.idlescreen.phone.app.PoweredByPosition
+import com.linkly.idlescreen.phone.app.SupportedFontFamilies
 import com.linkly.idlescreen.phone.plugin.ModuleControlType
 import com.linkly.idlescreen.phone.plugin.ModuleVarSpec
 import com.linkly.idlescreen.phone.plugin.ModuleVarType
 import com.linkly.idlescreen.phone.plugin.StyleSection
-import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
-import kotlinx.serialization.json.JsonPrimitive
 
 
 /**
@@ -26,7 +25,7 @@ fun getThemeModuleVars(): List<ModuleVarSpec> = listOf(
         name = "bannerName",
         themePath = StyleSection.banner.name,
         type = ModuleVarType.STRING,
-        defaultValue = "icons/anzwl_header3.png",
+        defaultValue = "icons/banner.png",
         controlType = ModuleControlType.TEXT,
         description = "Banner Image to display at the top of the Status Bar"
     ),
@@ -35,14 +34,10 @@ fun getThemeModuleVars(): List<ModuleVarSpec> = listOf(
         name = "fontsSupported",
         themePath = "theme",
         type = ModuleVarType.STRING,
-        defaultValue = listOf("System", "Roboto"),
-        controlType = ModuleControlType.TEXT,
+        defaultValue = SupportedFontFamilies.entries.map { it.name },
+        controlType = ModuleControlType.SELECT,
         description = "Fonts that the terminal has built in"
     ),
-
-
-
-
 
     // --- Color Theme Var example
     ModuleVarSpec(
@@ -112,10 +107,6 @@ fun getThemeModuleVars(): List<ModuleVarSpec> = listOf(
         description = "Position of the Linkly Powered By Logo on the Idle Screen"
     ),
 
-
-
-
-
     // LaunchBar in the theme
     ModuleVarSpec(
         name = "launchBarSettings",
@@ -124,29 +115,29 @@ fun getThemeModuleVars(): List<ModuleVarSpec> = listOf(
         type = ModuleVarType.JSON,
         defaultValue = buildJsonObject {
             put("autoCreateLaunchBar", false)
-            put("items", buildJsonArray {
-                add(
-                    buildJsonObject {
-                        put("id", JsonPrimitive("purchase"))
-                        put("icon", JsonPrimitive("icons/pay.png"))
-                        put("label", JsonPrimitive("Purchase"))
-                        put("onClick", buildJsonObject {
-                            put("type", JsonPrimitive("LAUNCH_APP"))
-                            put("appId", JsonPrimitive("purchase"))
-                        })
-                    }
-                )
-                add(
-                    buildJsonObject {
-                        put("id", JsonPrimitive("apps"))
-                        put("icon", JsonPrimitive("icons/apps.png"))
-                        put("label", JsonPrimitive("Apps"))
-                        put("onClick", buildJsonObject {
-                            put("type", JsonPrimitive("OPEN_APP_LAUNCHER"))
-                        })
-                    }
-                )
-            })
+//            put("items", buildJsonArray {
+//                add(
+//                    buildJsonObject {
+//                        put("id", JsonPrimitive("purchase"))
+//                        put("icon", JsonPrimitive("icons/pay.png"))
+//                        put("label", JsonPrimitive("Purchase"))
+//                        put("onClick", buildJsonObject {
+//                            put("type", JsonPrimitive("LAUNCH_APP"))
+//                            put("appId", JsonPrimitive("purchase"))
+//                        })
+//                    }
+//                )
+//                add(
+//                    buildJsonObject {
+//                        put("id", JsonPrimitive("apps"))
+//                        put("icon", JsonPrimitive("icons/apps.png"))
+//                        put("label", JsonPrimitive("Apps"))
+//                        put("onClick", buildJsonObject {
+//                            put("type", JsonPrimitive("OPEN_APP_LAUNCHER"))
+//                        })
+//                    }
+//                )
+//            })
         },
         controlType = ModuleControlType.LAUNCH_BAR_SETTINGS,
         description = "Settings for the Launch Bar"

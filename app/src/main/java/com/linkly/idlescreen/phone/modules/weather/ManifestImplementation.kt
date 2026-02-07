@@ -26,6 +26,7 @@ class WeatherManifest : ModuleManifestInterface {
 
     override val supportWidgets: Boolean = true
     override val supportBadges: Boolean = true
+    override val supportToasts: Boolean = true
     override val mustHaveMerchantPassword: Boolean = false
     override val onlyLaunchIfStandalone: Boolean = false
 

@@ -43,7 +43,7 @@ fun TmsLogonScreen(onExit: () -> Unit) {
     var editingModule by remember { mutableStateOf<BaseModule?>(null) }
 
     Surface(
-        color = MaterialTheme.colorScheme.background,
+        color = MaterialTheme.colorScheme.primary,
         modifier = Modifier.fillMaxSize()
     ) {
         Column(
@@ -61,14 +61,14 @@ fun TmsLogonScreen(onExit: () -> Unit) {
                 Text(
                     text = "TMS Logon",
                     style = MaterialTheme.typography.headlineSmall,
-                    color = MaterialTheme.colorScheme.onBackground,
+                    color = MaterialTheme.colorScheme.onPrimary,
                     fontWeight = FontWeight.Bold
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
                     text = "Modules loaded in this terminal:",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onBackground
+                    color = MaterialTheme.colorScheme.onPrimary
                 )
                 Spacer(modifier = Modifier.height(16.dp))
 
@@ -92,7 +92,7 @@ fun TmsLogonScreen(onExit: () -> Unit) {
                                         checkedState[id] = checked
                                     }
                                 )
-                                Text(text = id, color = MaterialTheme.colorScheme.onBackground)
+                                Text(text = id, color = MaterialTheme.colorScheme.onPrimary)
                             }
                             if (engine != null) {
                                 Button(onClick = { editingModule = engine }) {
@@ -150,6 +150,11 @@ fun TmsLogonScreen(onExit: () -> Unit) {
                 text = {
                     JsonObjectEditor(
                         original = moduleBeingEdited.currentVars,
+                        excludeKeys = setOf("moduleEnabled",
+                            "allowLaunch", "widgetNodeName", "widgetFileName",
+                            "launchName", "firstTimeRun",
+                            "onlyLaunchIfStandalone",
+                        ),
                         onOk = { newVars ->
                             moduleBeingEdited.saveVars(newVars)
                             editingModule = null

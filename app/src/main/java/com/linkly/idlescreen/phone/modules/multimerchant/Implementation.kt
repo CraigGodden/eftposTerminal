@@ -41,8 +41,7 @@ class MultiMerchantModule : PayAppBaseModule() {
                     text = "Waiting For Merchant Selection",
                     textStyleRef = "header1",
                 )
-            ),
-            removeOnExit = true
+            )
         )
 
         return showScreen { tr: TransRec, modifier: Modifier, onFinished: (ModuleResult) -> Unit ->

@@ -513,6 +513,9 @@ class TestModule : PayAppBaseModule() {
     override fun onModuleEnabled() {
 
 
+     //   debug("onModuleEnabled: currentVars=$currentVars")
+
+
         internationalCardReadCount = getConfigVar("internationalCardReadCount", 0)
         addGetCardButton(GetCardButton(label = "International Card", cardType = "INTERNATIONAL"))
 
@@ -521,7 +524,7 @@ class TestModule : PayAppBaseModule() {
         showSmileyRatingChooser()
         showBasketDemoBadge()
         showTextStylesDenoBadge()
-        showCarouselDemoWidget()
+       // showCarouselDemoWidget()
         val max_widgetColumns = getWidgetGridAutoColumns()
         debug("max_widgetColumns=$max_widgetColumns")
 
@@ -545,40 +548,12 @@ class TestModule : PayAppBaseModule() {
         if (spriteCount > 0)
             updateSprites("testSpriteSet", spriteImage, spriteCount)
 
-//        // test secondary Screen
-//        addSecondaryScreen(
-//            node = RenderNode(
-//                type = RenderType.TEXT,
-//                textConfig = RenderTextConfig(
-//                    text = "This is a secondary screen from testModule",
-//                    textStyleRef = "header1",
-//                )
-//            ),
-//            removeOnExit = true
-//        )
-//
-//        removeSecondaryScreen()
-
-
         addSecondaryScreen(
             node = getBasketNodeWidgetUpdated(),
-            removeOnExit = false,
             width = 1
         )
 
-
-
         updateInternationalCardBadge()
-        // cardsWidget()
-        // BannerWidget()
-
-        // launch bar entry with dot
-//        setLaunchBarEntryEnabled(
-//            enabled = true,
-//            dotValue = volume,
-//            dotStyle = null,
-//        )
-
         // sprite test
         updateSprites("cardsSpriteSet", "icons/ant.gif", 0)
 
@@ -680,12 +655,11 @@ class TestModule : PayAppBaseModule() {
                     text = "This is a secondary screen from testModule",
                     textStyleRef = "header1",
                 )
-            ),
-            removeOnExit = true
+            )
         )
 
         // Use composable-based showScreen helper for power-up
-        return showScreen() { tr, modifier, onFinished ->
+        return showScreen { tr, modifier, onFinished ->
             TestModulePowerUpScreen(
                 transRec = tr,
                 modifier = modifier,

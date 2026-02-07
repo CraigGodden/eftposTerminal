@@ -1,5 +1,7 @@
 package com.linkly.idlescreen.phone.plugin
 
+import android.annotation.SuppressLint
+import kotlinx.serialization.Serializable
 import kotlin.String
 
 
@@ -102,6 +104,8 @@ enum class StyleSection {
 }
 
 // Details on the Launchable Screen
+@SuppressLint("UnsafeOptInUsageError")
+@Serializable
 data class LaunchableScreen(
     val id: String = "",
     val onLaunchBarForAutoBuild: Boolean? = null,
@@ -110,26 +114,6 @@ data class LaunchableScreen(
     val label: String?= null ,
     val icon: String? = null
 )
-fun LaunchableScreen.applyPatch(p: LaunchableScreenPatch): LaunchableScreen =
-    copy(
-        onLaunchBarForAutoBuild = p.onLaunchBarForAutoBuild ?: onLaunchBarForAutoBuild,
-        onLauncher              = p.onLauncher              ?: onLauncher,
-        moduleId                = p.moduleId                ?: moduleId,
-        label                   = p.label                   ?: label,
-        icon                    = p.icon                    ?: icon,
-    )
-
-data class LaunchableScreenPatch(
-    val id: String,
-    val onLaunchBarForAutoBuild: Boolean? = null,
-    val onLauncher: Boolean? = null,
-    val moduleId: String? = null,
-    val label: String? = null,
-    val icon: String? = null,
-)
-
-
-
 
 
 interface ModuleManifestInterface {
@@ -192,19 +176,6 @@ interface ModuleManifestInterface {
         "style.$section"
     fun styleSection(section: StyleSection): String =
         "style.$section.name"
-
-
-
-    //--- All of these define what the module can do.
-//    val launchIcon: String
-//        get() = "icons/apps.png"
-//    val launchName: String
-//        get() = moduleId
-
-
-    // deprecated in favor of launchableScreens, but still here for legacy modules that haven't switched yet.
-//    val supportLaunch: Boolean
-//        get() = false
 
 
     val supportWidgets: Boolean

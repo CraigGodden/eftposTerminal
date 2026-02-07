@@ -356,6 +356,7 @@ data class CardLogoBarStyle(
     val background: String? = null,
     // Optional marquee scroll speed in milliseconds for card logos drawn in the status bar.
     // If null, defaults to 30000ms.
+    @kotlinx.serialization.SerialName("scrollSpeed")
     val scrollSpeedMs: Int? = null,
     // Optional default position for card logos when not overridden by payload
     // (e.g. "BEFORE_BANNER", "AFTER_BANNER", "AFTER_DATE", "AFTER_BADGES", "BOTTOM_OF_SCREEN", "NONE").
@@ -930,5 +931,4 @@ val colorMap = mutableListOf<ColorMap>(
     ColorMap("onCBA", Color(0xFF03DAC6)),
     ColorMap("westpac", Color(0xFF03DAC6)),
 )
-
 

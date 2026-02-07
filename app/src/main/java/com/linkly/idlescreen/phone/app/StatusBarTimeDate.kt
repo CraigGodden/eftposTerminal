@@ -3,7 +3,9 @@ package com.linkly.idlescreen.phone.app
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -14,6 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.linkly.idlescreen.phone.components.toCompose
 import kotlinx.coroutines.delay
@@ -26,6 +29,10 @@ fun TimeDateBlock(
     val timeLineStyle = theme.style.timeLine
     val dateLineStyle = theme.style.dateLine
     val systemLineStyle = theme.style.systemLine
+
+    val rowGap = theme.style.statusBar.rowGapDp.dp
+
+   // val rowGap: Modifier = theme.style.statusBar.rowGapDp.dp.let { Modifier.height(it) } ?: Modifier.height(4.dp)
 
     val sysAlign = systemLineStyle?.alignment ?: timeLineStyle.alignment
 
@@ -88,7 +95,7 @@ fun TimeDateBlock(
                             }
                         }.toAnnotatedString()
                     }
-
+                    Spacer(Modifier.height(rowGap))
                     ThemedText(
                         text = annotated,
                         style = ts,
@@ -118,6 +125,7 @@ fun TimeDateBlock(
                         IdleAlignment.END    -> Arrangement.End
                     }
                 ) {
+                    Spacer(Modifier.height(rowGap))
                     ThemedText(
                         text = currentDate,
                         style = ts,
@@ -132,8 +140,9 @@ fun TimeDateBlock(
             timeRow()
         } else {
             timeRow()
-            if (dateLineStyle.aboveTime == false)
+            if (dateLineStyle.aboveTime == false) {
                 dateRow()
+            }
         }
     }
 }

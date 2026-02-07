@@ -42,15 +42,38 @@ private fun buildSystemSettingsJsonGeneric(manifest: ModuleManifestInterface): J
             }
         )
     }
-
-  //  addSetting("launchIcon", manifest.launchIcon, "Icon path for launching the module from UI")
-   // addSetting("launchName", manifest.launchName, "Display name for the module in launchers")
- //   addSetting("supportLaunch", manifest.supportLaunch, "Whether this module can be launched as an app")
     addSetting("supportWidgets", manifest.supportWidgets, "Whether this module can provide widgets")
     addSetting("supportBadges", manifest.supportBadges, "Whether this module can provide status bar badges")
     addSetting("supportToasts", manifest.supportToasts, "Whether this module can show toasts on the idle screen")
     addSetting("mustHaveMerchantPassword", manifest.mustHaveMerchantPassword, "Whether this module requires a merchant password before use")
     addSetting("onlyLaunchIfStandalone", manifest.onlyLaunchIfStandalone, "Whether this module can only be launched in standalone mode")
+
+    if (manifest.launchableScreens.isNotEmpty()) {
+        val screensJson = buildJsonArray {
+            manifest.launchableScreens.forEach { s ->
+                add(buildJsonObject {
+                    put("id", s.id)
+                    s.label?.let { put("label", it) }
+                    s.icon?.let { put("icon", it) }
+                    s.moduleId?.let { put("moduleId", it) }
+                    s.onLaunchBarForAutoBuild?.let { put("onLaunchBarForAutoBuild", it) }
+                    s.onLauncher?.let { put("onLauncher", it) }
+                })
+            }
+        }
+        add(
+            buildJsonObject {
+                put("name", "launchableScreens")
+                put("description", "Launchable screens exposed by this module")
+                put("type", "JSON")
+                put("controlType", "JSON_SCREEN")
+                put("defaultValue", screensJson)
+            }
+        )
+    }
+
+
+
 }
 
 private fun JsonObjectBuilder.putStringArray(
@@ -73,6 +96,7 @@ private fun buildManifestJson(manifest: ModuleManifestInterface): JsonObject = b
     // New high-level metadata fields
     put("moduleId", manifest.moduleId)
     put("name", manifest.name)
+    put("mandatory", manifest.mandatory)
     put("category", manifest.category.name)
     put("version", manifest.version)
     put("preview", manifest.preview)

@@ -70,51 +70,64 @@ fun ToastCard(
         modifier = Modifier
             .fillMaxWidth()
             .shadow(elevation, RoundedCornerShape(cornerRadius))
-            .clip(RoundedCornerShape(cornerRadius))
-            .clickable { onClicked(id, false) },
+            .clip(RoundedCornerShape(cornerRadius)),
         colors = CardDefaults.cardColors(containerColor = bgColor)
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = paddingH, vertical = paddingV),
+            modifier = Modifier
+                .padding(horizontal = paddingH, vertical = paddingV),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Optional icon on the left
-            toast.icon?.let { iconPath ->
-                SimpleSquareImage(path = asset(iconPath), size = iconSize)
-                Spacer(Modifier.width(8.dp))
-            }
+            // Body content is clickable (fires the toast action)
+            Row(
+                modifier = Modifier
+                    .weight(1f)
+                    .clickable { onClicked(id, false) },
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                // Optional icon on the left
+                toast.icon?.let { iconPath ->
+                    SimpleSquareImage(path = asset(iconPath), size = iconSize)
+                    Spacer(Modifier.width(8.dp))
+                }
 
-            // Text in the middle, takes remaining space
-            if (idleTextStyle != null )
-            {
-                ThemedText(
-                    text = toast.text,
-                    style = idleTextStyle,
-                    theme = theme,
-                    modifier = Modifier.weight(1f),
-                )
+                // Text in the middle, takes remaining space
+                if (idleTextStyle != null) {
+                    ThemedText(
+                        text = toast.text,
+                        style = idleTextStyle,
+                        theme = theme,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
             }
 
             Spacer(Modifier.width(8.dp))
 
-            // Dismiss icon: use themed asset if provided, else fallback to "×" text
+            // Dismiss icon: its click should ONLY dismiss.
             val dismissIconPath = toastStyle?.dismissIcon
-            if (dismissIconPath != null) {
-                SimpleSquareImage(path = asset(dismissIconPath),size = iconSize)
-                Spacer(Modifier.width(4.dp))
-                Box(
-                    modifier = Modifier
-                        .size(iconSize)
-                        .clickable { onClicked(id, true) }
-                ) {}
-            } else {
-                if (idleTextStyle != null) {
-                    ThemedText(
-                        text = "\u2715",
-                        style = idleTextStyle,
-                        theme = theme,
-                        modifier = Modifier.clickable { onClicked(id, true) }
-                    )
+            Box(
+                modifier = Modifier
+                    .size(iconSize)
+                    .clickable { onClicked(id, true) },
+                contentAlignment = Alignment.Center
+            ) {
+                if (dismissIconPath != null) {
+                    SimpleSquareImage(path = asset(dismissIconPath), size = iconSize)
+                } else {
+                    if (idleTextStyle != null) {
+                        ThemedText(
+                            text = "\u2715",
+                            style = idleTextStyle,
+                            theme = theme,
+                        )
+                    } else {
+                        Text(
+                            text = "\u2715",
+                            fontSize = 14.sp,
+                            color = Color.White,
+                        )
+                    }
                 }
             }
         }
