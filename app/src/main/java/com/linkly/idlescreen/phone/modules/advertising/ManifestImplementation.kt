@@ -9,6 +9,7 @@ class AdvertisingManifest : ModuleManifestInterface {
     override val moduleId: String = "Advertising"
     override val supportWidgets: Boolean = false
     override val supportBadges: Boolean = false
+    override val supportToasts: Boolean = false
     override val mustHaveMerchantPassword: Boolean = false
     override val onlyLaunchIfStandalone: Boolean = false
 

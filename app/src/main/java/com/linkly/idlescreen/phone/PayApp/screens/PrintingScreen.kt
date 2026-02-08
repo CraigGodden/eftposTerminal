@@ -231,19 +231,15 @@ private fun defaultReceiptLines(transRec: TransRec): List<ReceiptLine> {
     )
 
     // ===== Apply ReceiptPatch from transRec if present =====
-    val patch: ReceiptPatch? = transRec.receiptPatch
+    val patch: ReceiptPatch = transRec.receiptPatch
 
     // Header: before / remove / after merchant block
     val effectiveHeaderMerchant: List<ReceiptLine> = buildList {
-        if (patch != null) {
-            addAll(patch.beforeHeaderMerchant())
-            if (!patch.shouldRemoveHeaderMerchantLines()) {
-                addAll(headerMerchant)
-            }
-            addAll(patch.afterHeaderMerchant())
-        } else {
+        addAll(patch.beforeHeaderMerchant())
+        if (!patch.shouldRemoveHeaderMerchantLines()) {
             addAll(headerMerchant)
         }
+        addAll(patch.afterHeaderMerchant())
     }
 
     // LID section: before / remove / after LID block

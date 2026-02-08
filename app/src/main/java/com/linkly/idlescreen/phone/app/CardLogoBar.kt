@@ -219,29 +219,12 @@ fun CardLogoSection(
                 // Trailing menu button (takes the reserved space)
                 if (menuButtonSize > 0.dp && mb != null) {
                     Spacer(Modifier.width(menuGap))
-                    Box(
-                        modifier = Modifier
-                            .size(menuButtonSize)
-                            .clip(RoundedCornerShape(mb.cornerRadiusDp.dp))
-                            .clickable {
-                                dispatch(
-                                    Action(
-                                        type = ActionType.OPEN_APP_LAUNCHER,
-                                        reason = "menuFromBanner",
-                                    )
-                                )
-                            },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        var iVal = mb.icon
-                        if (mb.icon?.contains('/') == true || mb.icon?.contains('.') == true) {
-                            iVal = asset(mb.icon)
-                        }
-                        SimpleIconOrEmoji(
-                            iconValue = iVal,
-                            size = cardLogoBarStyle?.iconSizeDp?.dp ?: 24.dp
-                        )
-                    }
+                    StatusBarMenuButton(
+                        theme = theme,
+                        asset = asset,
+                        menuIconSize = menuButtonSize,
+                        dispatch = dispatch
+                    )
                 }
             }
         }

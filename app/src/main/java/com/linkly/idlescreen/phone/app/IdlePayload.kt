@@ -5,42 +5,11 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 
-@SuppressLint("UnsafeOptInUsageError")
-@Serializable data class Assets(val basePath: String)
-@SuppressLint("UnsafeOptInUsageError")
-@Serializable data class Terminal(val id: String, val model: String)
-@SuppressLint("UnsafeOptInUsageError")
-@Serializable data class Launch(val defaultAppId: String)
-
-@SuppressLint("UnsafeOptInUsageError")
-@Serializable
-data class ModuleConfig(
-    val name: String,
-    /**
-     * Optional per-module configuration, coming from idle_payload.json under
-     * modules[i].config. This is where we keep flags like allowLaunch, allowWidget, etc.
-     */
-    val config: ModuleUiConfig? = null
-)
-
-@SuppressLint("UnsafeOptInUsageError")
-@Serializable
-data class ModuleUiConfig(
-    val allowLaunch: Boolean = false,
-    val allowWidget: Boolean = false,
-    val allowBadge: Boolean = false,
-    val requiresMerchantPassword: Boolean = false,
-    val onlyLaunchIfStandalone: Boolean = false,
-    val widgetNodeName: String = "",
-    val widgetFileName: String = ""
-)
 
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable
 data class StatusBarPayload(
     val systemLine: SystemLine? = null,
-    /** Quick-launch strip now lives directly under statusBar instead of inside AppLine */
-  //  val quickLaunch: List<QuickLaunch> = emptyList(),
     val appLine: AppLine? = null,
     // Optional banner at the very top of the status bar.
     val topBanner: StatusBarBanner? = null,
@@ -48,8 +17,6 @@ data class StatusBarPayload(
     val cardLogos: StatusBarCardLogos? = null,
     // If false, badges from appLine will not be rendered.
     val showBadges: Boolean = true,
-    // If false, the quick-launch bar will not be rendered at all.
-   // val showQuickLaunch: Boolean = true,
 )
 
 @SuppressLint("UnsafeOptInUsageError")
@@ -97,7 +64,9 @@ enum class MenuIconPosition {
 @Serializable
 enum class PoweredByPosition {
     NONE,
-    BOTTOM_CENTER
+    BOTTOM_CENTER,
+    LEFT,
+    RIGHT
 }
 
 @SuppressLint("UnsafeOptInUsageError")
@@ -161,8 +130,6 @@ data class AppLineBadge(
 )
 
 @SuppressLint("UnsafeOptInUsageError")
-@Serializable data class IconValue(val icon: String, val value: String)
-@SuppressLint("UnsafeOptInUsageError")
 @Serializable data class IconText(val icon: String, val text: String?="")
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable data class MenuButton(val icon: String, val action: Action)
@@ -190,8 +157,6 @@ data class LauncherItem(
     val category: String,
     val moduleId: String
 )
-@SuppressLint("UnsafeOptInUsageError")
-@Serializable data class LauncherPayload(val items: List<LauncherItem>)
 
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable
@@ -262,6 +227,7 @@ data class Action(
     ROW,
     FLOWROW,
     IMAGE,
+    ICON,
     PROGRESS_BAR,
     METRIC_ROW,
     ICON_ROW,
@@ -302,15 +268,11 @@ data class RenderImageConfig(
     // shape: "SQUARE" (default), "CIRCLE", "ROUNDED"
     val shape: String? = null,
     val cornerRadiusDp: Int? = null,
-    val widthMode: String? = null,
     val heightDp: Int? = null,
-
+    val widthDp: Int? = null,
     val fullWidth: Boolean? = null,
-
-
-
     val file: String? = null,
-    val size: String? = null
+   // val size: String? = null
 
 )
 @SuppressLint("UnsafeOptInUsageError")
@@ -347,6 +309,14 @@ data class RenderIconRowConfig(
     // When true (and not scrolling), center the icon row within its container
     val center: Boolean? = null,
 )
+@SuppressLint("UnsafeOptInUsageError")
+@Serializable
+data class RenderIconEmojiConfig(
+    val icon: String? = null,
+    val iconSizeDp: Int = 24,
+    val centred: Boolean = false,
+)
+
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable
 data class RenderCardLogoConfig(
@@ -453,6 +423,7 @@ data class RenderNode(
     val metric: RenderMetricConfig? = null,
 
     val imageConfig: RenderImageConfig? = null,
+    val icon: RenderIconEmojiConfig? = null,
 
     @SerialName("kvItems") val kvItems: List<KvItem>? = null,
     @SerialName("children") val children: List<RenderNode>? = null,
@@ -524,20 +495,6 @@ data class ToggleRowConfig(
     val onToggleOn: Action? = null,
     val onToggleOff: Action? = null,
 )
-
-//@SuppressLint("UnsafeOptInUsageError")
-//@Serializable
-//data class RatingRowConfig(
-//    val label: String? = null,
-//    val labelTextStyleRef: String? = null,
-//    val rating: Float = 0f,
-//    val maxRating: Int = 5,
-//    // If true, show numeric rating text like 4.2/5.
-//    val showNumeric: Boolean = true,
-//    // Optional icon string for the star; can be an emoji ("⭐") or an asset path.
-//    val icon: String = "⭐",
-//    val onClick: Action? = null,
-//)
 
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable

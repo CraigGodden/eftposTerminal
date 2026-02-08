@@ -404,6 +404,26 @@ private fun RenderNodeView(
     }
 
     @Composable
+    fun renderIconOrEmoji(node: RenderIconEmojiConfig) {
+        val iconSize = node.iconSizeDp.dp
+        val alignment: Alignment =
+            if (node.centred)
+                Alignment.Center
+            else
+                Alignment.CenterStart
+
+        Box(
+            modifier = Modifier,
+            contentAlignment = alignment
+        ) {
+            SimpleIconOrEmoji(
+                iconValue = node.icon,
+                size = iconSize
+            )
+        }
+    }
+
+    @Composable
     fun renderImageNode(node: RenderNode) {
         val cfg = node.imageConfig ?: return
         val raw = cfg.file?.trim().orEmpty()
@@ -447,12 +467,13 @@ private fun RenderNodeView(
                         Text("[missing image]", color = Color.White.copy(alpha = 0.7f))
                     }
                 }
-            } else {
+            }
+            else
+            {
+                val iconSize = (cfg.heightDp ?: 24).dp
                 // Emoji / text icon
                 Box(mod, contentAlignment = Alignment.Center) {
-                    // For icons we want size to be the box size; caller controls box size.
-                    // SimpleIconOrEmoji already centers itself inside the given size.
-                    SimpleIconOrEmoji(iconValue = raw, size = 24.dp) // overwritten by parent size visually
+                    SimpleIconOrEmoji(iconValue = raw, size = iconSize) // overwritten by parent size visually
                 }
             }
         }
@@ -472,21 +493,20 @@ private fun RenderNodeView(
                 else scale
 
             RenderImage(mod, bannerScale)
-        } else {
-            // RenderImageConfig.size is a String (e.g. "32" or "32dp"), so parse it into Dp.
-            val sz: Dp = cfg.size
-                ?.trim()
-                ?.removeSuffix("dp")
-                ?.toIntOrNull()
-                ?.dp
-                ?: 32.dp
+        }
+        else
+        {
+            val h = (cfg.heightDp ?: 120).dp
+            val w = (cfg.widthDp ?: 120).dp
 
             val mod = Modifier
-                .size(sz)
-                .clickIfNeeded()
-                .clipIfNeeded()
+                    .height(h)
+                    .width(w)
+                    .clickIfNeeded()
+                    .clipIfNeeded()
 
             RenderImage(mod, scale)
+
         }
     }
 
@@ -863,6 +883,9 @@ private fun RenderNodeView(
     when (node.type) {
         RenderType.TEXT -> {
             renderTextNode(node)
+        }
+        RenderType.ICON ->{
+            renderIconOrEmoji(node.icon ?: return)
         }
         RenderType.IMAGE -> {
             renderImageNode(node)

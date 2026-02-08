@@ -41,10 +41,7 @@ data class IdleScreenLayout(
     val name: String,
     val style: Style,
     val colors: Map<String, String>,
-   // val modes: Map<String, ThemeMode>? = null,
-    // Use a serializable theme-typography model instead of Compose Typography
     val typography: ThemeTypography? = null,
-    val branding: Branding? = null,
 )
 
 @SuppressLint("UnsafeOptInUsageError")
@@ -69,38 +66,8 @@ data class TypographyStyle(
     val letterSpacing: String
 )
 
-@SuppressLint("UnsafeOptInUsageError")
-@Serializable
-data class Branding(
-    val standaloneGradient: Boolean = false,
-    val standaloneLogoPath: String? = null,
-    val standaloneLogoSize: LogoSize? = null,
-    val integratedLogoPath: String? = null,
-    val integratedLogoSize: LogoSize? = null,
-    val acceptedCardBrandsPath: String? = null,
-    val acceptedCardBrands: AcceptedCardBrands? = null,
-)
 
-@SuppressLint("UnsafeOptInUsageError")
-@Serializable
-data class LogoSize(
-    val width: Int,
-    val height: Int,
-)
 
-@SuppressLint("UnsafeOptInUsageError")
-@Serializable
-data class AcceptedCardBrands(
-    val integrated: CardBrandPlacement? = null,
-    val standalone: CardBrandPlacement? = null,
-)
-
-@SuppressLint("UnsafeOptInUsageError")
-@Serializable
-data class CardBrandPlacement(
-    val enabled: Boolean = false,
-    val position: String? = null,
-)
 
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable
@@ -110,7 +77,6 @@ data class Background(val image: String, val scale: Scale, val dimOverlay: Doubl
 @Serializable
 data class Style(
     val background: Background,
-   // val textStyles: TextStyles,
     val statusBar: StatusBarStyle,
     val launchBar: LaunchBarStyle,
     val widgets: WidgetsStyle,
@@ -125,10 +91,8 @@ data class Style(
     val dateLine: DateLineStyle,
     val buttons: ButtonsStyle? = null,
     val linkly: LinklyStyle? = null,
-    // New: optional banner style (currently only heightDp) loaded from theme.style.banner
     val banner: BannerStyle? = null,
     val secondaryScreen: SecondaryScreenStyle? = null,
-    // NEW: alias styles like bodyOnLight/bodyOnDark that reuse base typography with overrides
     val textStyles: Map<String, TextStyleAlias>? = null,
 )
 
@@ -167,11 +131,6 @@ data class PoweredByStyle(
 data class SecondaryScreenStyle(
     val widgets: WidgetsStyle,
     val widgetSectionContainer: WidgetSectionContainerStyle = WidgetSectionContainerStyle(),
-
-//    val background: String = "#26000000",
-//    val borderColor: String? = null,
-//    val borderWidthDp: Int = 0,
-//    val cornerRadiusDp: Int = 0,
     val heightDp: Int = 0,
     val widthDp: Int = 0,
     val clickable: Boolean = false,
@@ -519,19 +478,6 @@ private fun Map<String, String>.resolveColor(
 
 // -- Convert our theme colors into Material Versions
 fun IdleScreenLayout.toMaterialColorScheme(mode: String = "light"): ColorScheme {
-//    val colors: Map<String, String> = when {
-//        modes.isNullOrEmpty() -> emptyMap()
-//        modes.containsKey(mode)          -> modes[mode]!!.colors
-//        else -> {
-//            Log.w("IdleLayout", "Theme mode '$mode' not found; falling back to first available mode.")
-//            modes.values.first().colors
-//        }
-//    }
-//    val colors = colors.ifEmpty {
-//        Log.w("IdleLayout", "No colors defined in theme; using empty color map.")
-//        emptyMap()
-//    }
-
     return lightColorScheme(
         primary              = colors.resolveColor("primary",              defaultPrimaryColour),
         onPrimary            = colors.resolveColor("onPrimary",            defaultOnPrimaryColour),

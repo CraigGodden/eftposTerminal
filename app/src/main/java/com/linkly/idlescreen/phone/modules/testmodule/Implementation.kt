@@ -15,6 +15,7 @@ import com.linkly.idlescreen.phone.app.ImageContentScale
 import com.linkly.idlescreen.phone.app.PlusMinusConfig
 import com.linkly.idlescreen.phone.app.QrCodeConfig
 import com.linkly.idlescreen.phone.app.RenderDividerConfig
+import com.linkly.idlescreen.phone.app.RenderIconEmojiConfig
 import com.linkly.idlescreen.phone.app.RenderImageConfig
 import com.linkly.idlescreen.phone.app.RenderNode
 import com.linkly.idlescreen.phone.app.RenderProgressBarConfig
@@ -591,12 +592,10 @@ class TestModule : PayAppBaseModule() {
             ),
             qrNode,
             RenderNode(
-                type = RenderType.IMAGE,
-                imageConfig = RenderImageConfig(
-                    file = "icons/pay.png",
-                    contentScale = ImageContentScale.FILL_BOUNDS,
-                    fullWidth = true,
-                    shape = "ROUNDED",
+                type = RenderType.ICON,
+                icon = RenderIconEmojiConfig(
+                    icon = "icons/pay.png",
+                    iconSizeDp = 64
 
                 ),
                 onClick = Action(

@@ -9,7 +9,7 @@ import com.linkly.idlescreen.phone.plugin.PluginUi
  *
  * Allows us to not need to expose Compose dependencies in the base libengine module.
  */
-interface PluginUiComposable : PluginUi {
-    @Composable
-    fun Content(modifier: Modifier)
-}
+//interface PluginUiComposable : PluginUi {
+//    @Composable
+//    fun Content(modifier: Modifier)
+//}

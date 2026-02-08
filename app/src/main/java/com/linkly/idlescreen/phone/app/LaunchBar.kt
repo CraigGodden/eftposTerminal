@@ -19,38 +19,6 @@ import coil.compose.AsyncImage
 import com.linkly.idlescreen.phone.components.toColor
 import com.linkly.idlescreen.phone.components.toCompose
 import com.linkly.idlescreen.phone.components.resolveThemeColor
-//
-//@Composable
-//fun PoweredByLogo(theme: IdleScreenLayout, asset: (String?) -> String?) {
-//
-//    val linkly = theme.style.linkly
-//    val poweredBy = linkly?.poweredBy
-//    val poweredByImage = poweredBy?.imageName
-//    val poweredByHeight = (poweredBy?.imageSizeDp ?: 16).dp
-//
-//    val poweredByPosition = poweredBy?.position ?: "BOTTOM_CENTER"
-//
-//
-//    val boxAlignment = when (poweredByPosition.uppercase()) {
-//        "LEFT"  -> Alignment.CenterStart
-//        "RIGHT" -> Alignment.CenterEnd
-//        else    -> Alignment.Center
-//    }
-//    Box(
-//        modifier = Modifier.fillMaxWidth(),
-//        contentAlignment = boxAlignment
-//    )
-//    {
-//        AsyncImage(
-//            model = asset(poweredByImage),
-//            contentDescription = null,
-//            modifier = Modifier.height(poweredByHeight),
-//            contentScale = ContentScale.Fit
-//        )
-//    }
-//}
-//
-
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -95,14 +63,7 @@ fun LaunchBar(
         ?.let { raw -> theme.resolveThemeColor(raw) ?: raw.toColor() }
     val borderWidth = lb.borderWidthDp.dp
 
-    // Read powered-by settings from the theme's linkly section
-//    val linkly = theme.style.linkly
-//    val poweredBy = linkly?.poweredBy
-//    val poweredByImage = poweredBy?.imageName
     val showPoweredBy = theme.style.linkly?.poweredBy?.imageName != null
-
-
-
 
     // Optionally inject an "Apps" menu item into the launch bar when the menu button
     // is configured to live on the launch bar itself.
@@ -208,7 +169,7 @@ fun LaunchBar(
                             badgeDotCount = item.badge,
                             dotStyle = item.badgeDotStyleOverride,
                             theme = theme,
-                            iconModifier = iconModifier
+                            modifier = iconModifier
 
                         )
                     }

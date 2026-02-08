@@ -8,9 +8,10 @@ class AliPayManifest : ModuleManifestInterface {
     override val moduleId: String = "AliPay"
     override val supportWidgets: Boolean = false
     override val supportBadges: Boolean = false
+    override val supportToasts: Boolean = false
     override val mustHaveMerchantPassword: Boolean = false
 
-    override var moduleVars: List<ModuleVarSpec> = listOf()
+ //   override var moduleVars: List<ModuleVarSpec> = listOf()
 
     override val registeredEntryPoints: Set<ModuleEntryPoints> = setOf(
         ModuleEntryPoints.OnPowerUp,

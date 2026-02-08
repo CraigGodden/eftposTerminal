@@ -94,6 +94,7 @@ fun PayAppScreen(
         if (!powerUpOnly && currentState == PayState.START)
         {
             Log.d("PayAppScreen", "PayAppScreen START");
+            transRec.receiptPatch.reset()
 
             // Tell every module thats enabled that we have a OnTxn
             for (module in modules) {

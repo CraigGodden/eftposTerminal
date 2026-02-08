@@ -97,11 +97,11 @@ fun SimpleSquareImage(
     size: Dp,
     contentScale: ContentScale = ContentScale.Fit,
     clipShape: Shape? = null,
-    iconModifier: Modifier = Modifier
+    modifier: Modifier = Modifier
 ) {
     if (path.isNullOrBlank()) return
 
-    val base = iconModifier.size(size)
+    val base = modifier.size(size)
     val modifier = if (clipShape != null) base.clip(clipShape) else base
 
     AsyncImage(
@@ -112,27 +112,10 @@ fun SimpleSquareImage(
     )
 }
 
-@Composable
-fun IconWithText(iconPath: String?, text: String?, iconSize: Dp) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        if (iconPath != null) {
-            SimpleSquareImage(iconPath, iconSize)
-            if (!text.isNullOrBlank()) {
-                Spacer(Modifier.width(4.dp))
-            }
-        }
-        if (!text.isNullOrBlank()) {
-            Text(
-                text,
-                color = Color.White,
-                fontSize = 12.sp
-            )
-        }
-    }
-}
 
 @Composable
 fun IconWithText(
+    modifier: Modifier = Modifier,
     iconPath: String?,
     text: String?,
     iconSize: Dp,
@@ -141,7 +124,7 @@ fun IconWithText(
     badgeDotCount: Int? = null,
     dotStyle: BadgeDotStyle? = null,
     theme: IdleScreenLayout,
-    iconModifier: Modifier? = null
+
 ) {
     val hasIcon = iconPath != null
     val hasText = !text.isNullOrBlank()
@@ -152,28 +135,8 @@ fun IconWithText(
 
     val iconWithBadge: @Composable () -> Unit = {
         Box(contentAlignment = Alignment.TopEnd,
-            modifier = iconModifier ?: Modifier
+            modifier =modifier
         ) {
-//        Box(
-//            contentAlignment = Alignment.TopEnd,
-//            modifier = Modifier
-//                //.clip(RoundedCornerShape(5.dp))
-//                .background(
-//                    brush = Brush.linearGradient(
-//                        colors = listOf(
-//                            Color.White.copy(alpha = 0.25f),
-//                            Color.White.copy(alpha = 0.05f)
-//                        )
-//                    )
-//                )
-//                .border(
-//                    1.dp,
-//                    Color.White.copy(alpha = 0.35f),
-//                    RoundedCornerShape(12.dp)
-//                )
-//                .padding(horizontal = 8.dp, vertical = 8.dp)
-//
-//            ) {
             SimpleIconOrEmoji(iconValue = iconPath, size = iconSize)
 
             val count = badgeDotCount ?: 0
@@ -416,7 +379,7 @@ fun SafeSquareImage(model: String?, size: Dp, contentScale: ContentScale = Conte
         return
     }
 
-    SimpleSquareImage(model, size, contentScale = contentScale, clipShape = clipShape)
+    SimpleSquareImage(model, size,  clipShape = clipShape)
 }
 
 // ----- Base Call that actually draws
@@ -617,18 +580,19 @@ fun BadgeIconGrid(
 fun SimpleIconOrEmoji(
     iconValue: String?,
     size: Dp,
-    iconModifier: Modifier = Modifier,
+    modifier: Modifier = Modifier,
 ) {
     if (iconValue.isNullOrBlank()) return
 
-    val baseModifier = iconModifier.size(size)
+    val baseModifier = modifier.size(size)
 
     // Heuristic: if it looks like a file path (has a slash or dot), treat as image.
     val looksLikePath = iconValue.contains('/') || iconValue.contains('.')
 
     if (looksLikePath) {
         // Normal asset icon
-        SimpleSquareImage(path = iconValue, size = size)
+
+        SimpleSquareImage(path = asset(iconValue), size = size, modifier = baseModifier)
     } else {
         // Treat as emoji / text icon. Use a font size slightly smaller than the box height
         // so the glyph is large but not clipped.
@@ -636,7 +600,7 @@ fun SimpleIconOrEmoji(
 
         Box(
             modifier = baseModifier,
-            contentAlignment = Alignment.Center
+         //   contentAlignment = Alignment.Center
         ) {
             Text(
                 text = iconValue,

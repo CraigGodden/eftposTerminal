@@ -11,6 +11,7 @@ import com.linkly.idlescreen.phone.plugin.ModuleManifestInterface
 import com.linkly.idlescreen.phone.plugin.ModuleResult
 import com.linkly.idlescreen.phone.plugin.PluginUiLaunchable
 import com.linkly.idlescreen.phone.app.KvItem
+import com.linkly.idlescreen.phone.app.RenderIconEmojiConfig
 import com.linkly.idlescreen.phone.app.RenderImageConfig
 import com.linkly.idlescreen.phone.app.RenderMetricConfig
 import com.linkly.idlescreen.phone.app.RenderNode
@@ -89,13 +90,10 @@ class Weather : PayAppBaseModule() {
                 type = RenderType.ROW,
                 children = listOf(
                     RenderNode(
-                        type = RenderType.IMAGE,
-
-                        imageConfig = RenderImageConfig(
-                            file = "🚗",
-
-                            shape = "ROUNDED",
-                            contentScale = ImageContentScale.FIT,
+                        type = RenderType.ICON,
+                        icon = RenderIconEmojiConfig(
+                           icon  = "🚗",
+                            iconSizeDp = 64
                         ),
                         onClick = Action(
                            // type = ActionType.LAUNCH_APP,
@@ -105,43 +103,10 @@ class Weather : PayAppBaseModule() {
                         //    appId = "TestModule"
                         )
                     ),
-//                    RenderNode(
-//                        type = RenderType.IMAGE,
-//                        file = "icons/sunny1.png",
-//                        size = "SMALL",
-//                        shape = "ROUNDED",
-//                        contentScale = "FIT",
-//                        onClick = Action(
-//                            type = ActionType.LAUNCH_APP,
-//                            appId = "TestModule"
-//                        )
-//                    ),
                     RenderNode(
                         type = RenderType.TEXT,
                         text = "$temp$endText"
                     ),
-//                    RenderNode(
-//                        type = RenderType.IMAGE,
-//                        file = "icons/sunny1.png",
-//                        size = "SMALL",
-//                        shape = "ROUNDED",
-//                        contentScale = "FIT",
-//                        onClick = Action(
-//                            type = ActionType.LAUNCH_APP,
-//                            appId = "TestModule"
-//                        )
-//                    ),
-//                    RenderNode(
-//                        type = RenderType.IMAGE,
-//                        file = "icons/sunny1.png",
-//                        size = "SMALL",
-//                        shape = "ROUNDED",
-//                        contentScale = "FIT",
-//                        onClick = Action(
-//                            type = ActionType.LAUNCH_APP,
-//                            appId = "TestModule"
-//                        )
-//                    ),
                 )
             ),
             rows = listOf(

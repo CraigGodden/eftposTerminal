@@ -65,20 +65,12 @@ fun drawCardLogoAsWidget(theme: IdleScreenLayout) {
     )
 }
 
-fun drawBadgesAsWidget(theme: IdleScreenLayout, moduleCallbacks: ModuleCallbacks) {
-    val badges = moduleCallbacks.getStatusBarBadges()
+fun drawBadgesAsWidget(theme: IdleScreenLayout, badges: List<AppLineBadge>) {
     val badgeBarPosition = BadgeBarPosition.valueOf(theme.style.badgeBar?.position?:"ON_STATUS_BAR")
 
     if (badges.isNotEmpty()) {
         // Build a widget that renders the badges using the BADGE_LIST RenderType.
         val badgeWidgetRender = RenderNode(
-            type = RenderType.CARD,
-            header = RenderNode(
-                type = RenderType.BADGE_LIST,
-                badges = badges
-            )
-        )
-        val badgeWidgetRender2 = RenderNode(
             type = RenderType.BADGE_LIST,
             badges = badges
         )
@@ -93,8 +85,8 @@ fun drawBadgesAsWidget(theme: IdleScreenLayout, moduleCallbacks: ModuleCallbacks
             }
 
         PluginManager.updateWidget(
-            appId = "payapp_badges",
-            newRender = badgeWidgetRender2,
+            appId = "_payapp_badges_",
+            newRender = badgeWidgetRender,
             spanColumns = -1,
             section = widgetSection,
             pinToBottom = true,

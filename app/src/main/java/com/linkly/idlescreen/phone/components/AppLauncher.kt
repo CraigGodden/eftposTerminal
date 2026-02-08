@@ -35,7 +35,6 @@ import com.linkly.idlescreen.phone.app.SimpleIconOrEmoji
  */
 @Composable
 fun AppLauncher(
-    //launchBar: LaunchBarPayload,
     launchBar: List<LauncherItem>,
     asset: (String?) -> String?,
     onDismiss: () -> Unit,
@@ -94,43 +93,6 @@ fun AppLauncher(
 
 
             }
-
-
-//            launchBar.items
-//                .filter { item -> item.label?.equals("Apps", ignoreCase = true) != true }
-//                .forEach { item ->
-//
-//                    Log.d("AppLauncher", "Processing item: ${item}")
-//
-//                    Row(
-//                        modifier = Modifier
-//                            .fillMaxWidth()
-//                            .padding(vertical = 8.dp)
-//                            .clickable {
-//                                onDismiss()
-//                                onLaunch(item.onClick)
-//                            },
-//                        verticalAlignment = Alignment.CenterVertically
-//                    ) {
-//                        val iconValue: String? =
-//                            if (item.icon.contains('/') || item.icon.contains('.')) {
-//                                val str = item.icon.trim()
-//                                asset(str) ?: str
-//                            } else {
-//                                item.icon
-//                            }
-//                        SimpleIconOrEmoji(iconValue = iconValue, size = 32.dp)
-//                        Spacer(Modifier.width(12.dp))
-//                        Text(
-//                            item.label ?: item.id,
-//                            fontSize = 16.sp,
-//                            fontWeight = FontWeight.Medium,
-//                            color = Color.White
-//                        )
-//                        Spacer(Modifier.weight(1f))
-//                        item.badge?.let { BadgeDot(it.toString()) }
-//                    }
-//                }
         }
     }
 }

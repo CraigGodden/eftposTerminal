@@ -5,7 +5,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
@@ -25,10 +24,6 @@ fun StatusBar(
     val sb = theme.style.statusBar
     val bgColor = theme.resolveThemeColor(theme.style.statusBar.background)
         ?: theme.style.statusBar.background.toColor()
-
-    // Base icon size for generic system icons and other non-card-logo icons.
-    // Card logo size is controlled separately in CardLogoBar.kt by cardLogoBar.iconSizeDp.
-    val baseIconSize = 24.dp
 
     val padding = sb.paddingDp.dp
     val rowGap = sb.rowGapDp.dp
@@ -60,43 +55,22 @@ fun StatusBar(
     ) {
 
         // --- First line: system icons only ---
-//        if (statusBar.systemLine?.systemIcons?.isNotEmpty() ?: false == true ) {
-//            Row(
-//                modifier = Modifier.fillMaxWidth(),
-//                horizontalArrangement = Arrangement.Start,
-//                verticalAlignment = Alignment.CenterVertically
-//            ) {
-//                statusBar.systemLine?.systemIcons?.forEachIndexed { idx, icon ->
-//                    SimpleSquareImage(asset(icon.icon), baseIconSize)
-//                    if (idx != statusBar.systemLine.systemIcons?.lastIndex) {
-//                        Spacer(Modifier.width(10.dp))
-//                    }
-//                }
-//            }
-//
-//       //     Spacer(Modifier.height(4.dp))
-//        }
-
+       if (statusBar.systemLine?.systemIcons?.isNotEmpty() ?: false) {
+           StatusBarSystemLine(
+               theme = theme,
+               systemLine = statusBar.systemLine,
+               asset = asset,
+               dispatch = dispatch,
+           )
+       }
 
         // BEFORE_BANNER slot
         CardLogoSection(theme = theme, statusBar = statusBar, asset = asset, position = CardLogoPosition.BEFORE_BANNER, padding = padding, dispatch = dispatch)
-
-        // Optional configurable top banner, if provided in the payload
-//        statusBar.topBanner?.let { banner ->
-//            StatusBarBanner(
-//                theme = theme,
-//                banner = banner,
-//                asset = asset,
-//                dispatch = dispatch,
-//            )
-//            Spacer(Modifier.height(sb.afterBannerPaddingDp.dp))
-//        }
 
         if (theme.style.banner?.bannerName?.isNotBlank() == true)
         {
             StatusBarBanner(
                 theme = theme,
-              //  banner = banner,
                 asset = asset,
                 dispatch = dispatch,
             )
@@ -107,10 +81,9 @@ fun StatusBar(
         CardLogoSection(theme = theme, statusBar = statusBar, asset = asset, position = CardLogoPosition.AFTER_BANNER, padding = padding, dispatch = dispatch)
 
         statusBar.systemLine?.let { sys ->
-            StatusBarSystemLine(
+            StatusBarTimeLine(
                 theme = theme,
                 systemLine = sys,
-                baseIconSize = baseIconSize,
                 asset = asset,
                 dispatch = dispatch,
             )

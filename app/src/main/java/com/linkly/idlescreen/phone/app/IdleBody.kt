@@ -29,8 +29,7 @@ fun IdleBody(
     launchBarState: LaunchBarPayload?,
     launchBarPluginEntries: List<LaunchBarItem>,
     modules: List<PayAppInterface>,
-    moduleCallbacks: ModuleCallbacks,
-    widgetGridAutoColumns: Int,
+    badges: List<AppLineBadge>,
     setWidgetGridAutoColumns: (Int) -> Unit,
     asset: (String?) -> String?,
     dispatch: (Action?) -> Unit,
@@ -88,7 +87,7 @@ fun IdleBody(
                     badgePos != BadgeBarPosition.NONE.name && !badgeOnStatusBar
 
                 if (shouldDrawBadgesAsWidget) {
-                    drawBadgesAsWidget(theme, moduleCallbacks)
+                    drawBadgesAsWidget(theme, badges)
                 }
             }
         }
@@ -140,7 +139,6 @@ fun IdleBody(
 
     // Wandering sprites over idle screen, driven by all active spriteConfigs
     RenderIdleSprites(asset = ::asset, isLauncherOpen = launcherState)
-
 }
 
 @Composable

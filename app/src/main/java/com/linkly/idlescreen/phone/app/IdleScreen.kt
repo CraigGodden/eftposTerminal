@@ -617,8 +617,6 @@ fun IdleScreen(
     fun checkPayAppReturn(){
         if (mpos2RequestModuleId != "")
         {
-            Log.d("IdleHostCallbacks", "Mpos2RequestModuleId: $mpos2RequestModuleId")
-
             val modId = mpos2RequestModuleId
             mpos2RequestModuleId = ""
             modules.forEach {module ->
@@ -811,8 +809,7 @@ fun IdleScreen(
                     launchBarState = launchBarState,
                     launchBarPluginEntries = launchBarPluginEntries,
                     modules = modules,
-                    moduleCallbacks = moduleCallbacks,
-                    widgetGridAutoColumns = widgetGridAutoColumns,
+                    badges = moduleCallbacks.getStatusBarBadges(),
                     setWidgetGridAutoColumns = { widgetGridAutoColumns = it },
                     asset = ::asset,
                     dispatch = dispatch,
@@ -823,9 +820,6 @@ fun IdleScreen(
                 }
              }
             is ActiveApp.PAY -> {
-                // Use the sharedTransRec as-is; it may have been populated
-                // from MPOS2 or other callers.
-                sharedTransRec.receiptPatch.reset()
                 payAppHost.PayAppSurface(
                     transRec = sharedTransRec,
                     powerUpOnly = !isPowerUpComplete,

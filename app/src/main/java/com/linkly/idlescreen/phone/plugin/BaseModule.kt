@@ -264,7 +264,7 @@ abstract class BaseModule : ModuleContract {
         return ModuleResult.Continue
     }
     fun launchScreen( content: @Composable (onExit: () -> Unit) -> Unit) {
-        val uir = object: PluginUiLaunchable {
+            val uir = object: PluginUiLaunchable {
             @Composable
             override fun Content(onExit: () -> Unit) {
                 content(onExit)

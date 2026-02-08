@@ -123,7 +123,7 @@ interface ModuleManifestInterface {
         get() = false
 
     val enabled: Boolean
-        get() = true
+        get() = false
 
     val launchableScreens: List<LaunchableScreen>
         get() = emptyList<LaunchableScreen>()

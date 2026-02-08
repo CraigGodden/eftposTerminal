@@ -97,6 +97,7 @@ fun getThemeModuleVars(): List<ModuleVarSpec> = listOf(
         controlType = ModuleControlType.SELECT,
         description = "Position of the Powered By Logo on the Idle Screen"
     ),
+
     ModuleVarSpec(
         name = "imageSizeDp",
         themePath = StyleSection.linkly.name + ".poweredBy",
