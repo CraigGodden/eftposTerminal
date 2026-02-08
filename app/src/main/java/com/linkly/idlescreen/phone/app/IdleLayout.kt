@@ -57,7 +57,7 @@ data class ThemeMode(
 @Serializable
 data class ThemeTypography(
     val fontFamily: String,
-    val styles: Map<String, TypographyStyle>
+    val styles: Map<String, TypographyStyle> = emptyMap()
 )
 
 @SuppressLint("UnsafeOptInUsageError")
@@ -557,6 +557,27 @@ fun IdleScreenLayout.toMaterialTypography(): MaterialTypography {
         return numeric.sp
     }
 
+    fun resolveFontFamily(name: String?): androidx.compose.ui.text.font.FontFamily {
+        val key = name?.trim()?.lowercase()
+        return when (key) {
+            "linkly", "linklynatux" -> androidx.compose.ui.text.font.FontFamily(
+                androidx.compose.ui.text.font.Font(
+                    com.linkly.idlescreen.phone.R.font.linklynatux_regular,
+                    weight = androidx.compose.ui.text.font.FontWeight.Normal
+                ),
+                androidx.compose.ui.text.font.Font(
+                    com.linkly.idlescreen.phone.R.font.linklynatux_black,
+                    weight = androidx.compose.ui.text.font.FontWeight.Black
+                )
+            )
+            "serif" -> androidx.compose.ui.text.font.FontFamily.Serif
+            "monospace", "mono" -> androidx.compose.ui.text.font.FontFamily.Monospace
+            "cursive" -> androidx.compose.ui.text.font.FontFamily.Cursive
+            "sans", "sansserif", "sans-serif" -> androidx.compose.ui.text.font.FontFamily.SansSerif
+            else -> androidx.compose.ui.text.font.FontFamily.Default
+        }
+    }
+
     fun String.toComposeFontWeight() = when (lowercase()) {
         "bold"       -> androidx.compose.ui.text.font.FontWeight.Bold
         "medium"     -> androidx.compose.ui.text.font.FontWeight.Medium
@@ -571,7 +592,7 @@ fun IdleScreenLayout.toMaterialTypography(): MaterialTypography {
     fun mapStyle(key: String): androidx.compose.ui.text.TextStyle? {
         val s = themeTypo.styles[key] ?: return null
         return androidx.compose.ui.text.TextStyle(
-            fontFamily    = androidx.compose.ui.text.font.FontFamily.SansSerif, // or map `themeTypo.fontFamily`
+            fontFamily    = resolveFontFamily(themeTypo.fontFamily),
             fontSize      = s.fontSize.toSpOrNull() ?: defaultMaterial.bodyMedium.fontSize,
             lineHeight    = s.lineHeight.toSpOrNull() ?: defaultMaterial.bodyMedium.lineHeight,
             letterSpacing = s.letterSpacing.toSpOrNull() ?: defaultMaterial.bodyMedium.letterSpacing,
@@ -810,12 +831,6 @@ private fun Color.toHexArgb(): String {
     return String.format("#%08X", argb)
 }
 
-
-
-
-
-
-
 fun IdleScreenLayout.toComposeTextStyle(
     styleName: String?,
     overrideFontSizeSp: String? = null,
@@ -932,4 +947,3 @@ val colorMap = mutableListOf<ColorMap>(
     ColorMap("onCBA", Color(0xFF03DAC6)),
     ColorMap("westpac", Color(0xFF03DAC6)),
 )
-

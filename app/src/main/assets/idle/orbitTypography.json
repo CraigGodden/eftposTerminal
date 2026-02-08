@@ -1,7 +1,7 @@
 {
   "model": "default",
   "typography": {
-    "fontFamily": "System",
+    "fontFamily": "system",
     "styles": {
       "displayLarge": {
         "fontSize": "44sp",

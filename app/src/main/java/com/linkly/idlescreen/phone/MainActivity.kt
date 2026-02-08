@@ -25,14 +25,31 @@ import kotlinx.serialization.json.JsonObject
 import kotlin.collections.joinToString
 import kotlin.collections.orEmpty
 import android.content.Context
+import kotlinx.serialization.decodeFromString
 
 class MainActivity : ComponentActivity() {
-    // Load theme assets, merge typography, and return both the decoded theme and raw JSON.
-    private fun loadThemeFromAssets(context: Context): Pair<IdleScreenLayout, String> {
+    // Load theme assets and return the decoded theme + raw JSON; nulls mean assets not found.
+    private fun loadThemeFromAssets(context: Context): Pair<IdleScreenLayout?, String?> {
         val json = Json { ignoreUnknownKeys = true }
 
-        fun readAssetByFileNameOrPath(vararg namesOrPaths: String): String {
-            // 1) Try direct open using the provided names/paths
+        fun mergeJsonPatch(base: JsonElement, patch: JsonElement): JsonElement {
+            if (patch !is JsonObject) return patch
+            if (base !is JsonObject) return patch
+
+            val merged = base.toMutableMap()
+            for ((key, patchValue) in patch) {
+                val baseValue = merged[key]
+                merged[key] = if (baseValue != null) {
+                    mergeJsonPatch(baseValue, patchValue)
+                } else {
+                    patchValue
+                }
+            }
+            return JsonObject(merged)
+        }
+
+        fun readAssetByFileNameOrPath(vararg namesOrPaths: String): String? {
+            // Only try the provided names/paths; no traversal.
             for (candidate in namesOrPaths) {
                 try {
                     context.assets.open(candidate).bufferedReader().use { return it.readText() }
@@ -40,74 +57,43 @@ class MainActivity : ComponentActivity() {
                     // try next
                 }
             }
-
-            // 2) If not found, search assets directory tree (up to 2 levels deep) by filename
-            fun listDir(dir: String): List<String> =
-                try { context.assets.list(dir)?.toList().orEmpty() } catch (_: Throwable) { emptyList() }
-
-            val roots = listDir("")
-            val dirs1 = roots.filter { it.contains('.') == false } // heuristic: no dot => likely folder
-
-            // root-level filename match
-            for (entry in roots) {
-                if (namesOrPaths.any { it.substringAfterLast('/') == entry }) {
-                    try {
-                        context.assets.open(entry).bufferedReader().use { return it.readText() }
-                    } catch (_: IOException) {
-                        // continue
-                    }
-                }
-            }
-
-            // one-level deep
-            for (d1 in dirs1) {
-                val entries1 = listDir(d1)
-                for (e1 in entries1) {
-                    val path1 = "$d1/$e1"
-                    if (namesOrPaths.any { it.substringAfterLast('/') == e1 }) {
-                        try {
-                            context.assets.open(path1).bufferedReader().use { return it.readText() }
-                        } catch (_: IOException) {
-                            // continue
-                        }
-                    }
-                }
-            }
-
-            // two-level deep
-            for (d1 in dirs1) {
-                val entries1 = listDir(d1)
-                val dirs2 = entries1.filter { it.contains('.') == false }
-                for (d2 in dirs2) {
-                    val entries2 = listDir("$d1/$d2")
-                    for (e2 in entries2) {
-                        val path2 = "$d1/$d2/$e2"
-                        if (namesOrPaths.any { it.substringAfterLast('/') == e2 }) {
-                            try {
-                                context.assets.open(path2).bufferedReader().use { return it.readText() }
-                            } catch (_: IOException) {
-                                // continue
-                            }
-                        }
-                    }
-                }
-            }
-
-            throw IOException("Could not find asset(s): "+namesOrPaths.joinToString())
+            return null
         }
 
         val orbitTypography = readAssetByFileNameOrPath(
             "idle/orbitTypography.json",
         )
-        var orbitTheme = readAssetByFileNameOrPath(
+        val orbitThemeRaw = readAssetByFileNameOrPath(
             "idle/orbitTheme.json",
+        ) ?: return null to null
+
+        val orbitThemePatchRaw = readAssetByFileNameOrPath(
+            "idle/orbitThemePatch.json",
         )
 
-        // add orbitTypography as a node in orbitTheme
-        orbitTheme = orbitTheme.replace("\"typography\":", "\"typography\":$orbitTypography,")
+        // add orbitTypography as a node in orbitTheme when available
+        val orbitTheme = if (orbitTypography != null && orbitThemeRaw.contains("\"typography\":")) {
+            orbitThemeRaw.replace("\"typography\":", "\"typography\":$orbitTypography,")
+        } else {
+            orbitThemeRaw
+        }
 
-        val decodedTheme = json.decodeFromString<IdleScreenLayout>(orbitTheme)
-        return decodedTheme to orbitTheme
+        val themeElem = Json.parseToJsonElement(orbitTheme)
+        val patchedElem = if (!orbitThemePatchRaw.isNullOrBlank()) {
+            val patchElem = try {
+                Json.parseToJsonElement(orbitThemePatchRaw)
+            } catch (_: Exception) {
+                null
+            }
+            if (patchElem != null) mergeJsonPatch(themeElem, patchElem) else themeElem
+        } else {
+            themeElem
+        }
+
+        val finalThemeString = json.encodeToString(JsonElement.serializer(), patchedElem)
+        val decodedTheme = json.decodeFromJsonElement(IdleScreenLayout.serializer(), patchedElem)
+
+        return decodedTheme to finalThemeString
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -125,9 +111,13 @@ class MainActivity : ComponentActivity() {
                     LaunchedEffect(Unit) {
                         try {
                             val (loadedTheme, rawTheme) = loadThemeFromAssets(context)
-                            theme = loadedTheme
-                            PayCfg.theme = loadedTheme
-                            PayCfg.rawThemeJson = rawTheme
+                            if (loadedTheme != null && rawTheme != null) {
+                                theme = loadedTheme
+                                PayCfg.theme = loadedTheme
+                                PayCfg.rawThemeJson = rawTheme
+                            } else {
+                                error = "Theme asset not found; app will continue without it."
+                            }
                         } catch (t: Throwable) {
                             val availableAssets = try {
                                 context.assets.list("")?.toList().orEmpty()
