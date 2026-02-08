@@ -219,13 +219,14 @@
     },
     "launchBar": {
       "background": "launchBarBackground",
-      "iconSizeDp": 32,
+      "iconSizeDp": 48,
       "labelTextStyleRef": "launchBarTextStyle",
       "cornerRadiusDp": 16,
       "topCornerRadiusDp": 16,
       "bottomCornerRadiusDp": 0,
       "borderColor": "launchBarBorder",
       "borderWidthDp": 1,
+      "itemAsButton": true,
       "heightDp": 0,
       "wrapContentHeight": true,
       "autoBuild": true,
@@ -273,7 +274,7 @@
     "linkly": {
       "poweredBy": {
         "position": "BOTTOM_CENTER",
-        "imageSizeDp": 24,
+        "imageSizeDp": 16,
         "imageName": "icons/poweredbylinkly2.png"
       }
 

@@ -430,10 +430,11 @@ abstract class BaseModule : ModuleContract {
         if (loaded != null) {
             // keep in-memory + derived flags in sync
             currentVars = loaded
-            extractIdleScreenVars()
         }
         else
             Log.d(manifest.moduleId, "No persisted vars found")
+        extractIdleScreenVars()
+        saveVars(currentVars)
         return loaded
     }
 

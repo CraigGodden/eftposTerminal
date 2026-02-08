@@ -6,27 +6,21 @@ import com.linkly.idlescreen.phone.app.ActionType
 import com.linkly.idlescreen.phone.app.CarouselConfig
 import com.linkly.idlescreen.phone.app.IconText
 import com.linkly.idlescreen.phone.app.ImageContentScale
-import com.linkly.idlescreen.phone.app.LaunchBarItem
 import com.linkly.idlescreen.phone.app.QrCodeConfig
 import com.linkly.idlescreen.phone.app.RenderCardLogoConfig
 import com.linkly.idlescreen.phone.app.RenderDateTimeConfig
-import com.linkly.idlescreen.phone.app.RenderIconRowConfig
 import com.linkly.idlescreen.phone.app.RenderImageConfig
 import com.linkly.idlescreen.phone.app.RenderNode
 import com.linkly.idlescreen.phone.app.RenderTextConfig
 import com.linkly.idlescreen.phone.app.RenderType
 import com.linkly.idlescreen.phone.app.TextAlignment
 
-import com.linkly.idlescreen.phone.app.WidgetSection
 import com.linkly.idlescreen.phone.plugin.PayAppBaseModule
 import com.linkly.idlescreen.phone.plugin.ModuleManifestInterface
 import com.linkly.idlescreen.phone.plugin.ModuleResult
 import com.linkly.idlescreen.phone.plugin.PluginManager
-import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonArray
+
 import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.booleanOrNull
-import kotlinx.serialization.json.jsonPrimitive
 
 class ConfigurationModule : PayAppBaseModule() {
 

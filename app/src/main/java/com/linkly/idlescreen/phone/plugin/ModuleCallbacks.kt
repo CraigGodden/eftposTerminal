@@ -4,7 +4,6 @@ import com.linkly.idlescreen.phone.app.Action
 import com.linkly.idlescreen.phone.app.AdItem
 import com.linkly.idlescreen.phone.app.AppLineBadge
 import com.linkly.idlescreen.phone.app.RenderNode
-import com.linkly.idlescreen.phone.app.StatusBarBanner
 import com.linkly.idlescreen.phone.app.StatusBarCardLogos
 import com.linkly.idlescreen.phone.app.WidgetSection
 import com.linkly.idlescreen.phone.app.BadgeDotStyle

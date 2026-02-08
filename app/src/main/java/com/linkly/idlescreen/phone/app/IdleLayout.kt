@@ -261,6 +261,8 @@ data class LaunchBarStyle(
     val autoBuild: Boolean? = false,
     // Optional declarative launch bar items from the theme; currently parsed but not yet used.
     val items: List<LaunchBarItemConfig>? = null,
+    val itemAsButton: Boolean? = false,
+
     // When true, allow the LaunchBar to wrap its content height (for FlowRow).
     // When false or null, use fixed heightDp as before.
     val wrapContentHeight: Boolean = true,

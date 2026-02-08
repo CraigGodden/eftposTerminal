@@ -14,10 +14,43 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.material3.Text
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.unit.Dp
 import coil.compose.AsyncImage
 import com.linkly.idlescreen.phone.components.toColor
 import com.linkly.idlescreen.phone.components.toCompose
 import com.linkly.idlescreen.phone.components.resolveThemeColor
+//
+//@Composable
+//fun PoweredByLogo(theme: IdleScreenLayout, asset: (String?) -> String?) {
+//
+//    val linkly = theme.style.linkly
+//    val poweredBy = linkly?.poweredBy
+//    val poweredByImage = poweredBy?.imageName
+//    val poweredByHeight = (poweredBy?.imageSizeDp ?: 16).dp
+//
+//    val poweredByPosition = poweredBy?.position ?: "BOTTOM_CENTER"
+//
+//
+//    val boxAlignment = when (poweredByPosition.uppercase()) {
+//        "LEFT"  -> Alignment.CenterStart
+//        "RIGHT" -> Alignment.CenterEnd
+//        else    -> Alignment.Center
+//    }
+//    Box(
+//        modifier = Modifier.fillMaxWidth(),
+//        contentAlignment = boxAlignment
+//    )
+//    {
+//        AsyncImage(
+//            model = asset(poweredByImage),
+//            contentDescription = null,
+//            modifier = Modifier.height(poweredByHeight),
+//            contentScale = ContentScale.Fit
+//        )
+//    }
+//}
+//
+
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -63,10 +96,13 @@ fun LaunchBar(
     val borderWidth = lb.borderWidthDp.dp
 
     // Read powered-by settings from the theme's linkly section
-    val linkly = theme.style.linkly
-    val poweredBy = linkly?.poweredBy
-    val poweredByImage = poweredBy?.imageName
-    val poweredByHeight = (poweredBy?.imageSizeDp ?: 20).dp
+//    val linkly = theme.style.linkly
+//    val poweredBy = linkly?.poweredBy
+//    val poweredByImage = poweredBy?.imageName
+    val showPoweredBy = theme.style.linkly?.poweredBy?.imageName != null
+
+
+
 
     // Optionally inject an "Apps" menu item into the launch bar when the menu button
     // is configured to live on the launch bar itself.
@@ -120,7 +156,9 @@ fun LaunchBar(
                 .fillMaxWidth()
                 .let { base ->
                     // In wrap-height mode, never use weight: it can collapse height and hide content.
-                    if (wrapHeight) base.wrapContentHeight() else base.weight(1f)
+                   // if (wrapHeight) base.wrapContentHeight() else base.weight(1f)
+                    if (!wrapHeight && !(showPoweredBy)) base.weight(1f) else base
+
                 },
             horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
             verticalArrangement = Arrangement.spacedBy(6.dp)
@@ -154,6 +192,12 @@ fun LaunchBar(
                                 item.icon
                             }
 
+                        val iconModifier: Modifier =
+                            if (lb.itemAsButton == true)
+                                getButtonModifier(padding = 10.dp, cornerRadius = 15.dp)
+                            else
+                                Modifier
+
                         // Use the shared IconWithText so launch bar icons/labels match badge styling.
                         IconWithText(
                             iconPath = iconValue,
@@ -164,6 +208,8 @@ fun LaunchBar(
                             badgeDotCount = item.badge,
                             dotStyle = item.badgeDotStyleOverride,
                             theme = theme,
+                            iconModifier = iconModifier
+
                         )
                     }
                 }
@@ -172,12 +218,10 @@ fun LaunchBar(
         }
 
         // Bottom: powered-by Linkly image centered at the bottom of the bar, themed via style.linkly
-        if (poweredByImage != null) {
-            AsyncImage(
-                model = asset(poweredByImage),
-                contentDescription = null,
-                modifier = Modifier.height(poweredByHeight),
-                contentScale = ContentScale.Fit
+        if (showPoweredBy) {
+            PoweredByLogo(
+                theme =theme,
+                asset = asset
             )
         }
     }

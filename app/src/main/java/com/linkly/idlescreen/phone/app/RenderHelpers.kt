@@ -8,6 +8,7 @@ import android.util.Log
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
@@ -33,6 +34,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Shape
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.EncodeHintType
@@ -66,16 +69,39 @@ fun String.debugCodePoints(tag: String) {
     android.util.Log.d(tag, cps.joinToString(" ") { "U+%04X".format(it) } + " value=[$this]")
 }
 
+fun getButtonModifier(padding: Dp = 8.dp, cornerRadius: Dp = 12.dp): Modifier = Modifier
+    .background(
+        brush = Brush.linearGradient(
+            colors = listOf(
+                Color.White.copy(alpha = 0.25f),
+                Color.White.copy(alpha = 0.05f)
+            )
+        )
+    )
+    .border(
+        1.dp,
+        Color.White.copy(alpha = 0.35f),
+        RoundedCornerShape(cornerRadius)
+    )
+    .padding(horizontal = padding, vertical = padding)
+    .shadow(
+        elevation = 8.dp,
+      //  shape = RoundedCornerShape(24.dp),
+        clip = false
+    )
+
+
 @Composable
 fun SimpleSquareImage(
     path: String?,
     size: Dp,
     contentScale: ContentScale = ContentScale.Fit,
-    clipShape: Shape? = null
+    clipShape: Shape? = null,
+    iconModifier: Modifier = Modifier
 ) {
     if (path.isNullOrBlank()) return
 
-    val base = Modifier.size(size)
+    val base = iconModifier.size(size)
     val modifier = if (clipShape != null) base.clip(clipShape) else base
 
     AsyncImage(
@@ -115,6 +141,7 @@ fun IconWithText(
     badgeDotCount: Int? = null,
     dotStyle: BadgeDotStyle? = null,
     theme: IdleScreenLayout,
+    iconModifier: Modifier? = null
 ) {
     val hasIcon = iconPath != null
     val hasText = !text.isNullOrBlank()
@@ -124,7 +151,29 @@ fun IconWithText(
     val effectiveTextStyle = textStyle ?: getDefaultTextStyle()
 
     val iconWithBadge: @Composable () -> Unit = {
-        Box(contentAlignment = Alignment.TopEnd) {
+        Box(contentAlignment = Alignment.TopEnd,
+            modifier = iconModifier ?: Modifier
+        ) {
+//        Box(
+//            contentAlignment = Alignment.TopEnd,
+//            modifier = Modifier
+//                //.clip(RoundedCornerShape(5.dp))
+//                .background(
+//                    brush = Brush.linearGradient(
+//                        colors = listOf(
+//                            Color.White.copy(alpha = 0.25f),
+//                            Color.White.copy(alpha = 0.05f)
+//                        )
+//                    )
+//                )
+//                .border(
+//                    1.dp,
+//                    Color.White.copy(alpha = 0.35f),
+//                    RoundedCornerShape(12.dp)
+//                )
+//                .padding(horizontal = 8.dp, vertical = 8.dp)
+//
+//            ) {
             SimpleIconOrEmoji(iconValue = iconPath, size = iconSize)
 
             val count = badgeDotCount ?: 0
@@ -568,8 +617,11 @@ fun BadgeIconGrid(
 fun SimpleIconOrEmoji(
     iconValue: String?,
     size: Dp,
+    iconModifier: Modifier = Modifier,
 ) {
     if (iconValue.isNullOrBlank()) return
+
+    val baseModifier = iconModifier.size(size)
 
     // Heuristic: if it looks like a file path (has a slash or dot), treat as image.
     val looksLikePath = iconValue.contains('/') || iconValue.contains('.')
@@ -583,7 +635,7 @@ fun SimpleIconOrEmoji(
         val fontSize = (size.value * 0.85f).sp
 
         Box(
-            modifier = Modifier.size(size),
+            modifier = baseModifier,
             contentAlignment = Alignment.Center
         ) {
             Text(

@@ -13,7 +13,6 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun StatusBarBanner(
     theme: IdleScreenLayout,
-   // banner: StatusBarBanner,
     asset: (String?) -> String?,
     dispatch: (Action?) -> Unit,
 ) {
@@ -33,7 +32,7 @@ fun StatusBarBanner(
     }
 
     // Read banner height from theme.style.banner.heightDp; 0 means "auto/intrinsic".
-    val bannerHeightDp = theme.style.banner?.heightDp ?: 0
+    val bannerHeightDp = theme.style.banner.heightDp ?: 0
 
     val hasExplicitHeight = bannerHeightDp > 0
 

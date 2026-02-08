@@ -28,6 +28,8 @@ import android.content.Context
 import kotlinx.serialization.decodeFromString
 
 class MainActivity : ComponentActivity() {
+
+
     // Load theme assets and return the decoded theme + raw JSON; nulls mean assets not found.
     private fun loadThemeFromAssets(context: Context): Pair<IdleScreenLayout?, String?> {
         val json = Json { ignoreUnknownKeys = true }
@@ -95,6 +97,7 @@ class MainActivity : ComponentActivity() {
 
         return decodedTheme to finalThemeString
     }
+
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

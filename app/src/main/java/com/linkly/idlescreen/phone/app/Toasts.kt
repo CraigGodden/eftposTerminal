@@ -9,6 +9,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -133,3 +134,40 @@ fun ToastCard(
         }
     }
 }
+
+@Composable
+fun DrawToasts(
+    theme: IdleScreenLayout,
+    asset: (String?) -> String?,
+    dispatch: (Action?) -> Unit,
+    toastsState: List<IdleToast>,
+    onClearToast: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    if (toastsState.isEmpty()) return
+
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(top = 8.dp, start = 8.dp, end = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        toastsState.forEach { toast ->
+            key(toast.id) {
+                ToastCard(
+                    toast = toast,
+                    asset = asset,
+                    onClicked = { clickedId, dismissOnly ->
+                        if (!dismissOnly) {
+                            toast.onClick?.let(dispatch)
+                        }
+                        onClearToast(clickedId)
+                    },
+                    theme = theme
+                )
+            }
+        }
+    }
+}
+
+

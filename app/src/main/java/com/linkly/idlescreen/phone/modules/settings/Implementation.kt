@@ -15,12 +15,13 @@ class Settings : PayAppBaseModule() {
     override val manifest: ModuleManifestInterface = SettingsManifest()
 
     override fun onModuleEnabled() {
-        moduleEnabled = true
-
-       saveVars();
+    //   moduleEnabled = true
+    //   saveVars();
     }
 
     override fun onPowerUp(): ModuleResult {
+        moduleEnabled = true
+        saveVars();
         return ModuleResult.Continue
     }
     override fun onLaunchScreen(action: Action) {

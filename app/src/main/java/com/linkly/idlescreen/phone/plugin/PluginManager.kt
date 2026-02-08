@@ -8,7 +8,6 @@ import com.linkly.idlescreen.phone.app.AppLineBadge
 import com.linkly.idlescreen.phone.app.BadgeDotStyle
 import com.linkly.idlescreen.phone.app.IconText
 import com.linkly.idlescreen.phone.app.IdleScreenLayout
-import com.linkly.idlescreen.phone.app.StatusBarBanner
 import com.linkly.idlescreen.phone.app.StatusBarCardLogos
 import com.linkly.idlescreen.phone.app.WidgetSection
 import com.linkly.idlescreen.phone.app.Action as IdleAction

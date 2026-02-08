@@ -2,19 +2,13 @@ package com.linkly.idlescreen.phone.app
 
 import android.util.Log
 import android.content.Context
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.unit.dp
-import coil.compose.AsyncImage
 import com.linkly.idlescreen.phone.PayApp.Mpos2ToTransRec
 import com.linkly.idlescreen.phone.PayApp.TransRec
 import com.linkly.idlescreen.phone.components.AppLauncher
-import com.linkly.idlescreen.phone.components.resolveThemeColor
 import com.linkly.idlescreen.phone.plugin.*
 import kotlinx.coroutines.delay
 import kotlinx.serialization.json.*
@@ -23,7 +17,6 @@ private sealed class ActiveApp {
     object IDLE : ActiveApp()
     object PAY : ActiveApp()
     data class MODULE(val appId: String) : ActiveApp()
-
 }
 
 // Module Screen Handler
@@ -578,92 +571,6 @@ fun IdleScreen(
         activeSecondaryContentState.value = secondaryScreenController.buildGridContent(showLastOnly = showLastOnly)
     }
 
-    fun drawBadgesAsWidget() {
-        val badges = moduleCallbacks.getStatusBarBadges()
-        val badgeBarPosition = BadgeBarPosition.valueOf(theme.style.badgeBar?.position?:"ON_STATUS_BAR")
-
-        if (badges.isNotEmpty()) {
-            // Build a widget that renders the badges using the BADGE_LIST RenderType.
-            val badgeWidgetRender = RenderNode(
-                type = RenderType.CARD,
-                header = RenderNode(
-                    type = RenderType.BADGE_LIST,
-                    badges = badges
-                )
-            )
-            val badgeWidgetRender2 = RenderNode(
-                type = RenderType.BADGE_LIST,
-                    badges = badges
-            )
-
-            var widgetSection = WidgetSection.BOTTOM
-            if (badgeBarPosition == BadgeBarPosition.BEFORE_STATUS_BAR) {
-                widgetSection = WidgetSection.SYSTEM_BAR
-            }
-            else
-                if (badgeBarPosition == BadgeBarPosition.AFTER_STATUS_BAR) {
-                    widgetSection = WidgetSection.TOP
-                }
-
-            PluginManager.updateWidget(
-                appId = "payapp_badges",
-                newRender = badgeWidgetRender2,
-                spanColumns = -1,
-                section = widgetSection,
-                pinToBottom = true,
-                // Transparent background to let theme show through
-                backgroundColor = theme.style.badgeBar?.background,//"rgba(0,0,0,0.0)",
-                // No border so it feels like part of the bar
-                showBorder = false,
-                onClick = null
-            )
-
-        }
-    }
-    fun drawCardLogoAsWidget() {
-        val logoSize = theme.style.cardLogoBar?.iconSizeDp ?: 0
-        val iconRowSizeDp = if (logoSize > 0) logoSize else null
-
-        val cardLogoRender = RenderNode(
-            type = RenderType.CARD_LOGO_SECTION,
-            cardLogo = RenderCardLogoConfig(
-                icons = PluginManager.getInUseLogos(),
-                iconSizeDp = iconRowSizeDp,
-            ),
-        )
-        var pinToBottom = false
-        var pinToTop = false
-
-        val ws = if (theme.style.cardLogoBar?.position == CardLogoPosition.BOTTOM_OF_SCREEN.name) {
-            pinToBottom = true
-            WidgetSection.BOTTOM
-        } else
-        {
-            pinToTop = true;
-            if (theme.style.cardLogoBar?.position == CardLogoPosition.TOP_OF_SCREEN.name)
-            {
-                WidgetSection.SYSTEM_BAR
-            }
-            else {
-                WidgetSection.TOP
-            }
-        }
-
-
-       PluginManager.updateWidget(
-            appId = "_cardLogoWidget_",
-            newRender = cardLogoRender,
-            spanColumns = -1,
-            section = ws,
-            pinToBottom = pinToBottom,
-            pinToTop = pinToTop,
-            backgroundColor = "#00000000",
-            onClick = null,
-            showBorder = false
-        )
-    }
-
-
     // Register the module Callbacks once only
     LaunchedEffect(Unit) {
         PluginManager.registerIdleHostCallbacks(moduleCallbacks)
@@ -796,27 +703,6 @@ fun IdleScreen(
             }
         }
     }
-
-
-
-    fun asset(rel: String?): String? {
-        val raw = rel?.trim().orEmpty()
-        if (raw.isBlank()) return null
-
-        // If the caller already gave us an absolute URI/URL, don't try to re-wrap it.
-        if (
-            raw.startsWith("file://") ||
-            raw.startsWith("content://") ||
-            raw.startsWith("android.resource://") ||
-            raw.startsWith("http://") ||
-            raw.startsWith("https://")
-        ) {
-            return raw
-        }
-        val rel2 = raw.removePrefix("/")
-
-        return "file:///android_asset/idle/$rel2"
-    }
     fun openAppLauncher() {   isLauncherOpen = true }
     fun closeAppLauncher() {  isLauncherOpen = false }
     fun callModule(action: Action) {
@@ -915,205 +801,37 @@ fun IdleScreen(
     Box(Modifier.fillMaxSize()) {
         when (val app = activeApp) {
             is ActiveApp.IDLE -> {
-                Background(theme, ::asset)
-
                 // Hack to allow the Launched App to start a new sale....
                 checkPayAppReturn()
-
-                Column(Modifier.fillMaxSize()) {
-                    // Partition widgets once into system-bar, top, and bottom sections based on explicit section.
-                    val (systemBarWidgets, nonSystemBarWidgets) = widgetsState.partition {
-                        it.section == WidgetSection.SYSTEM_BAR
-                    }
-                   // val (topSectionWidgets, bottomSectionWidgets) = nonSystemBarWidgets.partition { it.section == WidgetSection.TOP }
-                    val (topSectionWidgets, bottomSectionWidgets1) = nonSystemBarWidgets.partition { it.section == WidgetSection.TOP }
-                    val (bottomSectionWidgets, other) = bottomSectionWidgets1.partition { it.section == WidgetSection.BOTTOM }
-
-//                    val (secondaryScreenSectionWidgets, none) = other.partition { it.section == WidgetSection.SECONDARY_SCREEN }
-                    val containerStyle = theme.style.widgetSectionContainer
-                    val gap = (containerStyle.gapDp?.dp) ?: 4.dp
-
-                    // Recompute and cache the current autoColumns so modules can query it.
-                    widgetGridAutoColumns = rememberWidgetGridAutoColumns()
-
-                    // --- System-bar widget section (very top, above StatusBar) ---
-                    if (systemBarWidgets.isNotEmpty()) {
-                        WidgetGrid(theme, systemBarWidgets, ::asset, dispatch)
-                        Spacer(Modifier.height(gap))
-                    }
-
-                    statusBarState?.let { sb ->
-                        StatusBar(theme, sb, ::asset, dispatch)
-
-                        val cardLogoPos = theme.style.cardLogoBar?.position ?: CardLogoPosition.NONE.name
-                        val badgePos = theme.style.badgeBar?.position ?: BadgeBarPosition.NONE.name
-                        val badgeOnStatusBar = (badgePos == BadgeBarPosition.ON_STATUS_BAR.name)
-
-                        // Render card logos and badges as widgets (outside the status bar) only when configured.
-                        // Do this in a side-effect so we don't update widgets on every recomposition.
-                        LaunchedEffect(cardLogoPos, badgePos) {
-                            val shouldDrawCardLogosAsWidget =
-                                cardLogoPos != CardLogoPosition.NONE.name &&
-                                    (cardLogoPos == CardLogoPosition.BOTTOM_OF_SCREEN.name ||
-                                        cardLogoPos == CardLogoPosition.AFTER_STATUS_BAR.name ||
-                                        cardLogoPos == CardLogoPosition.TOP_OF_SCREEN.name)
-
-                            if (shouldDrawCardLogosAsWidget) {
-                                drawCardLogoAsWidget()
-                            }
-
-                            val shouldDrawBadgesAsWidget =
-                                badgePos != BadgeBarPosition.NONE.name && !badgeOnStatusBar
-
-                            if (shouldDrawBadgesAsWidget) {
-                                drawBadgesAsWidget()
-                            }
-                        }
-                    }
-
-                    // --- Top widget section (above advertising) ---
-                    if (topSectionWidgets.isNotEmpty()) {
-                        // Within the top section, respect pinToTop/pinToBottom for ordering
-                        val (topPinnedTop, topRest) = topSectionWidgets.partition { it.pinToTop }
-                        val (topPinnedBottom, topNormal) = topRest.partition { it.pinToBottom }
-
-                        if (topPinnedTop.isNotEmpty()) {
-                            WidgetGrid(theme, topPinnedTop, ::asset, dispatch)
-                            Spacer(Modifier.height(gap))
-                        }
-                        if (topNormal.isNotEmpty()) {
-                            WidgetGrid(theme, topNormal, ::asset, dispatch)
-                            Spacer(Modifier.height(gap))
-                        }
-                        if (topPinnedBottom.isNotEmpty()) {
-                            WidgetGrid(theme, topPinnedBottom, ::asset, dispatch)
-                            Spacer(Modifier.height(gap))
-                        }
-                    }
-
-                    // Middle: advertising dynamically fills all remaining
-                    // vertical space between the status bar and the
-                    // bottom widget+launch block. If there is no
-                    // advertising payload, we still insert a weight(1f)
-                    // spacer so the bottom block stays anchored.
-                    if (advertisingState != null) {
-                        Box(modifier = Modifier.weight(1f)) {
-                            Advertising(theme, advertisingState!!, ::asset, dispatch)
-                        }
-                    } else {
-                        Spacer(Modifier.weight(1f))
-                    }
-
-                    // --- Bottom widget + LaunchBar section ---
-                    Column(modifier = Modifier.wrapContentHeight()) {
-                        if (bottomSectionWidgets.isNotEmpty()) {
-                            // Within the bottom section, honour pinToTop/pinToBottom for ordering
-                            val (bottomPinnedTop, bottomRest) = bottomSectionWidgets.partition { it.pinToTop }
-                            val (bottomPinnedBottom, bottomNormal) = bottomRest.partition { it.pinToBottom }
-
-                            if (bottomPinnedTop.isNotEmpty()) {
-                                WidgetGrid(theme, bottomPinnedTop, ::asset, dispatch)
-                                Spacer(Modifier.height(gap))
-                            }
-                            if (bottomNormal.isNotEmpty()) {
-                                WidgetGrid(theme, bottomNormal, ::asset, dispatch)
-                                Spacer(Modifier.height(gap))
-                            }
-                            if (bottomPinnedBottom.isNotEmpty()) {
-                                WidgetGrid(theme, bottomPinnedBottom, ::asset, dispatch)
-                                Spacer(Modifier.height(gap))
-                            }
-                        }
-
-                        launchBarState?.let { baseLaunchBar ->
-
-                            val themeLaunchBarStyle = theme.style.launchBar
-                            val autoBuild = themeLaunchBarStyle.autoBuild ?: true
-
-                            val merged: LaunchBarPayload =
-                                if (!autoBuild)
-                                {
-                                // Theme-driven mode: build items from theme.style.launchBar.items
-                                   val themeItems: List<LaunchBarItem> =
-                                    themeLaunchBarStyle.items?.mapIndexed { index, cfg ->
-                                        // Try to resolve a module whose moduleId matches this idFromCfg.
-                                        val module = modules.find { it.enginePlugin?.manifest?.moduleId == cfg.appId }
-                                        val manifest = module?.enginePlugin?.manifest
-                                        val screen = manifest?.findScreenByName(cfg.screenName)
-                                        val launchIcon: String = cfg.icon ?: screen?.icon ?: "icons/apps.png"
-                                        val label: String = cfg.label ?: screen?.label ?: "App"
-
-                                        val action = when (cfg.type) {
-                                            "launchApp" -> Action(
-                                                type = ActionType.LAUNCH_APP,
-                                                appId = cfg.appId,
-                                                reason = cfg.screenName
-                                            )
-                                            "openLauncher" -> Action(type = ActionType.OPEN_APP_LAUNCHER)
-                                            else -> null
-                                        } ?: Action(type = ActionType.OPEN_APP_LAUNCHER)
-
-
-                                        LaunchBarItem(
-                                            id = label,
-                                            appId = action.appId ,
-                                            icon = launchIcon,
-                                            label = label,
-                                            badge = null,
-                                            onClick = action
-                                        )
-                                    } ?: emptyList()
-
-                                // In theme-driven mode, we use only theme items; modules can still
-                                // contribute via theme if desired, but we do not auto-add pluginItems.
-                                baseLaunchBar.copy(items = themeItems)
-                            }
-                                else
-                                {
-                                    val combinedItems = launchBarPluginEntries + baseLaunchBar.items
-                                    baseLaunchBar.copy(items = combinedItems)
-                                }
-
-                            if (merged.items.isNotEmpty()) {
-                                LaunchBar(theme, merged, ::asset, dispatch)
-                            }
-                        }
-                    }
-                }
-
+                IdleBody(
+                    theme = theme,
+                    widgetsState = widgetsState,
+                    statusBarState = statusBarState,
+                    advertisingState = advertisingState,
+                    launchBarState = launchBarState,
+                    launchBarPluginEntries = launchBarPluginEntries,
+                    modules = modules,
+                    moduleCallbacks = moduleCallbacks,
+                    widgetGridAutoColumns = widgetGridAutoColumns,
+                    setWidgetGridAutoColumns = { widgetGridAutoColumns = it },
+                    asset = ::asset,
+                    dispatch = dispatch,
+                    launcherState = isLauncherOpen,
+                )
                 if (isLauncherOpen) {
                     OpenLauncher(launcherEntries)
                 }
-
-                // Wandering sprites over idle screen, driven by all active spriteConfigs
-                RenderIdleSprites(asset = ::asset, isLauncherOpen = isLauncherOpen)
-            }
+             }
             is ActiveApp.PAY -> {
                 // Use the sharedTransRec as-is; it may have been populated
                 // from MPOS2 or other callers.
                 sharedTransRec.receiptPatch.reset()
                 payAppHost.PayAppSurface(
                     transRec = sharedTransRec,
-                    // payload no longer passed; PayAppHost must not require it
                     powerUpOnly = !isPowerUpComplete,
                     isPowerUpComplete = isPowerUpComplete,
-                    onFinished = {
-                        // After END, always return to idle
-                        activeApp = ActiveApp.IDLE
-                    },
-                    onEventComplete = {
-                        // Allow PayApp to explicitly notify completion.
-                        // Keep behaviour identical to onFinished for now.
-                       // activeApp = ActiveApp.IDLE
-
-                        // remove any widget in the secondary screen that has removeonExit = tru
-
-//                        secondaryScreenController.removeOnExitScreens()
-
-
-                    //    secondaryScreenController.clearAll()
-
-                    }
+                    onFinished = { activeApp = ActiveApp.IDLE },
+                    onEventComplete = { }
                 )
             }
             is ActiveApp.MODULE -> {
@@ -1131,74 +849,14 @@ fun IdleScreen(
             }
         }
 
-        // Toast overlay at top (theme-based placement can be added later)
         if (toastsEnabled && toastsState.isNotEmpty()) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 8.dp, start = 8.dp, end = 8.dp)
-                    .align(Alignment.TopCenter),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                toastsState.forEach { toast ->
-                    key(toast.id) {
-                        ToastCard(toast, asset = ::asset, onClicked = { clickedId, dismissOnly ->
-                            // If the click is from the main body and the toast has an onClick action, handle it.
-                            if (!dismissOnly) {
-                                toast.onClick?.let { action ->
-                                    dispatch(action)
-                                }
-                            }
-                            // Always clear the toast on any click (auto-dismiss, body, or X).
-                            toastsState = toastsState.filterNot { it.id == clickedId }
-                        }, theme = theme)
-                    }
-                }
-            }
+            DrawToasts(
+                theme = theme,
+                asset = ::asset,
+                dispatch = dispatch,
+                toastsState = toastsState,
+                onClearToast = { id -> toastsState = toastsState.filterNot { it.id == id } }
+            )
         }
     }
 }
-
-@Composable
-private fun Background(theme: IdleScreenLayout, asset: (String?) -> String?) {
-    Box(Modifier.fillMaxSize()) {
-        val bgImage = theme.style.background.image
-        val bgColor = theme.resolveThemeColor(bgImage)
-
-        // Draw background image
-        AsyncImage(
-            model = asset(bgImage),
-            contentDescription = null,
-            modifier = Modifier.fillMaxSize()
-        )
-        val dim = theme.style.background.dimOverlay.toFloat().coerceIn(0f, 0.85f)
-        if (dim > 0f) {
-            Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = dim)))
-        }
-
-        // Render powered-by logo from theme.style.linkly.poweredBy if configured.
-        val linkly = theme.style.linkly
-        val poweredBy = linkly?.poweredBy
-        val poweredByImage = poweredBy?.imageName
-        if (poweredByImage != null) {
-            val sizeDp = (poweredBy.imageSizeDp).dp
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(8.dp),
-                contentAlignment = Alignment.BottomCenter
-            ) {
-                AsyncImage(
-                    model = asset(poweredByImage),
-                    contentDescription = null,
-                    modifier = Modifier.height(sizeDp),
-                    contentScale = androidx.compose.ui.layout.ContentScale.Fit
-                )
-            }
-        }
-    }
-}
-
-
-
-
