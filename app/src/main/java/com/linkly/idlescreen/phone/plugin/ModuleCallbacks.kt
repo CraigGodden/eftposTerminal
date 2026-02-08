@@ -54,7 +54,7 @@ interface ModuleCallbacks {
     fun addSystemIcon(name: String, icon: String, text: String?)
     fun removeSystemIcon(name: String)
 
-    fun setStatusBarBanner(banner: StatusBarBanner?)
+//    fun setStatusBarBanner(banner: StatusBarBanner?)
     fun setStatusBarCardLogos(cfg: StatusBarCardLogos)
 
     fun loadModuleVars(pluginId: String): JsonObject?

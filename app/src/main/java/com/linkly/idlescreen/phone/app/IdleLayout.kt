@@ -142,6 +142,10 @@ data class ButtonsStyle(
 @Serializable
 data class BannerStyle(
     val heightDp: Int = 0,
+    val bannerName: String = "icons/banner.png",
+    val contentScale: String = "FIT",
+    val clickable: Boolean = false,
+    val action: Action? = null
 )
 
 @SuppressLint("UnsafeOptInUsageError")

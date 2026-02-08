@@ -74,14 +74,6 @@ class ConfigurationModule : PayAppBaseModule() {
             PluginManager.setStatusBarBadgesEnabled(false)
         }
 
-
-        //--------- Status Bar Configuration --------------
-
-     //   val bannerName = getConfigVarFromManifest("bannerName") as String
-        val bannerName = getThemeVar("style.banner.bannerName", )  as String
-
-        setStatusBarBanner(  file = bannerName    )
-
         //---- Build the Card Logo List in the PlugIn Manager so that the GetCard Screen can use it
         PluginManager.clearInUseLogos()
         PluginManager.addInUseLogo(IconText(icon = "icons/cards/visa.png"))

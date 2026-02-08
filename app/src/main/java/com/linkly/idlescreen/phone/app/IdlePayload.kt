@@ -123,7 +123,6 @@ data class SystemLine(
 data class TimeConfig(
     val show: Boolean = true,
     val format: String? = null,
-    val icon: String? = null
 )
 
 @SuppressLint("UnsafeOptInUsageError")
@@ -131,7 +130,6 @@ data class TimeConfig(
 data class DateConfig(
     val show: Boolean = false,
     val format: String? = null,
-    val icon: String? = null
 )
 
 @SuppressLint("UnsafeOptInUsageError")

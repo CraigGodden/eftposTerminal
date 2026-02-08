@@ -263,28 +263,6 @@ interface ModuleContract {
         return PluginManager.getToastCountForModule(manifest.moduleId)
     }
 
-    fun setStatusBarBanner(
-        file: String,
-        heightDp: Int = 40,
-        contentScale: String = "FIT",
-        clickable: Boolean = false,
-        action: IdleAction? = null
-    ) {
-        PluginManager.setStatusBarBanner(
-            StatusBarBanner(
-                file = file,
-            //    heightDp = heightDp,
-                contentScale = contentScale,
-                clickable = clickable,
-                action = action
-            )
-        )
-    }
-
-    fun clearStatusBarBanner() {
-        PluginManager.setStatusBarBanner(null)
-    }
-
     /** Replace the status bar's internal cardLogos array with the given list.
      *  Scrolling is enabled by default; layout details (position, gaps, theme speed)
      *  are controlled by the theme and StatusBarCardLogos defaults.

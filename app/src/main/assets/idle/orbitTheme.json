@@ -172,7 +172,8 @@
       "textStyleRef": "default"
     },
     "banner": {
-      "heightDp": 0
+      "heightDp": 0,
+      "bannerName": "icons/banner.png"
     },
     "badgeBar": {
       "position": "ON_STATUS_BAR",

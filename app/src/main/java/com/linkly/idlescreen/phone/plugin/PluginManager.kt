@@ -177,9 +177,7 @@ object PluginManager {
         lastBadgeUpdateMs = System.currentTimeMillis()
         idleHostCallbacks?.removeStatusBarBadge(key)
     }
-    fun setStatusBarBanner(banner: StatusBarBanner?) {
-        idleHostCallbacks?.setStatusBarBanner(banner)
-    }
+
     fun setStatusBarCardLogos(cfg: StatusBarCardLogos) {
         idleHostCallbacks?.setStatusBarCardLogos(cfg)
     }

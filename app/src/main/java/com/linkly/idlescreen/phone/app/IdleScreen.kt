@@ -71,7 +71,7 @@ fun IdleScreen(
                 time = TimeConfig(show = true, format = "HH:mm"),
                 date = DateConfig(show = true, format = "dd MMM yyyy"),
                 menuButton = MenuButton(
-                    icon = "icons/icons8-menu-40.png",
+                    icon = "☰󠁳󠁣󠁴󠁿",
                     action = Action(
                         type = ActionType.OPEN_APP_LAUNCHER
                     )
@@ -297,11 +297,6 @@ fun IdleScreen(
                     sb.copy(systemLine = sys.copy(systemIcons = updated))
                 }
             }
-            override fun setStatusBarBanner(banner: StatusBarBanner?) {
-                statusBarState = statusBarState?.copy(topBanner = banner)
-                    ?: StatusBarPayload(topBanner = banner)
-            }
-
             override fun setStatusBarCardLogos(cfg: StatusBarCardLogos) {
                 statusBarState = statusBarState?.copy(cardLogos = cfg)
                     ?: StatusBarPayload(cardLogos = cfg)

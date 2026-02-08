@@ -82,10 +82,21 @@ fun StatusBar(
         CardLogoSection(theme = theme, statusBar = statusBar, asset = asset, position = CardLogoPosition.BEFORE_BANNER, padding = padding, dispatch = dispatch)
 
         // Optional configurable top banner, if provided in the payload
-        statusBar.topBanner?.let { banner ->
+//        statusBar.topBanner?.let { banner ->
+//            StatusBarBanner(
+//                theme = theme,
+//                banner = banner,
+//                asset = asset,
+//                dispatch = dispatch,
+//            )
+//            Spacer(Modifier.height(sb.afterBannerPaddingDp.dp))
+//        }
+
+        if (theme.style.banner?.bannerName?.isNotBlank() == true)
+        {
             StatusBarBanner(
                 theme = theme,
-                banner = banner,
+              //  banner = banner,
                 asset = asset,
                 dispatch = dispatch,
             )
