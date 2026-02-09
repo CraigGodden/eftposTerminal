@@ -16,6 +16,7 @@ import com.linkly.idlescreen.phone.plugin.PluginManager
 import com.linkly.idlescreen.phone.plugin.ModuleResult
 import com.linkly.idlescreen.phone.PayApp.screens.*
 import com.linkly.idlescreen.phone.app.ModuleUI
+import com.linkly.idlescreen.phone.plugin.BaseModule
 import com.linkly.idlescreen.phone.plugin.PluginUiShowScreen
 import kotlin.collections.List
 
@@ -35,7 +36,7 @@ fun PayAppScreen(
     // Modules are created and registered once via PayAppModuleRegistry in IdleRenderer.
     // Here, just reference the already-created list from the registry to avoid
     // constructing new module instances on each PayAppScreen usage.
-    val modules: List<PayAppInterface> = remember {
+    val modules: List<BaseModule> = remember {
         val modulesList = PayAppModuleRegistry.modules
         modulesList
     }
@@ -85,7 +86,7 @@ fun PayAppScreen(
         {
             //about to go to the printing state...
             for (module in modules) {
-                val engine = module.enginePlugin ?: continue
+                val engine = module
                 if (!engine.moduleEnabled) continue;
                 engine.onPrint(transRec);  // should send Mpo2, but we dont have it.
             }
@@ -98,7 +99,7 @@ fun PayAppScreen(
 
             // Tell every module thats enabled that we have a OnTxn
             for (module in modules) {
-                val engine = module.enginePlugin ?: continue
+                val engine = module
                 if (!engine.moduleEnabled) continue;
                 engine.onTxn(transRec);  // should send Mpo2, but we dont have it.
             }
@@ -109,7 +110,7 @@ fun PayAppScreen(
 
             // Issue the system Ready Event to all modules
             for (module in modules) {
-                val engine = module.enginePlugin ?: continue
+                val engine = module
              //  if (!engine.moduleEnabled) continue;
                 engine.onSystemReady();
             }
@@ -128,7 +129,7 @@ fun PayAppScreen(
 
         // Let modules inspect/modify the MPOS2 response JSON.
         for (module in modules) {
-            val engine = module.enginePlugin ?: continue
+            val engine = module
             if (engine.moduleEnabled) {
                 val (modified, changed) = engine.onMpos2Response(mpos2resp)
                 if (changed) {
@@ -193,7 +194,7 @@ fun PayAppScreen(
         var nextState = defaultNext
 
         for (module in modules) {
-            val engine = module.enginePlugin ?: continue
+            val engine = module
             if (!engine.moduleEnabled) continue
 
             val result = when (entryPoint) {
@@ -312,7 +313,7 @@ fun PayAppScreen(
 
                         val module = currentPluginFullScreenModule!!
 
-                        module.Content(tr = transRec, modifier = Modifier.fillMaxSize(),
+                        module.Content(modifier = Modifier.fillMaxSize(),
                             onExit = { result ->
                                 when (currentState) {
                                     PayState.START           -> markPluginsRunFor(PayState.START,           ModuleEntryPoints.OnTxnStart)
@@ -443,7 +444,7 @@ fun PayAppScreen(
                                     modifier = Modifier.padding(24.dp),
                                     onExit = {
                                         for (module in modules) {
-                                            val engine = module.enginePlugin ?: continue
+                                            val engine = module
                                             if (engine.moduleEnabled)
                                                 engine.onHostMessageResponse(transRec);
                                         }
@@ -484,7 +485,7 @@ fun PayAppScreen(
                                     modifier = Modifier.padding(24.dp),
                                     onExit = {
                                         for (module in modules) {
-                                            val engine = module.enginePlugin ?: continue
+                                            val engine = module
                                             if (engine.moduleEnabled)
                                                 engine.onPosResponse(transRec);
                                         }

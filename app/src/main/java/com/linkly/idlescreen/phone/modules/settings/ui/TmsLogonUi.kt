@@ -23,18 +23,17 @@ fun TmsLogonScreen(onExit: () -> Unit) {
     val modules = PayAppModuleRegistry.modules
 
     // Helper to compute a stable id per module based on its engine plugin manifest when available
-    fun moduleId(module: PayAppInterface, index: Int): String {
-        val engine = module.enginePlugin
-        return engine?.manifest?.moduleId ?: "module_$index"
+    fun moduleId(module: BaseModule, index: Int): String {
+        return module.manifest.moduleId
     }
 
     val checkedState = remember(modules) {
         mutableStateMapOf<String, Boolean>().apply {
             modules.forEachIndexed { index, module ->
                 val id = moduleId(module, index)
-                val engine = module.enginePlugin
+              //  val engine = module
                 // Start with the moduleEnabled flag when available; fall back to true.
-                val enabled = (engine as? BaseModule)?.moduleEnabled ?: true
+                val enabled = module.moduleEnabled
                 put(id, enabled)
             }
         }
@@ -77,7 +76,7 @@ fun TmsLogonScreen(onExit: () -> Unit) {
                 } else {
                     modules.forEachIndexed { index, module ->
                         val id = moduleId(module, index)
-                        val engine = module.enginePlugin
+                    //    val engine = module
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -94,10 +93,8 @@ fun TmsLogonScreen(onExit: () -> Unit) {
                                 )
                                 Text(text = id, color = MaterialTheme.colorScheme.onPrimary)
                             }
-                            if (engine != null) {
-                                Button(onClick = { editingModule = engine }) {
-                                    Text("Edit")
-                                }
+                            Button(onClick = { editingModule = module }) {
+                                Text("Edit")
                             }
                         }
                     }
@@ -118,10 +115,10 @@ fun TmsLogonScreen(onExit: () -> Unit) {
                     // the checkbox state (true if checked, false if not).
                     modules.forEachIndexed { index, module ->
                         val id = moduleId(module, index)
-                        val engine = module.enginePlugin ?: return@forEachIndexed
+                      //  val engine = module
                         val isChecked = checkedState[id] == true
 
-                        val baseVars = engine.currentVars ?: JsonObject(emptyMap())
+                        val baseVars = module.currentVars ?: JsonObject(emptyMap())
                         val cfg = buildJsonObject {
                             baseVars.forEach { (k, v) -> put(k, v) }
                             put("moduleEnabled", JsonPrimitive(isChecked))
@@ -129,12 +126,12 @@ fun TmsLogonScreen(onExit: () -> Unit) {
                         }
 
 
-                        engine.NewConfiguration(cfg)
+                        module.NewConfiguration(cfg)
                     }
                     modules.forEachIndexed { index, module ->
-                        val id = moduleId(module, index)
-                        val engine = module.enginePlugin ?: return@forEachIndexed
-                        engine.onSystemReady()
+                      //  val id = moduleId(module, index)
+                      //  val engine = module
+                        module.onSystemReady()
                     }
 
                     onExit()

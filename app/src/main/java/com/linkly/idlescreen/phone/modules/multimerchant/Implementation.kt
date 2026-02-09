@@ -11,11 +11,12 @@ import com.linkly.idlescreen.phone.app.RenderNode
 import com.linkly.idlescreen.phone.app.RenderTextConfig
 import com.linkly.idlescreen.phone.app.RenderType
 import com.linkly.idlescreen.phone.modules.multimerchant.ui.MultiMerchantScreen
+import com.linkly.idlescreen.phone.plugin.BaseModule
 import com.linkly.idlescreen.phone.plugin.ModuleManifestInterface
 import com.linkly.idlescreen.phone.plugin.ModuleResult
 import com.linkly.idlescreen.phone.plugin.PayAppBaseModule
 
-class MultiMerchantModule : PayAppBaseModule() {
+class MultiMerchantModule : BaseModule() {
 
     override val manifest: ModuleManifestInterface = MultiMerchantManifest()
 
@@ -44,16 +45,16 @@ class MultiMerchantModule : PayAppBaseModule() {
             )
         )
 
-        return showScreen { tr: TransRec, modifier: Modifier, onFinished: (ModuleResult) -> Unit ->
+        showScreen {  modifier: Modifier, onFinished: (ModuleResult) -> Unit ->
             MultiMerchantScreen(
-                transRec = tr,
+                transRec = transRec,
                 modifier = modifier,
                 onMerchantSelected = { index ->
                     // Persist merchant choice so the core or host can see it.
-                    tr.hostExtensionData.put("merchantIndex", index)
+                    transRec.hostExtensionData.put("merchantIndex", index)
                     debug("MultiMerchant selected merchant index=$index")
 
-                    tr.receiptPatch.addAfterHeaderMerchant(
+                    transRec.receiptPatch.addAfterHeaderMerchant(
                         listOf(
                             ReceiptLine(
                                 content = ReceiptContent.Text("Merchant $index"),
@@ -72,6 +73,7 @@ class MultiMerchantModule : PayAppBaseModule() {
                 }
             )
         }
+        return ModuleResult.Continue
     }
 
 

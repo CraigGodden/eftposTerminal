@@ -431,7 +431,7 @@ object PluginManager {
     fun getModuleVarDefault(varName: String): Any? {
         val modules = PayAppModuleRegistry.getOrCreateModules()
         modules.forEach { wrapper ->
-            val manifest = wrapper.enginePlugin?.manifest ?: return@forEach
+            val manifest = wrapper.manifest ?: return@forEach
             val spec = manifest.moduleVars.firstOrNull { it.name.equals(varName, ignoreCase = true) }
             if (spec != null && spec.defaultValue != null) {
                 return spec.defaultValue

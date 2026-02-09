@@ -1,7 +1,6 @@
-package com.linkly.idlescreen.phone.app
+package com.linkly.idlescreen.phone.PayApp
 
 import androidx.compose.runtime.Composable
-import com.linkly.idlescreen.phone.PayApp.TransRec
 
 /**
  * Abstraction for rendering the PayApp UI from the IdleScreen.

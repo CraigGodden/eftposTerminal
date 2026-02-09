@@ -8,6 +8,7 @@ import com.linkly.idlescreen.phone.PayApp.ReceiptFontSize
 import com.linkly.idlescreen.phone.PayApp.ReceiptLine
 import com.linkly.idlescreen.phone.PayApp.TransRec
 import com.linkly.idlescreen.phone.modules.Cloud2.ui.Cloud2FullScreen
+import com.linkly.idlescreen.phone.plugin.BaseModule
 import com.linkly.idlescreen.phone.plugin.PayAppBaseModule
 import com.linkly.idlescreen.phone.plugin.ModuleManifestInterface
 import com.linkly.idlescreen.phone.plugin.ModuleResult
@@ -19,7 +20,7 @@ import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonPrimitive
 
-class Cloud2 : PayAppBaseModule() {
+class Cloud2 : BaseModule() {
     override val manifest: ModuleManifestInterface = Cloud2Manifest()
 
     private var pairingMode: Boolean = true
@@ -61,9 +62,9 @@ class Cloud2 : PayAppBaseModule() {
     override fun onTxnStart(transRec: TransRec): ModuleResult {
         if (pairingMode) {
             // Show the Cloud2FullScreen keypad to confirm the amount.
-            showScreen { rec, modifier, onResult ->
+            showScreen { modifier, onResult ->
                 Cloud2FullScreen(
-                    transRec = rec,
+                    transRec = transRec,
                     modifier = modifier,
                     onFinished = { result, passed ->
                         transRec.markDeclined();

@@ -9,6 +9,7 @@ import com.linkly.idlescreen.phone.plugin.ModuleResult
 import com.linkly.idlescreen.phone.plugin.PayAppBaseModule
 import com.linkly.idlescreen.phone.modules.purchase.ui.PurchaseAmountScreen
 import com.linkly.idlescreen.phone.modules.testmodule.ui.TestModuleAppUi
+import com.linkly.idlescreen.phone.plugin.BaseModule
 import com.linkly.idlescreen.phone.plugin.PluginUiLaunchable
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
@@ -17,7 +18,7 @@ import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.put
 
-class Purchase : PayAppBaseModule() {
+class Purchase : BaseModule() {
 
     override val manifest: ModuleManifestInterface = PurchaseManifest()
 
@@ -75,9 +76,9 @@ class Purchase : PayAppBaseModule() {
     override fun onLaunchScreen(action: Action) {
         when(action.reason) {
             manifest.launchableScreens[0].id -> {
-                launchScreen { onExit ->
+                launchScreen { modifier, onExit ->
                             PurchaseAmountScreen(
-                                modifier = Modifier,
+                                modifier = modifier,
                                 onFinished = { result, amountCents, txnType ->
                                     when (result) {
                                         ModuleResult.Continue -> {
@@ -105,7 +106,7 @@ class Purchase : PayAppBaseModule() {
                                     }
                                     // Only exit the launchable UI when the transaction was not
                                     // handed off to PayApp (e.g. cancelled or error).
-                                    onExit()
+                                    onExit(true)
                                 }
                             )
                 }

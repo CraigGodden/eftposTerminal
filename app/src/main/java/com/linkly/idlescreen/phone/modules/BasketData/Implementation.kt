@@ -5,6 +5,7 @@ import com.linkly.idlescreen.phone.app.RenderMetricConfig
 import com.linkly.idlescreen.phone.app.RenderNode
 import com.linkly.idlescreen.phone.app.RenderType
 import com.linkly.idlescreen.phone.app.WidgetSection
+import com.linkly.idlescreen.phone.plugin.BaseModule
 import com.linkly.idlescreen.phone.plugin.PayAppBaseModule
 import com.linkly.idlescreen.phone.plugin.ModuleManifestInterface
 import com.linkly.idlescreen.phone.plugin.ModuleResult
@@ -14,7 +15,7 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 
-class BasketData : PayAppBaseModule() {
+class BasketData : BaseModule() {
 
     override val manifest: ModuleManifestInterface = BasketDataManifest()
 

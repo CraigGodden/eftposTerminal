@@ -20,12 +20,13 @@ import com.linkly.idlescreen.phone.app.WidgetSection
 import com.linkly.idlescreen.phone.modules.testmodule.ui.TestModuleAppUi
 import com.linkly.idlescreen.phone.modules.weather.ui.WeatherAppUi
 import com.linkly.idlescreen.phone.modules.weather.ui.WeatherPowerUpScreen
+import com.linkly.idlescreen.phone.plugin.BaseModule
 import com.linkly.idlescreen.phone.plugin.PluginManager
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
-class Weather : PayAppBaseModule() {
+class Weather : BaseModule() {
 
     override val manifest: ModuleManifestInterface = WeatherManifest()
 
@@ -240,7 +241,7 @@ class Weather : PayAppBaseModule() {
     override fun onPowerUp(): ModuleResult {
         if (moduleEnabled) {
             // show a full screen on Power up for no good reason.
-            return showScreen { tr, modifier, onFinished ->
+            showScreen { modifier, onFinished ->
                 WeatherPowerUpScreen(
                     modifier = modifier,
                     temp = temp,
@@ -251,10 +252,6 @@ class Weather : PayAppBaseModule() {
                 )
             }
         }
-        return ModuleResult.Continue
-    }
-    override fun onNewConfiguration(config: JsonObject): ModuleResult {
-        debug( "onNewConfig: config=$config")
         return ModuleResult.Continue
     }
 
@@ -297,8 +294,8 @@ class Weather : PayAppBaseModule() {
 
     }
     override fun onLaunchScreen(action: Action) {
-        launchScreen { onExit ->
-            WeatherAppUi(onExit = onExit)
+        launchScreen {modifier, onExit ->
+            WeatherAppUi(onExit = {onExit(true)})
         }
     }
 

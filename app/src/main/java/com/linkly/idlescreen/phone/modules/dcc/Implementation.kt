@@ -8,6 +8,7 @@ import com.linkly.idlescreen.phone.PayApp.ReceiptFontSize
 import com.linkly.idlescreen.phone.PayApp.ReceiptLine
 import com.linkly.idlescreen.phone.PayApp.TransRec
 import com.linkly.idlescreen.phone.modules.dcc.ui.DccScreen
+import com.linkly.idlescreen.phone.plugin.BaseModule
 import com.linkly.idlescreen.phone.plugin.ModuleManifestInterface
 import com.linkly.idlescreen.phone.plugin.ModuleResult
 import com.linkly.idlescreen.phone.plugin.PayAppBaseModule
@@ -17,7 +18,7 @@ import java.text.NumberFormat
 import java.util.Locale
 
 
-class DccModule : PayAppBaseModule() {
+class DccModule : BaseModule() {
 
     override val manifest: ModuleManifestInterface = DccManifest()
 
@@ -40,9 +41,9 @@ class DccModule : PayAppBaseModule() {
             return ModuleResult.Continue
 
 
-        return showScreen { tr, modifier, onFinished ->
+        showScreen { modifier, onFinished ->
             DccScreen(
-                transRec = tr,
+                transRec = transRec,
                 modifier = modifier,
                 onChoice = { useUsd ->
 
@@ -52,12 +53,12 @@ class DccModule : PayAppBaseModule() {
                   //      tr.FixForeignCardForDCC()
                         PluginManager.payCfg
 
-                        tr.requestedNextState = PayState.PROCESSING;
+                        transRec.requestedNextState = PayState.PROCESSING;
                         dccWasUsed = true;
                         dccAmount = transRec.tamounts.amount * 0.65 // mock conversion rate
                     }
                     // Persist the choice so the engine/host can see it.
-                    tr.hostExtensionData.put("dccCurrency", if (useUsd) "USD" else "AUD")
+                    transRec.hostExtensionData.put("dccCurrency", if (useUsd) "USD" else "AUD")
                     debug("DCC choice: currency=${if (useUsd) "USD" else "AUD"}")
                     onFinished(ModuleResult.Continue)
                 },
@@ -67,6 +68,7 @@ class DccModule : PayAppBaseModule() {
                 }
             )
         }
+        return ModuleResult.Continue
     }
 
 

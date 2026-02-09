@@ -91,8 +91,7 @@ fun SettingsAppUi(onExit: () -> Unit) {
                     Spacer(modifier = Modifier.height(16.dp))
                     Button(onClick = {
                         modules.forEachIndexed { index, module ->
-                            val engine = module.enginePlugin ?: return@forEachIndexed
-                            engine.onClientConnect();
+                            module.onClientConnect();
                         }
                     }) {
                         Text("Toggle Pos Connected")
@@ -100,8 +99,7 @@ fun SettingsAppUi(onExit: () -> Unit) {
                     Spacer(modifier = Modifier.height(16.dp))
                     Button(onClick = {
                         modules.forEach { module ->
-                            val engine = module.enginePlugin
-                            engine?.onClientDisconnect();
+                            module.onClientDisconnect();
                         }
                     }) {
                         Text("Toggle Pos DisConnected")

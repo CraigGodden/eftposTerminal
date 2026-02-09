@@ -6,9 +6,10 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import com.linkly.idlescreen.phone.PayApp.DefaultPayAppHost
 import com.linkly.idlescreen.phone.PayApp.Mpos2ToTransRec
+import com.linkly.idlescreen.phone.PayApp.PayAppHost
 import com.linkly.idlescreen.phone.PayApp.TransRec
-import com.linkly.idlescreen.phone.components.AppLauncher
 import com.linkly.idlescreen.phone.plugin.*
 import kotlinx.coroutines.delay
 import kotlinx.serialization.json.*
@@ -315,16 +316,16 @@ fun IdleScreen(
                     return buildJsonObject {
                         put("firstTimeRun", false)
                      //   put("mustHaveMerchantPassword",  module?.enginePlugin?.manifest?.mustHaveMerchantPassword ?: false)
-                        put("requiresMerchantPassword",  module?.enginePlugin?.manifest?.mustHaveMerchantPassword ?: false)
-                        put("onlyLaunchIfStandalone",  module?.enginePlugin?.manifest?.onlyLaunchIfStandalone ?: false)
+                        put("requiresMerchantPassword",  module?.manifest?.mustHaveMerchantPassword ?: false)
+                        put("onlyLaunchIfStandalone",  module?.manifest?.onlyLaunchIfStandalone ?: false)
                         put("widgetNodeName",  "")
                         put("widgetFileName",  "")
 
                    //     put("allowLaunch", module?.enginePlugin?.manifest?.supportLaunch ?: false)
                      //   put("launchName", module?.enginePlugin?.manifest?.launchName ?: "")
-                        put("allowWidget", module?.enginePlugin?.manifest?.supportWidgets ?: false)
-                        put("allowBadge", module?.enginePlugin?.manifest?.supportBadges ?: false)
-                        put("allowToasts", module?.enginePlugin?.manifest?.supportToasts ?: false)
+                        put("allowWidget", module?.manifest?.supportWidgets ?: false)
+                        put("allowBadge", module?.manifest?.supportBadges ?: false)
+                        put("allowToasts", module?.manifest?.supportToasts ?: false)
                         put("moduleEnabled", true)
 
                     }
@@ -341,7 +342,7 @@ fun IdleScreen(
                 // Otherwise, look up the module manifest and default the flag from there.
                 val manifestFlag = try {
                     val module = PayAppModuleRegistry.getModuleById(pluginId)
-                    module?.enginePlugin?.manifest?.mustHaveMerchantPassword ?: false
+                    module?.manifest?.mustHaveMerchantPassword ?: false
 
 
                 } catch (e: Exception) {
@@ -595,7 +596,7 @@ fun IdleScreen(
                     outputDir.mkdirs()
                 }
                 modules.forEach { wrapper ->
-                    val manifest = wrapper.enginePlugin?.manifest ?: return@forEach
+                    val manifest = wrapper.manifest ?: return@forEach
                     dumpModuleManifestDebug(
                         moduleId = manifest.moduleId,
                         toLogcat = false,
@@ -620,7 +621,7 @@ fun IdleScreen(
             val modId = mpos2RequestModuleId
             mpos2RequestModuleId = ""
             modules.forEach {module ->
-                val engine = module.enginePlugin ?: return@forEach
+                val engine = module
                 if (engine.moduleEnabled) {
                     val manifest = engine.manifest
                     if (manifest.moduleId == modId)
@@ -633,7 +634,7 @@ fun IdleScreen(
         val json = Json { prettyPrint = false }
         val modulesJson = buildJsonObject {
             modules.forEach { module ->
-                val engine = module.enginePlugin ?: return@forEach
+                val engine = module
                 if (engine.moduleEnabled) {
                     val manifest = engine.manifest
                     if (manifest.registeredEntryPoints.contains(ModuleEntryPoints.OnHealthMessageBuild)) {
@@ -665,7 +666,7 @@ fun IdleScreen(
             put("modules", modulesJson)
         }
         modules.forEach {module ->
-            val engine = module.enginePlugin ?: return@forEach
+            val engine = module
             if (engine.moduleEnabled) {
                 val manifest = engine.manifest
                 if (manifest.registeredEntryPoints.contains(ModuleEntryPoints.OnHealthMessageResponse)) {
@@ -679,7 +680,7 @@ fun IdleScreen(
         val due = PluginManager.pollDueTimers(now)
         if (due.isNotEmpty()) {
             due.forEach { timer ->
-                val module = PayAppModuleRegistry.getModuleById(timer.ownerModuleId)?.enginePlugin
+                val module = PayAppModuleRegistry.getModuleById(timer.ownerModuleId)
                     ?: return@forEach
                 if (!module.moduleEnabled) return@forEach
 
@@ -705,16 +706,16 @@ fun IdleScreen(
     fun closeAppLauncher() {  isLauncherOpen = false }
     fun callModule(action: Action) {
         modules.forEach { module ->
-            if (module.enginePlugin?.manifest?.moduleId == action.appId) {
-                module.enginePlugin?.onActionClicked(action);
+            if (module.manifest?.moduleId == action.appId) {
+                module.onActionClicked(action);
                 return@forEach
             }
         }
     }
     fun launchViaModule(actionToLaunch: Action, rawAppId: String): Boolean {
         val plugin = modules.firstOrNull { wrapper ->
-            wrapper.enginePlugin?.manifest?.moduleId?.equals(rawAppId, ignoreCase = true) == true
-        }?.enginePlugin
+            wrapper.manifest.moduleId.equals(rawAppId, ignoreCase = true)
+        }
         return if (plugin != null) {
             plugin.onLaunchScreen(actionToLaunch)
             activeApp = ActiveApp.MODULE(rawAppId)
@@ -833,10 +834,12 @@ fun IdleScreen(
                     ModuleUI.getUiScreenRequestIdle()
                 }
                 if (launchable != null) {
-                    launchable.Content(onExit = {
-                        activeApp = ActiveApp.IDLE
-                        ModuleUI.clearUiScreenRequestIdle()
-                    })
+                    launchable.Content(
+                        modifier = Modifier,
+                        onExit = {
+                            activeApp = ActiveApp.IDLE
+                            ModuleUI.clearUiScreenRequestIdle()
+                        })
                 } else {
                     activeApp = ActiveApp.IDLE
                 }

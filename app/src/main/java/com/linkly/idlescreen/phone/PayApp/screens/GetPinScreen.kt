@@ -18,12 +18,13 @@ import androidx.compose.ui.unit.dp
 import com.linkly.idlescreen.phone.PayApp.TransRec
 import com.linkly.idlescreen.phone.PayApp.NextStateResult
 import com.linkly.idlescreen.phone.PayApp.PayState
+import com.linkly.idlescreen.phone.plugin.BaseModule
 import com.linkly.idlescreen.phone.plugin.PayAppInterface
 
 @Composable
 fun GetPinScreen(
     transRec: TransRec,
-    modules: List<PayAppInterface>,
+    modules: List<BaseModule>,
     modifier: Modifier = Modifier
 ): Pair<NextStateResult?, PayState?> {
     var fired by remember { mutableStateOf(false) }
@@ -56,7 +57,7 @@ fun GetPinScreen(
                 // Before leaving the PIN screen, notify all modules that
                 // the PIN has been entered.
                 modules.forEach { module ->
-                    val engine = module.enginePlugin ?: return@forEach
+                    val engine = module
                     if (!engine.moduleEnabled) return@forEach
                     engine.onPinEntered(transRec)
                 }

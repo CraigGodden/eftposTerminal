@@ -1,6 +1,5 @@
-package com.linkly.idlescreen.phone.components
+package com.linkly.idlescreen.phone.app
 
-import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -21,10 +20,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.linkly.idlescreen.phone.app.Action
-import com.linkly.idlescreen.phone.app.BadgeDot
-import com.linkly.idlescreen.phone.app.LauncherItem
-import com.linkly.idlescreen.phone.app.SimpleIconOrEmoji
 
 /**
  * Standalone App Launcher overlay composable, extracted from IdleRenderer.

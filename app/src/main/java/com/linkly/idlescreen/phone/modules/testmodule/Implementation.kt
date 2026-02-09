@@ -36,6 +36,7 @@ import com.linkly.idlescreen.phone.plugin.PluginUiLaunchable
 import com.linkly.idlescreen.phone.modules.testmodule.ui.TestModuleAppUi
 import com.linkly.idlescreen.phone.modules.testmodule.ui.TestModuleFullScreen
 import com.linkly.idlescreen.phone.modules.testmodule.ui.TestModulePowerUpScreen
+import com.linkly.idlescreen.phone.plugin.BaseModule
 import com.linkly.idlescreen.phone.plugin.PluginManager
 import com.linkly.idlescreen.phone.plugin.PluginManager.updatePosDialog
 import kotlinx.serialization.json.JsonObject
@@ -46,7 +47,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 
-class TestModule : PayAppBaseModule() {
+class TestModule : BaseModule() {
 
     override val manifest: ModuleManifestInterface = TestModuleManifest()
 
@@ -187,26 +188,17 @@ class TestModule : PayAppBaseModule() {
     fun testScreen(wechat: Boolean= false): ModuleResult {
 
 
-        return showScreen { tr, modifier, onFinished ->
+        showScreen { modifier, onFinished ->
             TestModuleFullScreen(
-                transRec = tr,
+                transRec = TransRec(),
                 modifier = modifier,
                 internationalCardReadCount = internationalCardReadCount,
                 wechat = wechat,
                 onFinished = onFinished
             )
         }
+        return ModuleResult.Continue
 
-//
-//        return showScreen() { tr, modifier, onFinished ->
-//            TestModuleFullScreen(
-//                transRec = tr,
-//                modifier = modifier,
-//                internationalCardReadCount = internationalCardReadCount,
-//                wechat = wechat,
-//                onFinished = { result -> onFinished(result) }
-//            )
-//        }
     }
 
     var showingStyles = false;
@@ -658,9 +650,9 @@ class TestModule : PayAppBaseModule() {
         )
 
         // Use composable-based showScreen helper for power-up
-        return showScreen { tr, modifier, onFinished ->
+        showScreen { modifier, onFinished ->
             TestModulePowerUpScreen(
-                transRec = tr,
+                transRec = TransRec(),
                 modifier = modifier,
                 onFinished =
                     {
@@ -670,6 +662,7 @@ class TestModule : PayAppBaseModule() {
                     }
             )
         }
+        return ModuleResult.Continue
     }
 
     override fun onBasketData(basket: JsonObject) {
@@ -680,10 +673,7 @@ class TestModule : PayAppBaseModule() {
         debug("onGetTokenList: returning null")
         return null
     }
-    override fun onNewConfiguration(config: JsonObject): ModuleResult {
-        debug("onNewConfig: currentVars=$currentVars")
-        return ModuleResult.Continue
-    }
+
 
     override fun onSystemReady(): ModuleResult {
         debug("onSystemReady: currentVars=$currentVars")
@@ -829,9 +819,9 @@ class TestModule : PayAppBaseModule() {
         debug("onLaunchScreen: action=$action")
         when(action.reason) {
             "ShowTestScreen" -> {
-                launchScreen { onExit ->
+                launchScreen { modifier, onExit ->
                     TestModuleAppUi(
-                        onExit = onExit,
+                        onExit = {onExit(true)},
                         onLaunchFullScreen = {
                             // Push the module-provided fullscreen composable.
                             testScreen(false)

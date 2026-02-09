@@ -15,6 +15,7 @@ import com.linkly.idlescreen.phone.app.RenderNode
 import com.linkly.idlescreen.phone.app.RenderTextConfig
 import com.linkly.idlescreen.phone.app.RenderType
 import com.linkly.idlescreen.phone.app.TextAlignment
+import com.linkly.idlescreen.phone.plugin.BaseModule
 
 import com.linkly.idlescreen.phone.plugin.PayAppBaseModule
 import com.linkly.idlescreen.phone.plugin.ModuleManifestInterface
@@ -23,7 +24,7 @@ import com.linkly.idlescreen.phone.plugin.PluginManager
 
 import kotlinx.serialization.json.JsonObject
 
-class ConfigurationModule : PayAppBaseModule() {
+class ConfigurationModule : BaseModule() {
 
     override val manifest: ModuleManifestInterface = ConfigurationManifest()
     override fun onPowerUp(): ModuleResult {

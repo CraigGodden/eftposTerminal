@@ -7,12 +7,12 @@ import com.linkly.idlescreen.phone.PayApp.TransRec
 // Interface for plugins if they have a launchable component.
 interface PluginUiLaunchable {
     @Composable
-    fun Content(onExit: () -> Unit)
+    fun Content(modifier: Modifier,onExit: (Boolean) -> Unit)
 }
 
 interface PluginUiShowScreen {
     @Composable
-    fun Content(tr: TransRec, modifier: Modifier, onExit: (ModuleResult) -> Unit)
+    fun Content( modifier: Modifier, onExit: (ModuleResult) -> Unit)
 }
 
 

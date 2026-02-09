@@ -172,8 +172,8 @@ private fun buildManifestJson(manifest: ModuleManifestInterface): JsonObject = b
  */
 fun buildModuleManifestJsonById(moduleId: String): JsonObject? {
     val modules = PayAppModuleRegistry.getOrCreateModules()
-    val wrapper = modules.firstOrNull { it.enginePlugin?.manifest?.moduleId == moduleId } ?: return null
-    val manifest = wrapper.enginePlugin?.manifest ?: return null
+    val wrapper = modules.firstOrNull { it.manifest.moduleId == moduleId } ?: return null
+    val manifest = wrapper.manifest
     return buildManifestJson(manifest)
 }
 
@@ -186,7 +186,7 @@ fun buildAllModuleManifestsJsonDebug(): Map<String, JsonObject> {
     val result = mutableMapOf<String, JsonObject>()
 
     modules.forEach { wrapper ->
-        val manifest = wrapper.enginePlugin?.manifest ?: return@forEach
+        val manifest = wrapper.manifest ?: return@forEach
         result[manifest.moduleId] = buildManifestJson(manifest)
     }
 

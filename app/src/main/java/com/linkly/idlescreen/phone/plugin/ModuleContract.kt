@@ -37,7 +37,7 @@ interface ModuleContract {
     // Every module gets this event.
     fun onPowerUp(): ModuleResult = ModuleResult.Continue
     // Module that are configured get this event
-    fun onNewConfiguration(config: JsonObject): ModuleResult = ModuleResult.Continue
+//    fun onNewConfiguration(config: JsonObject): ModuleResult = ModuleResult.Continue
 
     // called after every module has been initialised.
     fun onSystemReady(): ModuleResult = ModuleResult.Continue

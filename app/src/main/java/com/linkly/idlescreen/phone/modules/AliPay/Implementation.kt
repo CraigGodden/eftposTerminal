@@ -6,13 +6,14 @@ import com.linkly.idlescreen.phone.PayApp.ReceiptFontSize
 import com.linkly.idlescreen.phone.PayApp.ReceiptLine
 import com.linkly.idlescreen.phone.PayApp.TransRec
 import com.linkly.idlescreen.phone.modules.AliPay.ui.AliPayFullScreen
+import com.linkly.idlescreen.phone.plugin.BaseModule
 import com.linkly.idlescreen.phone.plugin.PayAppBaseModule
 import com.linkly.idlescreen.phone.plugin.ModuleManifestInterface
 import com.linkly.idlescreen.phone.plugin.ModuleResult
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 
-class AliPay : PayAppBaseModule() {
+class AliPay : BaseModule() {
     override val manifest: ModuleManifestInterface = AliPayManifest()
 
     val aliPayCardType = "AliPay"
@@ -66,8 +67,8 @@ class AliPay : PayAppBaseModule() {
 
             transRec.cardEntryMode = "QR";
             transRec.standardCard = false;
-            showScreen { rec, modifier, onFinished ->
-                AliPayFullScreen(rec, modifier) { result: ModuleResult ->
+            showScreen { modifier, onFinished ->
+                AliPayFullScreen(transRec, modifier) { result: ModuleResult ->
                     onFinished(result)
                 }
             }

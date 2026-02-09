@@ -7,12 +7,13 @@ import com.linkly.idlescreen.phone.app.Action
 import com.linkly.idlescreen.phone.modules.Offers.ui.OfferUi
 import com.linkly.idlescreen.phone.modules.Offers.ui.OffersAppUi
 import com.linkly.idlescreen.phone.modules.weather.ui.WeatherAppUi
+import com.linkly.idlescreen.phone.plugin.BaseModule
 import com.linkly.idlescreen.phone.plugin.PayAppBaseModule
 import com.linkly.idlescreen.phone.plugin.ModuleManifestInterface
 import com.linkly.idlescreen.phone.plugin.ModuleResult
 import com.linkly.idlescreen.phone.plugin.PluginUiLaunchable
 
-class Offers : PayAppBaseModule() {
+class Offers : BaseModule() {
 
     override val manifest: ModuleManifestInterface = OffersManifest()
 
@@ -24,7 +25,7 @@ class Offers : PayAppBaseModule() {
     }
 
     override fun onLaunchScreen(action: Action) {
-        launchScreen { onExit ->
+        launchScreen {modifier,  onExit ->
             val demoOffers = listOf(
                 OfferUi(
                     title = "10% off your next purchase",
@@ -40,7 +41,7 @@ class Offers : PayAppBaseModule() {
 
                 )
             )
-            OffersAppUi(offers = demoOffers, onExit = onExit)
+            OffersAppUi(offers = demoOffers, onExit = { onExit(true) })
         }
     }
 }

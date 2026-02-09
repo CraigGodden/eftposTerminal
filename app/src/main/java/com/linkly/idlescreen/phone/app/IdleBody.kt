@@ -15,6 +15,7 @@ import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.linkly.idlescreen.phone.plugin.BaseModule
 import com.linkly.idlescreen.phone.plugin.ModuleCallbacks
 import com.linkly.idlescreen.phone.plugin.PayAppInterface
 import com.linkly.idlescreen.phone.plugin.PluginManager
@@ -28,7 +29,7 @@ fun IdleBody(
     advertisingState: AdvertisingPayload?,
     launchBarState: LaunchBarPayload?,
     launchBarPluginEntries: List<LaunchBarItem>,
-    modules: List<PayAppInterface>,
+    modules: List<BaseModule>,
     badges: List<AppLineBadge>,
     setWidgetGridAutoColumns: (Int) -> Unit,
     asset: (String?) -> String?,
@@ -170,7 +171,7 @@ fun mergeLaunchBarPayload(
     theme: IdleScreenLayout,
     baseLaunchBar: LaunchBarPayload,
     pluginEntries: List<LaunchBarItem>,
-    modules: List<PayAppInterface>, // <- your real type
+    modules: List<BaseModule>, // <- your real type
 ): LaunchBarPayload {
 
     val themeLaunchBarStyle = theme.style.launchBar
@@ -180,8 +181,8 @@ fun mergeLaunchBarPayload(
         val themeItems: List<LaunchBarItem> =
             themeLaunchBarStyle.items?.map { cfg ->
 
-                val module = modules.find { it.enginePlugin?.manifest?.moduleId == cfg.appId }
-                val manifest = module?.enginePlugin?.manifest
+                val module = modules.find { it.manifest?.moduleId == cfg.appId }
+                val manifest = module?.manifest
                 val screen = manifest?.findScreenByName(cfg.screenName)
 
                 val launchIcon: String = cfg.icon ?: screen?.icon ?: "icons/apps.png"

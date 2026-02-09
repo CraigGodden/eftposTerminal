@@ -18,12 +18,13 @@ import androidx.compose.ui.unit.dp
 import com.linkly.idlescreen.phone.PayApp.TransRec
 import com.linkly.idlescreen.phone.PayApp.NextStateResult
 import com.linkly.idlescreen.phone.PayApp.PayState
+import com.linkly.idlescreen.phone.plugin.BaseModule
 import com.linkly.idlescreen.phone.plugin.PayAppInterface
 
 @Composable
 fun GetAccountScreen(
     transRec: TransRec,
-    modules: List<PayAppInterface>,
+    modules: List<BaseModule>,
     modifier: Modifier = Modifier
 ): Pair<NextStateResult?, PayState?> {
     val fired = remember { mutableStateOf(false) }
@@ -35,7 +36,7 @@ fun GetAccountScreen(
 
         // Notify all enabled modules that an account has been selected
         modules.forEach { module ->
-            val engine = module.enginePlugin ?: return@forEach
+            val engine = module
             if (!engine.moduleEnabled) return@forEach
             engine.onAccountSelected(transRec)
         }

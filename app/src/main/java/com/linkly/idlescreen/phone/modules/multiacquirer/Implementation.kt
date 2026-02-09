@@ -11,6 +11,7 @@ import com.linkly.idlescreen.phone.PayApp.ReceiptLine
 import com.linkly.idlescreen.phone.PayApp.TransRec
 import com.linkly.idlescreen.phone.PayApp.blankReceiptLink
 import com.linkly.idlescreen.phone.modules.multiacquirer.ui.MultiAcquirerFullScreen
+import com.linkly.idlescreen.phone.plugin.BaseModule
 import com.linkly.idlescreen.phone.plugin.PayAppBaseModule
 import com.linkly.idlescreen.phone.plugin.ModuleManifestInterface
 import com.linkly.idlescreen.phone.plugin.ModuleResult
@@ -19,7 +20,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
-class MultiAcquirer : PayAppBaseModule() {
+class MultiAcquirer : BaseModule() {
     override val manifest: ModuleManifestInterface = MultiAcquirerManifest()
 
     private var saCount: Int = 0
@@ -69,9 +70,9 @@ class MultiAcquirer : PayAppBaseModule() {
             transRec.hostExtensionData.put("multiAcquirer", multiNode)
             transRec.hostExtensionData.put("random", 43)
 
-            return showScreen() { tr, modifier, onFinished ->
+            showScreen() { modifier, onFinished ->
                 MultiAcquirerFullScreen(
-                    transRec = tr,
+                    transRec = transRec,
                     modifier = modifier,
                     onFinished = { result, selectedName ->
                         // Add the Acquirer Name before Card

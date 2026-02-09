@@ -252,22 +252,23 @@ abstract class BaseModule : ModuleContract {
 
     //--------- Implementation Specific UI helpers for Modules ---------
     protected fun showScreen(
-        screen: @Composable (TransRec, Modifier, (ModuleResult) -> Unit) -> Unit
-    ): ModuleResult {
+        asDialog: Boolean = false,
+        blocked: Boolean = false,
+        screen: @Composable (Modifier, (ModuleResult) -> Unit) -> Unit
+    ) {
         val uir = object : PluginUiShowScreen {
             @Composable
-            override fun Content(tr: TransRec, modifier: Modifier, onExit: (ModuleResult) -> Unit) {
-                screen(tr, modifier, onExit)
+            override fun Content(modifier: Modifier, onExit: (ModuleResult) -> Unit) {
+                screen( modifier, onExit)
             }
         }
         PluginManager.setUiScreenRequest(uir)
-        return ModuleResult.Continue
     }
-    fun launchScreen( content: @Composable (onExit: () -> Unit) -> Unit) {
+    fun launchScreen(content: @Composable (modifier: Modifier,onExit: (Boolean) -> Unit) -> Unit) {
             val uir = object: PluginUiLaunchable {
             @Composable
-            override fun Content(onExit: () -> Unit) {
-                content(onExit)
+            override fun Content(modifier:Modifier, onExit: (Boolean) -> Unit) {
+                content(modifier, onExit)
             }
         }
         PluginManager.setUiScreenRequestIdle(uir)
@@ -284,7 +285,7 @@ abstract class BaseModule : ModuleContract {
 
     fun NewConfiguration(config: JsonObject): ModuleResult {
         updateConfig(config)
-        onNewConfiguration(config)
+     //  onNewConfiguration(config)
         return ModuleResult.Continue
     }
 

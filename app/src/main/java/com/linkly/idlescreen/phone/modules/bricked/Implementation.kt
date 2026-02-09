@@ -7,13 +7,14 @@ import com.linkly.idlescreen.phone.app.RenderImageConfig
 import com.linkly.idlescreen.phone.app.RenderNode
 import com.linkly.idlescreen.phone.app.RenderType
 import com.linkly.idlescreen.phone.app.WidgetSection
+import com.linkly.idlescreen.phone.plugin.BaseModule
 import com.linkly.idlescreen.phone.plugin.PayAppBaseModule
 import com.linkly.idlescreen.phone.plugin.ModuleManifestInterface
 import com.linkly.idlescreen.phone.plugin.ModuleResult
 import com.linkly.idlescreen.phone.plugin.PluginManager
 import com.linkly.idlescreen.phone.plugin.PluginManager.getTheme
 
-class BrickedModule : PayAppBaseModule() {
+class BrickedModule : BaseModule() {
 
     override val manifest: ModuleManifestInterface = BrickedManifest()
 

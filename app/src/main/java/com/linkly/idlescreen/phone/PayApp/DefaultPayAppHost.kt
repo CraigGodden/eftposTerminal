@@ -1,8 +1,6 @@
-package com.linkly.idlescreen.phone.app
+package com.linkly.idlescreen.phone.PayApp
 
 import androidx.compose.runtime.Composable
-import com.linkly.idlescreen.phone.PayApp.TransRec
-import com.linkly.idlescreen.phone.PayApp.PayAppScreen
 
 /**
  * Default implementation that simply delegates to the existing PayAppScreen.

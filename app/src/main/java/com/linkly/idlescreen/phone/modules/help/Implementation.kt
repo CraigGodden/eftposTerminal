@@ -9,8 +9,9 @@ import com.linkly.idlescreen.phone.plugin.ModuleManifestInterface
 import com.linkly.idlescreen.phone.plugin.ModuleResult
 import com.linkly.idlescreen.phone.plugin.PluginUiLaunchable
 import com.linkly.idlescreen.phone.modules.help.ui.SettingsAppUi
+import com.linkly.idlescreen.phone.plugin.BaseModule
 
-class Help : PayAppBaseModule() {
+class Help : BaseModule() {
 
     override val manifest: ModuleManifestInterface = HelpManifest()
 
@@ -24,8 +25,8 @@ class Help : PayAppBaseModule() {
         return ModuleResult.Continue
     }
     override fun onLaunchScreen(action: Action) {
-        launchScreen { onExit ->
-            SettingsAppUi(onExit = onExit)
+        launchScreen { modifier, onExit ->
+            SettingsAppUi(onExit = {onExit(true)})
         }
     }
 
