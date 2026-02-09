@@ -5,7 +5,6 @@ import com.linkly.idlescreen.phone.app.AdType
 import com.linkly.idlescreen.phone.app.Action
 import com.linkly.idlescreen.phone.app.ActionType
 import com.linkly.idlescreen.phone.plugin.BaseModule
-import com.linkly.idlescreen.phone.plugin.PayAppBaseModule
 import com.linkly.idlescreen.phone.plugin.ModuleManifestInterface
 import com.linkly.idlescreen.phone.plugin.ModuleResult
 
@@ -36,11 +35,6 @@ class AdvertisingModule : BaseModule() {
         type = ActionType.LAUNCH_APP,
         appId = "purchase"
     )
-
-    override fun onPowerUp(): ModuleResult {
-        moduleEnabled = true
-        return ModuleResult.Continue
-    }
 
     override fun onModuleEnabled() {
         // Install the default advertising set into the idle screen.

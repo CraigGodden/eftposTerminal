@@ -13,7 +13,6 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun StatusBarBanner(
     theme: IdleScreenLayout,
-    asset: (String?) -> String?,
     dispatch: (Action?) -> Unit,
 ) {
     val banner = theme.style.banner ?: return

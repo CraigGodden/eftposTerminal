@@ -34,7 +34,6 @@ import com.linkly.idlescreen.phone.PayApp.ReceiptFontSize
 import com.linkly.idlescreen.phone.PayApp.ReceiptLine
 import com.linkly.idlescreen.phone.PayApp.TransRec
 import com.linkly.idlescreen.phone.PayApp.ReceiptPatch
-import com.linkly.idlescreen.phone.plugin.PayAppInterface
 
 @Composable
 fun printingScreen(

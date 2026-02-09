@@ -7,7 +7,6 @@ import com.linkly.idlescreen.phone.PayApp.ReceiptLine
 import com.linkly.idlescreen.phone.PayApp.TransRec
 import com.linkly.idlescreen.phone.modules.AliPay.ui.AliPayFullScreen
 import com.linkly.idlescreen.phone.plugin.BaseModule
-import com.linkly.idlescreen.phone.plugin.PayAppBaseModule
 import com.linkly.idlescreen.phone.plugin.ModuleManifestInterface
 import com.linkly.idlescreen.phone.plugin.ModuleResult
 import kotlinx.serialization.json.JsonObject
@@ -26,9 +25,6 @@ class AliPay : BaseModule() {
 
     }
 
-    override fun onPowerUp(): ModuleResult {
-        return ModuleResult.Continue
-    }
 
     override fun onTxnStart(transRec: TransRec): ModuleResult {
 
@@ -69,7 +65,7 @@ class AliPay : BaseModule() {
             transRec.standardCard = false;
             showScreen { modifier, onFinished ->
                 AliPayFullScreen(transRec, modifier) { result: ModuleResult ->
-                    onFinished(result)
+                    onFinished(true)
                 }
             }
 

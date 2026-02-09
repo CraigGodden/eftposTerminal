@@ -17,7 +17,6 @@ import com.linkly.idlescreen.phone.app.RenderType
 import com.linkly.idlescreen.phone.app.TextAlignment
 import com.linkly.idlescreen.phone.plugin.BaseModule
 
-import com.linkly.idlescreen.phone.plugin.PayAppBaseModule
 import com.linkly.idlescreen.phone.plugin.ModuleManifestInterface
 import com.linkly.idlescreen.phone.plugin.ModuleResult
 import com.linkly.idlescreen.phone.plugin.PluginManager
@@ -27,15 +26,11 @@ import kotlinx.serialization.json.JsonObject
 class ConfigurationModule : BaseModule() {
 
     override val manifest: ModuleManifestInterface = ConfigurationManifest()
-    override fun onPowerUp(): ModuleResult {
-        moduleEnabled = true
-        return ModuleResult.Continue
-    }
 
     override fun onModuleEnabled() {
         debug("onModuleEnabled")
     }
-    override fun onSystemReady(): ModuleResult {
+    override fun onSystemReady() {
 
         // Get these from TMS and configure the status bar
 
@@ -158,8 +153,6 @@ class ConfigurationModule : BaseModule() {
           //  addSecondaryScreen(node = widgetRender )
 
         }
-
-        return ModuleResult.Continue
     }
 
 

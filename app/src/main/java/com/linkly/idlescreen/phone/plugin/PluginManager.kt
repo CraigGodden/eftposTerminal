@@ -1,5 +1,6 @@
 package com.linkly.idlescreen.phone.plugin
 
+import com.linkly.idlescreen.phone.PayApp.PayAppModuleRegistry
 import com.linkly.idlescreen.phone.PayApp.PayCfg
 import com.linkly.idlescreen.phone.app.RenderNode
 import com.linkly.idlescreen.phone.app.Action
@@ -83,6 +84,7 @@ object PluginManager {
     fun sendPowerUpToModules() {
         runPlugins(ModuleEntryPoints.OnPowerUp) { plugin ->
             (plugin as? BaseModule)?.PowerUpEvent() ?: plugin.onPowerUp()
+            ModuleResult.Continue
         }
     }
 

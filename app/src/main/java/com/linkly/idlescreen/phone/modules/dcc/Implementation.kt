@@ -11,7 +11,6 @@ import com.linkly.idlescreen.phone.modules.dcc.ui.DccScreen
 import com.linkly.idlescreen.phone.plugin.BaseModule
 import com.linkly.idlescreen.phone.plugin.ModuleManifestInterface
 import com.linkly.idlescreen.phone.plugin.ModuleResult
-import com.linkly.idlescreen.phone.plugin.PayAppBaseModule
 import com.linkly.idlescreen.phone.plugin.PluginManager
 import kotlinx.serialization.json.JsonObject
 import java.text.NumberFormat
@@ -41,7 +40,10 @@ class DccModule : BaseModule() {
             return ModuleResult.Continue
 
 
-        showScreen { modifier, onFinished ->
+        // Show a getting rates screen --> no block
+        // Get rates from Orbit --> block
+        // Show the Rate select screen --> block
+        showScreen(asDialog = false, blocked = false ) { modifier, onFinished ->
             DccScreen(
                 transRec = transRec,
                 modifier = modifier,
@@ -60,11 +62,11 @@ class DccModule : BaseModule() {
                     // Persist the choice so the engine/host can see it.
                     transRec.hostExtensionData.put("dccCurrency", if (useUsd) "USD" else "AUD")
                     debug("DCC choice: currency=${if (useUsd) "USD" else "AUD"}")
-                    onFinished(ModuleResult.Continue)
+                    onFinished(true)
                 },
                 onCancel = {
                     debug("DCC cancelled by user")
-                    onFinished(ModuleResult.EndCancel)
+                    onFinished(true)
                 }
             )
         }

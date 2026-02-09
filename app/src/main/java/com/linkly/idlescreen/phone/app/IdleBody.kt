@@ -16,9 +16,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.linkly.idlescreen.phone.plugin.BaseModule
-import com.linkly.idlescreen.phone.plugin.ModuleCallbacks
-import com.linkly.idlescreen.phone.plugin.PayAppInterface
-import com.linkly.idlescreen.phone.plugin.PluginManager
 
 
 @Composable
@@ -32,12 +29,11 @@ fun IdleBody(
     modules: List<BaseModule>,
     badges: List<AppLineBadge>,
     setWidgetGridAutoColumns: (Int) -> Unit,
-    asset: (String?) -> String?,
     dispatch: (Action?) -> Unit,
     launcherState: Boolean,
 ) {
 
-    Background(theme, ::asset)
+    Background(theme)
 
     Column(Modifier.fillMaxSize()) {
 
@@ -61,13 +57,13 @@ fun IdleBody(
 
         // --- System-bar widget section (very top, above StatusBar) ---
         if (systemBarWidgets.isNotEmpty()) {
-            WidgetGrid(theme, systemBarWidgets, asset, dispatch)
+            WidgetGrid(theme, systemBarWidgets, dispatch)
             Spacer(Modifier.height(gap))
         }
 
         // --- Status bar + side-effect widgets (badges, card logos) ---
         statusBarState?.let { sb ->
-            StatusBar(theme, sb, asset, dispatch)
+            StatusBar(theme, sb, dispatch)
 
             val cardLogoPos = theme.style.cardLogoBar?.position ?: CardLogoPosition.NONE.name
             val badgePos = theme.style.badgeBar?.position ?: BadgeBarPosition.NONE.name
@@ -98,14 +94,13 @@ fun IdleBody(
             theme = theme,
             widgets = topSectionWidgets,
             gap = gap,
-            asset = asset,
             dispatch = dispatch
         )
 
         // Middle: advertising fills remaining space; if none, spacer keeps bottom anchored
         if (advertisingState != null) {
             Box(modifier = Modifier.weight(1f)) {
-                Advertising(theme, advertisingState, asset, dispatch)
+                Advertising(theme, advertisingState,dispatch)
             }
         } else {
             Spacer(Modifier.weight(1f))
@@ -118,28 +113,29 @@ fun IdleBody(
                 theme = theme,
                 widgets = bottomSectionWidgets,
                 gap = gap,
-                asset = asset,
                 dispatch = dispatch
             )
 
-            launchBarState?.let { baseLaunchBar ->
+            launchBarPluginEntries.let {
+                launchBarState?.let { baseLaunchBar ->
 
-                val merged = mergeLaunchBarPayload(
-                    theme = theme,
-                    baseLaunchBar = baseLaunchBar,
-                    pluginEntries = launchBarPluginEntries,
-                    modules = modules
-                )
+                    val merged = mergeLaunchBarPayload(
+                        theme = theme,
+                        baseLaunchBar = baseLaunchBar,
+                        pluginEntries = launchBarPluginEntries,
+                        modules = modules
+                    )
 
-                if (merged.items.isNotEmpty()) {
-                    LaunchBar(theme, merged, asset, dispatch)
+                    if (merged.items.isNotEmpty()) {
+                        LaunchBar(theme, merged,  dispatch)
+                    }
                 }
             }
         }
     }
 
     // Wandering sprites over idle screen, driven by all active spriteConfigs
-    RenderIdleSprites(asset = ::asset, isLauncherOpen = launcherState)
+    RenderIdleSprites( isLauncherOpen = launcherState)
 }
 
 @Composable
@@ -147,7 +143,6 @@ fun DrawWidgetSection(
     theme: IdleScreenLayout,
     widgets: List<WidgetPayload>,
     gap: Dp,
-    asset: (String?) -> String?,
     dispatch: (Action?) -> Unit
 ) {
     if (widgets.isEmpty()) return
@@ -158,7 +153,7 @@ fun DrawWidgetSection(
     @Composable
     fun draw(list: List<WidgetPayload>) {
         if (list.isNotEmpty()) {
-            WidgetGrid(theme, list, asset, dispatch)
+            WidgetGrid(theme, list, dispatch)
             Spacer(Modifier.height(gap))
         }
     }
@@ -167,6 +162,8 @@ fun DrawWidgetSection(
     draw(normal)
     draw(pinnedBottom)
 }
+
+
 fun mergeLaunchBarPayload(
     theme: IdleScreenLayout,
     baseLaunchBar: LaunchBarPayload,
@@ -181,7 +178,7 @@ fun mergeLaunchBarPayload(
         val themeItems: List<LaunchBarItem> =
             themeLaunchBarStyle.items?.map { cfg ->
 
-                val module = modules.find { it.manifest?.moduleId == cfg.appId }
+                val module = modules.find { it.manifest.moduleId == cfg.appId }
                 val manifest = module?.manifest
                 val screen = manifest?.findScreenByName(cfg.screenName)
 

@@ -38,7 +38,6 @@ data class IdleToast(
 @Composable
 fun ToastCard(
     toast: IdleToast,
-    asset: (String?) -> String?,
     onClicked: (id: String, dismissOnly: Boolean) -> Unit,
     theme: IdleScreenLayout? = null,
 ) {
@@ -138,7 +137,6 @@ fun ToastCard(
 @Composable
 fun DrawToasts(
     theme: IdleScreenLayout,
-    asset: (String?) -> String?,
     dispatch: (Action?) -> Unit,
     toastsState: List<IdleToast>,
     onClearToast: (String) -> Unit,
@@ -156,7 +154,6 @@ fun DrawToasts(
             key(toast.id) {
                 ToastCard(
                     toast = toast,
-                    asset = asset,
                     onClicked = { clickedId, dismissOnly ->
                         if (!dismissOnly) {
                             toast.onClick?.let(dispatch)

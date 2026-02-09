@@ -79,7 +79,7 @@ private fun IdleSprite(
 
 @Composable
 fun IdleSpriteLayer(
-    asset: (String?) -> String?,
+   // asset: (String?) -> String?,
     isActive: Boolean,
     spriteAssetPath: String,
     spriteSizeDp: Float,
@@ -114,7 +114,6 @@ fun IdleSpriteLayer(
  */
 @Composable
 fun RenderIdleSprites(
-    asset: (String?) -> String?,
     isLauncherOpen: Boolean
 ) {
     val spriteConfigs = PluginManager.getSpriteConfigs()
@@ -125,7 +124,6 @@ fun RenderIdleSprites(
         val count = cfg.count.coerceAtLeast(0)
         if (count > 0) {
             IdleSpriteLayer(
-                asset = asset,
                 isActive = !isLauncherOpen,
                 spriteAssetPath = cfg.icon,
                 spriteSizeDp = 48f,

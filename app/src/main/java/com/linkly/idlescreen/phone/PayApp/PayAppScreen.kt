@@ -9,8 +9,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.linkly.idlescreen.phone.plugin.GetCardButton
-import com.linkly.idlescreen.phone.plugin.PayAppInterface
-import com.linkly.idlescreen.phone.plugin.PayAppModuleRegistry
+import com.linkly.idlescreen.phone.PayApp.PayAppModuleRegistry
 import com.linkly.idlescreen.phone.plugin.ModuleEntryPoints
 import com.linkly.idlescreen.phone.plugin.PluginManager
 import com.linkly.idlescreen.phone.plugin.ModuleResult
@@ -194,24 +193,24 @@ fun PayAppScreen(
         var nextState = defaultNext
 
         for (module in modules) {
-            val engine = module
-            if (!engine.moduleEnabled) continue
+         //   val engine = module
+            if (!module.moduleEnabled) continue
 
             val result = when (entryPoint) {
                 // Per-sale entry points we care about in the payment flow
-                ModuleEntryPoints.OnTxnStart      -> engine.onTxnStart(transRec)
-                ModuleEntryPoints.OnGetCard       -> engine.onGetCard(transRec)
-                ModuleEntryPoints.OnCardRead      -> engine.onCardRead(transRec)
-                ModuleEntryPoints.OnAccountSelect -> engine.onAccountSelect(transRec)
-                ModuleEntryPoints.OnPinEntry      -> engine.onPinEntry(transRec)
-                ModuleEntryPoints.OnPinEntered    -> engine.onPinEntered(transRec)
-                ModuleEntryPoints.OnHostMessageSend    -> engine.onHostMessageSend(transRec)
-                ModuleEntryPoints.OnHostMessageResponse    -> engine.onHostMessageResponse(transRec)
-             //   ModuleEntryPoints.OnPrint         -> engine.onPrint(transRec)
-                ModuleEntryPoints.OnPrinted       -> engine.onPrinted(transRec)
-                ModuleEntryPoints.OnPosResponse   -> engine.onPosResponse(transRec)
-                ModuleEntryPoints.OnTxnComplete   -> engine.onTxnComplete(transRec)
-                ModuleEntryPoints.OnTxnRatingEnd  -> engine.onTxnRatingEnd(transRec)
+                ModuleEntryPoints.OnTxnStart      -> module.onTxnStart(transRec)
+                ModuleEntryPoints.OnGetCard       -> module.onGetCard(transRec)
+                ModuleEntryPoints.OnCardRead      -> module.onCardRead(transRec)
+                ModuleEntryPoints.OnAccountSelect -> module.onAccountSelect(transRec)
+                ModuleEntryPoints.OnPinEntry      -> module.onPinEntry(transRec)
+                ModuleEntryPoints.OnPinEntered    -> module.onPinEntered(transRec)
+                ModuleEntryPoints.OnHostMessageSend    -> module.onHostMessageSend(transRec)
+                ModuleEntryPoints.OnHostMessageResponse    -> module.onHostMessageResponse(transRec)
+             //   ModuleEntryPoints.OnPrint         -> module.onPrint(transRec)
+                ModuleEntryPoints.OnPrinted       -> module.onPrinted(transRec)
+                ModuleEntryPoints.OnPosResponse   -> module.onPosResponse(transRec)
+                ModuleEntryPoints.OnTxnComplete   -> module.onTxnComplete(transRec)
+                ModuleEntryPoints.OnTxnRatingEnd  -> module.onTxnRatingEnd(transRec)
 
                 // All other entry points are dispatched from the engine/idle host
                 // via PluginManager and do not need PayAppScreen involvement.
@@ -315,23 +314,23 @@ fun PayAppScreen(
 
                         module.Content(modifier = Modifier.fillMaxSize(),
                             onExit = { result ->
-                                when (currentState) {
-                                    PayState.START           -> markPluginsRunFor(PayState.START,           ModuleEntryPoints.OnTxnStart)
-                                    PayState.GET_CARD        -> markPluginsRunFor(PayState.GET_CARD,        ModuleEntryPoints.OnGetCard)
-                                    PayState.AFTER_CARD_READ -> markPluginsRunFor(PayState.AFTER_CARD_READ, ModuleEntryPoints.OnCardRead)
-                                    PayState.GET_ACCOUNT     -> markPluginsRunFor(PayState.GET_ACCOUNT,     ModuleEntryPoints.OnAccountSelect)
-                                    PayState.GET_PIN         -> markPluginsRunFor(PayState.GET_PIN,         ModuleEntryPoints.OnPinEntry)
-                                    PayState.PROCESSING      -> markPluginsRunFor(PayState.PROCESSING,      ModuleEntryPoints.OnHostMessageSend)
-                                    PayState.PRINTING        -> markPluginsRunFor(PayState.PRINTING,        ModuleEntryPoints.OnPrint)
-                                    PayState.AFTER_PRINT     -> markPluginsRunFor(PayState.AFTER_PRINT,     ModuleEntryPoints.OnPrinted)
-                                    PayState.POS_RESPONSE     -> markPluginsRunFor(PayState.POS_RESPONSE,     ModuleEntryPoints.OnPosResponse)
-                                    PayState.END             -> {
-                                        markPluginsRunFor(PayState.END,             ModuleEntryPoints.OnTxnComplete)
-                                        markPluginsRunFor(PayState.END,             ModuleEntryPoints.OnTxnRatingEnd)
-                                    }
-                                    else -> Unit
-                                }
-                                advanceFullScreenQueue(result)
+//                                when (currentState) {
+//                                    PayState.START           -> markPluginsRunFor(PayState.START,           ModuleEntryPoints.OnTxnStart)
+//                                    PayState.GET_CARD        -> markPluginsRunFor(PayState.GET_CARD,        ModuleEntryPoints.OnGetCard)
+//                                    PayState.AFTER_CARD_READ -> markPluginsRunFor(PayState.AFTER_CARD_READ, ModuleEntryPoints.OnCardRead)
+//                                    PayState.GET_ACCOUNT     -> markPluginsRunFor(PayState.GET_ACCOUNT,     ModuleEntryPoints.OnAccountSelect)
+//                                    PayState.GET_PIN         -> markPluginsRunFor(PayState.GET_PIN,         ModuleEntryPoints.OnPinEntry)
+//                                    PayState.PROCESSING      -> markPluginsRunFor(PayState.PROCESSING,      ModuleEntryPoints.OnHostMessageSend)
+//                                    PayState.PRINTING        -> markPluginsRunFor(PayState.PRINTING,        ModuleEntryPoints.OnPrint)
+//                                    PayState.AFTER_PRINT     -> markPluginsRunFor(PayState.AFTER_PRINT,     ModuleEntryPoints.OnPrinted)
+//                                    PayState.POS_RESPONSE     -> markPluginsRunFor(PayState.POS_RESPONSE,     ModuleEntryPoints.OnPosResponse)
+//                                    PayState.END             -> {
+//                                        markPluginsRunFor(PayState.END,             ModuleEntryPoints.OnTxnComplete)
+//                                        markPluginsRunFor(PayState.END,             ModuleEntryPoints.OnTxnRatingEnd)
+//                                    }
+//                                    else -> Unit
+//                                }
+                                advanceFullScreenQueue(ModuleResult.Continue)
                             }
                         )
                     }

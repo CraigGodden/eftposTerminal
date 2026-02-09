@@ -13,7 +13,6 @@ import androidx.compose.ui.unit.Dp
 @Composable
 fun StatusBarMenuButton(
     theme: IdleScreenLayout,
-    asset: (String?) -> String?,
     dispatch: (Action?) -> Unit,
     modifier: Modifier = Modifier,
     menuIconSize: Dp = (theme.style.buttons?.menuButton?.iconSizeDp ?: 24).dp

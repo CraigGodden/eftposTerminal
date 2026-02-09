@@ -229,7 +229,6 @@ data class LaunchBarStyle(
 
 @Serializable
 data class LaunchBarItemConfig(
-
     val type: String? = null,
     val appId: String? = null,
     val icon: String? = null,
@@ -477,7 +476,7 @@ private fun Map<String, String>.resolveColor(
 
 
 // -- Convert our theme colors into Material Versions
-fun IdleScreenLayout.toMaterialColorScheme(mode: String = "light"): ColorScheme {
+fun IdleScreenLayout.toMaterialColorScheme(): ColorScheme {
     return lightColorScheme(
         primary              = colors.resolveColor("primary",              defaultPrimaryColour),
         onPrimary            = colors.resolveColor("onPrimary",            defaultOnPrimaryColour),

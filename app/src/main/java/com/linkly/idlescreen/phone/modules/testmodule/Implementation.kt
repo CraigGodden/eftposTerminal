@@ -26,13 +26,10 @@ import com.linkly.idlescreen.phone.app.SpacerConfig
 import com.linkly.idlescreen.phone.app.TextAlignment
 import com.linkly.idlescreen.phone.app.ToggleRowConfig
 import com.linkly.idlescreen.phone.app.WidgetSection
-import com.linkly.idlescreen.phone.app.debugCodePoints
 import com.linkly.idlescreen.phone.plugin.GetCardButton
-import com.linkly.idlescreen.phone.plugin.PayAppBaseModule
 import com.linkly.idlescreen.phone.plugin.PluginManager.addGetCardButton
 import com.linkly.idlescreen.phone.plugin.ModuleManifestInterface
 import com.linkly.idlescreen.phone.plugin.ModuleResult
-import com.linkly.idlescreen.phone.plugin.PluginUiLaunchable
 import com.linkly.idlescreen.phone.modules.testmodule.ui.TestModuleAppUi
 import com.linkly.idlescreen.phone.modules.testmodule.ui.TestModuleFullScreen
 import com.linkly.idlescreen.phone.modules.testmodule.ui.TestModulePowerUpScreen
@@ -631,7 +628,7 @@ class TestModule : BaseModule() {
         // remove launch bar entry when disabled
         removeGetCardButton(cardType = "INTERNATIONAL")
     }
-    override fun onPowerUp(): ModuleResult {
+    override fun onPowerUp() {
 
        // Start the updateBasket Demo
   //      scheduleIntervalTimer(id = "updateBasket", intervalMs = 3000)
@@ -658,11 +655,10 @@ class TestModule : BaseModule() {
                     {
                         result: ModuleResult ->
                         removeSecondaryScreen()
-                        onFinished(result)
+                        onFinished(true)
                     }
             )
         }
-        return ModuleResult.Continue
     }
 
     override fun onBasketData(basket: JsonObject) {
@@ -675,7 +671,7 @@ class TestModule : BaseModule() {
     }
 
 
-    override fun onSystemReady(): ModuleResult {
+    override fun onSystemReady() {
         debug("onSystemReady: currentVars=$currentVars")
 
         val at = System.currentTimeMillis() + 1 * 20_000L
@@ -690,42 +686,36 @@ class TestModule : BaseModule() {
             intervalMs = 40_000L
         )
         debug("Scheduled interval timer 'example-heartbeat' every 40s")
-
-        return ModuleResult.Continue
     }
 
     override fun onTxnRatingEnd(transRec: TransRec): ModuleResult {
         debug("onTxnRatingEnd: currentVars=$currentVars")
         return ModuleResult.Continue
     }
-    override fun onTimedEvent(id: String): ModuleResult {
-        return when (id) {
+    override fun onTimedEvent(id: String) {
+         when (id) {
             "updateBasket" -> {
                 debug("updateBasket")
                 drawBasketWidget()
-                ModuleResult.Continue
+
             }
             "example-heartbeat" -> {
                 debug("example-heartbeat fired")
-                ModuleResult.Continue
             }
             "example-one-shot" -> {
                 debug("example-one-shot fired")
                 // Re-schedule example-one-shot 20s later if desired
                 val next = System.currentTimeMillis() + 1 * 20_000L
                 scheduleOneShotTimer("example-one-shot", next)
-                ModuleResult.Continue
             }
-            else -> ModuleResult.Continue
+            else -> {}
         }
     }
-    override fun onClientDisconnect(): ModuleResult {
+    override fun onClientDisconnect(id:String ) {
         removeFromSystemBar(id = "PosStatus" )
-        return ModuleResult.Continue
     }
-    override fun onClientConnect(): ModuleResult {
+    override fun onClientConnect(id:String ) {
         addToSystemBar(id = "PosStatus", icon = "icons/pay-48.png" )
-        return ModuleResult.Continue
     }
 
     override fun onTxn(mpos2Request: Any): ModuleResult {

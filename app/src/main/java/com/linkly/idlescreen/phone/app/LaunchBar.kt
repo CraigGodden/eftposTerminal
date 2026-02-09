@@ -25,7 +25,6 @@ import com.linkly.idlescreen.phone.components.resolveThemeColor
 fun LaunchBar(
     theme: IdleScreenLayout,
     launchBar: LaunchBarPayload,
-    asset: (String?) -> String?,
     dispatch: (Action?) -> Unit
 ) {
     val lb = theme.style.launchBar
@@ -181,8 +180,7 @@ fun LaunchBar(
         // Bottom: powered-by Linkly image centered at the bottom of the bar, themed via style.linkly
         if (showPoweredBy) {
             PoweredByLogo(
-                theme =theme,
-                asset = asset
+                theme =theme
             )
         }
     }

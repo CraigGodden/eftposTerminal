@@ -13,6 +13,13 @@ import com.linkly.idlescreen.phone.app.WidgetSection
 import com.linkly.idlescreen.phone.plugin.PluginManager.idleHostCallbacks
 import kotlinx.serialization.json.JsonObject
 
+
+/** Simple description of a plugin-added button on the GetCard screen. */
+data class GetCardButton(
+    val label: String,
+    val icon: String? = null,
+    val cardType: String
+)
 /**
  * Engine-visible contract: what a plugin can do.
  * No state backing fields here.
@@ -30,20 +37,19 @@ interface ModuleContract {
     var onlyLaunchIfStandalone: Boolean
     var widgetNodeName: String
     var widgetFileName: String
+    var launchableScreens: List<LaunchableScreen>
 
     // ---- Auto events that fire when a module is enabled or disabled via TMS
     fun onModuleEnabled(){}
     fun onModuleDisabled(){}
     // Every module gets this event.
-    fun onPowerUp(): ModuleResult = ModuleResult.Continue
-    // Module that are configured get this event
-//    fun onNewConfiguration(config: JsonObject): ModuleResult = ModuleResult.Continue
-
+    fun onPowerUp(){}
     // called after every module has been initialised.
-    fun onSystemReady(): ModuleResult = ModuleResult.Continue
+    fun onSystemReady(){}
+
     //---- THS Events
     fun onHealthMessage(): Map.Entry<String, JsonObject>? = null
-    fun onHealthMessageResponse(response: JsonObject): ModuleResult = ModuleResult.Continue
+    fun onHealthMessageResponse(response: JsonObject){}
     // ---- Lifecycle / engine hooks (defaults)
     fun onTxn(mpos2Request: Any): ModuleResult = ModuleResult.Continue
     fun onTxnStart(transRec: TransRec): ModuleResult = ModuleResult.Continue
@@ -76,8 +82,8 @@ interface ModuleContract {
     fun onPrinted(transRec: TransRec): ModuleResult = ModuleResult.Continue
 
     // ----- Client Comms Events
-    fun onClientConnect(): ModuleResult = ModuleResult.Continue
-    fun onClientDisconnect(): ModuleResult = ModuleResult.Continue
+    fun onClientConnect(id:String){}
+    fun onClientDisconnect(id:String){}
 
 
     fun onPosMessageRequest(posMessage: Any): ModuleResult = ModuleResult.Continue
@@ -110,34 +116,21 @@ interface ModuleContract {
      * Called when a scheduled timer for this module fires (interval or one-shot).
      * The module can use [id] to distinguish different timers.
      */
-    fun onTimedEvent(id: String): ModuleResult = ModuleResult.Continue
+    fun onTimedEvent(id: String){}
 
     // --- Card logo helpers ---
     /** Add a card logo to the idle screen for this module. */
-    fun addCardLogo(icon: String, hint: String? = null) {
-        PluginManager.addCardLogo(manifest.moduleId, icon, hint)
+    fun addCardLogo(icon: String, hint: String? = null) {}
+    fun getCardLogoList(): List<CardLogo> {  return emptyList()
     }
-    fun getCardLogoList(): List<CardLogo> = PluginManager.getCardLogoList()
 
     /** Remove all card logos previously added by this module. */
-    fun clearMyCardLogos() {
-        PluginManager.removeCardLogosForModule(manifest.moduleId)
-    }
+    fun clearMyCardLogos(){}
 
-    // --- Sprite helpers ---
-    /**
-     * Request idle sprites to be updated with the given icon and count.
-     * When [count] > 0, this upserts a sprite set identified by [spriteSetId] for
-     * this module; when [count] <= 0, that set is removed.
-     */
-    fun updateSprites(spriteSetId: String, icon: String, count: Int) {
-        PluginManager.updateSprites(manifest.moduleId, spriteSetId, icon, count)
-    }
+    fun updateSprites(spriteSetId: String, icon: String, count: Int) {}
 
     // PayApp Interface
-    fun doMPOS2Request(mpos2Request: JsonObject){
-        PluginManager.doMpos2Request(mpos2Request, manifest.moduleId);
-    }
+    fun doMPOS2Request(mpos2Request: JsonObject){}
 
     // ---- Convenience helpers that do NOT require stored state (just PluginManager)
     fun updateWidget(
@@ -151,27 +144,9 @@ interface ModuleContract {
         backgroundColor: String? = null,
         showBorder: Boolean? = null,
         autoDismissAfterMs: Long? = null,
-    ) {
-        if (!allowWidget) return
+    ) {}
 
-        // Forward section, span, pin hints, background override, and border override so IdleRenderer can position and style widgets.
-        PluginManager.updateWidget(
-            widgetAppId,
-            newRender,
-            onClick,
-            spanColumns,
-            section,
-            pinToTop,
-            pinToBottom,
-            backgroundColor,
-            showBorder,
-            autoDismissAfterMs
-        )
-    }
-
-    fun removeWidget(widgetAppId: String) {
-        PluginManager.removeWidget(widgetAppId)
-    }
+    fun removeWidget(widgetAppId: String) {}
 
     fun updateStatusBarBadge(
         key: String,
@@ -180,157 +155,44 @@ interface ModuleContract {
         onClick: IdleAction? = null,
         badgeValue: Int? = null,
         badgeDotStyleOverride: BadgeDotStyle? = null,
-    ) {
-        if (!allowBadge) return
-        PluginManager.updateStatusBarBadge(key, icon, text, onClick, badgeValue, badgeDotStyleOverride)
-    }
+    ) {}
 
-    fun removeStatusBarBadge(key: String) {
-        PluginManager.removeStatusBarBadge(key)
-    }
+    fun removeStatusBarBadge(key: String) {}
 
     // --- System bar helpers ---
     /**
      * Add or update a system-line icon identified by appId, shown on the
      * status bar's top row (systemLine.systemIcons).
      */
-    fun addToSystemBar(id: String, label: String?=null, icon: String? = null, hint: String? = null) {
-        PluginManager.addSystemBarEntry(id, label, icon, hint)
-    }
+    fun addToSystemBar(id: String, label: String?=null, icon: String? = null, hint: String? = null) {}
 
     /**
      * Remove a previously added system-line icon by appId.
      */
-    fun removeFromSystemBar(id: String) {
-        PluginManager.removeSystemBarEntry(id)
-    }
-
-    // --- New: helper for adding buttons to the GetCard screen ---
-    /**
-     * Register an extra button on the Get Card screen.
-     * @param label Text label shown on the button
-     * @param icon Optional icon path, relative to idle asset base
-     * @param cardType Value to assign to transRec.cardType when pressed
-     */
-    fun addGetCardButton(label: String, icon: String? = null, cardType: String) {
-        PluginManager.addGetCardButton(GetCardButton(label = label, icon = icon, cardType = cardType))
-    }
-
-    /**
-     * Remove previously added Get Card buttons that match the given label and/or cardType.
-     * If either parameter is null, it is ignored in the match.
-     */
-    fun removeGetCardButton(label: String? = null, cardType: String? = null) {
-        PluginManager.removeGetCardButton { btn ->
-            (label == null || btn.label == label) &&
-            (cardType == null || btn.cardType == cardType)
-        }
-    }
+    fun removeFromSystemBar(id: String) {}
+    fun addGetCardButton(label: String, icon: String? = null, cardType: String) {}
+    fun removeGetCardButton(label: String? = null, cardType: String? = null) {}
 
     // --- Toast helpers ---
-    /**
-     * Request a toast on the idle screen. If timeoutMs is 0, the toast will
-     * persist until the user taps it.
-     */
     fun addToast(icon: String? = null, text: String, onClick: IdleAction? = null, timeoutMs: Long = 3000L): String {
-        val toast = IdleToast(
-            ownerModuleId = manifest.moduleId,
-            icon = icon,
-            text = text,
-            onClick = onClick,
-            timeoutMs = timeoutMs
-        )
-
-
-       if (!allowToasts) return ""
-        PluginManager.addToast(toast)
-        return toast.id
+        return ""
     }
-
-    /** Remove a toast previously added via addToast by id. */
-    fun removeToast(toastId: String) {
-        PluginManager.removeToast(toastId)
-    }
-
-    /** Remove all toasts that were created by this module. */
-    fun removeAllMyToasts() {
-        PluginManager.removeAllToastsForModule(manifest.moduleId)
-    }
-
-    /** Get the current number of active toasts created by this module. */
-    fun getMyToastCount(): Int {
-        return PluginManager.getToastCountForModule(manifest.moduleId)
-    }
-
-    /** Replace the status bar's internal cardLogos array with the given list.
-     *  Scrolling is enabled by default; layout details (position, gaps, theme speed)
-     *  are controlled by the theme and StatusBarCardLogos defaults.
-     */
-    fun setCardLogos(items: List<IconText>) {
-        PluginManager.setStatusBarCardLogos(
-            StatusBarCardLogos(items = items)
-        )
-    }
-
-    // --- Launch Bar helpers ---
-
-    fun updateLaunchBarDotValue( screen: LaunchableScreen,  dotValue: Int? = null,dotStyle: BadgeDotStyle? = null, ){
-        PluginManager.updateLaunchBarDotValue(manifest.moduleId, screen)
-    }
+    fun removeToast(toastId: String) {}
+    fun removeAllMyToasts() {}
+    fun getMyToastCount(): Int {return 0}
+    fun setCardLogos(items: List<IconText>) {}
+    fun updateLaunchBarDotValue( screen: LaunchableScreen,  dotValue: Int? = null,dotStyle: BadgeDotStyle? = null, ){}
 
     // --- Advertising helpers ---
-    /** Replace the current advertising items with a single image ad. */
-    fun setAdvertisingImage(file: String, durationMs: Long? = null, onClick: IdleAction? = null) {
-        PluginManager.setAdvertisingImage(file, durationMs, onClick)
-    }
+    fun setAdvertisingImage(file: String, durationMs: Long? = null, onClick: IdleAction? = null) {}
+    fun appendAdvertisingItems(extraItems: List<AdItem>) {}
+    fun clearAdvertising() {}
+    fun setStatusBarBadgesEnabled(enabled: Boolean) {}
+    fun getStatusBarBadges(): List<AppLineBadge> {return emptyList()}
 
-    /** Append multiple advertising items to the current list. */
-    fun appendAdvertisingItems(extraItems: List<AdItem>) {
-        PluginManager.appendAdvertisingItems(extraItems)
-    }
-
-    /** Clear all advertising content (no items, no click action). */
-    fun clearAdvertising() {
-        PluginManager.clearAdvertising()
-    }
-
-    /** Globally enable or disable status-bar badge rendering. */
-    fun setStatusBarBadgesEnabled(enabled: Boolean) {
-        PluginManager.setStatusBarBadgesEnabled(enabled)
-    }
-
-    /** Get the current list of status-bar badges. */
-    fun getStatusBarBadges(): List<AppLineBadge> {
-        return PluginManager.getStatusBarBadges()
-    }
-
-
-    fun addSecondaryScreen(node: RenderNode, screenName:String? = null,
-                           //removeOnExit: Boolean,
-                           width: Int = -1) {
-        PluginManager.addSecondaryScreen(
-            ownerModuleId= manifest.moduleId,
-            node = node,
-            //removeOnExit = removeOnExit,
-            screenName = screenName,
-            width = width
-
-
-        )
-    }
-    fun removeSecondaryScreen(screenName:String? = null) {
-        idleHostCallbacks?.removeSecondaryScreen(ownerModuleId = manifest.moduleId,screenName = screenName)
-    }
-
-    fun removeSecondaryScreen() {
-        idleHostCallbacks?.removeSecondaryScreen(ownerModuleId = manifest.moduleId)
-    }
+    fun addSecondaryScreen(node: RenderNode, screenName:String? = null,width: Int = -1) {}
+    fun removeSecondaryScreen(screenName:String? = null) {}
+    fun removeSecondaryScreen() {}
 
 }
 
-/** Simple description of a plugin-added button on the GetCard screen. */
-data class GetCardButton(
-    val label: String,
-    val icon: String? = null,
-    val cardType: String
-)

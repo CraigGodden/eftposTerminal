@@ -10,10 +10,6 @@ import com.linkly.idlescreen.phone.app.BadgeDotStyle
 import com.linkly.idlescreen.phone.app.IdleToast
 import kotlinx.serialization.json.JsonObject
 
-/**
- * Callbacks exposed by the Idle host so modules/plugins can update
- * widgets, badges, system icons, and persist their own JSON vars.
- */
 interface ModuleCallbacks {
 
     /** Globally enable or disable all module-driven widgets on the idle screen. */
@@ -108,18 +104,14 @@ interface ModuleCallbacks {
 
     // Owner-aware secondary screen operations
     fun addSecondaryScreen(ownerModuleId: String, node: RenderNode, removeOnExit: Boolean = true, screenName: String? = null, width:Int)
+    fun updateSecondaryScreen(ownerModuleId: String, node: RenderNode, screenName: String? = null)
     fun removeSecondaryScreen(ownerModuleId: String,  screenName: String? = null)
     fun removeSecondaryScreen( screenName: String? = null)
 
-    /**
-     * Update the stored secondary-screen RenderNode for this owner without
-     * changing which entry is active. Useful when preparing the next view
-     * while another module’s screen is on top.
-     */
-    fun updateSecondaryScreen(ownerModuleId: String, node: RenderNode, screenName: String? = null)
 
     // Allow modules to query the current autoColumns used by WidgetGrid.
     fun getWidgetGridAutoColumns(): Int
+
 
     fun setUiScreenRequest(uiRequest: PluginUiShowScreen)
     fun setUiScreenRequestIdle(uiRequest: PluginUiLaunchable)

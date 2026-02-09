@@ -19,14 +19,22 @@ import kotlinx.serialization.json.put
  */
 
 
+
+
+val rootFileDir = "files/banner"
+
 fun getThemeModuleVars(): List<ModuleVarSpec> = listOf(
+
+
 
     ModuleVarSpec(
         name = "bannerName",
         themePath = StyleSection.banner.name,
         type = ModuleVarType.STRING,
-        defaultValue = "icons/banner.png",
-        controlType = ModuleControlType.TEXT,
+        defaultValue = "banner.png",
+        controlType = ModuleControlType.FILE_PICKER,
+
+        rootDir = rootFileDir,
         description = "Banner Image to display at the top of the Status Bar"
     ),
 

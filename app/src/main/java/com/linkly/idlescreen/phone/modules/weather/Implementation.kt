@@ -1,27 +1,19 @@
 package com.linkly.idlescreen.phone.modules.weather
 
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import com.linkly.idlescreen.phone.PayApp.TransRec
 import com.linkly.idlescreen.phone.app.Action
 import com.linkly.idlescreen.phone.app.ActionType
-import com.linkly.idlescreen.phone.app.ImageContentScale
-import com.linkly.idlescreen.phone.plugin.PayAppBaseModule
+
 import com.linkly.idlescreen.phone.plugin.ModuleManifestInterface
 import com.linkly.idlescreen.phone.plugin.ModuleResult
-import com.linkly.idlescreen.phone.plugin.PluginUiLaunchable
-import com.linkly.idlescreen.phone.app.KvItem
+
 import com.linkly.idlescreen.phone.app.RenderIconEmojiConfig
-import com.linkly.idlescreen.phone.app.RenderImageConfig
 import com.linkly.idlescreen.phone.app.RenderMetricConfig
 import com.linkly.idlescreen.phone.app.RenderNode
 import com.linkly.idlescreen.phone.app.RenderType
-import com.linkly.idlescreen.phone.app.WidgetSection
-import com.linkly.idlescreen.phone.modules.testmodule.ui.TestModuleAppUi
+
 import com.linkly.idlescreen.phone.modules.weather.ui.WeatherAppUi
 import com.linkly.idlescreen.phone.modules.weather.ui.WeatherPowerUpScreen
 import com.linkly.idlescreen.phone.plugin.BaseModule
-import com.linkly.idlescreen.phone.plugin.PluginManager
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
@@ -238,7 +230,7 @@ class Weather : BaseModule() {
     }
 
 
-    override fun onPowerUp(): ModuleResult {
+    override fun onPowerUp() {
         if (moduleEnabled) {
             // show a full screen on Power up for no good reason.
             showScreen { modifier, onFinished ->
@@ -247,15 +239,14 @@ class Weather : BaseModule() {
                     temp = temp,
                     onOk = {
                         // Done with Weather’s power-up UI, tell PayApp to move on.
-                        onFinished(ModuleResult.Continue)
+                        onFinished(true)
                     }
                 )
             }
         }
-        return ModuleResult.Continue
     }
 
-    override fun onClientDisconnect(): ModuleResult {
+    override fun onClientDisconnect(id:String ) {
         debug("onClientDisconnect")
         addToast(
             icon = "icons/network_wifi_online.png",
@@ -263,10 +254,9 @@ class Weather : BaseModule() {
             onClick = Action(type = ActionType.LAUNCH_APP, appId = manifest.moduleId),
             timeoutMs = 0
         )
-        return super.onClientDisconnect()
     }
 
-    override fun onClientConnect(): ModuleResult {
+    override fun onClientConnect(id:String ) {
         debug("onClientConnect")
         addToast(
             icon = "icons/network_wifi_online.png",
@@ -274,7 +264,6 @@ class Weather : BaseModule() {
             onClick = Action(type = ActionType.LAUNCH_APP, appId = manifest.moduleId),
             timeoutMs = 5000L
         )
-        return super.onClientConnect()
     }
     override fun onHealthMessage(): Map.Entry<String, JsonObject>? {
         // Keep the badge up to date whenever health is requested

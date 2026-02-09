@@ -1,6 +1,15 @@
 package com.linkly.idlescreen.phone.app
-import com.linkly.idlescreen.phone.plugin.ModuleCallbacks
+import android.content.Context
 import com.linkly.idlescreen.phone.plugin.PluginManager
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import java.io.IOException
+import kotlin.collections.component1
+import kotlin.collections.component2
+import kotlin.collections.iterator
+import kotlin.collections.set
+import kotlin.collections.toMutableMap
 
 
 fun asset(rel: String?): String? {
@@ -17,6 +26,7 @@ fun asset(rel: String?): String? {
     ) {
         return raw
     }
+
     val rel2 = raw.removePrefix("/")
 
     return "file:///android_asset/idle/$rel2"
@@ -98,4 +108,74 @@ fun drawBadgesAsWidget(theme: IdleScreenLayout, badges: List<AppLineBadge>) {
         )
 
     }
+}
+
+fun loadThemeFromAssets(context: Context): Pair<IdleScreenLayout?, String?> {
+
+    val json = Json { ignoreUnknownKeys = true }
+
+    fun mergeJsonPatch(base: JsonElement, patch: JsonElement): JsonElement {
+        if (patch !is JsonObject) return patch
+        if (base !is JsonObject) return patch
+
+        val merged = base.toMutableMap()
+        for ((key, patchValue) in patch) {
+            val baseValue = merged[key]
+            merged[key] = if (baseValue != null) {
+                mergeJsonPatch(baseValue, patchValue)
+            } else {
+                patchValue
+            }
+        }
+        return JsonObject(merged)
+    }
+
+    fun readAssetByFileNameOrPath(vararg namesOrPaths: String): String? {
+        // Only try the provided names/paths; no traversal.
+        for (candidate in namesOrPaths) {
+            try {
+                context.assets.open(candidate).bufferedReader().use { return it.readText() }
+            } catch (_: IOException) {
+                // try next
+            }
+        }
+        return null
+    }
+
+    val orbitTypography = readAssetByFileNameOrPath("idle/orbitTypography.json")
+        ?: readAssetByFileNameOrPath("idle/defaultTypography.json")
+        ?: error("defaultTypography.json must always exist")
+
+    val orbitThemeRaw = readAssetByFileNameOrPath("idle/orbitTheme.json")
+        ?: readAssetByFileNameOrPath("idle/defaultTheme.json")
+        ?: error("defaultTheme.json must always exist")
+
+
+    val orbitThemePatchRaw = readAssetByFileNameOrPath(
+        "idle/orbitThemePatch.json",
+    )
+
+    // add orbitTypography as a node in orbitTheme when available
+    val orbitTheme = if (orbitThemeRaw.contains("\"typography\":")) {
+        orbitThemeRaw.replace("\"typography\":", "\"typography\":$orbitTypography,")
+    } else {
+        orbitThemeRaw
+    }
+
+    val themeElem = Json.parseToJsonElement(orbitTheme)
+    val patchedElem = if (!orbitThemePatchRaw.isNullOrBlank()) {
+        val patchElem = try {
+            Json.parseToJsonElement(orbitThemePatchRaw)
+        } catch (_: Exception) {
+            null
+        }
+        if (patchElem != null) mergeJsonPatch(themeElem, patchElem) else themeElem
+    } else {
+        themeElem
+    }
+
+    val finalThemeString = json.encodeToString(JsonElement.serializer(), patchedElem)
+    val decodedTheme = json.decodeFromJsonElement(IdleScreenLayout.serializer(), patchedElem)
+
+    return decodedTheme to finalThemeString
 }

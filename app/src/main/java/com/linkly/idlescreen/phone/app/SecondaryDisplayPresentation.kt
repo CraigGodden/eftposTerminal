@@ -33,7 +33,6 @@ class SecondaryDisplayPresentation(
     display: Display,
     private val idleTheme: IdleScreenLayout,
     private val activeContentState: MutableState<SecondaryScreenContent?>,
-    private val asset: (String?) -> String?,
     private val dispatch: (Action?) -> Unit,
 ) : Presentation(context, display) {
 
@@ -89,7 +88,6 @@ class SecondaryDisplayPresentation(
                 SecondaryDisplayContent(
                     theme = idleTheme,
                     widgets = widgets,
-                    asset = asset,
                     dispatch = dispatch,
                 )
             }
@@ -118,10 +116,9 @@ class SecondaryDisplayPresentation(
 private fun SecondaryDisplayContent(
     theme: IdleScreenLayout,
     widgets: List<WidgetPayload>,
-    asset: (String?) -> String?,
     dispatch: (Action?) -> Unit,
 ) {
-    val colorScheme = theme.toMaterialColorScheme(mode = "light")
+    val colorScheme = theme.toMaterialColorScheme()
     val typography = theme.toMaterialTypography()
 
     MaterialTheme(colorScheme = colorScheme, typography = typography) {
@@ -132,7 +129,6 @@ private fun SecondaryDisplayContent(
                 WidgetGrid(
                     theme = theme,
                     widgets = widgets,
-                    asset = asset,
                     dispatch = dispatch,
                     useSecondaryScreen = true
                 )

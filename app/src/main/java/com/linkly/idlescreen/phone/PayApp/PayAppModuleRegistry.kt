@@ -1,7 +1,9 @@
-package com.linkly.idlescreen.phone.plugin
+package com.linkly.idlescreen.phone.PayApp
 
 import android.util.Log
 import com.linkly.idlescreen.phone.modules.staticModuleNames
+import com.linkly.idlescreen.phone.plugin.BaseModule
+import com.linkly.idlescreen.phone.plugin.PluginManager
 
 /**
  * Simple registry/factory for PayApp modules.
@@ -9,7 +11,6 @@ import com.linkly.idlescreen.phone.modules.staticModuleNames
 object PayAppModuleRegistry {
 
     @Volatile
-  //  private var cachedModules: List<PayAppInterface> = emptyList()
     private var cachedModules: List<BaseModule> = emptyList()
 
     /** Return the most recently constructed module list. */

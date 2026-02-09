@@ -67,14 +67,13 @@ fun WidgetGridRenderNodeViewBridge(
     asset: (String?) -> String?,
     dispatch: (Action?) -> Unit,
 ) {
-    RenderNodeView(node = node, theme = theme, asset = asset, dispatch = dispatch)
+    RenderNodeView(node = node, theme = theme, dispatch = dispatch)
 }
 
 @Composable
 private fun RenderNodeView(
     node: RenderNode,
     theme: IdleScreenLayout,
-    asset: (String?) -> String?,
     dispatch: (Action?) -> Unit
 ) {
     fun resolveNodeTextStyle(node: RenderNode): TextStyle {
@@ -732,7 +731,6 @@ private fun RenderNodeView(
             BadgeIconGrid(
                 badges = badges,
                 iconSize = iconSizeDp,
-                asset = asset,
                 dispatch = dispatch,
                 idleTextStyle = textStyle,
                 theme = theme,
@@ -745,7 +743,6 @@ private fun RenderNodeView(
     fun CarouselNodeView(
         node: RenderNode,
         theme: IdleScreenLayout,
-        asset: (String?) -> String?,
         dispatch: (Action?) -> Unit,
     ) {
         val cfg = node.carousel
@@ -792,7 +789,7 @@ private fun RenderNodeView(
             // when we want per-slide click actions. RenderNodeView will honour
             // each slide's own onClick.
             Box(modifier = contentModifier) {
-                RenderNodeView(slides[currentIndex], theme, asset, dispatch)
+                RenderNodeView(slides[currentIndex], theme,  dispatch)
             }
 
             if (cfg?.showIndicators == true && slides.size > 1) {
@@ -914,7 +911,7 @@ private fun RenderNodeView(
             ) {
                 node.children.orEmpty().forEachIndexed { index, child ->
                     if (index > 0) Spacer(Modifier.width(8.dp))
-                    RenderNodeView(child, theme, asset, dispatch)
+                    RenderNodeView(child, theme, dispatch)
                 }
             }
         }
@@ -935,7 +932,7 @@ private fun RenderNodeView(
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 node.children.orEmpty().forEach { child ->
-                    RenderNodeView(child, theme, asset, dispatch)
+                    RenderNodeView(child, theme, dispatch)
                 }
             }
 
@@ -948,14 +945,14 @@ private fun RenderNodeView(
                 Modifier
             }
             Column(modifier = cardModifier) {
-                node.header?.let { RenderNodeView(it, theme, asset, dispatch) }
+                node.header?.let { RenderNodeView(it, theme,  dispatch) }
                 node.rows.orEmpty().forEach { row ->
         //            Spacer(Modifier.height(4.dp))
-                    RenderNodeView(row, theme, asset, dispatch)
+                    RenderNodeView(row, theme,  dispatch)
                 }
                 node.footer?.let {
               //     Spacer(Modifier.height(4.dp))
-                    RenderNodeView(it, theme, asset, dispatch)
+                    RenderNodeView(it, theme,  dispatch)
                 }
             }
         }
@@ -991,7 +988,7 @@ private fun RenderNodeView(
         }
         RenderType.CAROUSEL -> {
           //  node.carousel?.let { CarouselNodeView(it, theme, asset, dispatch) }
-           CarouselNodeView(node, theme, asset, dispatch)
+           CarouselNodeView(node, theme, dispatch)
         }
         RenderType.QR_CODE -> {
             renderQrCodeNode(node)
@@ -1006,7 +1003,6 @@ private fun RenderNodeView(
                 statusBar = StatusBarPayload(
                     cardLogos = StatusBarCardLogos( items = items)
                 ),
-                asset = asset,
                 position = CardLogoPosition.NONE,  // Not used in this...
                 padding = 2.dp,
                 dispatch = dispatch,
@@ -1021,7 +1017,7 @@ private fun RenderNodeView(
 fun WidgetGrid(
     theme: IdleScreenLayout,
     widgets: List<WidgetPayload>,
-    asset: (String?) -> String?,
+   // asset: (String?) -> String?,
     dispatch: (Action?) -> Unit,
     useSecondaryScreen: Boolean = false,
     ) {
@@ -1158,7 +1154,7 @@ fun WidgetGrid(
                             .clickable { dispatch(widget.onClick) }
                             .padding(8.dp)
                     ) {
-                        RenderNodeView(widget.render, theme, asset, dispatch)
+                        RenderNodeView(widget.render, theme,  dispatch)
                     }
                 }
                 // If total span is less than columns, pad remaining space for even spacing

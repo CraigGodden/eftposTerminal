@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 fun StatusBar(
     theme: IdleScreenLayout,
     statusBar: StatusBarPayload,
-    asset: (String?) -> String?,
     dispatch: (Action?) -> Unit,
 ) {
     val sb = theme.style.statusBar
@@ -59,49 +58,46 @@ fun StatusBar(
            StatusBarSystemLine(
                theme = theme,
                systemLine = statusBar.systemLine,
-               asset = asset,
                dispatch = dispatch,
            )
        }
 
         // BEFORE_BANNER slot
-        CardLogoSection(theme = theme, statusBar = statusBar, asset = asset, position = CardLogoPosition.BEFORE_BANNER, padding = padding, dispatch = dispatch)
+        CardLogoSection(theme = theme, statusBar = statusBar, position = CardLogoPosition.BEFORE_BANNER, padding = padding, dispatch = dispatch)
 
         if (theme.style.banner?.bannerName?.isNotBlank() == true)
         {
             StatusBarBanner(
                 theme = theme,
-                asset = asset,
                 dispatch = dispatch,
             )
             Spacer(Modifier.height(sb.afterBannerPaddingDp.dp))
         }
 
         // AFTER_BANNER slot
-        CardLogoSection(theme = theme, statusBar = statusBar, asset = asset, position = CardLogoPosition.AFTER_BANNER, padding = padding, dispatch = dispatch)
+        CardLogoSection(theme = theme, statusBar = statusBar, position = CardLogoPosition.AFTER_BANNER, padding = padding, dispatch = dispatch)
 
         statusBar.systemLine?.let { sys ->
             StatusBarTimeLine(
                 theme = theme,
                 systemLine = sys,
-                asset = asset,
                 dispatch = dispatch,
             )
         }
 
         // AFTER_DATE slot
-        CardLogoSection(theme = theme, statusBar = statusBar, asset = asset, position = CardLogoPosition.AFTER_DATE, padding = padding, dispatch = dispatch)
+        CardLogoSection(theme = theme, statusBar = statusBar,  position = CardLogoPosition.AFTER_DATE, padding = padding, dispatch = dispatch)
 
     //    Spacer(Modifier.height(rowGap))
 
         // --- Badges (from appLine), now delegated to BadgeBarSection ---
-        BadgeBarSection(theme = theme, statusBar = statusBar, asset = asset, dispatch = dispatch)
+        BadgeBarSection(theme = theme, statusBar = statusBar, dispatch = dispatch)
 
         // AFTER_BADGES slot
-        CardLogoSection(theme = theme, statusBar = statusBar, asset = asset, position = CardLogoPosition.AFTER_BADGES, padding = padding, dispatch = dispatch)
+        CardLogoSection(theme = theme, statusBar = statusBar, position = CardLogoPosition.AFTER_BADGES, padding = padding, dispatch = dispatch)
 
 
-        CardLogoSection(theme = theme, statusBar = statusBar, asset = asset, position = CardLogoPosition.END_OF_STATUS_BAR, padding = padding, dispatch = dispatch)
+        CardLogoSection(theme = theme, statusBar = statusBar, position = CardLogoPosition.END_OF_STATUS_BAR, padding = padding, dispatch = dispatch)
 
     }
 }

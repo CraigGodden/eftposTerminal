@@ -12,7 +12,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import com.linkly.idlescreen.phone.plugin.PayAppModuleRegistry
+import com.linkly.idlescreen.phone.PayApp.PayAppModuleRegistry
 
 /**
  * Simple standalone launch screen for the Settings module
@@ -91,7 +91,7 @@ fun SettingsAppUi(onExit: () -> Unit) {
                     Spacer(modifier = Modifier.height(16.dp))
                     Button(onClick = {
                         modules.forEachIndexed { index, module ->
-                            module.onClientConnect();
+                            module.onClientConnect("1");
                         }
                     }) {
                         Text("Toggle Pos Connected")
@@ -99,7 +99,7 @@ fun SettingsAppUi(onExit: () -> Unit) {
                     Spacer(modifier = Modifier.height(16.dp))
                     Button(onClick = {
                         modules.forEach { module ->
-                            module.onClientDisconnect();
+                            module.onClientDisconnect("1");
                         }
                     }) {
                         Text("Toggle Pos DisConnected")

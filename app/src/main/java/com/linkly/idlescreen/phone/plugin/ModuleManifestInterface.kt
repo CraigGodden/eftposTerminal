@@ -76,6 +76,7 @@ data class ModuleVarSpec(
     val placeholder: String? = null,
     val validationMessage: String? = null,
     val group: String? = null,
+    val rootDir: String? = null,
     // --- FILE-specific hints ---
     /**
      * List of allowed file extensions (e.g. ["png", "jpg"]).
@@ -176,7 +177,6 @@ interface ModuleManifestInterface {
         "style.$section"
     fun styleSection(section: StyleSection): String =
         "style.$section.name"
-
 
     val supportWidgets: Boolean
         get() = false

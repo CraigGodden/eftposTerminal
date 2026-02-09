@@ -487,7 +487,6 @@ fun AutoShrinkText(
 fun BadgeIconGrid(
     badges: List<AppLineBadge>,
     iconSize: Dp,
-    asset: (String?) -> String?,
     dispatch: (Action?) -> Unit,
     idleTextStyle: TextStyle? = null,
     theme: IdleScreenLayout,

@@ -6,22 +6,15 @@ import com.linkly.idlescreen.phone.PayApp.TransRec
 import com.linkly.idlescreen.phone.app.Action
 import com.linkly.idlescreen.phone.modules.Offers.ui.OfferUi
 import com.linkly.idlescreen.phone.modules.Offers.ui.OffersAppUi
-import com.linkly.idlescreen.phone.modules.weather.ui.WeatherAppUi
 import com.linkly.idlescreen.phone.plugin.BaseModule
-import com.linkly.idlescreen.phone.plugin.PayAppBaseModule
 import com.linkly.idlescreen.phone.plugin.ModuleManifestInterface
 import com.linkly.idlescreen.phone.plugin.ModuleResult
-import com.linkly.idlescreen.phone.plugin.PluginUiLaunchable
 
 class Offers : BaseModule() {
 
     override val manifest: ModuleManifestInterface = OffersManifest()
 
     override fun onModuleEnabled() {
-    }
-
-    override fun onPowerUp(): ModuleResult {
-        return ModuleResult.Continue
     }
 
     override fun onLaunchScreen(action: Action) {

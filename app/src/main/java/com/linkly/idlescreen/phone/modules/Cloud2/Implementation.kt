@@ -1,7 +1,6 @@
 package com.linkly.idlescreen.phone.modules.Cloud2
 
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
+
 import com.linkly.idlescreen.phone.PayApp.PayState
 import com.linkly.idlescreen.phone.PayApp.ReceiptContent
 import com.linkly.idlescreen.phone.PayApp.ReceiptFontSize
@@ -9,7 +8,6 @@ import com.linkly.idlescreen.phone.PayApp.ReceiptLine
 import com.linkly.idlescreen.phone.PayApp.TransRec
 import com.linkly.idlescreen.phone.modules.Cloud2.ui.Cloud2FullScreen
 import com.linkly.idlescreen.phone.plugin.BaseModule
-import com.linkly.idlescreen.phone.plugin.PayAppBaseModule
 import com.linkly.idlescreen.phone.plugin.ModuleManifestInterface
 import com.linkly.idlescreen.phone.plugin.ModuleResult
 import kotlinx.serialization.json.JsonArray
@@ -45,18 +43,13 @@ class Cloud2 : BaseModule() {
         return null
     }
 
-    override fun onPowerUp(): ModuleResult {
-        return ModuleResult.Continue
-    }
 
-    override fun onClientConnect(): ModuleResult {
+    override fun onClientConnect(id:String) {
         debug("Connected to Cloud2")
-        return ModuleResult.Continue
     }
 
-    override fun onClientDisconnect(): ModuleResult {
+    override fun onClientDisconnect(id : String) {
         debug("reconnect to the cloud2 Server?")
-        return ModuleResult.Continue
     }
 
     override fun onTxnStart(transRec: TransRec): ModuleResult {
@@ -97,7 +90,7 @@ class Cloud2 : BaseModule() {
                                 )))
                         }
                         // When the screen finishes, pass its ModuleResult back to the engine.
-                        onResult(result)
+                        onResult(true)
                     }
                 )
             }

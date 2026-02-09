@@ -25,7 +25,7 @@ fun TestModuleFullScreen(
     modifier: Modifier,
     internationalCardReadCount: Int,
     wechat: Boolean,
-    onFinished: (ModuleResult) -> Unit
+    onFinished: (Boolean) -> Unit
 ) {
     val (title, body) = when (transRec.currentState) {
         PayState.START ->
@@ -78,11 +78,11 @@ fun TestModuleFullScreen(
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Button(onClick = { onFinished(ModuleResult.Continue) }) {
+                Button(onClick = { onFinished(true) }) {
                     Text("OK")
                 }
                 if (show_cancel) {
-                    Button(onClick = { onFinished(ModuleResult.EndCancel) }) {
+                    Button(onClick = { onFinished(true) }) {
                         Text("Cancel sale")
                     }
                 }

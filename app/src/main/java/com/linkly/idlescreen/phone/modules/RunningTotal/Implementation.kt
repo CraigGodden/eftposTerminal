@@ -1,25 +1,15 @@
 package com.linkly.idlescreen.phone.modules.RunningTotal
 
-import com.linkly.idlescreen.phone.PayApp.PayCfg
 import com.linkly.idlescreen.phone.PayApp.TransRec
-import com.linkly.idlescreen.phone.app.ImageContentScale
-import com.linkly.idlescreen.phone.app.RenderNode
-import com.linkly.idlescreen.phone.app.RenderType
-import com.linkly.idlescreen.phone.app.WidgetSection
+
 import com.linkly.idlescreen.phone.plugin.BaseModule
-import com.linkly.idlescreen.phone.plugin.PayAppBaseModule
 import com.linkly.idlescreen.phone.plugin.ModuleManifestInterface
 import com.linkly.idlescreen.phone.plugin.ModuleResult
-import com.linkly.idlescreen.phone.plugin.PluginManager
-import com.linkly.idlescreen.phone.plugin.PluginManager.getTheme
 
 class RunningTotal : BaseModule() {
 
     override val manifest: ModuleManifestInterface = RunningTotalManifest()
 
-    override fun onPowerUp(): ModuleResult {
-        return ModuleResult.Continue
-    }
 
     override fun onModuleEnabled() {
     }

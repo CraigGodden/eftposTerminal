@@ -1,10 +1,6 @@
 package com.linkly.idlescreen.phone.modules.multiacquirer
 
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import com.linkly.idlescreen.phone.PayApp.HostExtensionData
-import com.linkly.idlescreen.phone.PayApp.PayState
-import com.linkly.idlescreen.phone.PayApp.ReceiptAlign
+
 import com.linkly.idlescreen.phone.PayApp.ReceiptContent
 import com.linkly.idlescreen.phone.PayApp.ReceiptFontSize
 import com.linkly.idlescreen.phone.PayApp.ReceiptLine
@@ -12,10 +8,8 @@ import com.linkly.idlescreen.phone.PayApp.TransRec
 import com.linkly.idlescreen.phone.PayApp.blankReceiptLink
 import com.linkly.idlescreen.phone.modules.multiacquirer.ui.MultiAcquirerFullScreen
 import com.linkly.idlescreen.phone.plugin.BaseModule
-import com.linkly.idlescreen.phone.plugin.PayAppBaseModule
 import com.linkly.idlescreen.phone.plugin.ModuleManifestInterface
 import com.linkly.idlescreen.phone.plugin.ModuleResult
-import com.linkly.idlescreen.phone.plugin.PluginUiLaunchable
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
@@ -32,11 +26,6 @@ class MultiAcquirer : BaseModule() {
         allowAnz = getConfigVar("allowAnz", allowAnz)
 
         setConfigVar("saCount", saCount)
-    }
-
-    override fun onPowerUp(): ModuleResult {
-        debug("onAfterPowerUp: saCount=$saCount allowAnz=$allowAnz")
-        return ModuleResult.Continue
     }
 
     override fun onHostMessageSend(transRec: TransRec): ModuleResult {
@@ -79,7 +68,7 @@ class MultiAcquirer : BaseModule() {
                         val aline =
                             ReceiptLine(ReceiptContent.Text(selectedName ?: ""), fontSize = ReceiptFontSize.MEDIUM)
                         transRec.receiptPatch.addBeforeCardSection(aline)
-                        onFinished(result)
+                        onFinished(true)
                     }
                 )
             }

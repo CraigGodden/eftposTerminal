@@ -36,7 +36,6 @@ import androidx.compose.ui.input.pointer.pointerInput
 fun CardLogoSection(
     theme: IdleScreenLayout,
     statusBar: StatusBarPayload,
-    asset: (String?) -> String?,
     position: CardLogoPosition,
     padding: Dp,
     dispatch: (Action?) -> Unit,
@@ -221,7 +220,6 @@ fun CardLogoSection(
                     Spacer(Modifier.width(menuGap))
                     StatusBarMenuButton(
                         theme = theme,
-                        asset = asset,
                         menuIconSize = menuButtonSize,
                         dispatch = dispatch
                     )

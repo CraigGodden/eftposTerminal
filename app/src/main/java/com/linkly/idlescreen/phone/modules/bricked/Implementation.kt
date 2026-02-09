@@ -1,6 +1,5 @@
 package com.linkly.idlescreen.phone.modules.bricked
 
-import com.linkly.idlescreen.phone.PayApp.PayCfg
 import com.linkly.idlescreen.phone.PayApp.TransRec
 import com.linkly.idlescreen.phone.app.ImageContentScale
 import com.linkly.idlescreen.phone.app.RenderImageConfig
@@ -8,21 +7,16 @@ import com.linkly.idlescreen.phone.app.RenderNode
 import com.linkly.idlescreen.phone.app.RenderType
 import com.linkly.idlescreen.phone.app.WidgetSection
 import com.linkly.idlescreen.phone.plugin.BaseModule
-import com.linkly.idlescreen.phone.plugin.PayAppBaseModule
 import com.linkly.idlescreen.phone.plugin.ModuleManifestInterface
 import com.linkly.idlescreen.phone.plugin.ModuleResult
-import com.linkly.idlescreen.phone.plugin.PluginManager
-import com.linkly.idlescreen.phone.plugin.PluginManager.getTheme
+
 
 class BrickedModule : BaseModule() {
 
     override val manifest: ModuleManifestInterface = BrickedManifest()
 
-    val brickedName = "bricked_widget"
+    val brickedName = "brickedIdentifier"
 
-    override fun onPowerUp(): ModuleResult {
-        return ModuleResult.Continue
-    }
 
     override fun onModuleEnabled() {
         val brickedDisplayType  = getModuleThemeVar("displayType",) as String

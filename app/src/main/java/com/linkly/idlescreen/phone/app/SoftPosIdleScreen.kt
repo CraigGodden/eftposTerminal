@@ -9,6 +9,7 @@ import androidx.compose.ui.platform.LocalContext
 import com.linkly.idlescreen.phone.PayApp.DefaultPayAppHost
 import com.linkly.idlescreen.phone.PayApp.Mpos2ToTransRec
 import com.linkly.idlescreen.phone.PayApp.PayAppHost
+import com.linkly.idlescreen.phone.PayApp.PayAppModuleRegistry
 import com.linkly.idlescreen.phone.PayApp.TransRec
 import com.linkly.idlescreen.phone.plugin.*
 import kotlinx.coroutines.delay
@@ -53,14 +54,23 @@ object ModuleUI {
 
 
 @Composable
-fun IdleScreen(
+fun SoftPosIdleScreen(
     theme: IdleScreenLayout,
     payAppHost: PayAppHost = DefaultPayAppHost
 ) {
-    // Default status bar state, used instead of payload-driven statusBar
+    val ctx = LocalContext.current
+    var isLauncherOpen by remember { mutableStateOf(false) }
+    var activeApp by remember { mutableStateOf<ActiveApp>(ActiveApp.IDLE) }
+    var hasRunPowerUp by remember { mutableStateOf(false) }
+    var isPowerUpComplete by remember { mutableStateOf(false) }
+    var mpos2RequestModuleId by remember { mutableStateOf("") }
+
+    // Reusable transaction record for PayApp; Idle owns it and can reuse it
+    val sharedTransRec = remember { TransRec() }
+
+    // Should not be required when we have a default Theme built into the App.
     val defaultStatusBar: StatusBarPayload = remember {
         StatusBarPayload(
-
             systemLine = SystemLine(
                 time = TimeConfig(show = true, format = "HH:mm"),
                 date = DateConfig(show = true, format = "dd MMM yyyy"),
@@ -79,44 +89,34 @@ fun IdleScreen(
         AdvertisingPayload(onClick = null, items = emptyList())
     }
 
-    val ctx = LocalContext.current
-    var isLauncherOpen by remember { mutableStateOf(false) }
-    var activeApp by remember { mutableStateOf<ActiveApp>(ActiveApp.IDLE) }
-    var hasRunPowerUp by remember { mutableStateOf(false) }
-    var isPowerUpComplete by remember { mutableStateOf(false) }
 
-    var mpos2RequestModuleId by remember { mutableStateOf("") }
-
-    // Reusable transaction record for PayApp; Idle owns it and can reuse it
-    val sharedTransRec = remember { TransRec() }
-
-    // Local mutable copies so they can be updated incrementally
+    //----------- IdleScreen Module Vars ----------
     var widgetsState by remember { mutableStateOf<List<WidgetPayload>>(emptyList()) }
     // Track auto-dismiss deadlines per widget appId (epoch millis when the widget should be removed).
     var widgetAutoDismissDeadlines by remember { mutableStateOf<Map<String, Long>>(emptyMap()) }
     var widgetsEnabled by remember { mutableStateOf(true) }
     var statusBarState by remember { mutableStateOf<StatusBarPayload?>(defaultStatusBar) }
-
     var launcherEntries by remember { mutableStateOf<List<LauncherItem>>(emptyList()) }
-
     var launchBarState by remember { mutableStateOf<LaunchBarPayload?>(LaunchBarPayload(items = emptyList())) }
     var launchBarPluginEntries by remember { mutableStateOf<List<LaunchBarItem>>(emptyList()) }
-
     var advertisingState by remember { mutableStateOf<AdvertisingPayload?>(defaultAdvertising) }
-
-    // list of active toasts from modules
     var toastsState by remember { mutableStateOf<List<IdleToast>>(emptyList()) }
     var toastsEnabled by remember { mutableStateOf(true) }
+    var widgetGridAutoColumns by remember { mutableStateOf(1) }
 
-    // Secondary screen state: managed via a controller.
+
+    // ---------- Secondary screen state: managed via a controller.
     // IMPORTANT: the controller must write into the same Compose state object that we read from,
     // otherwise pops/removals won't trigger recomposition and the secondary display won't clear.
     val secondaryScreensState = remember { mutableStateOf<List<SecondaryScreenEntry>>(emptyList()) }
     val secondaryScreenController = remember { SecondaryScreenController(entriesState = secondaryScreensState) }
+    // Observe the full stack so updates/removals (including non-top entries) trigger a re-render.
+    val secondaryScreenStack: List<SecondaryScreenEntry> = secondaryScreensState.value
+    // helper to expose current active secondary screen entry for rendering
+    val activeSecondaryEntry: SecondaryScreenEntry? = secondaryScreenController.activeEntry
+    // State that the secondary-display Presentation reads (WidgetGrid content).
+    val activeSecondaryContentState = remember { mutableStateOf<SecondaryScreenContent?>(null) }
 
-    // Track the current autoColumns value computed by WidgetGrid so
-    // non-composable callbacks can expose it to modules.
-    var widgetGridAutoColumns by remember { mutableStateOf(1) }
 
     // Implement how the modules will get stuff to us to put on the IdleScreen
     val moduleCallbacks = remember {
@@ -320,19 +320,13 @@ fun IdleScreen(
                         put("onlyLaunchIfStandalone",  module?.manifest?.onlyLaunchIfStandalone ?: false)
                         put("widgetNodeName",  "")
                         put("widgetFileName",  "")
-
-                   //     put("allowLaunch", module?.enginePlugin?.manifest?.supportLaunch ?: false)
-                     //   put("launchName", module?.enginePlugin?.manifest?.launchName ?: "")
                         put("allowWidget", module?.manifest?.supportWidgets ?: false)
                         put("allowBadge", module?.manifest?.supportBadges ?: false)
                         put("allowToasts", module?.manifest?.supportToasts ?: false)
                         put("moduleEnabled", true)
 
                     }
-
-
                 }
-
 
                 // If mustHaveMerchantPassword already present, just return as-is.
                 if (base.containsKey("mustHaveMerchantPassword")) {
@@ -396,10 +390,6 @@ fun IdleScreen(
                  )
                 launchBarPluginEntries = launchBarPluginEntries
                     .plus(item)
-
-//                launchBarPluginEntries = launchBarPluginEntries
-//                     .filterNot { it.id == id }
-//                     .plus(item)
             }
             override  fun removeLaunchBarEntry(screen: LaunchableScreen){
                 // Remove launch-bar entry for this screen.
@@ -557,13 +547,6 @@ fun IdleScreen(
         }
     }
 
-    // Observe the full stack so updates/removals (including non-top entries) trigger a re-render.
-    val secondaryScreenStack: List<SecondaryScreenEntry> = secondaryScreensState.value
-    // helper to expose current active secondary screen entry for rendering
-    val activeSecondaryEntry: SecondaryScreenEntry? = secondaryScreenController.activeEntry
-
-    // State that the secondary-display Presentation reads (WidgetGrid content).
-    val activeSecondaryContentState = remember { mutableStateOf<SecondaryScreenContent?>(null) }
 
     // Keep it synced with the controller's active entry by mirroring the top RenderNode
     // into a single-item WidgetGrid.
@@ -576,7 +559,6 @@ fun IdleScreen(
     LaunchedEffect(Unit) {
         PluginManager.registerIdleHostCallbacks(moduleCallbacks)
     }
-
     // Create all of the Modules the app has defined.
     val modules = remember(Unit) {
         PayAppModuleRegistry.getOrCreateModules()
@@ -613,19 +595,15 @@ fun IdleScreen(
         }
     }
 
-    //----------- Code that interacts with the Modules ------------
-
+    //----------- Helper Functions for our IdleScreen implementation ------------
     fun checkPayAppReturn(){
         if (mpos2RequestModuleId != "")
         {
-            val modId = mpos2RequestModuleId
             mpos2RequestModuleId = ""
             modules.forEach {module ->
-                val engine = module
-                if (engine.moduleEnabled) {
-                    val manifest = engine.manifest
-                    if (manifest.moduleId == modId)
-                        engine.onPayAppReturn(sharedTransRec)
+                if (module.moduleEnabled) {
+                    if (module.manifest.moduleId == mpos2RequestModuleId)
+                        module.onPayAppReturn(sharedTransRec)
                 }
             }
         }
@@ -634,11 +612,10 @@ fun IdleScreen(
         val json = Json { prettyPrint = false }
         val modulesJson = buildJsonObject {
             modules.forEach { module ->
-                val engine = module
-                if (engine.moduleEnabled) {
-                    val manifest = engine.manifest
-                    if (manifest.registeredEntryPoints.contains(ModuleEntryPoints.OnHealthMessageBuild)) {
-                        val entry = engine.onHealthMessage()
+              //  val engine = module
+                if (module.moduleEnabled) {
+                    if (module.manifest.registeredEntryPoints.contains(ModuleEntryPoints.OnHealthMessageBuild)) {
+                        val entry = module.onHealthMessage()
                         // NOTE: Don't clear secondary screens here.
                         // Health polling can occur while a module is still active, and removeOnExit=false
                         // screens must never disappear. Even removeOnExit=true should only be applied
@@ -666,11 +643,10 @@ fun IdleScreen(
             put("modules", modulesJson)
         }
         modules.forEach {module ->
-            val engine = module
-            if (engine.moduleEnabled) {
-                val manifest = engine.manifest
-                if (manifest.registeredEntryPoints.contains(ModuleEntryPoints.OnHealthMessageResponse)) {
-                    engine.onHealthMessageResponse(healthResponse)
+           // val engine = module
+            if (module.moduleEnabled) {
+                if (module.manifest.registeredEntryPoints.contains(ModuleEntryPoints.OnHealthMessageResponse)) {
+                    module.onHealthMessageResponse(healthResponse)
                 }
             }
         }
@@ -706,7 +682,7 @@ fun IdleScreen(
     fun closeAppLauncher() {  isLauncherOpen = false }
     fun callModule(action: Action) {
         modules.forEach { module ->
-            if (module.manifest?.moduleId == action.appId) {
+            if (module.manifest.moduleId == action.appId) {
                 module.onActionClicked(action);
                 return@forEach
             }
@@ -744,7 +720,6 @@ fun IdleScreen(
 
         AppLauncher(
             launchBar = launcherEntries,
-            asset = ::asset,
             onDismiss = { closeAppLauncher() },
             onLaunch = { item ->
                 closeAppLauncher()
@@ -764,7 +739,6 @@ fun IdleScreen(
             context = ctx,
             idleTheme = theme,
             activeContentState = activeSecondaryContentState,
-            asset = ::asset,
             dispatch = dispatch,
         )
     }
@@ -797,6 +771,9 @@ fun IdleScreen(
         }
     }
 
+
+    //------ Our actual Renderer
+
     Box(Modifier.fillMaxSize()) {
         when (val app = activeApp) {
             is ActiveApp.IDLE -> {
@@ -812,7 +789,6 @@ fun IdleScreen(
                     modules = modules,
                     badges = moduleCallbacks.getStatusBarBadges(),
                     setWidgetGridAutoColumns = { widgetGridAutoColumns = it },
-                    asset = ::asset,
                     dispatch = dispatch,
                     launcherState = isLauncherOpen,
                 )
@@ -830,6 +806,8 @@ fun IdleScreen(
                 )
             }
             is ActiveApp.MODULE -> {
+
+                //--- We Render Launchable Module Screens here.
                 val launchable = remember(app.appId) {
                     ModuleUI.getUiScreenRequestIdle()
                 }
@@ -849,7 +827,6 @@ fun IdleScreen(
         if (toastsEnabled && toastsState.isNotEmpty()) {
             DrawToasts(
                 theme = theme,
-                asset = ::asset,
                 dispatch = dispatch,
                 toastsState = toastsState,
                 onClearToast = { id -> toastsState = toastsState.filterNot { it.id == id } }

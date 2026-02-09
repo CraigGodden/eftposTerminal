@@ -14,7 +14,6 @@ import com.linkly.idlescreen.phone.modules.multimerchant.ui.MultiMerchantScreen
 import com.linkly.idlescreen.phone.plugin.BaseModule
 import com.linkly.idlescreen.phone.plugin.ModuleManifestInterface
 import com.linkly.idlescreen.phone.plugin.ModuleResult
-import com.linkly.idlescreen.phone.plugin.PayAppBaseModule
 
 class MultiMerchantModule : BaseModule() {
 
@@ -45,7 +44,7 @@ class MultiMerchantModule : BaseModule() {
             )
         )
 
-        showScreen {  modifier: Modifier, onFinished: (ModuleResult) -> Unit ->
+        showScreen {  modifier: Modifier, onFinished: (Boolean) -> Unit ->
             MultiMerchantScreen(
                 transRec = transRec,
                 modifier = modifier,
@@ -65,11 +64,11 @@ class MultiMerchantModule : BaseModule() {
                     )
 
                     removeSecondaryScreen()
-                    onFinished(ModuleResult.Continue)
+                    onFinished(true)
                 },
                 onCancel = {
                     debug("MultiMerchant selection cancelled")
-                    onFinished(ModuleResult.EndCancel)
+                    onFinished(true)
                 }
             )
         }

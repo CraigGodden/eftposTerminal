@@ -19,7 +19,6 @@ class SecondaryDisplayHost(
     private val context: Context,
     private val idleTheme: IdleScreenLayout,
     private val activeContentState: MutableState<SecondaryScreenContent?>,
-    private val asset: (String?) -> String?,
     private val dispatch: (Action?) -> Unit,
 ) {
     // Expose whether an actual external display is available (for debugging / UI fallback).
@@ -70,7 +69,6 @@ class SecondaryDisplayHost(
             display = display,
             idleTheme = idleTheme,
             activeContentState = activeContentState,
-            asset = asset,
             dispatch = dispatch,
         ).also { it.show() }
     }

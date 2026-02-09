@@ -9,6 +9,7 @@ import com.linkly.idlescreen.phone.plugin.ModuleVarType
 
 class ConfigurationManifest : ModuleManifestInterface {
     override val moduleId: String = "Configuration"
+    override val mandatory: Boolean = true
 
     override val supportWidgets: Boolean = true
     override val supportBadges: Boolean = true

@@ -31,7 +31,6 @@ import androidx.compose.ui.unit.sp
 @Composable
 fun AppLauncher(
     launchBar: List<LauncherItem>,
-    asset: (String?) -> String?,
     onDismiss: () -> Unit,
     onLaunch: (LauncherItem?) -> Unit
 ) {

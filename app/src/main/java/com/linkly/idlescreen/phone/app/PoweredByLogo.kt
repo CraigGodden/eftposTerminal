@@ -9,7 +9,7 @@ import androidx.compose.ui.layout.ContentScale
 import coil.compose.AsyncImage
 
 @Composable
-fun PoweredByLogo(theme: IdleScreenLayout, asset: (String?) -> String?) {
+fun PoweredByLogo(theme: IdleScreenLayout) {
 
     val poweredBy = theme.style.linkly?.poweredBy
     val poweredByImage = poweredBy?.imageName

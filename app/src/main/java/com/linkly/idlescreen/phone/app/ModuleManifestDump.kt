@@ -3,7 +3,7 @@ package com.linkly.idlescreen.phone.app
 import android.util.Log
 import com.linkly.idlescreen.phone.plugin.ModuleEntryPoints
 import com.linkly.idlescreen.phone.plugin.ModuleManifestInterface
-import com.linkly.idlescreen.phone.plugin.PayAppModuleRegistry
+import com.linkly.idlescreen.phone.PayApp.PayAppModuleRegistry
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.*
 import java.io.File

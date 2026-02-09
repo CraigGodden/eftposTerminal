@@ -15,7 +15,7 @@ import coil.compose.AsyncImage
 import com.linkly.idlescreen.phone.components.resolveThemeColor
 
 @Composable
- fun Background(theme: IdleScreenLayout, asset: (String?) -> String?) {
+ fun Background(theme: IdleScreenLayout) {
     Box(Modifier.fillMaxSize()) {
         val bgImage = theme.style.background.image
         val bgColor = theme.resolveThemeColor(bgImage)
@@ -33,8 +33,7 @@ import com.linkly.idlescreen.phone.components.resolveThemeColor
 
         if (theme.style.linkly?.poweredBy?.imageName != null) {
             PoweredByLogo(
-                theme =theme,
-                asset = asset
+                theme =theme
             )
         }
     }

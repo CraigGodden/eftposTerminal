@@ -30,7 +30,6 @@ import kotlinx.coroutines.delay
 fun Advertising(
     theme: IdleScreenLayout,
     advertising: AdvertisingPayload,
-    asset: (String?) -> String?,
     dispatch: (Action?) -> Unit
 ) {
     val style = theme.style.advertising
