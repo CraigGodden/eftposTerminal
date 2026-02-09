@@ -53,7 +53,7 @@ class DccModule : BaseModule() {
 
                         // signal to the PayApp to use US EMV tags if chio.
                   //      tr.FixForeignCardForDCC()
-                        PluginManager.payCfg
+                   //     PluginManager.payCfg
 
                         transRec.requestedNextState = PayState.PROCESSING;
                         dccWasUsed = true;
