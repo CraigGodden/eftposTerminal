@@ -1,6 +1,7 @@
 package com.linkly.idlescreen.phone.modules.purchase
 
 
+import com.linkly.companion.api.TransactionResponse
 import com.linkly.idlescreen.phone.PayApp.TransRec
 import com.linkly.idlescreen.phone.app.Action
 import com.linkly.idlescreen.phone.plugin.ModuleManifestInterface
@@ -23,6 +24,8 @@ class Purchase : BaseModule() {
      //   addToLaunchBar(true)
 
 
+
+
     }
 
     override fun onModuleDisabled() {
@@ -33,23 +36,24 @@ class Purchase : BaseModule() {
      * JsonObject and set changed=true; otherwise, return the original and
      * changed=false so the engine can ignore it.
      */
-    override fun onMpos2Response(mpos2: JsonObject): Pair<JsonObject, Boolean> {
-        debug("Purchase.onMpos2Response: $mpos2")
+    override fun onMPOS2TransactionResponse(transactionResponse: TransactionResponse) {
 
-        val amountFromMpos = mpos2["amountCents"]?.jsonPrimitive?.intOrNull
-        if (amountFromMpos != null) {
-            debug("Purchase module saw Mpos2 amountCents=$amountFromMpos")
-        }
+      //  debug("Purchase.onMpos2Response: $mpos2")
 
-        // For now we just observe; no modification.
-        return mpos2 to false
+//        val amountFromMpos = mpos2["amountCents"]?.jsonPrimitive?.intOrNull
+//        if (amountFromMpos != null) {
+//            debug("Purchase module saw Mpos2 amountCents=$amountFromMpos")
+//        }
+//
+//        // For now we just observe; no modification.
+//        return mpos2 to false
     }
 
     private var repeat_sale  = false
 
     override fun onPayAppReturn(transRec: TransRec) {
 
-         // if ( re-diplay purchase screen on return from PayApp,)
+         // if ( re-display purchase screen on return from PayApp,)
         //    re-draw the purchase screen for 20 seconds
 
         // test. to allow a Module like Split Bill to keep going.

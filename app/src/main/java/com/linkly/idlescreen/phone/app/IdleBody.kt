@@ -31,7 +31,13 @@ fun IdleBody(
     setWidgetGridAutoColumns: (Int) -> Unit,
     dispatch: (Action?) -> Unit,
     launcherState: Boolean,
+    isCovered: Boolean = false   // true if we dont need the Idle to render
 ) {
+
+    LaunchedEffect(isCovered) {
+        if (isCovered) return@LaunchedEffect
+    }
+    //if (isCovered) return
 
     Background(theme)
 

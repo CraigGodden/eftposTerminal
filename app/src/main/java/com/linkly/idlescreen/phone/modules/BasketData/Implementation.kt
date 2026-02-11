@@ -1,5 +1,6 @@
 package com.linkly.idlescreen.phone.modules.BasketData
 
+import com.linkly.companion.api.common.Basket
 import com.linkly.idlescreen.phone.PayApp.TransRec
 import com.linkly.idlescreen.phone.app.RenderMetricConfig
 import com.linkly.idlescreen.phone.app.RenderNode
@@ -29,10 +30,10 @@ class BasketData : BaseModule() {
         debug("onModuleDisabled")
     }
 
-    override fun onBasketData(basket: JsonObject) {
+    override fun onBasketData(basket: Basket) {
         // Store latest basket payload in case we want it later
-        basketData = basket
-        drawBasketWidget(basket)
+     //   basketData = basket
+     //   drawBasketWidget(basket)
     }
 
     override fun onTxnComplete(transRec: TransRec): ModuleResult {

@@ -1,6 +1,7 @@
 package com.linkly.idlescreen.phone.modules.Cloud2
 
 
+import com.linkly.companion.api.CommonResponseProperties
 import com.linkly.idlescreen.phone.PayApp.PayState
 import com.linkly.idlescreen.phone.PayApp.ReceiptContent
 import com.linkly.idlescreen.phone.PayApp.ReceiptFontSize
@@ -37,7 +38,7 @@ class Cloud2 : BaseModule() {
         // If we were, then we need to reboot?????
     }
 
-    override fun onGetTokenList(): JsonObject? {
+    override fun onMPOS2GetTokenListRequest(): JsonObject? {
 
         // build your token list and return it.
         return null
@@ -98,28 +99,31 @@ class Cloud2 : BaseModule() {
         return ModuleResult.Continue
     }
 
-    override fun onMpos2Response(mpos2: JsonObject): Pair<JsonObject, Boolean> {
+    override fun onMPOS2Response(posMessageResponse: CommonResponseProperties) {
         // add our token to the mpos2 Response here.
         debug("token list is $tokenList")
 
         // If we're still in pairing mode, do not touch the MPOS2 response.
         if (pairingMode ) {
-            return mpos2 to false
+            return
         }
-
 
         if (tokenList.isEmpty()) {
             tokenList = buildJsonArray { add("123456") }
         }
 
+        posMessageResponse.cloudToken = "heello";
+
+
+
         // Example: inject the first token into the response JSON under "cloud2Token".
         val firstToken = tokenList[0].jsonPrimitive.content
-        val modified = buildJsonObject {
-            mpos2.forEach { (k, v) -> put(k, v) }
-            put("cloud2Token", JsonPrimitive(firstToken))
-        }
-
-        return modified to true
+//        val modified = buildJsonObject {
+//            mpos2.forEach { (k, v) -> put(k, v) }
+//
+//        }
+//
+//        return modified to true
     }
 
     override fun onHealthMessage(): Map.Entry<String, JsonObject>? {

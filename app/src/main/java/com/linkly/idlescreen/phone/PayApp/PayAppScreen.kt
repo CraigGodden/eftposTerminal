@@ -130,10 +130,10 @@ fun PayAppScreen(
         for (module in modules) {
             val engine = module
             if (engine.moduleEnabled) {
-                val (modified, changed) = engine.onMpos2Response(mpos2resp)
-                if (changed) {
-                    mpos2resp = modified
-                }
+//                val (modified, changed) = engine.onMPOS2Response(mpos2resp)
+//                if (changed) {
+//                    mpos2resp = modified
+//                }
             }
         }
         Log.d("PayAppScreen", "MPOS2 response ${mpos2resp} ")

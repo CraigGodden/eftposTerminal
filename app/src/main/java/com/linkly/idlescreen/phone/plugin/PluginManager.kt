@@ -68,9 +68,7 @@ object PluginManager {
     }
 
     @JvmStatic
-    fun registerPlugin(
-        plugin: ModuleContract,
-    ) {
+    fun registerPlugin(plugin: ModuleContract,) {
         // Register the plugin for its entry points
         for (entryPoint in plugin.manifest.registeredEntryPoints) {
             val pluginsForEntryPoint = entryPointToPluginsMap.getOrPut(entryPoint) { mutableListOf() }

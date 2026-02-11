@@ -74,13 +74,14 @@
      - send flags (card logo, banner, time, etc) and let the module build the widget
      - or Both
 
-- auto height small widgets on a row
-  - found an easy way, but it caused a crash! may not have been efficient either
 
-    
-- launcher needs category etc so it can present better.  -- DONE
-- baseModule needs to add and remove from launcher and launch bar automatically -- DONE
-- remove mode.etc  -- DONE
+
+- "widgetSectionContainer": {"background": "widgetSectionBackground",) - not used...
+- MSR at IdleScreen
+- UDP for client to find the Terminal
+
+
+
 - doco theme
 - doTx API
 

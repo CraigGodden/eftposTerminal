@@ -299,7 +299,7 @@
 
     "modules": {
       "Bricked": {
-        "displayType": "WIDGETS",
+        "displayType": "SPRITES",
         "background": "brickedBackground"
       }
 

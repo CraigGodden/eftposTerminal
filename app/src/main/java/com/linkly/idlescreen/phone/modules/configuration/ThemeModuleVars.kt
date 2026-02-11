@@ -20,11 +20,18 @@ import kotlinx.serialization.json.put
 
 
 
-
+val iconDir = "icons"
 val rootFileDir = "files/banner"
+val logoDir = "files/logo"
+
+val modulesDir = "modules"
+
+
 
 fun getThemeModuleVars(): List<ModuleVarSpec> = listOf(
 
+
+//"bannerName": "blah.png"  --> files/banner/blah.png
 
 
     ModuleVarSpec(
@@ -35,6 +42,27 @@ fun getThemeModuleVars(): List<ModuleVarSpec> = listOf(
         controlType = ModuleControlType.FILE_PICKER,
 
         rootDir = rootFileDir,
+        deviceLevel = true,  // Put this var at the Device level in TFS
+
+
+        description = "Banner Image to display at the top of the Status Bar"
+    ),
+
+
+
+    ModuleVarSpec(
+        name = "fontsize",
+        themePath = "typogrphy.styles.displayLarge",
+        type = ModuleVarType.STRING,
+        defaultValue = "",
+        controlType = ModuleControlType.TEXT,
+
+
+        rootDir = rootFileDir,
+        deviceLevel = true,
+
+        // do we need where this is on tfs????? merchantLevel, ModelLevel????
+
         description = "Banner Image to display at the top of the Status Bar"
     ),
 

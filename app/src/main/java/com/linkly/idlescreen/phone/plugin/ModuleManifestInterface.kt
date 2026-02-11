@@ -77,6 +77,9 @@ data class ModuleVarSpec(
     val validationMessage: String? = null,
     val group: String? = null,
     val rootDir: String? = null,
+    val deviceLevel: Boolean = false,
+    val delegationEnd: String = "",
+
     // --- FILE-specific hints ---
     /**
      * List of allowed file extensions (e.g. ["png", "jpg"]).

@@ -8,8 +8,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import com.linkly.idlescreen.phone.PayApp.DefaultPayAppHost
 import com.linkly.idlescreen.phone.PayApp.Mpos2ToTransRec
+import com.linkly.idlescreen.phone.PayApp.PayAppController
 import com.linkly.idlescreen.phone.PayApp.PayAppHost
 import com.linkly.idlescreen.phone.PayApp.PayAppModuleRegistry
+import com.linkly.idlescreen.phone.PayApp.PayUiRequest
 import com.linkly.idlescreen.phone.PayApp.TransRec
 import com.linkly.idlescreen.phone.plugin.*
 import kotlinx.coroutines.delay
@@ -53,12 +55,30 @@ object ModuleUI {
 }
 
 
+
 @Composable
-fun SoftPosIdleScreen(
-    theme: IdleScreenLayout,
-    payAppHost: PayAppHost = DefaultPayAppHost
-) {
+fun SoftPosIdleScreen( theme: IdleScreenLayout) {
     val ctx = LocalContext.current
+
+
+    //------------ New PayApp
+
+    // Logic Code for the PayApp
+    val appScope = rememberCoroutineScope()
+    val payController = remember { PayAppController(appScope) }
+
+    // User Interface For the PayApp
+    val payAppScreen: PayAppHost = DefaultPayAppHost
+
+    // vars from the controller back to the IdleScreen
+    // these will trigger whenever the payController changes these values
+    val payUiRequest by payController.uiRequest.collectAsState()
+    val payTransRec by payController.transRec.collectAsState()
+    val payShowing = (payUiRequest is PayUiRequest.Show && payTransRec != null)
+    //--------------------------------------------------------------------
+
+
+
     var isLauncherOpen by remember { mutableStateOf(false) }
     var activeApp by remember { mutableStateOf<ActiveApp>(ActiveApp.IDLE) }
     var hasRunPowerUp by remember { mutableStateOf(false) }
@@ -434,7 +454,14 @@ fun SoftPosIdleScreen(
                 // into PAY so the PayApp state machine can run the sale.
                 isLauncherOpen = false
                 isPowerUpComplete = true   // ensure normal sale, not POWER_UP
-                activeApp = ActiveApp.PAY
+
+
+              //    activeApp = ActiveApp.PAY
+
+
+                payController.startSale(sharedTransRec, reason = id)
+
+
                 Log.d(
                     "IdleHostCallbacks",
                     "MPOS2 translated, entering PAY: amount=${sharedTransRec.tamounts.amount}"
@@ -591,18 +618,23 @@ fun SoftPosIdleScreen(
 
             hasRunPowerUp = true
             isPowerUpComplete = false
-            activeApp = ActiveApp.PAY
+
+
+            payController.startPowerUp(sharedTransRec)
+
+          //  activeApp = ActiveApp.PAY
         }
     }
 
     //----------- Helper Functions for our IdleScreen implementation ------------
     fun checkPayAppReturn(){
+        val mid = mpos2RequestModuleId
         if (mpos2RequestModuleId != "")
         {
             mpos2RequestModuleId = ""
             modules.forEach {module ->
                 if (module.moduleEnabled) {
-                    if (module.manifest.moduleId == mpos2RequestModuleId)
+                    if (module.manifest.moduleId == mid)
                         module.onPayAppReturn(sharedTransRec)
                 }
             }
@@ -778,7 +810,7 @@ fun SoftPosIdleScreen(
         when (val app = activeApp) {
             is ActiveApp.IDLE -> {
                 // Hack to allow the Launched App to start a new sale....
-                checkPayAppReturn()
+          //      checkPayAppReturn()
                 IdleBody(
                     theme = theme,
                     widgetsState = widgetsState,
@@ -791,19 +823,23 @@ fun SoftPosIdleScreen(
                     setWidgetGridAutoColumns = { widgetGridAutoColumns = it },
                     dispatch = dispatch,
                     launcherState = isLauncherOpen,
+
+                    // Tell the IdleBody, we dont need it to render anything as we are in a sale.
+                    isCovered = payShowing
+
                 )
                 if (isLauncherOpen) {
                     OpenLauncher(launcherEntries)
                 }
              }
             is ActiveApp.PAY -> {
-                payAppHost.PayAppSurface(
-                    transRec = sharedTransRec,
-                    powerUpOnly = !isPowerUpComplete,
-                    isPowerUpComplete = isPowerUpComplete,
-                    onFinished = { activeApp = ActiveApp.IDLE },
-                    onEventComplete = { }
-                )
+//                payAppHost.PayAppSurface(
+//                    transRec = sharedTransRec,
+//                    powerUpOnly = !isPowerUpComplete,
+//                    isPowerUpComplete = isPowerUpComplete,
+//                    onFinished = { activeApp = ActiveApp.IDLE },
+//                    onEventComplete = { }
+//                )
             }
             is ActiveApp.MODULE -> {
 
@@ -823,6 +859,28 @@ fun SoftPosIdleScreen(
                 }
             }
         }
+
+        // New PayController test...
+
+        //---- Show PayApp Screen if we are being asked to by the PayController.
+        if (payUiRequest is PayUiRequest.Show && payTransRec != null) {
+
+            Log.d("IdleHost", "Showing PayUiRequest.Show = ${payTransRec?.tamounts?.amount}")
+            payAppScreen.PayAppSurface(
+                transRec = payTransRec!!,
+                powerUpOnly = (payUiRequest as PayUiRequest.Show).reason == "POWER_UP",
+                isPowerUpComplete = isPowerUpComplete,
+                onFinished = {
+                    payController.finish()
+                    activeApp = ActiveApp.IDLE
+                    checkPayAppReturn()
+
+                             },
+                onEventComplete = { /* optional */ }
+            )
+        }
+
+
 
         if (toastsEnabled && toastsState.isNotEmpty()) {
             DrawToasts(

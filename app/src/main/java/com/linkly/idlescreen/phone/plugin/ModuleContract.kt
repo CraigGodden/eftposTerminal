@@ -1,5 +1,11 @@
 package com.linkly.idlescreen.phone.plugin
 
+import com.linkly.companion.api.CommonRequestProperties
+import com.linkly.companion.api.CommonResponseProperties
+import com.linkly.companion.api.GetTokenListRequest
+import com.linkly.companion.api.TransactionRequest
+import com.linkly.companion.api.TransactionResponse
+import com.linkly.companion.api.common.Basket
 import com.linkly.idlescreen.phone.PayApp.TransRec
 import com.linkly.idlescreen.phone.app.AdItem
 import com.linkly.idlescreen.phone.app.AppLineBadge
@@ -86,21 +92,32 @@ interface ModuleContract {
     fun onClientDisconnect(id:String){}
 
 
-    fun onPosMessageRequest(posMessage: Any): ModuleResult = ModuleResult.Continue
+   // fun onPosMessageRequest(posMessage: Any): ModuleResult = ModuleResult.Continue
 
 
-    /**
-     * Allow a module to inspect and optionally modify the outgoing MPOS2 JSON
-     * response. The returned pair is (possiblyModifiedJson, wasModified).
-     * If wasModified is false, the engine should ignore the JsonObject and
-     * keep the original; if true, it should use the returned JsonObject.
-     */
-    fun onMpos2Response(mpos2: kotlinx.serialization.json.JsonObject): Pair<kotlinx.serialization.json.JsonObject, Boolean> {
-        return mpos2 to false
-    }
+    // TODO
+    fun onMPOS2Request(posMessageRequest: CommonRequestProperties) {}
+    fun onMPOS2Response(posMessageResponse: CommonResponseProperties) {}
+    fun onMPOS2TransactionResponse(transactionResponse: TransactionResponse) {}
+    fun onMPOS2GetTokenListRequest(getTokenListRequest: GetTokenListRequest): ModuleResult = ModuleResult.Continue
+    fun onMPOS2TransactionRequest(transactionRequest: TransactionRequest): ModuleResult = ModuleResult.Continue
 
-    fun onBasketData(basket: kotlinx.serialization.json.JsonObject){ }
-    fun onGetTokenList(): JsonObject? = null
+
+//    fun onMPOS2ResponseRaw(posMessageRequest: JsonObject): Pair<JsonObject, Boolean> {
+//        return posMessageRequest to false
+//    }
+//    fun onMPOS2RequetRaw(posMessageRequest: JsonObject): Pair<JsonObject, Boolean> {
+//        return posMessageRequest to false
+//    }
+
+
+
+    fun onBasketData(basket: Basket) { }
+    //fun onBasketData(basket: kotlinx.serialization.json.JsonObject){ }
+
+
+    fun onMPOS2GetTokenListRequest(): JsonObject? = null
+
 
 //    fun onAmountChanged(transRec: TransRec){}
 

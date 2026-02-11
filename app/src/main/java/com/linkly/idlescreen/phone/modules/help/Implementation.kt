@@ -17,6 +17,10 @@ class Help : BaseModule() {
     override fun onModuleEnabled() {
         moduleEnabled = true
         saveVars()
+
+        // Look for the help file and if not found use the built in one.
+
+
     }
 
     override fun onLaunchScreen(action: Action) {

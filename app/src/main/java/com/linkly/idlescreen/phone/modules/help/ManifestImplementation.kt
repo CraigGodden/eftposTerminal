@@ -1,5 +1,6 @@
 package com.linkly.idlescreen.phone.modules.help
 
+import com.linkly.idlescreen.phone.modules.configuration.rootFileDir
 import com.linkly.idlescreen.phone.plugin.LaunchableScreen
 import com.linkly.idlescreen.phone.plugin.ModuleControlType
 import com.linkly.idlescreen.phone.plugin.ModuleVarSpec
@@ -31,12 +32,28 @@ class HelpManifest : ModuleManifestInterface {
             name = "helpFiles",
             type = ModuleVarType.FILE,
             defaultValue = "",
+            rootDir = "modules/help/files",
+
+
+//            permissions = listOf( {"admin", "r/w"},{"default: r"} ),
+
+
+            deviceLevel = false,
+
+            delegationEnd = "company",  // "" or "company" etc
+
             filePrivate = true,
             allowedFileExtensions = listOf(".zip"),
             description = "Zip file containing help documents to be displayed in the Help module.",
             controlType = ModuleControlType.FILE_PICKER,
-            validationMessage = "Please enter a valid URL."
+            validationMessage = "Please enter a valid URL.",
+
         )
+
+        // DE63:
+        // "helpFiles": "modules/help/files/helpfiles.zip"
+        // "helpFiles": "helpfiles.zip"
+        // "helpVar": 12
 
     )
 

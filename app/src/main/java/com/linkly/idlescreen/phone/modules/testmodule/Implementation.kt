@@ -4,6 +4,7 @@ import android.util.Log
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.linkly.companion.api.common.Basket
 import com.linkly.idlescreen.phone.PayApp.TransRec
 import com.linkly.idlescreen.phone.app.Action
 import com.linkly.idlescreen.phone.app.ActionType
@@ -661,11 +662,11 @@ class TestModule : BaseModule() {
         }
     }
 
-    override fun onBasketData(basket: JsonObject) {
+    override fun onBasketData(basket: Basket) {
         debug("onBasketData: basket=$basket")
     }
 
-    override fun onGetTokenList(): JsonObject? {
+    override fun onMPOS2GetTokenListRequest(): JsonObject? {
         debug("onGetTokenList: returning null")
         return null
     }
