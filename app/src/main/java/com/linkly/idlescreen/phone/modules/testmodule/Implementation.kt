@@ -719,7 +719,7 @@ class TestModule : BaseModule() {
         addToSystemBar(id = "PosStatus", icon = "icons/pay-48.png" )
     }
 
-    override fun onTxn(mpos2Request: Any): ModuleResult {
+    override fun onTxn(transRec: TransRec): ModuleResult {
         debug("onTxn: instance=${System.identityHashCode(this)} currentVars=$currentVars")
         return ModuleResult.Continue
     }

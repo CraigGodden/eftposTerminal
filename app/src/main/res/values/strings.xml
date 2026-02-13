@@ -1,0 +1,48 @@
+<resources>
+
+    <!-- Home screen related string resources -->
+    <string name="home_screen_purchase_button_text">Purchase</string>
+    <string name="home_screen_payments_button_text">Payments</string>
+    <string name="home_screen_settings_button_text">Settings</string>
+    <string name="home_screen_reports_button_text">Reports</string>
+    <string name="home_screen_home_button_text">Home</string>
+
+
+    <!-- Purchase screen related string resources -->
+    <string name="purchase_screen_calculator_toggle_button_text">Calculator</string>
+    <string name="purchase_screen_calculator_clear_button_text">AC</string>>
+    <string name="purchase_screen_app_bar_header_text">Settings</string>
+    <string name="purchase_screen_cancel_button_text">Cancel</string>
+    <string name="purchase_screen_pay_button_text">Pay</string>
+    <string name="purchase_screen_cash_out_button_text">Cash Out</string>
+    <string name="purchase_screen_products_button_text">Products</string>
+    <string name="purchase_screen_continue_button_text">Continue</string>
+    <string name="purchase_screen_format_error_title">Entry Error</string>
+    <string name="purchase_screen_format_error_message">Please enter a valid amount to proceed.</string>
+    <string name="purchase_screen_limit_reached_title">Limit reached</string>
+    <string name="purchase_screen_limit_reached_message">The amount exceeds the maximum amount of %1$s</string>
+
+
+    <!-- Options screen related string resources -->
+    <string name="options_screen_app_bar_header_text">Select Function Type</string>
+    <string name="options_screen_transactions_section_title">Standard Transactions</string>
+    <string name="options_screen_moto_section_title">MOTO Transactions</string>
+    <string name="options_screen_terminal_operations_section_title">Terminal Operations</string>
+    <string name="options_screen_pre_auth_section_title">Pre-Auth</string>
+
+    <!-- mpos user actions -->
+    <!-- mpos user actions -->
+    <string name="mpos_user_action_purchase">Purchase</string>
+    <string name="mpos_user_action_refund">Refund</string>
+    <string name="mpos_user_action_cashout">Cash Out</string>
+    <string name="mpos_user_action_moto_purchase">MOTO Purchase</string>
+    <string name="mpos_user_action_moto_refund">MOTO Refund</string>
+    <string name="mpos_user_action_pay_app_logon">Logon</string>
+    <string name="mpos_user_action_pre_auth">Pre-Auth</string>
+    <string name="mpos_user_action_pre_auth_cancel">Pre-Auth Cancel</string>
+    <string name="mpos_user_action_pre_auth_completion">Pre-Auth Completion</string>
+    <string name="mpos_user_action_pre_auth_enquiry">Pre-Auth Enquiry</string>
+    <string name="mpos_user_action_preauth_completion_partial">Partial Completion</string>
+    <string name="mpos_user_action_preauth_top_up">Pre-Auth Top-Up</string>
+    <string name="mpos_user_action_preauth_extension">Pre-Auth Extension</string>
+</resources>

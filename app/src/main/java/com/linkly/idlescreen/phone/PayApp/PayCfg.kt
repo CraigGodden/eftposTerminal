@@ -4,6 +4,21 @@ import com.linkly.idlescreen.phone.app.IdleScreenLayout
 import kotlinx.serialization.json.*
 
 class PayCfg {
+    var isPreAuthTopup: Boolean = false
+    var isPreAuthExtension: Boolean= false
+    var isPartialCompletion: Boolean = false
+    var isPreAuthCancellation: Boolean = false
+    var isPreAuthCompletion: Boolean = false
+    val isPreauth: Boolean = false
+    val isTelephone: Boolean = false
+    val isMailOrder: Boolean = false
+    val isCashout: Boolean = true
+    val isRefund: Boolean = true
+    val isPurchase: Boolean = true
+    val saleLimitCents: String = "1000000"  // $10,000.00
+    val maxRefundLimit: String = "1000000"
+    val cashoutLimitCents: String = "1000000"
+
     companion object {
         // Holds the current idle-screen theme so PayApp or other components
         // can reference it as needed.

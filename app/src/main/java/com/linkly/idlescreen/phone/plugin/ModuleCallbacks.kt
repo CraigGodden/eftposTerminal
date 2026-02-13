@@ -1,5 +1,6 @@
 package com.linkly.idlescreen.phone.plugin
 
+import com.linkly.companion.api.CommonRequestProperties
 import com.linkly.idlescreen.phone.app.Action
 import com.linkly.idlescreen.phone.app.AdItem
 import com.linkly.idlescreen.phone.app.AppLineBadge
@@ -65,7 +66,7 @@ interface ModuleCallbacks {
 
     fun updateLaunchBarDotValue(id: String, screen: LaunchableScreen, dotValue: Int? = null, dotStyle: BadgeDotStyle? = null)
 
-    fun doMpos2Request(mpos2Request: JsonObject, id: String="")
+    fun doMpos2Request(mpos2Request: CommonRequestProperties, id: String="")
 
     fun updatePosDialog(
         line1: String,
@@ -116,4 +117,6 @@ interface ModuleCallbacks {
     fun setUiScreenRequest(uiRequest: PluginUiShowScreen)
     fun setUiScreenRequestIdle(uiRequest: PluginUiLaunchable)
 
+    fun stopCardReader()
+    fun startIdleCardRead(msr:Boolean, contactless: Boolean)
 }

@@ -173,6 +173,14 @@ interface ModuleManifestInterface {
     val collidesWithTags: List<String>
         get() = emptyList()
 
+    // Allows the Front App to enable this module via MPOS2 request
+    val allowFrontAppToEnable: Boolean
+        get() = false
+
+    // Tell TMS which modules will need to be added to the terminal if this is there.
+    val dependsUponModules: List<String>
+        get() = emptyList()
+
     fun moduleStyleThemePath(moduleId: String = this.moduleId): String =
         "style.modules.$moduleId"
 

@@ -19,9 +19,12 @@ import kotlinx.serialization.json.put
 class TestModuleManifest : ModuleManifestInterface {
     override val moduleId: String = "TestModule"
     override val mandatory: Boolean = false
+
+    override val allowFrontAppToEnable: Boolean = true
+    override val dependsUponModules: List<String> = emptyList()
+
     // says our Module can support Widgets. TMS can tell us not to.
     override val supportWidgets: Boolean = true
-
     // says our Module can support badges. TMS can tell us not to.
     override val supportBadges: Boolean = true
     override val supportToasts: Boolean = true

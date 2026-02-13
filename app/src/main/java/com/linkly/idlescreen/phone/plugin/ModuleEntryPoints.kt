@@ -58,6 +58,7 @@ enum class ModuleEntryPoints {
 
     OnTxnRatingEnd,
     OnAppReturn,
+    OnIdleCardRead,
 
     //-------------- Comms Events
     OnClientConnect,

@@ -3,6 +3,7 @@ package com.linkly.idlescreen.phone.plugin
 import android.util.Log
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import com.linkly.companion.api.CommonRequestProperties
 import com.linkly.idlescreen.phone.PayApp.PayCfg
 import com.linkly.idlescreen.phone.PayApp.TransRec
 import com.linkly.idlescreen.phone.app.Action
@@ -245,7 +246,7 @@ abstract class BaseModule : ModuleContract {
     //--------- Implementation Specific UI helpers for Modules ---------
     protected fun showScreen(
         asDialog: Boolean = false,
-        blocked: Boolean = false,
+        blocked: Boolean = true,
         screen: @Composable (modifier: Modifier, onExit:(Boolean) -> Unit) -> Unit)
     {
         val uir = object : PluginUiShowScreen {
@@ -502,8 +503,8 @@ abstract class BaseModule : ModuleContract {
     override fun updateSprites(spriteSetId: String, icon: String, count: Int) {
         PluginManager.updateSprites(manifest.moduleId, spriteSetId, icon, count)
     }
-    override fun doMPOS2Request(mpos2Request: JsonObject){
-        PluginManager.doMpos2Request(mpos2Request, manifest.moduleId);
+    override fun doMPOS2Request(request: CommonRequestProperties){
+        PluginManager.doMpos2Request(request, manifest.moduleId);
     }
 
     // ---- Convenience helpers that do NOT require stored state (just PluginManager)
@@ -647,6 +648,14 @@ abstract class BaseModule : ModuleContract {
 
     override fun removeSecondaryScreen() {
         idleHostCallbacks?.removeSecondaryScreen(ownerModuleId = manifest.moduleId)
+    }
+
+    fun startIdleCardRead(msr:Boolean, contactless: Boolean) {
+        idleHostCallbacks?.startIdleCardRead(msr, contactless)
+    }
+
+    fun stopIdleCardRead() {
+        idleHostCallbacks?.stopCardReader()
     }
 
 

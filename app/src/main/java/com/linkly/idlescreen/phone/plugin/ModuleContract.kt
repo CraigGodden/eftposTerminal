@@ -57,7 +57,7 @@ interface ModuleContract {
     fun onHealthMessage(): Map.Entry<String, JsonObject>? = null
     fun onHealthMessageResponse(response: JsonObject){}
     // ---- Lifecycle / engine hooks (defaults)
-    fun onTxn(mpos2Request: Any): ModuleResult = ModuleResult.Continue
+    fun onTxn(transRec: TransRec): ModuleResult = ModuleResult.Continue
     fun onTxnStart(transRec: TransRec): ModuleResult = ModuleResult.Continue
     fun onGetCard(transRec: TransRec): ModuleResult = ModuleResult.Continue
     fun onCardRead(transRec: TransRec): ModuleResult = ModuleResult.Continue
@@ -147,7 +147,7 @@ interface ModuleContract {
     fun updateSprites(spriteSetId: String, icon: String, count: Int) {}
 
     // PayApp Interface
-    fun doMPOS2Request(mpos2Request: JsonObject){}
+    fun doMPOS2Request(request: CommonRequestProperties){}
 
     // ---- Convenience helpers that do NOT require stored state (just PluginManager)
     fun updateWidget(
@@ -210,6 +210,8 @@ interface ModuleContract {
     fun addSecondaryScreen(node: RenderNode, screenName:String? = null,width: Int = -1) {}
     fun removeSecondaryScreen(screenName:String? = null) {}
     fun removeSecondaryScreen() {}
+
+    fun onIdleCardRead(track2: String){}
 
 }
 

@@ -1,21 +1,61 @@
-package com.linkly.idlescreen.phone.app
+package com.linkly.idlescreen.phone.app.softpos
 
+import android.content.ComponentName
 import android.util.Log
 import android.content.Context
+import android.content.Intent
+import android.content.ServiceConnection
+import android.os.IBinder
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import com.linkly.companion.api.CommonRequestProperties
+import com.linkly.companion.api.TransactionRequest
 import com.linkly.idlescreen.phone.PayApp.DefaultPayAppHost
 import com.linkly.idlescreen.phone.PayApp.Mpos2ToTransRec
 import com.linkly.idlescreen.phone.PayApp.PayAppController
 import com.linkly.idlescreen.phone.PayApp.PayAppHost
 import com.linkly.idlescreen.phone.PayApp.PayAppModuleRegistry
+import com.linkly.idlescreen.phone.PayApp.PayAppService
 import com.linkly.idlescreen.phone.PayApp.PayUiRequest
 import com.linkly.idlescreen.phone.PayApp.TransRec
+import com.linkly.idlescreen.phone.app.Action
+import com.linkly.idlescreen.phone.app.ActionType
+import com.linkly.idlescreen.phone.app.AdItem
+import com.linkly.idlescreen.phone.app.AdType
+import com.linkly.idlescreen.phone.app.AdvertisingPayload
+import com.linkly.idlescreen.phone.app.AppLauncher
+import com.linkly.idlescreen.phone.app.AppLine
+import com.linkly.idlescreen.phone.app.AppLineBadge
+import com.linkly.idlescreen.phone.app.BadgeDotStyle
+import com.linkly.idlescreen.phone.app.DateConfig
+import com.linkly.idlescreen.phone.app.DrawToasts
+import com.linkly.idlescreen.phone.app.IdleBody
+import com.linkly.idlescreen.phone.app.IdleScreenLayout
+import com.linkly.idlescreen.phone.app.IdleToast
+import com.linkly.idlescreen.phone.app.LaunchBarItem
+import com.linkly.idlescreen.phone.app.LaunchBarPayload
+import com.linkly.idlescreen.phone.app.LauncherItem
+import com.linkly.idlescreen.phone.app.MenuButton
+import com.linkly.idlescreen.phone.app.RenderNode
+import com.linkly.idlescreen.phone.app.SecondaryDisplayHost
+import com.linkly.idlescreen.phone.app.SecondaryScreenContent
+import com.linkly.idlescreen.phone.app.SecondaryScreenController
+import com.linkly.idlescreen.phone.app.SecondaryScreenEntry
+import com.linkly.idlescreen.phone.app.StatusBarCardLogos
+import com.linkly.idlescreen.phone.app.StatusBarPayload
+import com.linkly.idlescreen.phone.app.SystemIcon
+import com.linkly.idlescreen.phone.app.SystemLine
+import com.linkly.idlescreen.phone.app.TimeConfig
+import com.linkly.idlescreen.phone.app.WidgetPayload
+import com.linkly.idlescreen.phone.app.WidgetSection
+import com.linkly.idlescreen.phone.app.dumpModuleManifestDebug
 import com.linkly.idlescreen.phone.plugin.*
 import kotlinx.coroutines.delay
 import kotlinx.serialization.json.*
+import java.io.File
+import kotlin.collections.plus
 
 private sealed class ActiveApp {
     object IDLE : ActiveApp()
@@ -31,7 +71,6 @@ object ModuleUI {
         val returnVal = screens.toList()
         screens.clear()
         return returnVal
-
     }
     fun clearUiScreenRequestIdle() {
         uiLaunchable = null
@@ -42,17 +81,14 @@ object ModuleUI {
 
     // Lets use this object to allow my TMS t call here and clear the SS
     var ssCallback: () -> Unit = {}
-    fun resetSecondaryScreen()
-    {
-        ssCallback();
+    fun resetSecondaryScreen() {
+        ssCallback()
     }
-    fun onResetSecondaryScreen( callback: () -> Unit)
-    {
-        ssCallback = callback;
+    fun onResetSecondaryScreen(callback: () -> Unit) {
+        ssCallback = callback
     }
-
-
 }
+
 
 
 
@@ -62,22 +98,67 @@ fun SoftPosIdleScreen( theme: IdleScreenLayout) {
 
 
     //------------ New PayApp
+    @Composable
+    fun rememberPayControllerFromForegroundService(): PayAppController {
+        val ctx = LocalContext.current
 
+        // In-process fallback controller so UI keeps working even if the service can't bind.
+        val fallbackScope = rememberCoroutineScope()
+        val fallbackController = remember { PayAppController(fallbackScope) }
+
+        var controller by remember { mutableStateOf<PayAppController?>(null) }
+
+        DisposableEffect(Unit) {
+            // Best-effort start; if it fails, we still have the fallback.
+            runCatching { PayAppService.start(ctx) }
+
+            val conn = object : ServiceConnection {
+                override fun onServiceConnected(name: ComponentName, service: IBinder) {
+                    val svc = (service as PayAppService.LocalBinder).getService()
+                    controller = svc.controller
+                    Log.d("PayApp", "Bound to PayAppService; using service controller")
+                }
+
+                override fun onServiceDisconnected(name: ComponentName) {
+                    Log.w("PayApp", "PayAppService disconnected; falling back to in-process controller")
+                    controller = null
+                }
+            }
+
+            val ok = runCatching {
+                ctx.bindService(
+                    Intent(ctx, PayAppService::class.java),
+                    conn,
+                    Context.BIND_AUTO_CREATE
+                )
+            }.getOrDefault(false)
+
+            if (!ok) {
+                Log.w("PayApp", "Failed to bind PayAppService; using in-process controller")
+            }
+
+            onDispose {
+                if (ok) runCatching { ctx.unbindService(conn) }
+            }
+        }
+
+        // Always return something usable.
+        return controller ?: fallbackController
+    }
     // Logic Code for the PayApp
-    val appScope = rememberCoroutineScope()
-    val payController = remember { PayAppController(appScope) }
+   // val appScope = rememberCoroutineScope()
+   // val payController = remember { PayAppController(appScope) }
 
     // User Interface For the PayApp
     val payAppScreen: PayAppHost = DefaultPayAppHost
+    val payController = rememberPayControllerFromForegroundService()
 
-    // vars from the controller back to the IdleScreen
-    // these will trigger whenever the payController changes these values
-    val payUiRequest by payController.uiRequest.collectAsState()
-    val payTransRec by payController.transRec.collectAsState()
+    val payUiRequest = payController.uiRequest.collectAsState(initial = PayUiRequest.None).value
+    val payTransRec = payController.transRec.collectAsState(initial = null).value
+
     val payShowing = (payUiRequest is PayUiRequest.Show && payTransRec != null)
+
     //--------------------------------------------------------------------
-
-
 
     var isLauncherOpen by remember { mutableStateOf(false) }
     var activeApp by remember { mutableStateOf<ActiveApp>(ActiveApp.IDLE) }
@@ -95,13 +176,13 @@ fun SoftPosIdleScreen( theme: IdleScreenLayout) {
                 time = TimeConfig(show = true, format = "HH:mm"),
                 date = DateConfig(show = true, format = "dd MMM yyyy"),
                 menuButton = MenuButton(
-                    icon = "☰󠁳󠁣󠁴󠁿",
+                    icon = "☰",
                     action = Action(
                         type = ActionType.OPEN_APP_LAUNCHER
                     )
+                )
             )
         )
-       )
     }
 
     // Default advertising: empty payload, modules/host can populate it later
@@ -124,6 +205,9 @@ fun SoftPosIdleScreen( theme: IdleScreenLayout) {
     var toastsEnabled by remember { mutableStateOf(true) }
     var widgetGridAutoColumns by remember { mutableStateOf(1) }
 
+    var idleCardReadEnabled by remember { mutableStateOf(false) }
+
+
 
     // ---------- Secondary screen state: managed via a controller.
     // IMPORTANT: the controller must write into the same Compose state object that we read from,
@@ -142,6 +226,12 @@ fun SoftPosIdleScreen( theme: IdleScreenLayout) {
     val moduleCallbacks = remember {
         object : ModuleCallbacks {
 
+            override fun stopCardReader(){
+                idleCardReadEnabled = true
+            }
+            override fun startIdleCardRead(msr:Boolean, contactless: Boolean){
+                idleCardReadEnabled = false
+            }
             override fun setUiScreenRequest(uiRequest: PluginUiShowScreen){
                 ModuleUI.screens.add(uiRequest)
             }
@@ -381,10 +471,10 @@ fun SoftPosIdleScreen( theme: IdleScreenLayout) {
             override fun setLauncherEntry(category: String, screen: LaunchableScreen) {
                 removeLauncherEntry(screen)
                 val newLaunchEntry = LauncherItem(
-                    label = screen.label ?:"",
-                    icon = screen.icon?: "",
+                    label = screen.label ?: "",
+                    icon = screen.icon ?: "",
                     id = screen.id,
-                    moduleId = screen.moduleId?:"",
+                    moduleId = screen.moduleId ?: "",
                     category = category
                 )
                 launcherEntries += newLaunchEntry
@@ -398,33 +488,42 @@ fun SoftPosIdleScreen( theme: IdleScreenLayout) {
 
             override fun setLaunchBarEntry(id: String, screen: LaunchableScreen){
 
-                removeLaunchBarEntry(screen)
-                 val item = LaunchBarItem(
-                     id = id,
-                     appId = screen.moduleId,
-                     icon =   screen.icon ?: "",
-                     label = screen.label,
-                     onClick = Action(type = ActionType.LAUNCH_APP,
-                         appId = screen.moduleId,
-                         reason = screen.id)
-                 )
-                launchBarPluginEntries = launchBarPluginEntries
-                    .plus(item)
+                // Use a stable unique key per (module, screen). Labels can collide.
+                val moduleId = screen.moduleId
+                val screenId = screen.id
+                val key = listOfNotNull(moduleId, screenId).joinToString(":")
+
+                // Remove any existing entry for this exact key, then add/replace.
+                launchBarPluginEntries = launchBarPluginEntries.filterNot { it.id == key }
+
+                val item = LaunchBarItem(
+                    id = key,
+                    appId = moduleId,
+                    icon = screen.icon ?: "",
+                    label = screen.label,
+                    onClick = Action(
+                        type = ActionType.LAUNCH_APP,
+                        appId = moduleId,
+                        reason = screenId
+                    )
+                )
+                launchBarPluginEntries = launchBarPluginEntries + item
             }
             override  fun removeLaunchBarEntry(screen: LaunchableScreen){
-                // Remove launch-bar entry for this screen.
-                // When we add items we set: id = caller-provided id, appId = screen.moduleId, label = screen.label.
-                // So the most reliable match is (appId + label). We also support removing by id==moduleId for legacy callers.
-                launchBarPluginEntries = launchBarPluginEntries.filterNot { item ->
-                    (item.appId == screen.moduleId && item.label == screen.label) ||
-                        (item.id == screen.moduleId)
-                }
-             }
+                val moduleId = screen.moduleId
+                val screenId = screen.id
+                val key = listOfNotNull(moduleId, screenId).joinToString(":")
+
+                launchBarPluginEntries = launchBarPluginEntries.filterNot { it.id == key }
+            }
             override  fun updateLaunchBarDotValue(id: String, screen: LaunchableScreen, dotValue: Int?, dotStyle: BadgeDotStyle?, )
              {
-                // Update dot for the matching launch bar item.
+                val moduleId = screen.moduleId
+                val screenId = screen.id
+                val key = listOfNotNull(moduleId, screenId).joinToString(":")
+
                 launchBarPluginEntries = launchBarPluginEntries.map { item ->
-                    if (item.id == id && item.appId == screen.moduleId && item.label == screen.label) {
+                    if (item.id == key) {
                         item.copy(
                             dotValue = dotValue,
                             badge = dotValue,
@@ -439,16 +538,24 @@ fun SoftPosIdleScreen( theme: IdleScreenLayout) {
             }
 
 
-            override fun doMpos2Request(mpos2Request: JsonObject, id: String) {
+            override fun doMpos2Request(mpos2Request: CommonRequestProperties, id: String) {
                 Log.d("IdleHostCallbacks", "doMpos2Request: $mpos2Request")
 
                 mpos2RequestModuleId =  id
                 // Delegate MPOS2 -> TransRec translation to the shared mapper.
-                val ok = Mpos2ToTransRec.applyToTransRec(mpos2Request, sharedTransRec)
-                if (!ok) {
-                    Log.w("IdleHostCallbacks", "Unsupported or invalid MPOS2 request: $mpos2Request")
-                    return
-                }
+//                val ok = Mpos2ToTransRec.applyToTransRec(mpos2Request, sharedTransRec)
+//                if (!ok) {
+//                    Log.w("IdleHostCallbacks", "Unsupported or invalid MPOS2 request: $mpos2Request")
+//                    return
+//                }
+                sharedTransRec.tamounts.amount= when(mpos2Request) {
+                    is TransactionRequest -> {
+                        mpos2Request.amount
+                    }
+
+                    else -> 0
+                }!!
+      //          sharedTransRec.tamounts.amount = mpos2Request.requestType.
 
                 // Now that sharedTransRec has been populated, switch the UI
                 // into PAY so the PayApp state machine can run the sale.
@@ -510,7 +617,7 @@ fun SoftPosIdleScreen( theme: IdleScreenLayout) {
             override fun appendAdvertisingItems(extraItems: List<AdItem>) {
                 advertisingState = advertisingState?.let { adv ->
                     adv.copy(items = adv.items + extraItems)
-                } ?: AdvertisingPayload(onClick = defaultAdvertising?.onClick, items = extraItems)
+                } ?: AdvertisingPayload(onClick = defaultAdvertising.onClick, items = extraItems)
             }
             override fun setAdvertisingImage(file: String, durationMs: Long?, onClick: Action?) {
                 val item = AdItem(
@@ -548,7 +655,7 @@ fun SoftPosIdleScreen( theme: IdleScreenLayout) {
             }
 
             override fun addSecondaryScreen(ownerModuleId: String, node: RenderNode,
-                                            removeOnExit: Boolean,screenName: String?, width:Int) {
+                                            removeOnExit: Boolean, screenName: String?, width:Int) {
                 secondaryScreenController.addSecondaryScreen(
                     ownerId = ownerModuleId, node = node,
                     removeOnExit = removeOnExit,
@@ -599,13 +706,13 @@ fun SoftPosIdleScreen( theme: IdleScreenLayout) {
         if (!hasRunPowerUp) {
 
             // Dump all module manifests to filesDir/manifests on startup for inspection
-            val outputDir = ctx.filesDir?.let { java.io.File(it, "manifests") }
+            val outputDir = ctx.filesDir?.let { File(it, "manifests") }
             if (outputDir != null) {
                 if (!outputDir.exists()) {
                     outputDir.mkdirs()
                 }
                 modules.forEach { wrapper ->
-                    val manifest = wrapper.manifest ?: return@forEach
+                    val manifest = wrapper.manifest
                     dumpModuleManifestDebug(
                         moduleId = manifest.moduleId,
                         toLogcat = false,
@@ -715,7 +822,7 @@ fun SoftPosIdleScreen( theme: IdleScreenLayout) {
     fun callModule(action: Action) {
         modules.forEach { module ->
             if (module.manifest.moduleId == action.appId) {
-                module.onActionClicked(action);
+                module.onActionClicked(action)
                 return@forEach
             }
         }
@@ -792,13 +899,13 @@ fun SoftPosIdleScreen( theme: IdleScreenLayout) {
     LaunchedEffect(Unit) {
         while (true) {
             delay(60_000L)
-            sendHealthMessage();
+            sendHealthMessage()
         }
     }
     // 3-second resolution timer dispatcher for modules
     LaunchedEffect(modules) {
         while (true) {
-            checkPeriodicTimers();
+            checkPeriodicTimers()
             delay(3_000L)
         }
     }
@@ -865,10 +972,11 @@ fun SoftPosIdleScreen( theme: IdleScreenLayout) {
         //---- Show PayApp Screen if we are being asked to by the PayController.
         if (payUiRequest is PayUiRequest.Show && payTransRec != null) {
 
-            Log.d("IdleHost", "Showing PayUiRequest.Show = ${payTransRec?.tamounts?.amount}")
+            Log.d("IdleHost", "Showing PayUiRequest.Show = ${payTransRec.tamounts.amount}")
+
             payAppScreen.PayAppSurface(
-                transRec = payTransRec!!,
-                powerUpOnly = (payUiRequest as PayUiRequest.Show).reason == "POWER_UP",
+                transRec = payTransRec,
+                powerUpOnly = payUiRequest.reason == "POWER_UP",
                 isPowerUpComplete = isPowerUpComplete,
                 onFinished = {
                     payController.finish()

@@ -1,13 +1,14 @@
 package com.linkly.idlescreen.phone.PayApp
 
 import android.util.Log
-import androidx.compose.runtime.Composable
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+
+
 
 sealed class PayUiRequest {
     object None : PayUiRequest()
@@ -24,10 +25,9 @@ class PayAppController( private val appScope: CoroutineScope) {
     private var tickerJob = appScope.launch {
         while (isActive) {
             delay(5_000)
-            Log.d("PayAppController", "Tick")
+      //      Log.d("PayAppController", "Tick")
         }
     }
-
 
     fun startPowerUp(transRec: TransRec) {
         _transRec.value = transRec

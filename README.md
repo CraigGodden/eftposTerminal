@@ -80,10 +80,22 @@
 - MSR at IdleScreen
 - UDP for client to find the Terminal
 
+PayApp
+- Divorce events from the Screens.
+  - Future --> PayApp screens from a PayApp Module, not IdleScreen.
+
+
+- autoBuild launchbar to move to module Vars
+
 
 
 - doco theme
 - doTx API
+
+Changes:
+- launcBar now resizes icons down to minIconSize to fir omn one line
+
+
 
  
 ### Modules to do:

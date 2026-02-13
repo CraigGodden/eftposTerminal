@@ -210,6 +210,7 @@ data class MenuButtonStyle(
 data class LaunchBarStyle(
     val background: String,
     val iconSizeDp: Int,
+    val minIconSizeDp: Int? = null,
     val labelTextStyleRef: String,
     val cornerRadiusDp: Int = 0,
     val borderColor: String? = null,

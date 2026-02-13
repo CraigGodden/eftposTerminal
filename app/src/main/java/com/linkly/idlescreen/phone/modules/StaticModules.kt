@@ -16,5 +16,6 @@ val staticModuleNames = listOf(
     "com.linkly.idlescreen.phone.modules.configuration.ConfigurationModule",
     "com.linkly.idlescreen.phone.modules.BasketData.BasketData",
     "com.linkly.idlescreen.phone.modules.RunningTotal.RunningTotal",
-    "com.linkly.idlescreen.phone.modules.Offers.Offers"
+    "com.linkly.idlescreen.phone.modules.Offers.Offers",
+    "com.linkly.idlescreen.phone.modules.idlecardread.IdleCardRead",
 )

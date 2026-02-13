@@ -1,11 +1,12 @@
 package com.linkly.idlescreen.phone
 
+import android.app.Application
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import com.linkly.idlescreen.phone.app.SoftPosIdleScreen
+import com.linkly.idlescreen.phone.app.softpos.SoftPosIdleScreen
 import com.linkly.idlescreen.phone.app.IdleScreenLayout
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
@@ -14,14 +15,23 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.material3.Text
 import androidx.compose.ui.platform.LocalContext
+import com.linkly.idlescreen.phone.PayApp.PayAppService
 import com.linkly.idlescreen.phone.PayApp.PayCfg
-
 import com.linkly.idlescreen.phone.app.toMaterialColorScheme
 import com.linkly.idlescreen.phone.app.toMaterialTypography
 import kotlin.collections.joinToString
 import kotlin.collections.orEmpty
 
 import  com.linkly.idlescreen.phone.app.loadThemeFromAssets
+
+
+
+class App : Application() {
+    override fun onCreate() {
+        super.onCreate()
+        PayAppService.start(this)
+    }
+}
 class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {

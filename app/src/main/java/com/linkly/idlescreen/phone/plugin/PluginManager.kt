@@ -1,5 +1,6 @@
 package com.linkly.idlescreen.phone.plugin
 
+import com.linkly.companion.api.CommonRequestProperties
 import com.linkly.idlescreen.phone.PayApp.PayAppModuleRegistry
 import com.linkly.idlescreen.phone.PayApp.PayCfg
 import com.linkly.idlescreen.phone.app.RenderNode
@@ -42,7 +43,7 @@ object PluginManager {
     }
 
 
-    lateinit var payCfg: PayCfg;
+    val payCfg =  PayCfg() ;
 
     fun getTheme(): IdleScreenLayout? =
         PayCfg.theme
@@ -125,7 +126,7 @@ object PluginManager {
         idleHostCallbacks?.setToastsEnabled(enabled)
     }
 
-    fun doMpos2Request(mpos2Request: JsonObject, id: String ) {
+    fun doMpos2Request(mpos2Request: CommonRequestProperties, id: String ) {
         idleHostCallbacks?.doMpos2Request(mpos2Request, id)
     }
 
