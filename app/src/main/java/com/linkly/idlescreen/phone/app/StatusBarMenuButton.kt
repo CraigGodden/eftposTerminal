@@ -19,20 +19,11 @@ fun StatusBarMenuButton(
 ) {
     val menuButtonStyle = theme.style.buttons?.menuButton
     val menuStyle = menuButtonStyle
-  //  val menuIconSize = (menuStyle?.iconSizeDp ?: 24).dp
     val menuPadding = (menuStyle?.paddingDp ?: 6).dp
     val menuCornerRadius = (menuStyle?.cornerRadiusDp ?: 10).dp
 
     // Theme override wins, otherwise use payload icon
     val resolvedIconPath: String =  menuStyle?.icon ?: "☰"
-
-    // Convert path → asset URI if needed
-    val iconValue: String? =
-        if (resolvedIconPath.contains('/') || resolvedIconPath.contains('.')) {
-            asset(resolvedIconPath) ?: resolvedIconPath
-        } else {
-            resolvedIconPath
-        }
 
     Box(
         modifier = modifier
@@ -42,7 +33,7 @@ fun StatusBarMenuButton(
         contentAlignment = Alignment.Center
     ) {
         SimpleIconOrEmoji(
-            iconValue = iconValue,
+            iconValue = resolvedIconPath,
             size = menuIconSize
         )
     }

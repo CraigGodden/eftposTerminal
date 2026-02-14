@@ -2,9 +2,7 @@ package com.linkly.idlescreen.phone.app
 
 import com.linkly.idlescreen.phone.R
 import android.annotation.SuppressLint
-import android.content.Context
 import android.graphics.Bitmap
-import android.util.Log
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -45,24 +43,24 @@ import com.linkly.idlescreen.phone.components.toCompose
 import com.linkly.idlescreen.phone.components.toColor
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.ParagraphStyle
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.TextLayoutResult
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.FontStyle
 
 
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.style.TextDecoration
-import androidx.compose.ui.unit.TextUnit
 import androidx.core.graphics.createBitmap
 import com.linkly.idlescreen.phone.plugin.PluginManager
-import com.linkly.idlescreen.phone.plugin.PluginManager.payCfg
-import kotlin.text.toFloat
-import kotlin.text.toInt
 
 import androidx.compose.ui.text.TextStyle as ComposeTextStyle
-import androidx.compose.ui.text.font.FontWeight as ComposeFontWeight
+
+
+enum class IconTextPosition {
+    ABOVE,
+    BELOW,
+    LEFT,
+    RIGHT,
+    NONE
+}
+
 
 fun String.debugCodePoints(tag: String) {
     val cps = this.codePoints().toArray()
@@ -112,94 +110,33 @@ fun SimpleSquareImage(
     )
 }
 
-
 @Composable
-fun IconWithText(
+fun IconWithBadge(
     modifier: Modifier = Modifier,
-    iconPath: String?,
+    iconPath: String,
     text: String?,
     iconSize: Dp,
     textStyle: TextStyle?,
-    textBelowIcon: Boolean = false,
+    textPosition: IconTextPosition = IconTextPosition.BELOW,
     badgeDotCount: Int? = null,
     dotStyle: BadgeDotStyle? = null,
     theme: IdleScreenLayout,
-
 ) {
-    val hasIcon = iconPath != null
-    val hasText = !text.isNullOrBlank()
 
-    if (!hasIcon && !hasText) return
-
-    val effectiveTextStyle = textStyle ?: getDefaultTextStyle()
-
-    val iconWithBadge: @Composable () -> Unit = {
-        Box(contentAlignment = Alignment.TopEnd,
-            modifier =modifier
-        ) {
-            SimpleIconOrEmoji(iconValue = iconPath, size = iconSize)
-
-            val count = badgeDotCount ?: 0
-            if (count > 0) {
-                BadgeDotStyled(
-                    text = count.toString(),
-                    style = dotStyle,
-                    theme = theme,
-                )
-            }
-        }
-    }
-
-    if (!textBelowIcon) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            if (hasIcon) {
-                iconWithBadge()
-            }
-            if (hasText) {
-                ThemedText(
-                    text = text!!,
-                    style = effectiveTextStyle,
-                    theme = theme,
-                )
-            }
-        }
-    } else {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Top,
-            modifier = Modifier.wrapContentHeight()
-        ) {
-            if (hasIcon) {
-                iconWithBadge()
-            }
-            if (hasText) {
-                ThemedText(
-                    text = text,
-                    style = effectiveTextStyle,
-                    theme = theme,
-                    // Keep line height tight like before
-                    maxLines = Int.MAX_VALUE,
-                )
-            }
-        }
-    }
-}
-
-
-@Composable
-fun BadgeDot(text: String) {
-    Box(
-        modifier = Modifier
-            .size(16.dp)
-            .clip(RoundedCornerShape(8.dp))
-            .background(Color.Red),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(
-            text,
-            color = Color.White,
-            fontSize = 10.sp,
-            fontWeight = FontWeight.Bold
+    SimpleIconOrEmoji(
+        iconValue = iconPath,
+        iconText = text,
+        size = iconSize,
+        modifier = modifier,
+        textStyle = textStyle ?: getDefaultTextStyle(),
+        textPosition = textPosition,
+        )
+    val count = badgeDotCount ?: 0
+    if (count > 0) {
+        BadgeDotStyled(
+            text = count.toString(),
+            style = dotStyle,
+            theme = theme,
         )
     }
 }
@@ -207,10 +144,10 @@ fun BadgeDot(text: String) {
 
 @Composable
 fun BadgeDotStyled(
+    modifier: Modifier = Modifier,
     text: String,
     style: BadgeDotStyle? = null,
     theme: IdleScreenLayout,
-    modifier: Modifier = Modifier
 ) {
     val bgRaw = style?.background
     val textRaw = style?.textColor
@@ -246,10 +183,7 @@ fun BadgeDotStyled(
 @SuppressLint("UnusedBoxWithConstraintsScope")
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun IconRowRenderer(
-    node: RenderNode,
-    asset: (String?) -> String?
-) {
+fun IconRowRenderer( node: RenderNode) {
 
     val cfg = node.iconRow ?: return
     val items: List<IconText> = cfg.items.orEmpty()
@@ -319,7 +253,7 @@ fun IconRowRenderer(
                     ) {
                         items.forEachIndexed { index, iconText ->
                             if (index > 0) Spacer(Modifier.width(hGap))
-                            SimpleSquareImage(asset(iconText.icon), baseIconSize)
+                            SimpleIconOrEmoji(iconText.icon, baseIconSize,iconText = iconText.text,)
                         }
                     }
                     // Second copy
@@ -329,7 +263,7 @@ fun IconRowRenderer(
                     ) {
                         items.forEachIndexed { index, iconText ->
                             if (index > 0) Spacer(Modifier.width(hGap))
-                            SimpleSquareImage(asset(iconText.icon), baseIconSize)
+                            SimpleIconOrEmoji(iconText.icon, baseIconSize,iconText = iconText.text,)
                         }
                     }
                 }
@@ -348,7 +282,7 @@ fun IconRowRenderer(
                 ) {
                     items.forEachIndexed { index, iconText ->
                         if (index > 0) Spacer(Modifier.width(hGap))
-                        SimpleSquareImage(asset(iconText.icon), baseIconSize)
+                        SimpleIconOrEmoji(iconText.icon, baseIconSize,iconText = iconText.text,)
                     }
                 }
             }
@@ -489,6 +423,7 @@ fun BadgeIconGrid(
     iconSize: Dp,
     dispatch: (Action?) -> Unit,
     idleTextStyle: TextStyle? = null,
+    textPosition: IconTextPosition = IconTextPosition.BELOW,
     theme: IdleScreenLayout,
     // Base theme dot style; each badge can override pieces of this.
     themeDotStyle: BadgeDotStyle? = null,
@@ -523,14 +458,6 @@ fun BadgeIconGrid(
                                 .wrapContentHeight()
                         }
 
-                        val rawIcon = badge.icon
-                        val iconValue =
-                            if (rawIcon.contains('/') || rawIcon.contains('.')) {
-                                asset(rawIcon) ?: rawIcon
-                            } else {
-                                rawIcon
-                            }
-
                         val hasText = badge.text.isNotBlank()
                         val override = badge.badgeDotStyleOverride
 
@@ -547,12 +474,12 @@ fun BadgeIconGrid(
                             modifier = clickableModifier,
                             contentAlignment = Alignment.TopCenter
                         ) {
-                            IconWithText(
-                                iconPath = iconValue,
+                            IconWithBadge(
+                                iconPath = badge.icon,
                                 text = if (hasText) badge.text else null,
                                 iconSize = iconSize,
                                 textStyle = idleTextStyle,
-                                textBelowIcon = true,
+                                textPosition = textPosition,
                                 badgeDotCount = badge.badgeDotValue,
                                 dotStyle = effectiveDot,
                                 theme = theme,
@@ -577,12 +504,11 @@ fun BadgeIconGrid(
 
 @Composable
 fun SimpleIconOrEmoji(
-    iconValue: String?,
+    iconValue: String,
     size: Dp,
     modifier: Modifier = Modifier,
 ) {
-    if (iconValue.isNullOrBlank()) return
-
+    if (iconValue.isBlank()) return
     val baseModifier = modifier.size(size)
 
     // Heuristic: if it looks like a file path (has a slash or dot), treat as image.
@@ -590,7 +516,6 @@ fun SimpleIconOrEmoji(
 
     if (looksLikePath) {
         // Normal asset icon
-
         SimpleSquareImage(path = asset(iconValue), size = size, modifier = baseModifier)
     } else {
         // Treat as emoji / text icon. Use a font size slightly smaller than the box height
@@ -609,6 +534,82 @@ fun SimpleIconOrEmoji(
         }
     }
 }
+
+@Composable
+fun SimpleIconOrEmoji(
+    iconValue: String,
+    size: Dp,
+    modifier: Modifier = Modifier,
+    textPosition: IconTextPosition = IconTextPosition.NONE,
+    iconText: String?,
+    textStyle: TextStyle? = null,
+) {
+    val hasIcon = iconValue.isNotBlank()
+    val hasText = !iconText.isNullOrBlank()
+    if (!hasIcon && !hasText) return
+
+    val theme = PluginManager.getTheme()
+    val effectiveStyle = textStyle ?: getDefaultTextStyle()
+
+    val iconBlock: @Composable () -> Unit = {
+        if (hasIcon) {
+            SimpleIconOrEmoji(
+                iconValue = iconValue,
+                size = size,
+                modifier = modifier
+            )
+        }
+    }
+
+    val textBlock: @Composable () -> Unit = {
+        if (hasText) {
+            if (theme != null) {
+                ThemedText(
+                    text = iconText,
+                    style = effectiveStyle,
+                    theme = theme,
+                    maxLines = Int.MAX_VALUE
+                )
+            } else {
+                Text(
+                    text = iconText,
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
+        }
+    }
+
+    when (textPosition) {
+        IconTextPosition.NONE -> iconBlock()
+        IconTextPosition.LEFT -> Row(verticalAlignment = Alignment.CenterVertically) {
+            textBlock()
+            Spacer(Modifier.width(6.dp))
+            iconBlock()
+        }
+        IconTextPosition.RIGHT -> Row(verticalAlignment = Alignment.CenterVertically) {
+            iconBlock()
+            Spacer(Modifier.width(6.dp))
+            textBlock()
+        }
+        IconTextPosition.ABOVE -> Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Top,
+            modifier = Modifier.wrapContentHeight()
+        ) {
+            textBlock()
+            iconBlock()
+        }
+        IconTextPosition.BELOW -> Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Top,
+            modifier = Modifier.wrapContentHeight()
+        ) {
+            iconBlock()
+            textBlock()
+        }
+    }
+}
+
 
 /**
  * Generic helper to generate a QR code bitmap from arbitrary text/URL.
@@ -715,118 +716,6 @@ fun CenteredQRCode(
     }
 }
 
-/**
- * Render text using an IdleLayout TextStyle plus theme color resolution.
- * This centralizes how fontSize, weight, color, letterSpacing, lineHeight and
- * decorations are applied so widgets, status bar, launch bar, etc. stay consistent.
- */
-//
-//@Composable
-//fun ThemedText(
-//    text: String,
-//    style: TextStyle,
-//    theme: IdleScreenLayout,
-//    modifier: Modifier = Modifier,
-//    textAlign: TextAlign? = null,
-//    maxLines: Int = Int.MAX_VALUE,
-//    softWrap: Boolean = true,
-//    overflow: TextOverflow = TextOverflow.Clip,
-//    overrideFontSizeSp: String? = null,
-//    overrideColor: String? = null,
-//    overrideFamily: String? = null,
-//
-//) {
-//    val color: Color = resolveTextColor(
-//        baseColorRef = style.color,
-//        baseAlpha = style.alpha.toFloat(),
-//        overrideColorRef = overrideColor,
-//        resolveColorRef = { raw -> theme.resolveThemeColor(raw) }
-//    )
-//    val composeFamily = resolveFontFamily(style.fontFamily, overrideFamily)
-//    val decoration = resolveTextDecoration(
-//        underline = style.underline,
-//        strikethrough = style.strikethrough
-//    )
-//    val fontSizeSp = resolveFontSizeSp(
-//        baseFontSizeRef = style.fontSize,
-//        overrideFontSizeRef = overrideFontSizeSp,
-//        defaultSp = 14
-//    )
-//    val letterSpacingSp = parseSpToDouble(style.letterSpacing ?: "0sp", 0.0).sp
-//    val lineHeightSp =
-//        style.lineHeight?.takeIf { it.isNotBlank() }?.let { parseSpToInt(it, fontSizeSp.value.toInt()).sp }
-//            ?: androidx.compose.ui.unit.TextUnit.Unspecified
-//
-//    Text(
-//        text = text,
-//        modifier = modifier,
-//        color = color,
-//        fontSize = fontSizeSp,
-//        fontWeight = style.fontWeight.toCompose(),
-//        fontFamily = composeFamily,
-//        letterSpacing = letterSpacingSp,
-//        lineHeight = lineHeightSp,
-//        textAlign = textAlign,
-//        textDecoration = decoration,
-//        maxLines = maxLines,
-//        softWrap = softWrap,
-//        overflow = overflow
-//    )
-//}
-//
-//@Composable
-//fun ThemedText(
-//    text: AnnotatedString,
-//    style: TextStyle,
-//    theme: IdleScreenLayout,
-//    modifier: Modifier = Modifier,
-//    textAlign: TextAlign? = null,
-//    maxLines: Int = Int.MAX_VALUE,
-//    softWrap: Boolean = true,
-//    overflow: TextOverflow = TextOverflow.Clip,
-//    overrideFontSizeSp: String? = null,
-//    overrideColor: String? = null,
-//    overrideFamily: String? = null,
-//
-//    ) {
-//    val color: Color = resolveTextColor(
-//        baseColorRef = style.color,
-//        baseAlpha = style.alpha.toFloat(),
-//        overrideColorRef = overrideColor,
-//        resolveColorRef = { raw -> theme.resolveThemeColor(raw) }
-//    )
-//    val composeFamily = resolveFontFamily(style.fontFamily, overrideFamily)
-//    val decoration = resolveTextDecoration(
-//        underline = style.underline,
-//        strikethrough = style.strikethrough
-//    )
-//    val fontSizeSp = resolveFontSizeSp(
-//        baseFontSizeRef = style.fontSize,
-//        overrideFontSizeRef = overrideFontSizeSp,
-//        defaultSp = 14
-//    )
-//    val letterSpacingSp = parseSpToDouble(style.letterSpacing ?: "0sp", 0.0).sp
-//    val lineHeightSp =
-//        style.lineHeight?.takeIf { it.isNotBlank() }?.let { parseSpToInt(it, fontSizeSp.value.toInt()).sp }
-//            ?: androidx.compose.ui.unit.TextUnit.Unspecified
-//
-//    Text(
-//        text = text,
-//        modifier = modifier,
-//        color = color,
-//        fontSize = fontSizeSp,
-//        fontWeight = style.fontWeight.toCompose(),
-//        fontFamily = composeFamily,
-//        letterSpacing = letterSpacingSp,
-//        lineHeight = lineHeightSp,
-//        textAlign = textAlign,
-//        textDecoration = decoration,
-//        maxLines = maxLines,
-//        softWrap = softWrap,
-//        overflow = overflow
-//    )
-//}
-//
 
 data class ResolvedTextStyle(
     val color: Color,
@@ -1093,5 +982,8 @@ fun String?.asComposeTextStyle(
         overrideFamily = overrideFamily
     ) ?: fallback
 }
+
+
+
 
 

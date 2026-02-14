@@ -404,6 +404,8 @@ private fun RenderNodeView(
 
     @Composable
     fun renderIconOrEmoji(node: RenderIconEmojiConfig) {
+
+        if (node.icon == null) return;
         val iconSize = node.iconSizeDp.dp
         val alignment: Alignment =
             if (node.centred)
@@ -728,11 +730,14 @@ private fun RenderNodeView(
             // Resolve dot style for badges inside widgets from the theme if available.
             val themeDotStyle: BadgeDotStyle? = theme.style.badgeDot
 
+            val textPosition = theme.style.badgeBar?.textPosition ?: IconTextPosition.BELOW
+
             BadgeIconGrid(
                 badges = badges,
                 iconSize = iconSizeDp,
                 dispatch = dispatch,
                 idleTextStyle = textStyle,
+                textPosition = textPosition,
                 theme = theme,
                 themeDotStyle = themeDotStyle,
             )
@@ -963,7 +968,7 @@ private fun RenderNodeView(
             renderMetricRowNode(node)
         }
         RenderType.ICON_ROW -> {
-            IconRowRenderer(node) { iconPath -> asset(iconPath) }
+            IconRowRenderer(node)
         }
         RenderType.BADGE_LIST -> {
             renderBadgeList(node)

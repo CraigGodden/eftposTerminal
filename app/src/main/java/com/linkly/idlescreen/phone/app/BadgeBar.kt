@@ -70,16 +70,15 @@ fun BadgeBarSection(
 
                 // Pass the theme-level badgeDot config directly; BadgeIconGrid will merge it
                 // with any per-badge BadgeDotStyle overrides and resolve colors via the theme.
-                val themeDotStyle = themeDot
 
-                Log.d("BadgeBarSection", "Rendering BadgeIconGrid with themeDotStyle: $themeDotStyle")
                 BadgeIconGrid(
                     badges = app.badges,
                     iconSize = badgeIconSize,
                     dispatch = dispatch,
                     idleTextStyle = badgeIdleTextStyle,
+                    textPosition = badgeBarStyle.textPosition,
                     theme = theme,
-                    themeDotStyle = themeDotStyle,
+                    themeDotStyle = themeDot,
                 )
             }
         }

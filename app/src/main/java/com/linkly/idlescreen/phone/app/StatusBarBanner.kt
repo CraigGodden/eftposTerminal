@@ -86,12 +86,12 @@ fun StatusBarBanner(
                                 },
                             contentAlignment = Alignment.Center
                         ) {
-                            var iVal = mb.icon
-                            if (mb.icon?.contains('/') == true || mb.icon?.contains('.') == true) {
-                                iVal = asset(mb.icon)
-                            }
+//                            var iVal = mb.icon ?:""
+//                            if (mb.icon?.contains('/') == true || mb.icon?.contains('.') == true) {
+//                                iVal = mb.icon
+//                            }
                             SimpleIconOrEmoji(
-                                iconValue = iVal,
+                                iconValue = mb.icon?:"",
                                 size = mb.iconSizeDp.dp
                             )
                         }

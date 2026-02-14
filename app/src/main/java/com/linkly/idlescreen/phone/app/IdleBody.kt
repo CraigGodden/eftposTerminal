@@ -179,6 +179,7 @@ fun mergeLaunchBarPayload(
 ): LaunchBarPayload {
 
     val themeLaunchBarStyle = theme.style.launchBar
+
     val autoBuild = themeLaunchBarStyle.autoBuild ?: true
 
     return if (!autoBuild) {

@@ -73,6 +73,9 @@ class ConfigurationModule : BaseModule() {
         PluginManager.addInUseLogo(IconText(icon = "icons/cards/diners.png"))
         PluginManager.addInUseLogo(IconText(icon = "icons/cards/applepay.png"))
         PluginManager.addInUseLogo(IconText(icon = "icons/cards/eftpos.png"))
+        PluginManager.addInUseLogo(IconText(icon = "💳"))
+        PluginManager.addInUseLogo(IconText(icon = "🇦🇺"))
+        PluginManager.addInUseLogo(IconText(icon = "🇺🇸"))
 
         // Add the card logos from the Modules
         val cll = PluginManager.getCardLogoList()

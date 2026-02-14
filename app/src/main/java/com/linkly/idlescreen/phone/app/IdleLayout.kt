@@ -212,6 +212,7 @@ data class LaunchBarStyle(
     val iconSizeDp: Int,
     val minIconSizeDp: Int? = null,
     val labelTextStyleRef: String,
+    val textPosition: IconTextPosition = IconTextPosition.BELOW,
     val cornerRadiusDp: Int = 0,
     val borderColor: String? = null,
     val borderWidthDp: Int = 0,
@@ -284,6 +285,7 @@ data class BadgeBarStyle(
     val borderColor: String? = null,
     val borderWidthDp: Int = 0,
     val cornerRadiusDp: Int = 0,
+    val textPosition: IconTextPosition = IconTextPosition.BELOW,
     val background: String? = null,
     // Optional per-badge style block loaded from theme.style.badgeBar.badge
     val badge: BadgeStyle? = null

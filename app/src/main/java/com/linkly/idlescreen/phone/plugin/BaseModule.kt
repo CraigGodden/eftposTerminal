@@ -5,7 +5,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.linkly.companion.api.CommonRequestProperties
 import com.linkly.idlescreen.phone.PayApp.PayCfg
-import com.linkly.idlescreen.phone.PayApp.TransRec
 import com.linkly.idlescreen.phone.app.Action
 import com.linkly.idlescreen.phone.app.AdItem
 import com.linkly.idlescreen.phone.app.AppLineBadge
@@ -15,13 +14,14 @@ import com.linkly.idlescreen.phone.app.IdleToast
 import com.linkly.idlescreen.phone.app.RenderNode
 import com.linkly.idlescreen.phone.app.StatusBarCardLogos
 import com.linkly.idlescreen.phone.app.WidgetSection
-import com.linkly.idlescreen.phone.plugin.PluginManager.idleHostCallbacks
 import kotlinx.serialization.json.*
 import java.util.AbstractMap
 import kotlin.reflect.KClass
 
 
 abstract class BaseModule : ModuleContract {
+
+    protected open val pluginManager: PluginManagerBridge = DefaultPluginManagerBridge
 
     // holds all vars we get from TMS as well as any we create locally that we want to store
     final override var currentVars: JsonObject? = null
@@ -209,12 +209,10 @@ abstract class BaseModule : ModuleContract {
      */
     protected fun getThemeVar(path: String): Any? {
         val key = path.substringAfterLast('.')
-        val manifestDefault = PluginManager.getModuleVarDefault(key)
+        val manifestDefault = pluginManager.getModuleVarDefault(key)
         return if (manifestDefault != null) {
             PayCfg.getThemeVar(path, manifestDefault)
         } else {
-            // No manifest default anywhere: still try to read from theme JSON.
-            // Use an empty String as a neutral default; callers can cast/handle.
             PayCfg.getThemeVar(path, "")
         }
     }
@@ -229,43 +227,35 @@ abstract class BaseModule : ModuleContract {
     }
 
     /** Return the current autoColumns value used by the host's WidgetGrid. */
-    fun getWidgetGridAutoColumns(): Int = PluginManager.getWidgetGridAutoColumns()
-
-    fun debug(msg: String) =
-        Log.d(
-            manifest.moduleId.takeIf { it.isNotBlank() }
-                ?: this::class.simpleName
-                ?: "Plugin",
-            msg
-        )
+    fun getWidgetGridAutoColumns(): Int = pluginManager.getWidgetGridAutoColumns()
 
     fun updateSecondaryScreen(node: RenderNode, screenName: String? = null) {
-        PluginManager.updateSecondaryScreen(manifest.moduleId, node, screenName)
+        pluginManager.updateSecondaryScreen(manifest.moduleId, node, screenName)
     }
 
-    //--------- Implementation Specific UI helpers for Modules ---------
-    protected fun showScreen(
-        asDialog: Boolean = false,
-        blocked: Boolean = true,
-        screen: @Composable (modifier: Modifier, onExit:(Boolean) -> Unit) -> Unit)
-    {
-        val uir = object : PluginUiShowScreen {
-            @Composable
-            override fun Content(modifier: Modifier, onExit: (Boolean) -> Unit) {
-                screen( modifier, onExit )
-            }
+//--------- Implementation Specific UI helpers for Modules ---------
+protected fun showScreen(
+    asDialog: Boolean = false,
+    blocked: Boolean = true,
+    screen: @Composable (modifier: Modifier, onExit:(Boolean) -> Unit) -> Unit)
+{
+    val uir = object : PluginUiShowScreen {
+        @Composable
+        override fun Content(modifier: Modifier, onExit: (Boolean) -> Unit) {
+            screen( modifier, onExit )
         }
-        PluginManager.setUiScreenRequest(uir)
     }
-    fun launchScreen(screen: @Composable (modifier: Modifier, onExit:(Boolean) -> Unit) -> Unit) {
-            val uir = object: PluginUiLaunchable {
-            @Composable
-            override fun Content(modifier:Modifier, onExit: (Boolean) -> Unit) {
-                screen(modifier, onExit)
-            }
+    pluginManager.registerUiScreenRequest(uir)
+}
+fun launchScreen(screen: @Composable (modifier: Modifier, onExit:(Boolean) -> Unit) -> Unit) {
+        val uir = object: PluginUiLaunchable {
+        @Composable
+        override fun Content(modifier:Modifier, onExit: (Boolean) -> Unit) {
+            screen(modifier, onExit)
         }
-        PluginManager.setUiScreenRequestIdle(uir)
     }
+    pluginManager.registerUiScreenRequestIdle(uir)
+}
 
 //-------------------------------------------------------------------
 
@@ -359,7 +349,7 @@ abstract class BaseModule : ModuleContract {
             onModuleEnabled()
         } else {
             // When a module is disabled, ensure any removeOnExit=true secondary screens are removed.
-            PluginManager.removeSecondaryScreen(manifest.moduleId)
+            pluginManager.removeSecondaryScreen(manifest.moduleId)
             removeLaunchCapabilities(launchableScreens);
             onModuleDisabled()
         }
@@ -369,24 +359,21 @@ abstract class BaseModule : ModuleContract {
     {
         screens.forEach { screen ->
             if (screen.onLauncher == true)
-                PluginManager.setLauncherEntry(manifest.moduleId, screen)
-               // addToLauncher(screen)
+                pluginManager.setLauncherEntry(manifest.moduleId, screen)
 
             if(screen.onLaunchBarForAutoBuild ==true)
-                PluginManager.setLaunchBarEntry(manifest.moduleId,screen)
-               // addToLaunchBar(screen)
+                pluginManager.setLaunchBarEntry(manifest.moduleId,screen)
         }
     }
     private fun removeLaunchCapabilities(screens: List<LaunchableScreen>)
     {
         screens.forEach { screen ->
-            PluginManager.removeLaunchBarEntry(screen)
-            PluginManager.removeLauncherEntry(screen)  // ??
-           // removeFromLaunchBar(screen)
+            pluginManager.removeLaunchBarEntry(screen)
+            pluginManager.removeLauncherEntry(screen)
         }
     }
     fun updateLaunchIconBadge( screen: LaunchableScreen,  dotValue: Int? = null, dotStyle: BadgeDotStyle? = null, ) {
-        PluginManager.updateLaunchBarDotValue(manifest.moduleId, screen, dotValue, dotStyle)
+        pluginManager.updateLaunchBarDotValue(manifest.moduleId, screen, dotValue, dotStyle)
     }
 
     /**
@@ -406,7 +393,7 @@ abstract class BaseModule : ModuleContract {
     // ---- Persistence helpers
 
     fun loadVars(): JsonObject? {
-        val loaded = PluginManager.loadModuleVars(manifest.moduleId)
+        val loaded = pluginManager.loadModuleVars(manifest.moduleId)
         if (loaded != null) {
             // keep in-memory + derived flags in sync
             currentVars = loaded
@@ -427,7 +414,7 @@ abstract class BaseModule : ModuleContract {
             else -> buildJsonObject { }
         }
         currentVars = effective
-        PluginManager.storeModuleVars(manifest.moduleId, effective)
+        pluginManager.storeModuleVars(manifest.moduleId, effective)
     }
 
     fun buildHealthEntry(value: JsonObject): Map.Entry<String, JsonObject> =
@@ -440,12 +427,12 @@ abstract class BaseModule : ModuleContract {
      * preserved.
      */
     fun updateWidget(appId: String, render: RenderNode, spanColumns: Int = 1,onClick: Action? = null) {
-        PluginManager.updateWidget(appId, render, onClick, spanColumns = spanColumns)
+        pluginManager.updateWidget(appId, render, onClick, spanColumns = spanColumns)
     }
 
     // ---- Timer scheduling helpers for modules ----
     fun scheduleIntervalTimer(id: String, intervalMs: Long): String {
-        return PluginManager.scheduleIntervalTimer(
+        return pluginManager.scheduleIntervalTimer(
             ownerModuleId = manifest.moduleId,
             id = id,
             intervalMs = intervalMs
@@ -453,7 +440,7 @@ abstract class BaseModule : ModuleContract {
     }
 
     fun scheduleOneShotTimer(id: String, atEpochMillis: Long): String {
-        return PluginManager.scheduleOneShotTimer(
+        return pluginManager.scheduleOneShotTimer(
             ownerModuleId = manifest.moduleId,
             id = id,
             atEpochMillis = atEpochMillis
@@ -485,26 +472,26 @@ abstract class BaseModule : ModuleContract {
     }
 
     fun cancelTimer(timerId: String) {
-        PluginManager.cancelTimer(timerId)
+        pluginManager.cancelTimer(timerId)
     }
 
     fun cancelAllMyTimers() {
-        PluginManager.cancelTimersForModule(manifest.moduleId)
+        pluginManager.cancelTimersForModule(manifest.moduleId)
     }
 
     override fun addCardLogo(icon: String, hint: String? ) {
-        PluginManager.addCardLogo(manifest.moduleId, icon, hint)
+        pluginManager.addCardLogo(manifest.moduleId, icon, hint)
     }
-    override fun getCardLogoList(): List<CardLogo> = PluginManager.getCardLogoList()
+    override fun getCardLogoList(): List<CardLogo> = pluginManager.getCardLogoList()
 
     override fun clearMyCardLogos() {
-        PluginManager.removeCardLogosForModule(manifest.moduleId)
+        pluginManager.removeCardLogosForModule(manifest.moduleId)
     }
     override fun updateSprites(spriteSetId: String, icon: String, count: Int) {
-        PluginManager.updateSprites(manifest.moduleId, spriteSetId, icon, count)
+        pluginManager.updateSprites(manifest.moduleId, spriteSetId, icon, count)
     }
     override fun doMPOS2Request(request: CommonRequestProperties){
-        PluginManager.doMpos2Request(request, manifest.moduleId);
+        pluginManager.doMpos2Request(request, manifest.moduleId)
     }
 
     // ---- Convenience helpers that do NOT require stored state (just PluginManager)
@@ -522,8 +509,7 @@ abstract class BaseModule : ModuleContract {
     ) {
         if (!allowWidget) return
 
-        // Forward section, span, pin hints, background override, and border override so IdleRenderer can position and style widgets.
-        PluginManager.updateWidget(
+        pluginManager.updateWidget(
             widgetAppId,
             newRender,
             onClick,
@@ -538,7 +524,7 @@ abstract class BaseModule : ModuleContract {
     }
 
     override fun removeWidget(widgetAppId: String) {
-        PluginManager.removeWidget(widgetAppId)
+        pluginManager.removeWidget(widgetAppId)
     }
     override fun updateStatusBarBadge(
         key: String,
@@ -549,25 +535,25 @@ abstract class BaseModule : ModuleContract {
         badgeDotStyleOverride: BadgeDotStyle?,
     ) {
         if (!allowBadge) return
-        PluginManager.updateStatusBarBadge(key, icon, text, onClick, badgeValue, badgeDotStyleOverride)
+        pluginManager.updateStatusBarBadge(key, icon, text, onClick, badgeValue, badgeDotStyleOverride)
     }
     override fun removeStatusBarBadge(key: String) {
-        PluginManager.removeStatusBarBadge(key)
+        pluginManager.removeStatusBarBadge(key)
     }
     override fun addToSystemBar(id: String, label: String?, icon: String? , hint: String? ) {
-        PluginManager.addSystemBarEntry(id, label, icon, hint)
+        pluginManager.addSystemBarEntry(id, label, icon, hint)
     }
 
     override fun removeFromSystemBar(id: String) {
-        PluginManager.removeSystemBarEntry(id)
+        pluginManager.removeSystemBarEntry(id)
     }
 
     override fun addGetCardButton(label: String, icon: String?, cardType: String) {
-        PluginManager.addGetCardButton(GetCardButton(label = label, icon = icon, cardType = cardType))
+        pluginManager.addGetCardButton(GetCardButton(label = label, icon = icon, cardType = cardType))
     }
 
     override fun removeGetCardButton(label: String? , cardType: String? ) {
-        PluginManager.removeGetCardButton { btn ->
+        pluginManager.removeGetCardButton { btn ->
             (label == null || btn.label == label) &&
                     (cardType == null || btn.cardType == cardType)
         }
@@ -583,23 +569,23 @@ abstract class BaseModule : ModuleContract {
 
 
         if (!allowToasts) return ""
-        PluginManager.addToast(toast)
+        pluginManager.addToast(toast)
         return toast.id
     }
 
     override fun removeToast(toastId: String) {
-        PluginManager.removeToast(toastId)
+        pluginManager.removeToast(toastId)
     }
 
     /** Remove all toasts that were created by this module. */
     override fun removeAllMyToasts() {
-        PluginManager.removeAllToastsForModule(manifest.moduleId)
+        pluginManager.removeAllToastsForModule(manifest.moduleId)
     }
     override fun getMyToastCount(): Int {
-        return PluginManager.getToastCountForModule(manifest.moduleId)
+        return pluginManager.getToastCountForModule(manifest.moduleId)
     }
     override fun setCardLogos(items: List<IconText>) {
-        PluginManager.setStatusBarCardLogos(
+        pluginManager.setStatusBarCardLogos(
             StatusBarCardLogos(items = items)
         )
     }
@@ -607,56 +593,62 @@ abstract class BaseModule : ModuleContract {
     // --- Launch Bar helpers ---
 
     override fun updateLaunchBarDotValue(screen: LaunchableScreen, dotValue: Int? , dotStyle: BadgeDotStyle? , ){
-        PluginManager.updateLaunchBarDotValue(manifest.moduleId, screen)
+        pluginManager.updateLaunchBarDotValue(manifest.moduleId, screen, dotValue, dotStyle)
     }
     override fun setAdvertisingImage(file: String, durationMs: Long? , onClick: Action? ) {
-        PluginManager.setAdvertisingImage(file, durationMs, onClick)
+        pluginManager.setAdvertisingImage(file, durationMs, onClick)
     }
 
     /** Append multiple advertising items to the current list. */
     override fun appendAdvertisingItems(extraItems: List<AdItem>) {
-        PluginManager.appendAdvertisingItems(extraItems)
+        pluginManager.appendAdvertisingItems(extraItems)
     }
     override fun clearAdvertising() {
-        PluginManager.clearAdvertising()
+        pluginManager.clearAdvertising()
     }
 
     /** Globally enable or disable status-bar badge rendering. */
     override fun setStatusBarBadgesEnabled(enabled: Boolean) {
-        PluginManager.setStatusBarBadgesEnabled(enabled)
+        pluginManager.setStatusBarBadgesEnabled(enabled)
     }
 
     /** Get the current list of status-bar badges. */
     override fun getStatusBarBadges(): List<AppLineBadge> {
-        return PluginManager.getStatusBarBadges()
+        return pluginManager.getStatusBarBadges()
     }
 
     override fun addSecondaryScreen(node: RenderNode, screenName:String?,
                                     width: Int ) {
-        PluginManager.addSecondaryScreen(
+        pluginManager.addSecondaryScreen(
             ownerModuleId= manifest.moduleId,
             node = node,
+            removeOnExit = true,
             screenName = screenName,
             width = width
-
-
         )
     }
     override fun removeSecondaryScreen(screenName:String? ) {
-        idleHostCallbacks?.removeSecondaryScreen(ownerModuleId = manifest.moduleId,screenName = screenName)
+        pluginManager.removeSecondaryScreen(manifest.moduleId, screenName)
     }
 
     override fun removeSecondaryScreen() {
-        idleHostCallbacks?.removeSecondaryScreen(ownerModuleId = manifest.moduleId)
+        pluginManager.removeSecondaryScreen(manifest.moduleId)
     }
 
     fun startIdleCardRead(msr:Boolean, contactless: Boolean) {
-        idleHostCallbacks?.startIdleCardRead(msr, contactless)
+        pluginManager.startIdleCardRead(msr, contactless)
     }
 
     fun stopIdleCardRead() {
-        idleHostCallbacks?.stopCardReader()
+        pluginManager.stopCardReader()
     }
 
+    fun debug(msg: String) =
+        Log.d(
+            manifest.moduleId.takeIf { it.isNotBlank() }
+                ?: this::class.simpleName
+                ?: "Plugin",
+            msg
+        )
 
 }

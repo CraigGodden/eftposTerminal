@@ -2,6 +2,8 @@ package com.linkly.idlescreen.phone.modules.configuration
 
 import com.linkly.idlescreen.phone.app.BadgeBarPosition
 import com.linkly.idlescreen.phone.app.CardLogoPosition
+import com.linkly.idlescreen.phone.app.IconPosition
+import com.linkly.idlescreen.phone.app.IconTextPosition
 import com.linkly.idlescreen.phone.app.MenuIconPosition
 import com.linkly.idlescreen.phone.app.PoweredByPosition
 import com.linkly.idlescreen.phone.app.SupportedFontFamilies
@@ -125,6 +127,19 @@ fun getThemeModuleVars(): List<ModuleVarSpec> = listOf(
     ),
 
     ModuleVarSpec(
+        name ="textPosition",
+        type = ModuleVarType.STRING,
+        controlType = ModuleControlType.SELECT,
+        themePath = StyleSection.badgeBar.name,
+        allowedValues = IconTextPosition.entries.map { it.name },
+        defaultValue = IconTextPosition.BELOW,
+        description = "Position of the Badge Text relative to the Badge Icon on the Idle Screen"
+    ),
+
+
+
+
+    ModuleVarSpec(
         name = "position",
         themePath = StyleSection.linkly.name + ".poweredBy",
         allowedValues = PoweredByPosition.entries.map { it.name },
@@ -178,7 +193,17 @@ fun getThemeModuleVars(): List<ModuleVarSpec> = listOf(
         },
         controlType = ModuleControlType.LAUNCH_BAR_SETTINGS,
         description = "Settings for the Launch Bar"
-    )
+    ),
+
+    ModuleVarSpec(
+        name ="textPosition",
+        type = ModuleVarType.STRING,
+        controlType = ModuleControlType.SELECT,
+        themePath = StyleSection.launchBar.name,
+        allowedValues = IconTextPosition.entries.map { it.name },
+        defaultValue = IconTextPosition.BELOW,
+        description = "Position of the Launch Icon Text relative to the Icon on the Idle Screen"
+    ),
 
 
 

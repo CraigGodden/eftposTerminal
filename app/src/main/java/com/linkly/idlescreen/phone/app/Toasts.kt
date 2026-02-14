@@ -87,7 +87,10 @@ fun ToastCard(
             ) {
                 // Optional icon on the left
                 toast.icon?.let { iconPath ->
-                    SimpleSquareImage(path = asset(iconPath), size = iconSize)
+                    SimpleIconOrEmoji(
+                        iconValue = iconPath,
+                        size = iconSize,
+                    )
                     Spacer(Modifier.width(8.dp))
                 }
 
@@ -113,7 +116,10 @@ fun ToastCard(
                 contentAlignment = Alignment.Center
             ) {
                 if (dismissIconPath != null) {
-                    SimpleSquareImage(path = asset(dismissIconPath), size = iconSize)
+                    SimpleIconOrEmoji(
+                        iconValue = dismissIconPath,
+                        size = iconSize,
+                    )
                 } else {
                     if (idleTextStyle != null) {
                         ThemedText(

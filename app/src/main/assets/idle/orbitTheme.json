@@ -182,6 +182,7 @@
       "borderWidthDp": 0,
       "cornerRadiusDp": 0,
       "background": "badgeBarBackground",
+      "textPosition": "RIGHT",
       "badge": {
         "textStyleRef": "badgeBarTextStyle",
         "iconSizeDp": 32,
@@ -223,6 +224,7 @@
       "iconSizeDp": 48,
       "minIconSizeDp": 30,
       "labelTextStyleRef": "launchBarTextStyle",
+      "textPosition": "BELOW",
       "cornerRadiusDp": 16,
       "topCornerRadiusDp": 16,
       "bottomCornerRadiusDp": 0,

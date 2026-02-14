@@ -32,7 +32,7 @@ import androidx.compose.ui.unit.sp
 fun AppLauncher(
     launchBar: List<LauncherItem>,
     onDismiss: () -> Unit,
-    onLaunch: (LauncherItem?) -> Unit
+    onLaunch: (LauncherItem?) -> Unit,
 ) {
 
     Box(
@@ -74,7 +74,11 @@ fun AppLauncher(
                             } else {
                                 item.icon
                             }
-                        SimpleIconOrEmoji(iconValue = iconValue, size = 32.dp)
+                        if (iconValue == null) return@Row
+                        SimpleIconOrEmoji(
+                            iconValue = iconValue,
+                            size = 32.dp,
+                        )
                         Spacer(Modifier.width(12.dp))
                         Text(
                             item.label ?: item.id,

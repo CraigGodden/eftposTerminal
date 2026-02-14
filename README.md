@@ -93,7 +93,11 @@ PayApp
 - doTx API
 
 Changes:
-- launcBar now resizes icons down to minIconSize to fir omn one line
+- launchBar now resizes icons down to minIconSize to for omn one line
+- BaseModule Split so that PlugInManager is an interface
+- BadgeBar and LaunchBar now have the option for text to be above, below, left, right or none of the icon.
+- 
+- 
 
 
 

@@ -69,8 +69,8 @@ private fun IdleSprite(
                     y = (clampedY * 640f).dp
                 )
         ) {
-            SimpleSquareImage(
-                path = spritePath,
+            SimpleIconOrEmoji(
+                iconValue = spritePath,
                 size = spriteSizeDp.dp
             )
         }

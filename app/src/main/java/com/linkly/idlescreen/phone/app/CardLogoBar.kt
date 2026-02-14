@@ -165,9 +165,9 @@ fun CardLogoSection(
                                                 }
                                             }
                                     ) {
-                                        SimpleSquareImage(
-                                            path = asset(logo.icon),
-                                            size = logoIconSize,
+                                        SimpleIconOrEmoji(
+                                            iconValue = logo.icon,
+                                            size = logoIconSize
                                         )
                                     }
                                 }
@@ -186,10 +186,11 @@ fun CardLogoSection(
                                                 }
                                             }
                                     ) {
-                                        SimpleSquareImage(
-                                            path = asset(logo.icon),
-                                            size = logoIconSize,
+                                        SimpleIconOrEmoji(
+                                            iconValue = logo.icon,
+                                            size = logoIconSize
                                         )
+
                                     }
                                 }
                             }
@@ -209,7 +210,7 @@ fun CardLogoSection(
                             maxItemsInEachRow = Int.MAX_VALUE
                         ) {
                             logos.forEach { logo ->
-                                SimpleSquareImage(asset(logo.icon), logoIconSize)
+                                SimpleIconOrEmoji(iconValue = logo.icon, size = logoIconSize)
                             }
                         }
                     }
