@@ -227,9 +227,11 @@ fun SoftPosIdleScreen( theme: IdleScreenLayout) {
         object : ModuleCallbacks {
 
             override fun stopCardReader(){
+                Log.d("IdleHostCallbacks", "stopCardReader")
                 idleCardReadEnabled = true
             }
             override fun startIdleCardRead(msr:Boolean, contactless: Boolean){
+                Log.d("IdleHostCallbacks", "startIdleCardRead")
                 idleCardReadEnabled = false
             }
             override fun setUiScreenRequest(uiRequest: PluginUiShowScreen){
@@ -726,10 +728,8 @@ fun SoftPosIdleScreen( theme: IdleScreenLayout) {
             hasRunPowerUp = true
             isPowerUpComplete = false
 
-
             payController.startPowerUp(sharedTransRec)
 
-          //  activeApp = ActiveApp.PAY
         }
     }
 
