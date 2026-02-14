@@ -1022,7 +1022,6 @@ private fun RenderNodeView(
 fun WidgetGrid(
     theme: IdleScreenLayout,
     widgets: List<WidgetPayload>,
-   // asset: (String?) -> String?,
     dispatch: (Action?) -> Unit,
     useSecondaryScreen: Boolean = false,
     ) {
@@ -1033,6 +1032,19 @@ fun WidgetGrid(
     val outerPadding = (section.paddingDp?.dp) ?: 2.dp
     val gap = (section.gapDp?.dp) ?: 4.dp
 
+
+    val sectionBg = section.background
+        .let { raw -> theme.resolveThemeColor(raw) ?: raw.toColor() }
+    val sectionTopRadius = (section.topCornerRadiusDp ?: section.cornerRadiusDp).dp
+    val sectionBottomRadius = (section.bottomCornerRadiusDp ?: section.cornerRadiusDp).dp
+    val sectionShape = RoundedCornerShape(
+        topStart = sectionTopRadius,
+        topEnd = sectionTopRadius,
+        bottomStart = sectionBottomRadius,
+        bottomEnd = sectionBottomRadius
+    )
+    val sectionBorderColor = section.borderColor?.let { raw -> theme.resolveThemeColor(raw) ?: raw.toColor() }
+    val sectionBorderWidth = section.borderWidthDp.dp
 
     var ws = theme.style.widgets
     if (useSecondaryScreen) {
@@ -1112,60 +1124,72 @@ fun WidgetGrid(
 
     val rows = buildPackedRows(normalized)
 
-    Column(
+    Box(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = outerPadding)
+            .clip(sectionShape)
+            .let { base ->
+                if (sectionBorderColor != null && sectionBorderWidth > 0.dp) {
+                    base.border(sectionBorderWidth, sectionBorderColor, sectionShape)
+                } else base
+            }
+            .background(sectionBg)
     ) {
-        rows.forEachIndexed { rowIndex, rowWidgets ->
-            if (rowIndex > 0) Spacer(Modifier.height(gap))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.Top
-            ) {
-                val totalSpan = rowWidgets.sumOf { it.span }
-                rowWidgets.forEach { item ->
-                    val widget = item.payload
-                    val span = item.span
-                    val cardBg = widget.backgroundColor
-                        ?.let { raw -> theme.resolveThemeColor(raw) ?: raw.toColor() }
-                        ?: defaultCardBg
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = outerPadding)
+        ) {
+            rows.forEachIndexed { rowIndex, rowWidgets ->
+                if (rowIndex > 0) Spacer(Modifier.height(gap))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.Top
+                ) {
+                    val totalSpan = rowWidgets.sumOf { it.span }
+                    rowWidgets.forEach { item ->
+                        val widget = item.payload
+                        val span = item.span
+                        val cardBg = widget.backgroundColor
+                            ?.let { raw -> theme.resolveThemeColor(raw) ?: raw.toColor() }
+                            ?: defaultCardBg
 
-                    // Decide border visibility per widget:
-                    // null  -> use theme default
-                    // false -> force no border
-                    // true  -> force border when theme defines one
-                    val widgetWantsBorder = widget.showBorder
-                    val effectiveBorderColor = when (widgetWantsBorder) {
-                        false -> null
-                        true, null -> themeBorderColor
-                    }
-                    val effectiveBorderWidth = when (widgetWantsBorder) {
-                        false -> 0.dp
-                        true, null -> themeBorderWidth
-                    }
+                        // Decide border visibility per widget:
+                        // null  -> use theme default
+                        // false -> force no border
+                        // true  -> force border when theme defines one
+                        val widgetWantsBorder = widget.showBorder
+                        val effectiveBorderColor = when (widgetWantsBorder) {
+                            false -> null
+                            true, null -> themeBorderColor
+                        }
+                        val effectiveBorderWidth = when (widgetWantsBorder) {
+                            false -> 0.dp
+                            true, null -> themeBorderWidth
+                        }
 
-                    Box(
-                        modifier = Modifier
-                            .weight(span.toFloat())
-                            .padding(horizontal = gap / 2)
-                            .clip(cardShape)
-                            .let { base ->
-                                if (effectiveBorderColor != null && effectiveBorderWidth > 0.dp) {
-                                    base.border(effectiveBorderWidth, effectiveBorderColor, cardShape)
-                                } else base
-                            }
-                            .background(cardBg)
-                            .clickable { dispatch(widget.onClick) }
-                            .padding(8.dp)
-                    ) {
-                        RenderNodeView(widget.render, theme,  dispatch)
+                        Box(
+                            modifier = Modifier
+                                .weight(span.toFloat())
+                                .padding(horizontal = gap / 2)
+                                .clip(cardShape)
+                                .let { base ->
+                                    if (effectiveBorderColor != null && effectiveBorderWidth > 0.dp) {
+                                        base.border(effectiveBorderWidth, effectiveBorderColor, cardShape)
+                                    } else base
+                                }
+                                .background(cardBg)
+                                .clickable { dispatch(widget.onClick) }
+                                .padding(8.dp)
+                        ) {
+                            RenderNodeView(widget.render, theme,  dispatch)
+                        }
                     }
-                }
-                // If total span is less than columns, pad remaining space for even spacing
-                val remainingSpan = (columns - totalSpan).coerceAtLeast(0)
-                repeat(remainingSpan) {
-                    Spacer(Modifier.weight(1f))
+                    // If total span is less than columns, pad remaining space for even spacing
+                    val remainingSpan = (columns - totalSpan).coerceAtLeast(0)
+                    repeat(remainingSpan) {
+                        Spacer(Modifier.weight(1f))
+                    }
                 }
             }
         }

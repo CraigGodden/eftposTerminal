@@ -2,13 +2,11 @@ package com.linkly.idlescreen.phone.app
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.layout.ContentScale
 
 @Composable
 fun StatusBarBanner(
@@ -23,15 +21,15 @@ fun StatusBarBanner(
     val menuButtonPosition = theme.style.statusBar.menuButtonPosition
 
     val cs = when (banner.contentScale.uppercase()) {
-        "CROP"        -> androidx.compose.ui.layout.ContentScale.Crop
-        "FILL_WIDTH"  -> androidx.compose.ui.layout.ContentScale.FillWidth
-        "FILL_HEIGHT" -> androidx.compose.ui.layout.ContentScale.FillHeight
-        "FILL_BOUNDS" -> androidx.compose.ui.layout.ContentScale.FillBounds
-        else           -> androidx.compose.ui.layout.ContentScale.Fit
+        "CROP"        -> ContentScale.Crop
+        "FILL_WIDTH"  -> ContentScale.FillWidth
+        "FILL_HEIGHT" -> ContentScale.FillHeight
+        "FILL_BOUNDS" -> ContentScale.FillBounds
+        else           -> ContentScale.Fit
     }
 
     // Read banner height from theme.style.banner.heightDp; 0 means "auto/intrinsic".
-    val bannerHeightDp = theme.style.banner.heightDp ?: 0
+    val bannerHeightDp = theme.style.banner.heightDp
 
     val hasExplicitHeight = bannerHeightDp > 0
 
@@ -69,33 +67,10 @@ fun StatusBarBanner(
                     contentScale = cs
                 )
 
-                val mb = theme.style.buttons?.menuButton
-                if (mb != null) {
-                        val buttonSize = mb.iconSizeDp.dp + (mb.paddingDp.dp * 2)
-                        Box(
-                            modifier = Modifier
-                                .size(buttonSize)
-                                .clip(RoundedCornerShape(mb.cornerRadiusDp.dp))
-                                .clickable {
-                                    dispatch(
-                                        Action(
-                                            type = ActionType.OPEN_APP_LAUNCHER,
-                                            reason = "menuFromBanner",
-                                        )
-                                    )
-                                },
-                            contentAlignment = Alignment.Center
-                        ) {
-//                            var iVal = mb.icon ?:""
-//                            if (mb.icon?.contains('/') == true || mb.icon?.contains('.') == true) {
-//                                iVal = mb.icon
-//                            }
-                            SimpleIconOrEmoji(
-                                iconValue = mb.icon?:"",
-                                size = mb.iconSizeDp.dp
-                            )
-                        }
-                }
+                StatusBarMenuButton(
+                    theme = theme,
+                    dispatch = dispatch,
+                )
             }
         } else {
             // Original centered banner behavior

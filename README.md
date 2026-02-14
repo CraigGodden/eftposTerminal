@@ -76,8 +76,6 @@
 
 
 
-- "widgetSectionContainer": {"background": "widgetSectionBackground",) - not used...
-- MSR at IdleScreen
 - UDP for client to find the Terminal
 
 PayApp
@@ -96,7 +94,9 @@ Changes:
 - launchBar now resizes icons down to minIconSize to for omn one line
 - BaseModule Split so that PlugInManager is an interface
 - BadgeBar and LaunchBar now have the option for text to be above, below, left, right or none of the icon.
-- 
+- Emoji can be used anywhere icons were ( launchbar, toasts, card icons etc)
+- BadgeBar can now centre icons on each row via style option
+- added buttonStyle section to the theme. Buttons link to a style, so style can be shared.
 - 
 
 

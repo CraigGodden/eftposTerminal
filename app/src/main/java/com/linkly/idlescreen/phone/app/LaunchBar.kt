@@ -46,7 +46,7 @@ fun LaunchBar(
     val rawHeightDp: Int = if (!wrapHeight && lb.heightDp > 0) lb.heightDp else lb.iconSizeDp * 3
     val height = rawHeightDp.dp
 
-    val padding: Dp = 6.dp
+    //val padding: Dp = 2.dp
 
     val topRadius = (lb.topCornerRadiusDp ?: lb.cornerRadiusDp).dp
     val bottomRadius = (lb.bottomCornerRadiusDp ?: lb.cornerRadiusDp).dp
@@ -102,7 +102,7 @@ fun LaunchBar(
                 if (borderColor != null && borderWidth > 0.dp) base.border(borderWidth, borderColor, shape) else base
             }
             .background(bg)
-            .padding(horizontal = padding, vertical = 4.dp),
+            .padding(horizontal = 2.dp, vertical = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
 
@@ -114,9 +114,19 @@ fun LaunchBar(
             val density = LocalDensity.current
             val availableWidth = this.maxWidth
             val numIcons = effectiveLaunchBar.items.size
-            val spacing = 2.dp
+            val spacing = lb.iconGapDp.dp
             val labelTextStyle = theme.resolveTextStyle(lb.labelTextStyleRef) ?: getDefaultTextStyle()
 
+            val asButton = lb.buttonStyleRef != null
+            val iconModifier: Modifier =
+                if (asButton) {
+                    theme.getButtonModifierFromStyle(
+                        styleName = lb.buttonStyleRef,
+                    )
+                }
+                //getButtonModifier(padding = 9.dp, cornerRadius = 15.dp)
+                else
+                    Modifier
             data class LaunchBarLayoutDecision(
                 val iconSize: Dp,
                 val singleLine: Boolean
@@ -138,8 +148,21 @@ fun LaunchBar(
 
                     // Outer padding applied on each launch item (Column padding).
                     val itemHorizontalPaddingPx = (8.dp * 2).toPx()
+
+
+
+
                     // Additional icon container padding when itemAsButton is enabled.
-                    val iconButtonPaddingPx = if (lb.itemAsButton == true) (9.dp * 2).toPx() else 0f
+                    val iconButtonPaddingPx = if (asButton) {
+                    //    (9.dp * 2).toPx()
+
+                        // need to get the horizontal padding from the button modifier
+                        val hp = theme.getHorizontalPaddingFromButtonStyle(styleName = lb.buttonStyleRef)
+                        (hp*2).toPx()
+
+
+                    }
+                    else 0f
                     val defaultIconPx = iconSize.toPx()
                     val minIconPx = minIconSize.toPx()
                     val shrinkStepPx = 1.dp.toPx()
@@ -188,12 +211,6 @@ fun LaunchBar(
                             .padding(horizontal = 6.dp, vertical = 3.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        val iconModifier: Modifier =
-                            if (lb.itemAsButton == true)
-                                getButtonModifier(padding = 9.dp, cornerRadius = 15.dp)
-                            else
-                                Modifier
-
                         IconWithBadge(
                             iconPath = item.icon,
                             text = item.label,

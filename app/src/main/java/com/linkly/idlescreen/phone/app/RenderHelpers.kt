@@ -67,27 +67,77 @@ fun String.debugCodePoints(tag: String) {
     android.util.Log.d(tag, cps.joinToString(" ") { "U+%04X".format(it) } + " value=[$this]")
 }
 
-fun getButtonModifier(padding: Dp = 8.dp, cornerRadius: Dp = 12.dp): Modifier = Modifier
-    .background(
-        brush = Brush.linearGradient(
-            colors = listOf(
-                Color.White.copy(alpha = 0.25f),
-                Color.White.copy(alpha = 0.05f)
-            )
+private fun buildButtonModifier(
+    padding: Dp = 8.dp,
+    paddingHorizontal: Dp = padding,
+    paddingVertical: Dp = padding,
+    cornerRadius: Dp = 12.dp,
+    shape: Shape = RoundedCornerShape(cornerRadius),
+    borderWidth: Dp = 1.dp,
+    borderColor: Color = Color.White.copy(alpha = 0.35f),
+    borderShape: Shape = shape,
+    backgroundBrush: Brush? = Brush.linearGradient(
+        colors = listOf(
+            Color.White.copy(alpha = 0.25f),
+            Color.White.copy(alpha = 0.05f)
         )
-    )
-    .border(
-        1.dp,
-        Color.White.copy(alpha = 0.35f),
-        RoundedCornerShape(cornerRadius)
-    )
-    .padding(horizontal = padding, vertical = padding)
-    .shadow(
-        elevation = 8.dp,
-      //  shape = RoundedCornerShape(24.dp),
-        clip = false
-    )
+    ),
+    backgroundColor: Color? = null,
+    elevation: Dp = 8.dp,
+    clipToShape: Boolean = false,
+): Modifier {
+    val base = Modifier
+        .let { m ->
+            when {
+                backgroundBrush != null -> m.background(brush = backgroundBrush, shape = shape)
+                backgroundColor != null -> m.background(color = backgroundColor, shape = shape)
+                else -> m
+            }
+        }
+        .let { m ->
+            if (borderWidth > 0.dp) m.border(borderWidth, borderColor, borderShape) else m
+        }
+        .padding(horizontal = paddingHorizontal, vertical = paddingVertical)
+        .shadow(elevation = elevation, shape = shape, clip = clipToShape)
 
+    return if (clipToShape) base.clip(shape) else base
+}
+
+fun getButtonModifier(
+    padding: Dp = 8.dp,
+    paddingHorizontal: Dp = padding,
+    paddingVertical: Dp = padding,
+    cornerRadius: Dp = 12.dp,
+    shape: Shape = RoundedCornerShape(cornerRadius),
+    borderWidth: Dp = 1.dp,
+    borderColor: Color = Color.White.copy(alpha = 0.35f),
+    borderShape: Shape = shape,
+    backgroundBrush: Brush? = Brush.linearGradient(
+        colors = listOf(
+            Color.White.copy(alpha = 0.25f),
+            Color.White.copy(alpha = 0.05f)
+        )
+    ),
+    backgroundColor: Color? = null,
+    elevation: Dp = 8.dp,
+    clipToShape: Boolean = false,
+): Modifier = buildButtonModifier(
+    padding = padding,
+    paddingHorizontal = paddingHorizontal,
+    paddingVertical = paddingVertical,
+    cornerRadius = cornerRadius,
+    shape = shape,
+    borderWidth = borderWidth,
+    borderColor = borderColor,
+    borderShape = borderShape,
+    backgroundBrush = backgroundBrush,
+    backgroundColor = backgroundColor,
+    elevation = elevation,
+    clipToShape = clipToShape,
+)
+
+fun getButtonModifier(padding: Dp = 8.dp, cornerRadius: Dp = 12.dp): Modifier =
+    buildButtonModifier(padding = padding, cornerRadius = cornerRadius)
 
 @Composable
 fun SimpleSquareImage(
@@ -425,38 +475,63 @@ fun BadgeIconGrid(
     idleTextStyle: TextStyle? = null,
     textPosition: IconTextPosition = IconTextPosition.BELOW,
     theme: IdleScreenLayout,
+    centerRows: Boolean = false,
     // Base theme dot style; each badge can override pieces of this.
     themeDotStyle: BadgeDotStyle? = null,
 ) {
 
+    val asButton = theme.style.badgeBar?.buttonStyleRef != null
+    val iconModifier: Modifier =
+        if (asButton) {
+            theme.getButtonModifierFromStyle(
+                styleName = theme.style.badgeBar.buttonStyleRef,
+            )
+        } else {
+            Modifier
+        }
+
     BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
         val maxWidthDp = maxWidth
-        val gap = 8.dp
-        val approxBadgeWidth = iconSize * 2   // icon + label
+
+        val gap = theme.style.badgeBar?.iconGapDp?.dp ?:  4.dp
+        val approxBadgeWidth = when (textPosition)
+        {
+            IconTextPosition.LEFT -> iconSize * 2
+            IconTextPosition.RIGHT -> iconSize * 2
+            IconTextPosition.ABOVE -> iconSize
+            IconTextPosition.BELOW -> iconSize
+            else -> 0.dp
+        }
+       // val approxBadgeWidth = iconSize + textWidth   // icon + label
         val rawPerRow = maxWidthDp / (approxBadgeWidth + gap)
         val maxPerRow = rawPerRow.toInt().coerceAtLeast(1)
 
         Column(modifier = Modifier.fillMaxWidth()) {
             badges.chunked(maxPerRow).forEachIndexed { rowIndex, rowBadges ->
                 if (rowIndex > 0) Spacer(Modifier.height(8.dp))
+
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(gap),
-                    verticalAlignment = Alignment.Top
+                    horizontalArrangement = if (centerRows) {
+                        Arrangement.spacedBy(gap, Alignment.CenterHorizontally)
+                    } else {
+                        Arrangement.spacedBy(gap)
+                    },
+                    verticalAlignment = Alignment.Top,
                 ) {
                     rowBadges.forEach { badge ->
-                        val clickableModifier = if (badge.onClick != null) {
-                            Modifier
-                                .weight(1f)
-                                .wrapContentHeight()
-                                .clickable {
-                                    dispatch(badge.onClick)
-                                }
+                        val baseItemModifier = if (centerRows) {
+                            iconModifier.wrapContentHeight()
                         } else {
-                            Modifier
-                                .weight(1f)
-                                .wrapContentHeight()
+                            iconModifier.weight(1f).wrapContentHeight()
                         }
+
+                        val clickableItemModifier =
+                            if (badge.onClick != null) {
+                                baseItemModifier.clickable { dispatch(badge.onClick) }
+                            } else {
+                                baseItemModifier
+                            }
 
                         val hasText = badge.text.isNotBlank()
                         val override = badge.badgeDotStyleOverride
@@ -471,8 +546,8 @@ fun BadgeIconGrid(
                         )
 
                         Box(
-                            modifier = clickableModifier,
-                            contentAlignment = Alignment.TopCenter
+                            modifier = clickableItemModifier,
+                            contentAlignment = Alignment.TopCenter,
                         ) {
                             IconWithBadge(
                                 iconPath = badge.icon,
@@ -487,13 +562,10 @@ fun BadgeIconGrid(
                         }
                     }
 
-                    val missing = (maxPerRow - rowBadges.size).coerceAtLeast(0)
-                    repeat(missing) {
-                        Spacer(
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(0.dp)
-                        )
+                    if (!centerRows) {
+                        repeat((maxPerRow - rowBadges.size).coerceAtLeast(0)) {
+                            Spacer(Modifier.weight(1f))
+                        }
                     }
                 }
             }
@@ -982,8 +1054,3 @@ fun String?.asComposeTextStyle(
         overrideFamily = overrideFamily
     ) ?: fallback
 }
-
-
-
-
-

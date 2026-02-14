@@ -19,7 +19,7 @@ class SettingsManifest : ModuleManifestInterface {
             onLauncher = true,  // will be on the launcher unless supportLaunch from TMS is false
             moduleId = moduleId,
             label  = "Settings", // Name that will show on the LaunchBar / Launcher
-            icon = "☰󠁳󠁣󠁴󠁿",   // Emoji or icon path
+            icon = "⚙\uFE0F󠁳󠁣󠁴󠁿",   // Emoji or icon path
             id ="showPurchase"  // info for module to know how to launch
         ),
     )

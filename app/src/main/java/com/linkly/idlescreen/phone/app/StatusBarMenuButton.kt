@@ -23,13 +23,27 @@ fun StatusBarMenuButton(
     val menuCornerRadius = (menuStyle?.cornerRadiusDp ?: 10).dp
 
     // Theme override wins, otherwise use payload icon
-    val resolvedIconPath: String =  menuStyle?.icon ?: "☰"
+    val resolvedIconPath: String = menuStyle?.icon ?: "☰"
+
+    val clickAction = Action(ActionType.OPEN_APP_LAUNCHER, reason = "menuFromStatusBar")
+
+    // Base behavior: padding + shape + click
+    val baseIconModifier = Modifier
+        .padding(menuPadding)
+        .clip(RoundedCornerShape(menuCornerRadius))
+        .clickable { dispatch(clickAction) }
+
+    // Optional theme button styling (background/border/etc). We still keep the click behavior.
+    val iconModifier: Modifier =
+        if (menuButtonStyle?.buttonStyleRef != null) {
+            theme.getButtonModifierFromStyle(styleName = menuButtonStyle.buttonStyleRef)
+                .then(baseIconModifier)
+        } else {
+            baseIconModifier
+        }
 
     Box(
-        modifier = modifier
-            .clip(RoundedCornerShape(menuCornerRadius))
-            .clickable { dispatch(Action(ActionType.OPEN_APP_LAUNCHER, reason = "menuFromStatusBar")) }
-            .padding(menuPadding),
+        modifier = modifier.then(iconModifier),
         contentAlignment = Alignment.Center
     ) {
         SimpleIconOrEmoji(
@@ -38,5 +52,3 @@ fun StatusBarMenuButton(
         )
     }
 }
-
-

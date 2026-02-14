@@ -65,7 +65,7 @@ fun BadgeBarSection(
                             base.background(badgeBackgroundColor, badgeShape)
                         } else base
                     }
-                    .padding(horizontal = 8.dp, vertical = 4.dp)
+                    .padding(horizontal = 2.dp, vertical = 2.dp)
             ) {
 
                 // Pass the theme-level badgeDot config directly; BadgeIconGrid will merge it
@@ -79,6 +79,7 @@ fun BadgeBarSection(
                     textPosition = badgeBarStyle.textPosition,
                     theme = theme,
                     themeDotStyle = themeDot,
+                    centerRows = badgeBarStyle.centreBadgesOnRow
                 )
             }
         }

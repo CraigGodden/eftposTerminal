@@ -6,12 +6,17 @@ import androidx.compose.animation.core.AnimationEndReason
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.Typography as MaterialTypography
 import androidx.compose.material3.lightColorScheme
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.linkly.idlescreen.phone.components.resolveThemeColor
+import com.linkly.idlescreen.phone.components.toColor
 import com.linkly.idlescreen.phone.components.toCompose
 import kotlinx.serialization.Serializable
 import kotlin.collections.containsKey
@@ -94,6 +99,7 @@ data class Style(
     val banner: BannerStyle? = null,
     val secondaryScreen: SecondaryScreenStyle? = null,
     val textStyles: Map<String, TextStyleAlias>? = null,
+    val buttonStyles: Map<String, ButtonStyle>? = null,
 )
 
 @SuppressLint("UnsafeOptInUsageError")
@@ -202,6 +208,7 @@ data class MenuButtonStyle(
     val cornerRadiusDp: Int = 10,
     // Optional override for the menu button icon asset path; if null, payload icon is used.
     val icon: String? = null,
+    val buttonStyleRef: String? = null,
     val text: String = "Apps",
 )
 
@@ -219,10 +226,12 @@ data class LaunchBarStyle(
     val topCornerRadiusDp: Int? = null,
     val bottomCornerRadiusDp: Int? = null,
     val heightDp: Int = 0,
+    val iconGapDp: Int = 6,
     val autoBuild: Boolean? = false,
     // Optional declarative launch bar items from the theme; currently parsed but not yet used.
     val items: List<LaunchBarItemConfig>? = null,
-    val itemAsButton: Boolean? = false,
+//    val itemAsButton: Boolean? = false,
+    val buttonStyleRef: String? = null,
 
     // When true, allow the LaunchBar to wrap its content height (for FlowRow).
     // When false or null, use fixed heightDp as before.
@@ -265,7 +274,7 @@ data class AdvertisingStyle(
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable
 data class WidgetSectionContainerStyle(
-    val background: String = "#26000000",
+    val background: String = "rgba(0,0,0,0)",
     val cornerRadiusDp: Int = 0,
     val borderColor: String? = null,
     val borderWidthDp: Int = 0,
@@ -286,7 +295,11 @@ data class BadgeBarStyle(
     val borderWidthDp: Int = 0,
     val cornerRadiusDp: Int = 0,
     val textPosition: IconTextPosition = IconTextPosition.BELOW,
+    val centreBadgesOnRow: Boolean = true,
+    val iconGapDp: Int = 6,
+    //val heightPaddingDp: Int = 2,
     val background: String? = null,
+    val buttonStyleRef: String? = null,
     // Optional per-badge style block loaded from theme.style.badgeBar.badge
     val badge: BadgeStyle? = null
 )
@@ -901,3 +914,94 @@ val colorMap = mutableListOf<ColorMap>(
     ColorMap("onCBA", Color(0xFF03DAC6)),
     ColorMap("westpac", Color(0xFF03DAC6)),
 )
+
+@Serializable
+data class ButtonStyle(
+    // Layout
+    val paddingHorizontalDp: Int? = null,
+    val paddingVerticalDp: Int? = null,
+    val cornerRadiusDp: Int? = null,
+    // Border
+    val borderWidthDp: Int? = null,
+    val borderColor: String? = null,
+    // Background (solid or gradient)
+    val background: String? = null,
+    val backgroundGradientStart: String? = null,
+    val backgroundGradientEnd: String? = null,
+    // Shadow
+    val elevationDp: Int? = null,
+    // Optional icon size if a button renders an icon
+    val iconSizeDp: Int? = null,
+)
+
+
+fun IdleScreenLayout.getButtonModifierFromStyle(
+    styleName: String,
+    useFallbackStyle: Boolean = true,
+    fallbackPadding: Dp = 8.dp,
+    fallbackCornerRadius: Dp = 12.dp,
+): Modifier {
+    val style = styleName.let { style.buttonStyles?.get(it) }
+
+    // If the style isn't found, optionally return a built-in default button style.
+    // This keeps callers simple and ensures a consistent baseline appearance.
+    if (style == null) {
+        return if (useFallbackStyle) {
+            getDefaultButtonStyle()
+        } else {
+            Modifier
+        }
+    }
+
+    val paddingH = style.paddingHorizontalDp?.dp ?: fallbackPadding
+    val paddingV = style.paddingVerticalDp?.dp ?: fallbackPadding
+    val cornerRadius = style.cornerRadiusDp?.dp ?: fallbackCornerRadius
+    val borderWidth = style.borderWidthDp?.dp ?: 1.dp
+    val borderColor = style.borderColor
+        ?.let { raw -> resolveThemeColor(raw) ?: raw.toColor() }
+        ?: Color.White.copy(alpha = 0.35f)
+
+    val bgStart = style.backgroundGradientStart
+        ?.let { raw -> resolveThemeColor(raw) ?: raw.toColor() }
+    val bgEnd = style.backgroundGradientEnd
+        ?.let { raw -> resolveThemeColor(raw) ?: raw.toColor() }
+    val bgSolid = style.background
+        ?.let { raw -> resolveThemeColor(raw) ?: raw.toColor() }
+
+    val brush = if (bgStart != null && bgEnd != null) {
+        Brush.linearGradient(colors = listOf(bgStart, bgEnd))
+    } else {
+        null
+    }
+
+    val elevation = style.elevationDp?.dp ?: 8.dp
+
+    return getButtonModifier(
+        paddingHorizontal = paddingH,
+        paddingVertical = paddingV,
+        cornerRadius = cornerRadius,
+        borderWidth = borderWidth,
+        borderColor = borderColor,
+        backgroundBrush = brush,
+        backgroundColor = if (brush == null) bgSolid else null,
+        elevation = elevation,
+    )
+}
+
+fun getDefaultButtonStyle(fallbackPadding: Dp = 8.dp, fallbackCornerRadius: Dp = 12.dp): Modifier{
+
+    return getButtonModifier(
+        paddingHorizontal = fallbackPadding,
+        paddingVertical = fallbackPadding,
+        cornerRadius = fallbackCornerRadius,
+        borderWidth = 1.dp,
+        borderColor = "#66FFFFFF".toColor(),
+        backgroundBrush = null,
+        backgroundColor = Color.Transparent,
+        elevation = 0.dp,
+    )
+}
+fun IdleScreenLayout.getHorizontalPaddingFromButtonStyle(styleName: String): Dp {
+    val style = styleName.let { style.buttonStyles?.get(it) }
+    return style?.paddingHorizontalDp?.dp ?: 0.dp
+}

@@ -64,17 +64,17 @@ class Weather : BaseModule() {
             )
         )
 
-        updateStatusBarBadge(
-            "newWeather2",
-            icon = "icons/rain.jpeg",
-         //   text = "  ☀️\nSunny",
-            text = "Rain",
-            onClick = Action(
-                type = ActionType.CALL_MODULE,
-                appId = manifest.moduleId,
-                reason = "fromWeather",
-            )
-        )
+//        updateStatusBarBadge(
+//            "newWeather2",
+//            icon = "icons/rain.jpeg",
+//         //   text = "  ☀️\nSunny",
+//            text = "Rain",
+//            onClick = Action(
+//                type = ActionType.CALL_MODULE,
+//                appId = manifest.moduleId,
+//                reason = "fromWeather",
+//            )
+//        )
 
         // Build the idle weather widget card
         val widgetRender = RenderNode(

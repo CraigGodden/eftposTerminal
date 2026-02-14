@@ -149,8 +149,9 @@
         "iconSizeDp": 48,
         "paddingDp": 6,
         "cornerRadiusDp": 10,
-        "icon": "☰",
-        "text": "Apps"
+        "icon": "⚙\uFE0F",
+        "text": "Apps",
+        "buttonStyleRef": "ghost1"
       },
       "eftposKeypad": {
         "iconSizeDp": 48,
@@ -178,11 +179,15 @@
     },
     "badgeBar": {
       "position": "ON_STATUS_BAR",
+      "centreBadgesOnRow": true,
+      "widthPaddingDp": 4,
+      "heightPaddingDp": 2,
       "borderColor": "badgeBarBorder",
       "borderWidthDp": 0,
       "cornerRadiusDp": 0,
       "background": "badgeBarBackground",
       "textPosition": "RIGHT",
+      "buttonStyleRef": "pill",
       "badge": {
         "textStyleRef": "badgeBarTextStyle",
         "iconSizeDp": 32,
@@ -222,7 +227,8 @@
     "launchBar": {
       "background": "launchBarBackground",
       "iconSizeDp": 48,
-      "minIconSizeDp": 30,
+      "minIconSizeDp": 24,
+      "iconGapDp": 2,
       "labelTextStyleRef": "launchBarTextStyle",
       "textPosition": "BELOW",
       "cornerRadiusDp": 16,
@@ -230,7 +236,7 @@
       "bottomCornerRadiusDp": 0,
       "borderColor": "launchBarBorder",
       "borderWidthDp": 1,
-      "itemAsButton": true,
+      "buttonStyleRef": "glass",
       "heightDp": 0,
       "wrapContentHeight": true,
       "autoBuild": true,
@@ -310,6 +316,102 @@
       }
 
     },
+
+    "buttonStyles": {
+      "glass": {
+        "paddingHorizontalDp": 9,
+        "paddingVerticalDp": 8,
+        "cornerRadiusDp": 16,
+        "borderWidthDp": 1,
+        "borderColor": "#59FFFFFF",
+        "backgroundGradientStart": "#40FFFFFF",
+        "backgroundGradientEnd": "#0DFFFFFF",
+        "elevationDp": 8
+      },
+      "solidPrimary": {
+        "paddingHorizontalDp": 9,
+        "paddingVerticalDp": 8,
+        "cornerRadiusDp": 14,
+        "borderWidthDp": 0,
+        "background": "primary",
+        "elevationDp": 6
+      },
+      "glassStrong": {
+        "paddingHorizontalDp": 9,
+        "paddingVerticalDp": 8,
+        "cornerRadiusDp": 18,
+        "borderWidthDp": 1,
+        "borderColor": "#80FFFFFF",
+        "backgroundGradientStart": "#66FFFFFF",
+        "backgroundGradientEnd": "#14FFFFFF",
+        "elevationDp": 10
+      },
+      "glassThin": {
+        "paddingHorizontalDp": 9,
+        "paddingVerticalDp": 6,
+        "cornerRadiusDp": 16,
+        "borderWidthDp": 1,
+        "borderColor": "#40FFFFFF",
+        "backgroundGradientStart": "#26FFFFFF",
+        "backgroundGradientEnd": "#08FFFFFF",
+        "elevationDp": 4
+      },
+      "ghost": {
+        "paddingHorizontalDp": 10,
+        "paddingVerticalDp": 8,
+        "cornerRadiusDp": 14,
+        "borderWidthDp": 1,
+        "borderColor": "#66FFFFFF",
+        "background": "transparent",
+        "elevationDp": 0
+      },
+      "danger": {
+        "paddingHorizontalDp": 9,
+        "paddingVerticalDp": 8,
+        "cornerRadiusDp": 14,
+        "borderWidthDp": 0,
+        "background": "declined",
+        "elevationDp": 6
+      },
+      "success": {
+        "paddingHorizontalDp": 9,
+        "paddingVerticalDp": 8,
+        "cornerRadiusDp": 14,
+        "borderWidthDp": 0,
+        "background": "approved",
+        "elevationDp": 6
+      },
+      "subtle": {
+        "paddingHorizontalDp": 9,
+        "paddingVerticalDp": 8,
+        "cornerRadiusDp": 14,
+        "borderWidthDp": 1,
+        "borderColor": "#33FFFFFF",
+        "background": "rgba(0,0,0,0.10)",
+        "elevationDp": 0
+      },
+      "pill": {
+        "paddingHorizontalDp": 9,
+        "paddingVerticalDp": 9,
+        "cornerRadiusDp": 999,
+        "borderWidthDp": 1,
+        "borderColor": "#40FFFFFF",
+        "backgroundGradientStart": "#26FFFFFF",
+        "backgroundGradientEnd": "#08FFFFFF",
+        "elevationDp": 4
+      },
+      "iconOnly": {
+        "paddingHorizontalDp": 8,
+        "paddingVerticalDp": 8,
+        "cornerRadiusDp": 14,
+        "borderWidthDp": 1,
+        "borderColor": "#66FFFFFF",
+        "background": "transparent",
+        "elevationDp": 0,
+        "iconSizeDp": 40
+      }
+    },
+
     "secondaryScreen": {
       "widgetSectionContainer": {
         "background": "secondaryScreenBackground",
