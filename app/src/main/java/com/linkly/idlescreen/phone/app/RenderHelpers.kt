@@ -480,15 +480,10 @@ fun BadgeIconGrid(
     themeDotStyle: BadgeDotStyle? = null,
 ) {
 
-    val asButton = theme.style.badgeBar?.buttonStyleRef != null
-    val iconModifier: Modifier =
-        if (asButton) {
-            theme.getButtonModifierFromStyle(
-                styleName = theme.style.badgeBar.buttonStyleRef,
-            )
-        } else {
-            Modifier
-        }
+    val iconModifier = theme.getButtonModifierFromStyle(
+        styleName = theme.style.badgeBar?.buttonStyleRef
+    )
+
 
     BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
         val maxWidthDp = maxWidth

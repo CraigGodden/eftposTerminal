@@ -83,7 +83,10 @@ PayApp
   - Future --> PayApp screens from a PayApp Module, not IdleScreen.
 
 
-- autoBuild launchbar to move to module Vars
+- autoBuild launchbar to move to module Vars?
+
+- implement default directories
+- generate theme manifest using ModuleVars
 
 
 

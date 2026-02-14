@@ -1,5 +1,6 @@
 package com.linkly.idlescreen.phone.app
 
+import android.R
 import android.annotation.SuppressLint
 import android.util.Log
 import androidx.compose.animation.core.AnimationEndReason
@@ -934,13 +935,18 @@ data class ButtonStyle(
     val iconSizeDp: Int? = null,
 )
 
+fun IdleScreenLayout.getButtonStyle(styleName: String?): ButtonStyle? {
+    return styleName?.let { style.buttonStyles?.get(it) }
+}
 
 fun IdleScreenLayout.getButtonModifierFromStyle(
-    styleName: String,
+    styleName: String?,
     useFallbackStyle: Boolean = true,
     fallbackPadding: Dp = 8.dp,
     fallbackCornerRadius: Dp = 12.dp,
 ): Modifier {
+    if (styleName.isNullOrBlank()) return Modifier
+
     val style = styleName.let { style.buttonStyles?.get(it) }
 
     // If the style isn't found, optionally return a built-in default button style.

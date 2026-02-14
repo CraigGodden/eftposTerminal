@@ -34,13 +34,8 @@ fun StatusBarMenuButton(
         .clickable { dispatch(clickAction) }
 
     // Optional theme button styling (background/border/etc). We still keep the click behavior.
-    val iconModifier: Modifier =
-        if (menuButtonStyle?.buttonStyleRef != null) {
-            theme.getButtonModifierFromStyle(styleName = menuButtonStyle.buttonStyleRef)
-                .then(baseIconModifier)
-        } else {
-            baseIconModifier
-        }
+    val iconModifier: Modifier = theme.getButtonModifierFromStyle(styleName = menuButtonStyle?.buttonStyleRef)
+        .then(baseIconModifier)
 
     Box(
         modifier = modifier.then(iconModifier),

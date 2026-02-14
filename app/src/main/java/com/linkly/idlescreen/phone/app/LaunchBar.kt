@@ -118,15 +118,9 @@ fun LaunchBar(
             val labelTextStyle = theme.resolveTextStyle(lb.labelTextStyleRef) ?: getDefaultTextStyle()
 
             val asButton = lb.buttonStyleRef != null
-            val iconModifier: Modifier =
-                if (asButton) {
-                    theme.getButtonModifierFromStyle(
-                        styleName = lb.buttonStyleRef,
-                    )
-                }
-                //getButtonModifier(padding = 9.dp, cornerRadius = 15.dp)
-                else
-                    Modifier
+
+            val iconModifier = theme.getButtonModifierFromStyle(styleName = lb.buttonStyleRef )
+
             data class LaunchBarLayoutDecision(
                 val iconSize: Dp,
                 val singleLine: Boolean
