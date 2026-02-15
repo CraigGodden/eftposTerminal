@@ -87,6 +87,8 @@ PayApp
 
 - implement default directories
 - generate theme manifest using ModuleVars
+- click on ad broken!!!
+- may need to remove widget timeouts? 
 
 
 

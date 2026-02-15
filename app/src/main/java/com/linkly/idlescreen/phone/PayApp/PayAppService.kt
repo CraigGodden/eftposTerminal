@@ -1,5 +1,6 @@
 package com.linkly.idlescreen.phone.PayApp
 
+import android.R
 import android.annotation.SuppressLint
 import android.app.Notification
 import android.app.NotificationChannel
@@ -49,7 +50,7 @@ object PayAppNotifications {
         )
 
         return NotificationCompat.Builder(ctx, CHANNEL_ID)
-            .setSmallIcon(android.R.drawable.stat_sys_upload) // replace with your icon
+            .setSmallIcon(R.drawable.stat_sys_upload) // replace with your icon
             .setContentTitle("PayApp running")
             .setContentText(text)
             .setContentIntent(pending)
@@ -63,7 +64,9 @@ class PayAppService : Service() {
     private val serviceScope = CoroutineScope(Dispatchers.Default + serviceJob)
 
     // single long-lived controller
-    val controller = PayAppController(serviceScope)
+    val controller = PayAppController(
+        serviceScope
+    )
 
     inner class LocalBinder : Binder() {
         fun getService(): PayAppService = this@PayAppService

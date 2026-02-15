@@ -18,7 +18,10 @@ import com.linkly.idlescreen.phone.PayApp.PayAppController
 import com.linkly.idlescreen.phone.PayApp.PayAppHost
 import com.linkly.idlescreen.phone.PayApp.PayAppModuleRegistry
 import com.linkly.idlescreen.phone.PayApp.PayAppService
+import com.linkly.idlescreen.phone.PayApp.PayOverlayHost
+import com.linkly.idlescreen.phone.PayApp.PayScreen
 import com.linkly.idlescreen.phone.PayApp.PayUiRequest
+import com.linkly.idlescreen.phone.PayApp.PayUiState
 import com.linkly.idlescreen.phone.PayApp.TransRec
 import com.linkly.idlescreen.phone.app.Action
 import com.linkly.idlescreen.phone.app.ActionType
@@ -57,20 +60,30 @@ import kotlinx.serialization.json.*
 import java.io.File
 import kotlin.collections.plus
 
-private sealed class ActiveApp {
-    object IDLE : ActiveApp()
-    object PAY : ActiveApp()
-    data class MODULE(val appId: String) : ActiveApp()
-}
+//private sealed class ActiveApp {
+//    object IDLE : ActiveApp()
+//    object PAY : ActiveApp()
+//    data class MODULE(val appId: String) : ActiveApp()
+//}
 
 // Module Screen Handler
 object ModuleUI {
+
+    var modules_: List<BaseModule> = emptyList()
+    fun setModules(moduleList: List<BaseModule>){
+        modules_ = moduleList
+    }
+
+
     var uiLaunchable: PluginUiLaunchable ? = null
     var screens = mutableListOf<PluginUiShowScreen>()
     fun getUiScreens(): List<PluginUiShowScreen> {
         val returnVal = screens.toList()
         screens.clear()
         return returnVal
+    }
+    fun clearUiScreens() {
+        screens.clear()
     }
     fun clearUiScreenRequestIdle() {
         uiLaunchable = null
@@ -87,8 +100,30 @@ object ModuleUI {
     fun onResetSecondaryScreen(callback: () -> Unit) {
         ssCallback = callback
     }
-}
 
+    // Single Module Screen Code
+    @Volatile
+    private var pendingShowScreen: PluginUiShowScreen? = null
+
+    // Modules call this to request a module screen. Overwrites any previous pending screen.
+    fun setUiShowScreen(screen: PluginUiShowScreen) {
+        pendingShowScreen = screen
+    }
+
+    // PayAppController calls this to atomically take (drain) the pending screen.
+    @Synchronized
+    fun takeUiShowScreen(): PluginUiShowScreen? {
+        val s = pendingShowScreen
+        pendingShowScreen = null
+        return s
+    }
+
+    fun clearUiShowScreen() {
+        pendingShowScreen = null
+    }
+
+
+}
 
 
 
@@ -149,25 +184,36 @@ fun SoftPosIdleScreen( theme: IdleScreenLayout) {
    // val appScope = rememberCoroutineScope()
    // val payController = remember { PayAppController(appScope) }
 
-    // User Interface For the PayApp
+    // Old User Interface For the PayApp
     val payAppScreen: PayAppHost = DefaultPayAppHost
+
+
     val payController = rememberPayControllerFromForegroundService()
 
+
+    // part of the Old PayAppScreen way
     val payUiRequest = payController.uiRequest.collectAsState(initial = PayUiRequest.None).value
     val payTransRec = payController.transRec.collectAsState(initial = null).value
-
     val payShowing = (payUiRequest is PayUiRequest.Show && payTransRec != null)
+
+
+    // New....
+    val screen by payController.screen.collectAsState(initial = PayScreen.Hidden)
+    val isCovered = screen != PayScreen.Hidden
+
+
+
 
     //--------------------------------------------------------------------
 
     var isLauncherOpen by remember { mutableStateOf(false) }
-    var activeApp by remember { mutableStateOf<ActiveApp>(ActiveApp.IDLE) }
-    var hasRunPowerUp by remember { mutableStateOf(false) }
-    var isPowerUpComplete by remember { mutableStateOf(false) }
-    var mpos2RequestModuleId by remember { mutableStateOf("") }
+   // var activeApp by remember { mutableStateOf<ActiveApp>(ActiveApp.IDLE) }
+ //   var hasRunPowerUp by remember { mutableStateOf(false) }
+  //  var isPowerUpComplete by remember { mutableStateOf(false) }
+  //  var mpos2RequestModuleId by remember { mutableStateOf("") }
 
     // Reusable transaction record for PayApp; Idle owns it and can reuse it
-    val sharedTransRec = remember { TransRec() }
+    //val sharedTransRec = remember { TransRec() }
 
     // Should not be required when we have a default Theme built into the App.
     val defaultStatusBar: StatusBarPayload = remember {
@@ -190,7 +236,6 @@ fun SoftPosIdleScreen( theme: IdleScreenLayout) {
         AdvertisingPayload(onClick = null, items = emptyList())
     }
 
-
     //----------- IdleScreen Module Vars ----------
     var widgetsState by remember { mutableStateOf<List<WidgetPayload>>(emptyList()) }
     // Track auto-dismiss deadlines per widget appId (epoch millis when the widget should be removed).
@@ -204,10 +249,6 @@ fun SoftPosIdleScreen( theme: IdleScreenLayout) {
     var toastsState by remember { mutableStateOf<List<IdleToast>>(emptyList()) }
     var toastsEnabled by remember { mutableStateOf(true) }
     var widgetGridAutoColumns by remember { mutableStateOf(1) }
-
-    var idleCardReadEnabled by remember { mutableStateOf(false) }
-
-
 
     // ---------- Secondary screen state: managed via a controller.
     // IMPORTANT: the controller must write into the same Compose state object that we read from,
@@ -227,20 +268,17 @@ fun SoftPosIdleScreen( theme: IdleScreenLayout) {
         object : ModuleCallbacks {
 
             override fun stopCardReader(){
-                Log.d("IdleHostCallbacks", "stopCardReader")
-                idleCardReadEnabled = true
+                payController.setIdleCardReader(false, false)
             }
             override fun startIdleCardRead(msr:Boolean, contactless: Boolean){
-                Log.d("IdleHostCallbacks", "startIdleCardRead")
-                idleCardReadEnabled = false
+                payController.setIdleCardReader(msr, contactless)
             }
             override fun setUiScreenRequest(uiRequest: PluginUiShowScreen){
-                ModuleUI.screens.add(uiRequest)
+                ModuleUI.setUiShowScreen(uiRequest)
             }
             override fun setUiScreenRequestIdle(uiRequest: PluginUiLaunchable){
                 ModuleUI.uiLaunchable = uiRequest
             }
-
 
             override fun setWidgetsEnabled(enabled: Boolean) {
                 widgetsEnabled = enabled
@@ -543,38 +581,35 @@ fun SoftPosIdleScreen( theme: IdleScreenLayout) {
             override fun doMpos2Request(mpos2Request: CommonRequestProperties, id: String) {
                 Log.d("IdleHostCallbacks", "doMpos2Request: $mpos2Request")
 
-                mpos2RequestModuleId =  id
+           //     mpos2RequestModuleId =  id
                 // Delegate MPOS2 -> TransRec translation to the shared mapper.
 //                val ok = Mpos2ToTransRec.applyToTransRec(mpos2Request, sharedTransRec)
 //                if (!ok) {
 //                    Log.w("IdleHostCallbacks", "Unsupported or invalid MPOS2 request: $mpos2Request")
 //                    return
 //                }
-                sharedTransRec.tamounts.amount= when(mpos2Request) {
+
+                val tr = TransRec()
+                tr.tamounts.amount= when(mpos2Request) {
                     is TransactionRequest -> {
                         mpos2Request.amount
                     }
 
                     else -> 0
                 }!!
-      //          sharedTransRec.tamounts.amount = mpos2Request.requestType.
+//                sharedTransRec.tamounts.amount = mpos2Request.requestType.
 
                 // Now that sharedTransRec has been populated, switch the UI
                 // into PAY so the PayApp state machine can run the sale.
                 isLauncherOpen = false
-                isPowerUpComplete = true   // ensure normal sale, not POWER_UP
+           //     isPowerUpComplete = true   // ensure normal sale, not POWER_UP
 
 
               //    activeApp = ActiveApp.PAY
 
 
-                payController.startSale(sharedTransRec, reason = id)
+                payController.startSale(tr, reason = id)
 
-
-                Log.d(
-                    "IdleHostCallbacks",
-                    "MPOS2 translated, entering PAY: amount=${sharedTransRec.tamounts.amount}"
-                )
             }
             override fun updatePosDialog(
                 line1: String,
@@ -683,7 +718,6 @@ fun SoftPosIdleScreen( theme: IdleScreenLayout) {
         }
     }
 
-
     // Keep it synced with the controller's active entry by mirroring the top RenderNode
     // into a single-item WidgetGrid.
     LaunchedEffect(activeSecondaryEntry, secondaryScreenStack) {
@@ -694,154 +728,32 @@ fun SoftPosIdleScreen( theme: IdleScreenLayout) {
     // Register the module Callbacks once only
     LaunchedEffect(Unit) {
         PluginManager.registerIdleHostCallbacks(moduleCallbacks)
+
+        // Single Screen from Module used by new PayAppController.
+        ModuleUI.setModules(PayAppModuleRegistry.getOrCreateModules())
+
+        payController.startPowerUp3()
     }
     // Create all of the Modules the app has defined.
     val modules = remember(Unit) {
         PayAppModuleRegistry.getOrCreateModules()
     }
 
-    // After modules are created, run a one-time PayApp power-up sequence by
-    // entering PAY in power-up-only mode once. PayAppScreen's POWER_UP state
-    // is responsible for calling PluginManager.onPowerUp() and then exiting
-    // back to Idle via its END state.
-    LaunchedEffect(modules) {
-        if (!hasRunPowerUp) {
-
-            // Dump all module manifests to filesDir/manifests on startup for inspection
-            val outputDir = ctx.filesDir?.let { File(it, "manifests") }
-            if (outputDir != null) {
-                if (!outputDir.exists()) {
-                    outputDir.mkdirs()
-                }
-                modules.forEach { wrapper ->
-                    val manifest = wrapper.manifest
-                    dumpModuleManifestDebug(
-                        moduleId = manifest.moduleId,
-                        toLogcat = false,
-                        toFile = true,
-                        outputDir = outputDir,
-                        fileName = null
-                    )
-                }
-            }
-
-            hasRunPowerUp = true
-            isPowerUpComplete = false
-
-            payController.startPowerUp(sharedTransRec)
-
-        }
-    }
 
     //----------- Helper Functions for our IdleScreen implementation ------------
-    fun checkPayAppReturn(){
-        val mid = mpos2RequestModuleId
-        if (mpos2RequestModuleId != "")
-        {
-            mpos2RequestModuleId = ""
-            modules.forEach {module ->
-                if (module.moduleEnabled) {
-                    if (module.manifest.moduleId == mid)
-                        module.onPayAppReturn(sharedTransRec)
-                }
-            }
-        }
-    }
-    fun sendHealthMessage() {
-        val json = Json { prettyPrint = false }
-        val modulesJson = buildJsonObject {
-            modules.forEach { module ->
-              //  val engine = module
-                if (module.moduleEnabled) {
-                    if (module.manifest.registeredEntryPoints.contains(ModuleEntryPoints.OnHealthMessageBuild)) {
-                        val entry = module.onHealthMessage()
-                        // NOTE: Don't clear secondary screens here.
-                        // Health polling can occur while a module is still active, and removeOnExit=false
-                        // screens must never disappear. Even removeOnExit=true should only be applied
-                        // when the module actually exits.
-                        if (entry != null) {
-                            put(entry.key, entry.value)
-                        }
-                    }
-                }
-            }
-        }
-        val healthMessage = buildJsonObject {
-            put("type", "SystemHealthMessage")
-            put("modules", modulesJson)
-        }
-
-        Log.d("Health", "Sending health message: ${json.encodeToString(JsonObject.serializer(), healthMessage)}")
-
-        // Pretend we got back a HealthResponse and send it to all...
-        val healthResponse = buildJsonObject {
-            put("type", "HealthResponse")
-            val modulesJson = buildJsonObject {
-                put("TestModuleImpl", buildJsonObject { put("health", "ok") })
-            }
-            put("modules", modulesJson)
-        }
-        modules.forEach {module ->
-           // val engine = module
-            if (module.moduleEnabled) {
-                if (module.manifest.registeredEntryPoints.contains(ModuleEntryPoints.OnHealthMessageResponse)) {
-                    module.onHealthMessageResponse(healthResponse)
-                }
-            }
-        }
-    }
-    fun checkPeriodicTimers() {
-        val now = System.currentTimeMillis()
-        val due = PluginManager.pollDueTimers(now)
-        if (due.isNotEmpty()) {
-            due.forEach { timer ->
-                val module = PayAppModuleRegistry.getModuleById(timer.ownerModuleId)
-                    ?: return@forEach
-                if (!module.moduleEnabled) return@forEach
-
-                // Unified callback: module figures out which timer by id
-                module.onTimedEvent(timer.logicalId)
-                // NOTE: Don't clear secondary screens here.
-                // Timers can fire while the module is still active; removeOnExit should be applied
-                // only when the module exits (onDisabled/onExit), not on any timed event.
-            }
-        }
-
-        // Enforce widget auto-dismiss based on stored deadlines.
-        if (widgetAutoDismissDeadlines.isNotEmpty()) {
-            val (expiredIds, activeIds) = widgetAutoDismissDeadlines.entries.partition { it.value <= now }
-            if (expiredIds.isNotEmpty()) {
-                val expiredSet = expiredIds.map { it.key }.toSet()
-                widgetsState = widgetsState.filterNot { it.appId in expiredSet }
-                widgetAutoDismissDeadlines = activeIds.associate { it.toPair() }
-            }
-        }
-    }
     fun openAppLauncher() {   isLauncherOpen = true }
     fun closeAppLauncher() {  isLauncherOpen = false }
     fun callModule(action: Action) {
-        modules.forEach { module ->
-            if (module.manifest.moduleId == action.appId) {
-                module.onActionClicked(action)
-                return@forEach
-            }
-        }
+        payController.handleModuleAction(action)
     }
     fun launchViaModule(actionToLaunch: Action, rawAppId: String): Boolean {
-        val plugin = modules.firstOrNull { wrapper ->
-            wrapper.manifest.moduleId.equals(rawAppId, ignoreCase = true)
-        }
-        return if (plugin != null) {
-            plugin.onLaunchScreen(actionToLaunch)
-            activeApp = ActiveApp.MODULE(rawAppId)
-            true
-        } else false
+        return payController.launchModuleScreen(actionToLaunch, rawAppId)
     }
     fun launchApp(action: Action) {
         val rawAppId = action.appId?.trim().orEmpty()
         if (rawAppId.isNotBlank() && launchViaModule(action, rawAppId)) {
             closeAppLauncher()
-            activeApp = ActiveApp.MODULE(rawAppId)
+            //activeApp = ActiveApp.IDLE
         }
     }
 
@@ -893,110 +805,65 @@ fun SoftPosIdleScreen( theme: IdleScreenLayout) {
         onDispose { secondaryDisplayHost.stop() }
     }
 
-    // Periodically (every 60s) fire the OnHealthMessageBuild entry point for
-    // all modules that register it, aggregate their health JSON keyed by
-    // pluginId, and dump the composed health message to console.
-    LaunchedEffect(Unit) {
-        while (true) {
-            delay(60_000L)
-            sendHealthMessage()
-        }
-    }
-    // 3-second resolution timer dispatcher for modules
-    LaunchedEffect(modules) {
-        while (true) {
-            checkPeriodicTimers()
-            delay(3_000L)
-        }
-    }
-
-
-    //------ Our actual Renderer
+   //------ Our actual Renderer
 
     Box(Modifier.fillMaxSize()) {
-        when (val app = activeApp) {
-            is ActiveApp.IDLE -> {
-                // Hack to allow the Launched App to start a new sale....
-          //      checkPayAppReturn()
-                IdleBody(
-                    theme = theme,
-                    widgetsState = widgetsState,
-                    statusBarState = statusBarState,
-                    advertisingState = advertisingState,
-                    launchBarState = launchBarState,
-                    launchBarPluginEntries = launchBarPluginEntries,
-                    modules = modules,
-                    badges = moduleCallbacks.getStatusBarBadges(),
-                    setWidgetGridAutoColumns = { widgetGridAutoColumns = it },
-                    dispatch = dispatch,
-                    launcherState = isLauncherOpen,
+        IdleBody(
+            theme = theme,
+            widgetsState = widgetsState,
+            statusBarState = statusBarState,
+            advertisingState = advertisingState,
+            launchBarState = launchBarState,
+            launchBarPluginEntries = launchBarPluginEntries,
+            modules = modules,
+            badges = moduleCallbacks.getStatusBarBadges(),
+            setWidgetGridAutoColumns = { widgetGridAutoColumns = it },
+            dispatch = dispatch,
+            launcherState = isLauncherOpen,
 
-                    // Tell the IdleBody, we dont need it to render anything as we are in a sale.
-                    isCovered = payShowing
+            // Tell the IdleBody, we dont need it to render anything as we are in a sale.
+            isCovered = isCovered
 
-                )
-                if (isLauncherOpen) {
-                    OpenLauncher(launcherEntries)
-                }
-             }
-            is ActiveApp.PAY -> {
-//                payAppHost.PayAppSurface(
-//                    transRec = sharedTransRec,
-//                    powerUpOnly = !isPowerUpComplete,
-//                    isPowerUpComplete = isPowerUpComplete,
-//                    onFinished = { activeApp = ActiveApp.IDLE },
-//                    onEventComplete = { }
-//                )
-            }
-            is ActiveApp.MODULE -> {
+        )
+        PayOverlayHost(
+            screen = screen,
+            controller = payController,
+            modifier = Modifier.fillMaxSize()
+        )
 
-                //--- We Render Launchable Module Screens here.
-                val launchable = remember(app.appId) {
-                    ModuleUI.getUiScreenRequestIdle()
-                }
-                if (launchable != null) {
-                    launchable.Content(
-                        modifier = Modifier,
-                        onExit = {
-                            activeApp = ActiveApp.IDLE
-                            ModuleUI.clearUiScreenRequestIdle()
-                        })
-                } else {
-                    activeApp = ActiveApp.IDLE
-                }
-            }
+        if (isLauncherOpen) {
+            OpenLauncher(launcherEntries)
         }
 
-        // New PayController test...
-
-        //---- Show PayApp Screen if we are being asked to by the PayController.
-        if (payUiRequest is PayUiRequest.Show && payTransRec != null) {
-
-            Log.d("IdleHost", "Showing PayUiRequest.Show = ${payTransRec.tamounts.amount}")
-
-            payAppScreen.PayAppSurface(
-                transRec = payTransRec,
-                powerUpOnly = payUiRequest.reason == "POWER_UP",
-                isPowerUpComplete = isPowerUpComplete,
-                onFinished = {
-                    payController.finish()
-                    activeApp = ActiveApp.IDLE
-                    checkPayAppReturn()
-
-                             },
-                onEventComplete = { /* optional */ }
-            )
-        }
-
-
-
-        if (toastsEnabled && toastsState.isNotEmpty()) {
-            DrawToasts(
-                theme = theme,
-                dispatch = dispatch,
-                toastsState = toastsState,
-                onClearToast = { id -> toastsState = toastsState.filterNot { it.id == id } }
-            )
-        }
     }
-}
+    if (toastsEnabled && toastsState.isNotEmpty()) {
+        DrawToasts(
+            theme = theme,
+            dispatch = dispatch,
+            toastsState = toastsState,
+            onClearToast = { id -> toastsState = toastsState.filterNot { it.id == id } }
+        )
+    }
+
+
+    // PayController test that still calls the old PayAppScreen
+    //---- Show PayApp Screen if we are being asked to by the PayController.
+    if (payUiRequest is PayUiRequest.Show && payTransRec != null) {
+
+        Log.d("IdleHost", "Showing PayUiRequest.Show = ${payTransRec.tamounts.amount}")
+
+        payAppScreen.PayAppSurface(
+            transRec = payTransRec,
+            powerUpOnly = payUiRequest.reason == "POWER_UP",
+            isPowerUpComplete = true,
+            onFinished = {
+                payController.finish()
+             //   activeApp = ActiveApp.IDLE
+                //   checkPayAppReturn()
+            },
+            onEventComplete = { /* optional */ }
+        )
+    }
+
+    }
+

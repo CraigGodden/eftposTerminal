@@ -376,7 +376,8 @@ fun PayAppScreen(
                                   val (result, target) = PowerUpScreen(
                                         transRec = transRec,
                                         modifier = Modifier.padding(24.dp),
-                                        isComplete = hasDispatchedPowerUp
+                                        isComplete = hasDispatchedPowerUp,
+                                        onEvent = { }
                                     )
                                     applyTransition(result, target, PayState.END)
                             }

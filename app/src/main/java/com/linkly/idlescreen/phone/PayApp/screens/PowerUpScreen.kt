@@ -1,8 +1,11 @@
 package com.linkly.idlescreen.phone.PayApp.screens
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -18,6 +21,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.linkly.idlescreen.phone.PayApp.NextStateResult
 import com.linkly.idlescreen.phone.PayApp.PayState
+import com.linkly.idlescreen.phone.PayApp.PayUiEvent
 import com.linkly.idlescreen.phone.PayApp.TransRec
 import kotlinx.coroutines.delay
 
@@ -30,7 +34,8 @@ import kotlinx.coroutines.delay
 fun PowerUpScreen(
     transRec: TransRec,
     modifier: Modifier = Modifier,
-    isComplete: Boolean
+    isComplete: Boolean,
+    onEvent: (PayUiEvent) -> Unit
 ): Pair<NextStateResult?, PayState?> {
     val shouldExitState = remember { mutableStateOf(false) }
 
@@ -38,7 +43,7 @@ fun PowerUpScreen(
     // Pretend delay for the startup screen
     LaunchedEffect(isComplete) {
         if (isComplete) {
-            delay(300L)
+            delay(10000L)
             shouldExitState.value = true
         } else {
             shouldExitState.value = false
@@ -46,7 +51,10 @@ fun PowerUpScreen(
     }
 
     Column(
-        modifier = modifier,
+        modifier = modifier
+            .fillMaxSize()
+            .background(Color.Black),
+        //modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
@@ -62,6 +70,15 @@ fun PowerUpScreen(
         )
         Spacer(Modifier.height(24.dp))
         CircularProgressIndicator(color = Color.White)
+
+        Button(onClick = { onEvent(PayUiEvent.ContinueClicked) }) {
+            Text("Continue")
+        }
+
+        Button(onClick = { onEvent(PayUiEvent.CancelClicked) }) {
+            Text("Cancel")
+        }
+
     }
 
     return if (shouldExitState.value) {

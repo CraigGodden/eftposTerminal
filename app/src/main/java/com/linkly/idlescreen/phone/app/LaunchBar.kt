@@ -192,7 +192,6 @@ fun LaunchBar(
                 }
             }
 
-            Log.d("LaunchBar", "Layout IconSize: ${layoutDecision.iconSize}")
             val renderItem: @Composable (LaunchBarItem) -> Unit = { item ->
                 Box(
                     modifier = Modifier.wrapContentWidth(),
