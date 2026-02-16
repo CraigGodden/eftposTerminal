@@ -228,9 +228,9 @@ data class LaunchBarStyle(
     val bottomCornerRadiusDp: Int? = null,
     val heightDp: Int = 0,
     val iconGapDp: Int = 6,
-    val autoBuild: Boolean? = false,
+  //  val autoBuild: Boolean? = false,
     // Optional declarative launch bar items from the theme; currently parsed but not yet used.
-    val items: List<LaunchBarItemConfig>? = null,
+  //  val items: List<LaunchBarItemConfig>? = null,
 //    val itemAsButton: Boolean? = false,
     val buttonStyleRef: String? = null,
 

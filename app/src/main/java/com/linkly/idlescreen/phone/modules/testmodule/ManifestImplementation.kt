@@ -54,7 +54,7 @@ class TestModuleManifest : ModuleManifestInterface {
     // The list of Launchable Screens and where we put them automatically
     override val launchableScreens = listOf(
         LaunchableScreen(
-            onLaunchBarForAutoBuild = true, // on LaunchBar if autoBuild is true
+            onLaunchBar = true, // on LaunchBar if autoBuild is true
             onLauncher = true,  // will be on the launcher unless supportLaunch from TMS is false
             moduleId = moduleId,
             label  = "Test", // Name that will show on the LaunchBar / Launcher

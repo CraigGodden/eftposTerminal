@@ -151,7 +151,7 @@
         "cornerRadiusDp": 10,
         "icon": "⚙\uFE0F",
         "text": "Apps",
-        "buttonStyleRef": "ghost1"
+        "buttonStyleRef": "pill"
       },
       "eftposKeypad": {
         "iconSizeDp": 48,

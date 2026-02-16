@@ -11,7 +11,7 @@ class OffersManifest : ModuleManifestInterface {
     override val moduleId: String = "Offers"
     override val launchableScreens  = listOf<LaunchableScreen>(
         LaunchableScreen(
-            onLaunchBarForAutoBuild = true, // on LaunchBar if autoBuild is true
+            onLaunchBar = true, // on LaunchBar if autoBuild is true
             onLauncher = true,  // will be on the launcher unless supportLaunch from TMS is false
             moduleId = moduleId,
             label  = "Offers", // Name that will show on the LaunchBar / Launcher

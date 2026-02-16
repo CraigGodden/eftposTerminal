@@ -13,7 +13,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.linkly.idlescreen.phone.plugin.PluginManager
+import com.linkly.idlescreen.phone.plugin.BaseModule
 import kotlinx.coroutines.delay
 import java.util.Random
 import kotlin.math.sqrt
@@ -116,7 +116,7 @@ fun IdleSpriteLayer(
 fun RenderIdleSprites(
     isLauncherOpen: Boolean
 ) {
-    val spriteConfigs = PluginManager.getSpriteConfigs()
+    val spriteConfigs = BaseModule.getSpriteConfigs()
     if (spriteConfigs.isEmpty()) return
 
     var offset = 0

@@ -46,7 +46,6 @@ object PayAppModuleRegistry {
                 PluginManager.registerPlugin(module)
             }
         }
-
         return modules
     }
 

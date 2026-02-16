@@ -4,6 +4,7 @@ import android.util.Log
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.linkly.companion.api.CommonRequestProperties
+import com.linkly.idlescreen.phone.PayApp.PayAppModuleRegistry
 import com.linkly.idlescreen.phone.PayApp.PayCfg
 import com.linkly.idlescreen.phone.app.Action
 import com.linkly.idlescreen.phone.app.AdItem
@@ -14,14 +15,18 @@ import com.linkly.idlescreen.phone.app.IdleToast
 import com.linkly.idlescreen.phone.app.RenderNode
 import com.linkly.idlescreen.phone.app.StatusBarCardLogos
 import com.linkly.idlescreen.phone.app.WidgetSection
+import com.linkly.idlescreen.phone.plugin.PluginManager.appCallbacks
 import kotlinx.serialization.json.*
 import java.util.AbstractMap
+import kotlin.collections.plusAssign
+import kotlin.collections.remove
+import kotlin.compareTo
 import kotlin.reflect.KClass
 
 
 abstract class BaseModule : ModuleContract {
 
-    protected open val pluginManager: PluginManagerBridge = DefaultPluginManagerBridge
+    protected open val pluginInterfaceManager: PluginManagerBridge = DefaultPluginManagerBridge
 
     // holds all vars we get from TMS as well as any we create locally that we want to store
     final override var currentVars: JsonObject? = null
@@ -209,14 +214,24 @@ abstract class BaseModule : ModuleContract {
      */
     protected fun getThemeVar(path: String): Any? {
         val key = path.substringAfterLast('.')
-        val manifestDefault = pluginManager.getModuleVarDefault(key)
+        val manifestDefault = getModuleVarDefault(key)
         return if (manifestDefault != null) {
             PayCfg.getThemeVar(path, manifestDefault)
         } else {
             PayCfg.getThemeVar(path, "")
         }
     }
-
+    fun getModuleVarDefault(varName: String): Any? {
+        val modules = PayAppModuleRegistry.getOrCreateModules()
+        modules.forEach { wrapper ->
+            val manifest = wrapper.manifest ?: return@forEach
+            val spec = manifest.moduleVars.firstOrNull { it.name.equals(varName, ignoreCase = true) }
+            if (spec != null && spec.defaultValue != null) {
+                return spec.defaultValue
+            }
+        }
+        return null
+    }
     /**
      * Backwards-compatible helper: read a theme var at [path] with an explicit
      * [default]. Prefer the overload without [default] when the var is defined
@@ -227,10 +242,10 @@ abstract class BaseModule : ModuleContract {
     }
 
     /** Return the current autoColumns value used by the host's WidgetGrid. */
-    fun getWidgetGridAutoColumns(): Int = pluginManager.getWidgetGridAutoColumns()
+    fun getWidgetGridAutoColumns(): Int = appCallbacks?.getWidgetGridAutoColumns() ?: 0
 
     fun updateSecondaryScreen(node: RenderNode, screenName: String? = null) {
-        pluginManager.updateSecondaryScreen(manifest.moduleId, node, screenName)
+        appCallbacks?.updateSecondaryScreen(manifest.moduleId, node, screenName)
     }
 
 //--------- Implementation Specific UI helpers for Modules ---------
@@ -242,10 +257,11 @@ protected fun showScreen(
     val uir = object : PluginUiShowScreen {
         @Composable
         override fun Content(modifier: Modifier, onExit: (Boolean) -> Unit) {
+           // manifest.moduleId
             screen( modifier, onExit )
         }
     }
-    pluginManager.registerUiScreenRequest(uir)
+    appCallbacks?.setUiScreenRequest(uir)
 }
 fun launchScreen(screen: @Composable (modifier: Modifier, onExit:(Boolean) -> Unit) -> Unit) {
         val uir = object: PluginUiLaunchable {
@@ -254,7 +270,7 @@ fun launchScreen(screen: @Composable (modifier: Modifier, onExit:(Boolean) -> Un
             screen(modifier, onExit)
         }
     }
-    pluginManager.registerUiScreenRequestIdle(uir)
+    appCallbacks?.setUiScreenRequestIdle(uir)
 }
 
 //-------------------------------------------------------------------
@@ -349,7 +365,7 @@ fun launchScreen(screen: @Composable (modifier: Modifier, onExit:(Boolean) -> Un
             onModuleEnabled()
         } else {
             // When a module is disabled, ensure any removeOnExit=true secondary screens are removed.
-            pluginManager.removeSecondaryScreen(manifest.moduleId)
+            appCallbacks?.removeSecondaryScreen(manifest.moduleId)
             removeLaunchCapabilities(launchableScreens);
             onModuleDisabled()
         }
@@ -359,21 +375,21 @@ fun launchScreen(screen: @Composable (modifier: Modifier, onExit:(Boolean) -> Un
     {
         screens.forEach { screen ->
             if (screen.onLauncher == true)
-                pluginManager.setLauncherEntry(manifest.moduleId, screen)
+               appCallbacks?.setLauncherEntry(manifest.moduleId, screen)
 
-            if(screen.onLaunchBarForAutoBuild ==true)
-                pluginManager.setLaunchBarEntry(manifest.moduleId,screen)
+            if(screen.onLaunchBar ==true)
+                appCallbacks?.setLaunchBarEntry(manifest.moduleId,screen)
         }
     }
     private fun removeLaunchCapabilities(screens: List<LaunchableScreen>)
     {
         screens.forEach { screen ->
-            pluginManager.removeLaunchBarEntry(screen)
-            pluginManager.removeLauncherEntry(screen)
+            appCallbacks?.removeLaunchBarEntry(screen)
+            appCallbacks?.removeLauncherEntry(screen)
         }
     }
     fun updateLaunchIconBadge( screen: LaunchableScreen,  dotValue: Int? = null, dotStyle: BadgeDotStyle? = null, ) {
-        pluginManager.updateLaunchBarDotValue(manifest.moduleId, screen, dotValue, dotStyle)
+        appCallbacks?.updateLaunchBarDotValue(manifest.moduleId, screen, dotValue, dotStyle)
     }
 
     /**
@@ -393,7 +409,7 @@ fun launchScreen(screen: @Composable (modifier: Modifier, onExit:(Boolean) -> Un
     // ---- Persistence helpers
 
     fun loadVars(): JsonObject? {
-        val loaded = pluginManager.loadModuleVars(manifest.moduleId)
+        val loaded = appCallbacks?.loadModuleVars(manifest.moduleId)
         if (loaded != null) {
             // keep in-memory + derived flags in sync
             currentVars = loaded
@@ -414,25 +430,17 @@ fun launchScreen(screen: @Composable (modifier: Modifier, onExit:(Boolean) -> Un
             else -> buildJsonObject { }
         }
         currentVars = effective
-        pluginManager.storeModuleVars(manifest.moduleId, effective)
+        appCallbacks?.storeModuleVars(manifest.moduleId, effective)
     }
 
     fun buildHealthEntry(value: JsonObject): Map.Entry<String, JsonObject> =
         AbstractMap.SimpleEntry(manifest.moduleId, value)
 
 
-    /**
-     * Update or create an idle widget for this plugin and attach an optional
-     * click Action. If onClick is null, the existing onClick (if any) is
-     * preserved.
-     */
-    fun updateWidget(appId: String, render: RenderNode, spanColumns: Int = 1,onClick: Action? = null) {
-        pluginManager.updateWidget(appId, render, onClick, spanColumns = spanColumns)
-    }
 
     // ---- Timer scheduling helpers for modules ----
     fun scheduleIntervalTimer(id: String, intervalMs: Long): String {
-        return pluginManager.scheduleIntervalTimer(
+        return scheduleIntervalTimer(
             ownerModuleId = manifest.moduleId,
             id = id,
             intervalMs = intervalMs
@@ -440,7 +448,7 @@ fun launchScreen(screen: @Composable (modifier: Modifier, onExit:(Boolean) -> Un
     }
 
     fun scheduleOneShotTimer(id: String, atEpochMillis: Long): String {
-        return pluginManager.scheduleOneShotTimer(
+        return scheduleOneShotTimer(
             ownerModuleId = manifest.moduleId,
             id = id,
             atEpochMillis = atEpochMillis
@@ -471,29 +479,34 @@ fun launchScreen(screen: @Composable (modifier: Modifier, onExit:(Boolean) -> Un
         return scheduleOneShotTimer(id, atEpochMillis)
     }
 
-    fun cancelTimer(timerId: String) {
-        pluginManager.cancelTimer(timerId)
-    }
 
     fun cancelAllMyTimers() {
-        pluginManager.cancelTimersForModule(manifest.moduleId)
+        cancelTimersForModule(manifest.moduleId)
     }
 
     override fun addCardLogo(icon: String, hint: String? ) {
-        pluginManager.addCardLogo(manifest.moduleId, icon, hint)
+        addCardLogo(manifest.moduleId, icon, hint)
     }
-    override fun getCardLogoList(): List<CardLogo> = pluginManager.getCardLogoList()
+    override fun getCardLogoList(): List<CardLogo> = BaseModule.getCardLogoList()
 
     override fun clearMyCardLogos() {
-        pluginManager.removeCardLogosForModule(manifest.moduleId)
+        removeCardLogosForModule(manifest.moduleId)
     }
     override fun updateSprites(spriteSetId: String, icon: String, count: Int) {
-        pluginManager.updateSprites(manifest.moduleId, spriteSetId, icon, count)
+        updateSprites(manifest.moduleId, spriteSetId, icon, count)
     }
     override fun doMPOS2Request(request: CommonRequestProperties){
-        pluginManager.doMpos2Request(request, manifest.moduleId)
+        appCallbacks?.doMpos2Request(request, manifest.moduleId)
     }
 
+    /**
+     * Update or create an idle widget for this plugin and attach an optional
+     * click Action. If onClick is null, the existing onClick (if any) is
+     * preserved.
+     */
+    fun updateWidget(appId: String, render: RenderNode, spanColumns: Int = 1,onClick: Action? = null) {
+        appCallbacks?.updateWidget(appId, render, onClick, spanColumns = spanColumns)
+    }
     // ---- Convenience helpers that do NOT require stored state (just PluginManager)
     override fun updateWidget(
         widgetAppId: String,
@@ -509,7 +522,7 @@ fun launchScreen(screen: @Composable (modifier: Modifier, onExit:(Boolean) -> Un
     ) {
         if (!allowWidget) return
 
-        pluginManager.updateWidget(
+        appCallbacks?.updateWidget(
             widgetAppId,
             newRender,
             onClick,
@@ -524,7 +537,7 @@ fun launchScreen(screen: @Composable (modifier: Modifier, onExit:(Boolean) -> Un
     }
 
     override fun removeWidget(widgetAppId: String) {
-        pluginManager.removeWidget(widgetAppId)
+        appCallbacks?.removeWidget(widgetAppId)
     }
     override fun updateStatusBarBadge(
         key: String,
@@ -535,25 +548,26 @@ fun launchScreen(screen: @Composable (modifier: Modifier, onExit:(Boolean) -> Un
         badgeDotStyleOverride: BadgeDotStyle?,
     ) {
         if (!allowBadge) return
-        pluginManager.updateStatusBarBadge(key, icon, text, onClick, badgeValue, badgeDotStyleOverride)
+        appCallbacks?.updateStatusBarBadge(key, icon, text, onClick, badgeValue, badgeDotStyleOverride)
     }
     override fun removeStatusBarBadge(key: String) {
-        pluginManager.removeStatusBarBadge(key)
+        appCallbacks?.removeStatusBarBadge(key)
     }
     override fun addToSystemBar(id: String, label: String?, icon: String? , hint: String? ) {
-        pluginManager.addSystemBarEntry(id, label, icon, hint)
+
+        appCallbacks?.addSystemIcon(manifest.moduleId, id, icon)
     }
 
     override fun removeFromSystemBar(id: String) {
-        pluginManager.removeSystemBarEntry(id)
+        appCallbacks?.removeSystemIcon(id)
     }
 
     override fun addGetCardButton(label: String, icon: String?, cardType: String) {
-        pluginManager.addGetCardButton(GetCardButton(label = label, icon = icon, cardType = cardType))
+        addGetCardButton(GetCardButton(label = label, icon = icon, cardType = cardType))
     }
 
     override fun removeGetCardButton(label: String? , cardType: String? ) {
-        pluginManager.removeGetCardButton { btn ->
+        removeGetCardButton { btn ->
             (label == null || btn.label == label) &&
                     (cardType == null || btn.cardType == cardType)
         }
@@ -569,57 +583,75 @@ fun launchScreen(screen: @Composable (modifier: Modifier, onExit:(Boolean) -> Un
 
 
         if (!allowToasts) return ""
-        pluginManager.addToast(toast)
+        appCallbacks?.addToast(toast)
         return toast.id
     }
 
     override fun removeToast(toastId: String) {
-        pluginManager.removeToast(toastId)
+        appCallbacks?.removeToast(toastId)
     }
 
     /** Remove all toasts that were created by this module. */
     override fun removeAllMyToasts() {
-        pluginManager.removeAllToastsForModule(manifest.moduleId)
+        appCallbacks?.removeToastsByOwner(manifest.moduleId)
     }
     override fun getMyToastCount(): Int {
-        return pluginManager.getToastCountForModule(manifest.moduleId)
+        return getToastCountForModule(manifest.moduleId)
     }
     override fun setCardLogos(items: List<IconText>) {
-        pluginManager.setStatusBarCardLogos(
+        appCallbacks?.setStatusBarCardLogos(
             StatusBarCardLogos(items = items)
         )
     }
+    fun getToastCountForModule(moduleId: String): Int =
+        appCallbacks?.getToastCountForOwner(moduleId) ?: 0
 
     // --- Launch Bar helpers ---
 
     override fun updateLaunchBarDotValue(screen: LaunchableScreen, dotValue: Int? , dotStyle: BadgeDotStyle? , ){
-        pluginManager.updateLaunchBarDotValue(manifest.moduleId, screen, dotValue, dotStyle)
+        appCallbacks?.updateLaunchBarDotValue(manifest.moduleId, screen, dotValue, dotStyle)
     }
     override fun setAdvertisingImage(file: String, durationMs: Long? , onClick: Action? ) {
-        pluginManager.setAdvertisingImage(file, durationMs, onClick)
+        appCallbacks?.setAdvertisingImage(file, durationMs, onClick)
     }
 
     /** Append multiple advertising items to the current list. */
     override fun appendAdvertisingItems(extraItems: List<AdItem>) {
-        pluginManager.appendAdvertisingItems(extraItems)
+        appCallbacks?.appendAdvertisingItems(extraItems)
     }
     override fun clearAdvertising() {
-        pluginManager.clearAdvertising()
+        appCallbacks?.updateAdvertisingItems(emptyList(), null)
+    }
+    // --- Advertising helpers forwarded to idle host ---
+    fun updateAdvertisingItems(
+        newItems: List<AdItem>,
+        onClick: Action? = null
+    ) {
+        appCallbacks?.updateAdvertisingItems(newItems, onClick)
     }
 
-    /** Globally enable or disable status-bar badge rendering. */
-    override fun setStatusBarBadgesEnabled(enabled: Boolean) {
-        pluginManager.setStatusBarBadgesEnabled(enabled)
+    fun setOrAppendAdvertisingImage(
+        file: String,
+        durationMs: Long? = null,
+        onClick: Action? = null
+    ) {
+        appCallbacks?.setOrAppendAdvertisingImage(file, durationMs, onClick)
+    }
+
+    fun setAdvertisingImageClick(onClick: Action?) {
+        appCallbacks?.setAdvertisingImageClick(onClick)
     }
 
     /** Get the current list of status-bar badges. */
     override fun getStatusBarBadges(): List<AppLineBadge> {
-        return pluginManager.getStatusBarBadges()
+        return appCallbacks?.getStatusBarBadges() ?: emptyList()
     }
-
+    fun clearStatusBarBadges() {
+        appCallbacks?.clearStatusBarBadges()
+    }
     override fun addSecondaryScreen(node: RenderNode, screenName:String?,
                                     width: Int ) {
-        pluginManager.addSecondaryScreen(
+        appCallbacks?.addSecondaryScreen(
             ownerModuleId= manifest.moduleId,
             node = node,
             removeOnExit = true,
@@ -628,20 +660,53 @@ fun launchScreen(screen: @Composable (modifier: Modifier, onExit:(Boolean) -> Un
         )
     }
     override fun removeSecondaryScreen(screenName:String? ) {
-        pluginManager.removeSecondaryScreen(manifest.moduleId, screenName)
+        appCallbacks?.removeSecondaryScreen(manifest.moduleId, screenName)
     }
 
     override fun removeSecondaryScreen() {
-        pluginManager.removeSecondaryScreen(manifest.moduleId)
+        appCallbacks?.removeSecondaryScreen(manifest.moduleId)
     }
 
     fun startIdleCardRead(msr:Boolean, contactless: Boolean) {
-        pluginManager.startIdleCardRead(msr, contactless)
+        appCallbacks?.startIdleCardRead(msr, contactless)
     }
 
     fun stopIdleCardRead() {
-        pluginManager.stopCardReader()
+        appCallbacks?.stopCardReader()
     }
+
+    fun setWidgetsEnabled(enabled: Boolean) {
+        appCallbacks?.setWidgetsEnabled(enabled)
+    }
+    fun setToastsEnabled(enabled: Boolean) {
+        appCallbacks?.setToastsEnabled(enabled)
+    }
+    override fun setStatusBarBadgesEnabled(enabled: Boolean) {
+        appCallbacks?.setStatusBarBadgesEnabled(enabled)
+    }
+
+    fun clearLaunchBarEntries() { appCallbacks?.clearLaunchBarEntries() }
+
+    fun updatePosDialog(
+        line1: String,
+        line2: String = "",
+        okButton: Boolean = false,
+        cancelButton: Boolean = false,
+        noButton: Boolean = false,
+        yesButton: Boolean = false,
+        inputButton: Boolean = false
+    ) {
+        appCallbacks?.updatePosDialog(
+            line1 = line1,
+            line2 = line2,
+            okButton = okButton,
+            cancelButton = cancelButton,
+            noButton = noButton,
+            yesButton = yesButton,
+            inputButton = inputButton
+        )
+    }
+
 
     fun debug(msg: String) =
         Log.d(
@@ -650,5 +715,189 @@ fun launchScreen(screen: @Composable (modifier: Modifier, onExit:(Boolean) -> Un
                 ?: "Plugin",
             msg
         )
+
+
+    fun getModuleLanguageMap(): Map<String, String> {
+
+        val out = mutableMapOf<String, String>()
+        fun normalizeId(raw: String): String {
+            val trimmed = raw.trim()
+
+            return if (trimmed.startsWith("@")) {
+                "@" + trimmed.drop(1).lowercase()
+            } else {
+                trimmed.lowercase()
+            }
+        }
+        fun put(id: String, lang: String, value: String?) {
+            if (!value.isNullOrBlank()) {
+                out["$id.$lang"] = value
+            }
+        }
+
+        for (s in manifest.languageStrings) {
+
+            // Normalize: "@Cancel" -> "@cancel"
+            val id = normalizeId(s.id)
+
+            put(id, "en", s.en)
+            put(id, "es", s.es)
+            put(id, "fr", s.fr)
+        }
+
+        return out
+    }
+
+
+    companion object {
+        private val getCardButtons: MutableList<GetCardButton> = mutableListOf()
+        fun addGetCardButton(button: GetCardButton) {
+            synchronized(getCardButtons) {
+                // Avoid duplicates: same label & cardType means it's already registered.
+                val exists = getCardButtons.any {
+                    it.label == button.label && it.cardType == button.cardType
+                }
+                if (!exists) {
+                    getCardButtons += button
+                }
+            }
+        }
+        fun removeGetCardButton(predicate: (GetCardButton) -> Boolean) {
+            synchronized(getCardButtons) {
+                getCardButtons.removeAll(predicate)
+            }
+        }
+        @JvmStatic
+        fun getGetCardButtons(): List<GetCardButton> = synchronized(getCardButtons) {
+            getCardButtons.toList()
+        }
+
+        private val inUseLogos: MutableList<IconText> = mutableListOf()
+        fun getInUseLogos(): List<IconText> = inUseLogos.toList()
+        fun setInUseLogos(logos: List<IconText>) { inUseLogos.clear(); inUseLogos.addAll(logos) }
+        fun clearInUseLogos() { inUseLogos.clear() }
+        fun addInUseLogo(logo: IconText) {
+            // ensure the logo is not already in there.
+            if (!inUseLogos.contains(logo))
+                inUseLogos += logo
+        }
+
+        // ---- Simple in-memory timer scheduler ----
+        data class ScheduledTimer(
+            val timerId: String,
+            val ownerModuleId: String,
+            val logicalId: String,
+            val intervalMs: Long?,      // non-null = repeating
+            val atEpochMillis: Long?,   // non-null = one-shot
+            var nextFireAt: Long
+        )
+
+        private val timers = mutableListOf<ScheduledTimer>()
+        private fun removeExistingTimer(ownerModuleId: String, logicalId: String) {
+            timers.removeAll { it.ownerModuleId == ownerModuleId && it.logicalId == logicalId }
+        }
+
+        fun scheduleIntervalTimer(ownerModuleId: String, id: String, intervalMs: Long): String {
+            val now = System.currentTimeMillis()
+            // Ensure uniqueness per module+logicalId by removing any existing timer with same id
+            removeExistingTimer(ownerModuleId, id)
+            val timerId = java.util.UUID.randomUUID().toString()
+            timers += ScheduledTimer(
+                timerId = timerId,
+                ownerModuleId = ownerModuleId,
+                logicalId = id,
+                intervalMs = intervalMs,
+                atEpochMillis = null,
+                nextFireAt = now + intervalMs
+            )
+            return timerId
+        }
+        fun scheduleOneShotTimer(ownerModuleId: String, id: String, atEpochMillis: Long): String {
+            // Ensure uniqueness per module+logicalId by removing any existing timer with same id
+            removeExistingTimer(ownerModuleId, id)
+            val timerId = java.util.UUID.randomUUID().toString()
+            timers += ScheduledTimer(
+                timerId = timerId,
+                ownerModuleId = ownerModuleId,
+                logicalId = id,
+                intervalMs = null,
+                atEpochMillis = atEpochMillis,
+                nextFireAt = atEpochMillis
+            )
+            return timerId
+        }
+        fun cancelTimer(timerId: String) {
+            timers.removeAll { it.timerId == timerId }
+        }
+        fun cancelTimersForModule(ownerModuleId: String) {
+            timers.removeAll { it.ownerModuleId == ownerModuleId }
+        }
+        fun pollDueTimers(now: Long): List<ScheduledTimer> {
+            val due = timers.filter { it.nextFireAt <= now }
+            due.forEach { timer ->
+                if (timer.intervalMs != null) {
+                    // Repeating: schedule the next occurrence.
+                    timer.nextFireAt += timer.intervalMs
+                } else {
+                    // One-shot: remove after first firing.
+                    timers.remove(timer)
+                }
+            }
+            return due
+        }
+
+
+        // Card logos registered by modules for the idle screen.
+        private val cardLogos: MutableList<CardLogo> = mutableListOf()
+        fun addCardLogo(ownerModuleId: String, icon: String, hint: String? = null) {
+            val exists = cardLogos.any { it.ownerModuleId == ownerModuleId && it.icon == icon && it.hint == hint }
+            if (!exists) {
+                cardLogos += CardLogo(ownerModuleId = ownerModuleId, icon = icon, hint = hint)
+                appCallbacks?.updateCardLogos(cardLogos.toList())
+            }
+        }
+        fun removeCardLogosForModule(ownerModuleId: String) {
+            val changed = cardLogos.removeAll { it.ownerModuleId == ownerModuleId }
+            if (changed) {
+                appCallbacks?.updateCardLogos(cardLogos.toList())
+            }
+        }
+        fun getCardLogoList(): List<CardLogo> = cardLogos.toList()
+
+
+        data class SpriteConfig(
+            val ownerModuleId: String,
+            val spriteSetId: String,
+            val icon: String,
+            val count: Int
+        )
+
+        // Keyed by (ownerModuleId, spriteSetId) so each module can manage multiple sets.
+        private val spriteConfigs: MutableMap<Pair<String, String>, SpriteConfig> = mutableMapOf()
+
+        /**
+         * Update or remove a sprite set for a given module.
+         * - If count > 0, the set is added/updated.
+         * - If count <= 0, the set is removed.
+         */
+        fun updateSprites(ownerModuleId: String, spriteSetId: String, icon: String, count: Int) {
+            val key = ownerModuleId to spriteSetId
+            if (count > 0) {
+                spriteConfigs[key] = SpriteConfig(
+                    ownerModuleId = ownerModuleId,
+                    spriteSetId = spriteSetId,
+                    icon = icon,
+                    count = count
+                )
+            } else {
+                spriteConfigs.remove(key)
+            }
+        }
+        fun getSpriteConfigs(): List<SpriteConfig> = spriteConfigs.values.toList()
+
+
+
+    }
+
 
 }

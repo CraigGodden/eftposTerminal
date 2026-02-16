@@ -347,40 +347,40 @@ fun PayAppScreen(
                             }
 
 
-                            if (currentState == PayState.POWER_UP) {
-                                // First entry into POWER_UP: call engine onPowerUp once,
-                                // then inspect wantsFullScreenUi/wantsPopupUi and
-                                // queue any module UI for this event via selectPluginUiForEvent.
-                                if (!hasDispatchedPowerUp) {
-                                    hasDispatchedPowerUp = true
-                                    PluginManager.sendPowerUpToModules()
-                                    // Let modules that set wantsFullScreenUi or wantsPopupUi
-                                    // during onPowerUp register their UI (full-screen or popup).
-                                    selectPluginUiForEvent(ModuleEntryPoints.OnPowerUp)
-                                }
-                            }
-                            else if (!powerUpOnly)
-                            {
+//                            if (currentState == PayState.POWER_UP) {
+//                                // First entry into POWER_UP: call engine onPowerUp once,
+//                                // then inspect wantsFullScreenUi/wantsPopupUi and
+//                                // queue any module UI for this event via selectPluginUiForEvent.
+//                                if (!hasDispatchedPowerUp) {
+//                                    hasDispatchedPowerUp = true
+//                                    PluginManager.sendPowerUpToModules()
+//                                    // Let modules that set wantsFullScreenUi or wantsPopupUi
+//                                    // during onPowerUp register their UI (full-screen or popup).
+//                                    selectPluginUiForEvent(ModuleEntryPoints.OnPowerUp)
+//                                }
+//                            }
+//                            else if (!powerUpOnly)
+//                            {
                                 runStatePluginsOnce(currentState)
 
                                 if (currentState == PayState.POS_RESPONSE) {
                                     sendMpos2ResponseToModules()
                                 }
 
-                            }
+                         //   }
 
                         }
 
                         when (currentState) {
-                            PayState.POWER_UP -> {
-                                  val (result, target) = PowerUpScreen(
-                                        transRec = transRec,
-                                        modifier = Modifier.padding(24.dp),
-                                        isComplete = hasDispatchedPowerUp,
-                                        onEvent = { }
-                                    )
-                                    applyTransition(result, target, PayState.END)
-                            }
+//                            PayState.POWER_UP -> {
+//                                  val (result, target) = PowerUpScreen(
+//                                        transRec = transRec,
+//                                        modifier = Modifier.padding(24.dp),
+//                                        isComplete = hasDispatchedPowerUp,
+//                                        onEvent = { }
+//                                    )
+//                                    applyTransition(result, target, PayState.END)
+//                            }
                             PayState.START -> {
                                 val (result, target) = StartScreen(
                                     transRec = transRec,
@@ -391,7 +391,7 @@ fun PayAppScreen(
                             }
 
                             PayState.GET_CARD -> {
-                                val extraButtons: List<GetCardButton> = PluginManager.getGetCardButtons()
+                                val extraButtons: List<GetCardButton> = BaseModule.getGetCardButtons()
                                 val (result, target) = GetCardScreen(
                                     transRec = transRec,
                                     modifier = Modifier.padding(24.dp),
@@ -520,6 +520,8 @@ fun PayAppScreen(
                                     }
                                 }
                             }
+
+                            else -> {}
                         }
                     }
                 }

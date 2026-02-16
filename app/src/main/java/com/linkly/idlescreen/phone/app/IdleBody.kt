@@ -126,16 +126,21 @@ fun IdleBody(
             launchBarPluginEntries.let {
                 launchBarState?.let { baseLaunchBar ->
 
-                    val merged = mergeLaunchBarPayload(
-                        theme = theme,
-                        baseLaunchBar = baseLaunchBar,
-                        pluginEntries = launchBarPluginEntries,
-                        modules = modules
-                    )
+//                    val en = baseLaunchBar.copy(items = launchBarPluginEntries)
+ //                   LaunchBar(theme, en,  dispatch)
+                    LaunchBar(theme, launchBarPluginEntries,  dispatch)
 
-                    if (merged.items.isNotEmpty()) {
-                        LaunchBar(theme, merged,  dispatch)
-                    }
+
+//                    val merged = mergeLaunchBarPayload(
+//                        theme = theme,
+//                        baseLaunchBar = baseLaunchBar,
+//                        pluginEntries = launchBarPluginEntries,
+//                        modules = modules
+//                    )
+//
+//                    if (merged.items.isNotEmpty()) {
+//                        LaunchBar(theme, merged,  dispatch)
+//                    }
                 }
             }
         }
@@ -170,55 +175,58 @@ fun DrawWidgetSection(
     draw(pinnedBottom)
 }
 
+//
+//fun mergeLaunchBarPayload(
+//    theme: IdleScreenLayout,
+//    baseLaunchBar: LaunchBarPayload,
+//    pluginEntries: List<LaunchBarItem>,
+//    modules: List<BaseModule>, // <- your real type
+//): LaunchBarPayload {
+//
+//    val themeLaunchBarStyle = theme.style.launchBar
+//
+//    val autoBuild = true;//themeLaunchBarStyle.autoBuild ?: true
+//
+////    return if (!autoBuild)
+////    {
+////        val themeItems: List<LaunchBarItem> =
+////            themeLaunchBarStyle.items?.map { cfg ->
+////
+////                val module = modules.find { it.manifest.moduleId == cfg.appId }
+////                val manifest = module?.manifest
+////                val screen = manifest?.findScreenByName(cfg.screenName)
+////
+////                val launchIcon: String = cfg.icon ?: screen?.icon ?: "icons/apps.png"
+////                val label: String = cfg.label ?: screen?.label ?: "App"
+////
+////                val action = when (cfg.type) {
+////                    "launchApp" -> Action(
+////                        type = ActionType.LAUNCH_APP,
+////                        appId = cfg.appId,
+////                        reason = cfg.screenName
+////                    )
+////                    "openLauncher" -> Action(type = ActionType.OPEN_APP_LAUNCHER)
+////                    else -> null
+////                } ?: Action(type = ActionType.OPEN_APP_LAUNCHER)
+////
+////                LaunchBarItem(
+////                    id = label,
+////                    appId = action.appId,
+////                    icon = launchIcon,
+////                    label = label,
+////                    badge = null,
+////                    onClick = action
+////                )
+////            } ?: emptyList()
+////
+////        baseLaunchBar.copy(items = themeItems)
+////    } else
+////    {
+//        // Merge plugin entries and base entries, and de-dupe while preserving first occurrence.
+//        val combinedItems = (pluginEntries + baseLaunchBar.items)
+//        val deduped = combinedItems
+//            .distinctBy { (it.appId ?: "") + "|" + it.id }
+//       return  baseLaunchBar.copy(items = deduped)
+//   // }
+//}
 
-fun mergeLaunchBarPayload(
-    theme: IdleScreenLayout,
-    baseLaunchBar: LaunchBarPayload,
-    pluginEntries: List<LaunchBarItem>,
-    modules: List<BaseModule>, // <- your real type
-): LaunchBarPayload {
-
-    val themeLaunchBarStyle = theme.style.launchBar
-
-    val autoBuild = themeLaunchBarStyle.autoBuild ?: true
-
-    return if (!autoBuild) {
-        val themeItems: List<LaunchBarItem> =
-            themeLaunchBarStyle.items?.map { cfg ->
-
-                val module = modules.find { it.manifest.moduleId == cfg.appId }
-                val manifest = module?.manifest
-                val screen = manifest?.findScreenByName(cfg.screenName)
-
-                val launchIcon: String = cfg.icon ?: screen?.icon ?: "icons/apps.png"
-                val label: String = cfg.label ?: screen?.label ?: "App"
-
-                val action = when (cfg.type) {
-                    "launchApp" -> Action(
-                        type = ActionType.LAUNCH_APP,
-                        appId = cfg.appId,
-                        reason = cfg.screenName
-                    )
-                    "openLauncher" -> Action(type = ActionType.OPEN_APP_LAUNCHER)
-                    else -> null
-                } ?: Action(type = ActionType.OPEN_APP_LAUNCHER)
-
-                LaunchBarItem(
-                    id = label,
-                    appId = action.appId,
-                    icon = launchIcon,
-                    label = label,
-                    badge = null,
-                    onClick = action
-                )
-            } ?: emptyList()
-
-        baseLaunchBar.copy(items = themeItems)
-    } else {
-        // Merge plugin entries and base entries, and de-dupe while preserving first occurrence.
-        val combinedItems = (pluginEntries + baseLaunchBar.items)
-        val deduped = combinedItems
-            .distinctBy { (it.appId ?: "") + "|" + it.id }
-        baseLaunchBar.copy(items = deduped)
-    }
-}

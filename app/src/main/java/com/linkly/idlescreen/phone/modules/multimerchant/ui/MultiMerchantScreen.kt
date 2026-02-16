@@ -14,6 +14,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.linkly.idlescreen.phone.PayApp.TransRec
+import com.linkly.idlescreen.phone.plugin.Dictionary
+import com.linkly.idlescreen.phone.plugin.Dictionary.resolveString
 
 @Composable
 fun MultiMerchantScreen(
@@ -46,6 +48,12 @@ fun MultiMerchantScreen(
             ) {
                 Text(
                     text = "Select Merchant",
+//                    text = resolveString("selectMerchant"),
+//                    text = resolveString("Cancel"),
+//                    text = Dictionary.resolveString(
+//                        moduleId = "multimerchant",
+//                        id = "selectMerchant"
+//                    ),
                     style = MaterialTheme.typography.headlineSmall,
                     color = Color.White
                 )

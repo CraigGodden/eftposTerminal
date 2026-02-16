@@ -102,7 +102,7 @@ Changes:
 - Emoji can be used anywhere icons were ( launchbar, toasts, card icons etc)
 - BadgeBar can now centre icons on each row via style option
 - added buttonStyle section to the theme. Buttons link to a style, so style can be shared.
-- 
+- SoftPos PayApp starting to take shape! Not complete yet.
 
 
 

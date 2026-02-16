@@ -81,7 +81,7 @@ class BasketData : BaseModule() {
             rows = basketRows
         )
 
-        PluginManager.updateWidget(
+        PluginManager.appCallbacks?.updateWidget(
             appId = "basket",
             newRender = basketWidget,
             spanColumns = -1,

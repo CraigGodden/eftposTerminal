@@ -56,7 +56,7 @@ private fun buildSystemSettingsJsonGeneric(manifest: ModuleManifestInterface): J
                     s.label?.let { put("label", it) }
                     s.icon?.let { put("icon", it) }
                     s.moduleId?.let { put("moduleId", it) }
-                    s.onLaunchBarForAutoBuild?.let { put("onLaunchBarForAutoBuild", it) }
+                    s.onLaunchBar?.let { put("onLaunchBar", it) }
                     s.onLauncher?.let { put("onLauncher", it) }
                 })
             }
@@ -71,8 +71,6 @@ private fun buildSystemSettingsJsonGeneric(manifest: ModuleManifestInterface): J
             }
         )
     }
-
-
 
 }
 

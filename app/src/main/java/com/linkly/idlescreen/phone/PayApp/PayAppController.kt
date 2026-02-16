@@ -2,6 +2,7 @@ package com.linkly.idlescreen.phone.PayApp
 
 import android.util.Log
 import com.linkly.idlescreen.phone.app.softpos.ModuleUI
+import com.linkly.idlescreen.phone.plugin.BaseModule
 import com.linkly.idlescreen.phone.plugin.ModuleEntryPoints
 import com.linkly.idlescreen.phone.plugin.PluginManager
 import com.linkly.idlescreen.phone.plugin.PluginUiShowScreen
@@ -21,6 +22,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
+import kotlin.collections.isNotEmpty
 
 
 sealed class PayUiState {
@@ -351,7 +353,7 @@ class PayAppController(private val appScope: CoroutineScope) {
     }
     fun checkPeriodicTimers() {
         val now = System.currentTimeMillis()
-        val due = PluginManager.pollDueTimers(now)
+        val due = BaseModule.pollDueTimers(now)
         if (due.isNotEmpty()) {
             due.forEach { timer ->
                 val module = PayAppModuleRegistry.getModuleById(timer.ownerModuleId)

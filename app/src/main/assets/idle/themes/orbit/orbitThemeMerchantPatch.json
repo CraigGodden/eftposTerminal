@@ -1,0 +1,14 @@
+{
+  "style": {
+    "widgets": {
+      "cornerRadiusDp": 16,
+      "borderWidthDp": 0
+    }
+  },
+  "colors": {
+    "primary": "blueGray"
+  },
+  "typography": {
+    "fontFamily": "linkly"
+  }
+}

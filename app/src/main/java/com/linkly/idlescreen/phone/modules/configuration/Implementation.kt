@@ -48,7 +48,7 @@ class ConfigurationModule : BaseModule() {
             reason = defaultLaunchModuleScreenId
 
         )
-        PluginManager.setAdvertisingImageClick(action)
+        setAdvertisingImageClick(action)
 
         // -------- Enable or Disable Features --------------
         val disableAllToasts = getConfigVarFromManifest("disableAllToasts") as Boolean
@@ -56,34 +56,34 @@ class ConfigurationModule : BaseModule() {
         val disableAllBadges = getConfigVarFromManifest("disableAllBadges") as Boolean
 
         if (disableAllToasts) {
-            PluginManager.setToastsEnabled(false)
+            setToastsEnabled(false)
         }
         if (disableAllWidgets) {
-            PluginManager.setWidgetsEnabled(false)
+            setWidgetsEnabled(false)
         }
         if (disableAllBadges){
-            PluginManager.setStatusBarBadgesEnabled(false)
+            setStatusBarBadgesEnabled(false)
         }
 
         //---- Build the Card Logo List in the PlugIn Manager so that the GetCard Screen can use it
-        PluginManager.clearInUseLogos()
-        PluginManager.addInUseLogo(IconText(icon = "icons/cards/visa.png"))
-        PluginManager.addInUseLogo(IconText(icon = "icons/cards/mastercard.png"))
-        PluginManager.addInUseLogo(IconText(icon = "icons/cards/amex.png"))
-        PluginManager.addInUseLogo(IconText(icon = "icons/cards/diners.png"))
-        PluginManager.addInUseLogo(IconText(icon = "icons/cards/applepay.png"))
-        PluginManager.addInUseLogo(IconText(icon = "icons/cards/eftpos.png"))
-        PluginManager.addInUseLogo(IconText(icon = "💳"))
-        PluginManager.addInUseLogo(IconText(icon = "🇦🇺"))
-        PluginManager.addInUseLogo(IconText(icon = "🇺🇸"))
+        clearInUseLogos()
+        addInUseLogo(IconText(icon = "icons/cards/visa.png"))
+        addInUseLogo(IconText(icon = "icons/cards/mastercard.png"))
+        addInUseLogo(IconText(icon = "icons/cards/amex.png"))
+        addInUseLogo(IconText(icon = "icons/cards/diners.png"))
+        addInUseLogo(IconText(icon = "icons/cards/applepay.png"))
+        addInUseLogo(IconText(icon = "icons/cards/eftpos.png"))
+        addInUseLogo(IconText(icon = "💳"))
+        addInUseLogo(IconText(icon = "🇦🇺"))
+        addInUseLogo(IconText(icon = "🇺🇸"))
 
         // Add the card logos from the Modules
-        val cll = PluginManager.getCardLogoList()
+        val cll = getCardLogoList()
         for (item in cll) {
-            PluginManager.addInUseLogo(IconText(icon = item.icon))
+            addInUseLogo(IconText(icon = item.icon))
         }
 
-        setCardLogos( items = PluginManager.getInUseLogos())
+        setCardLogos( items = getInUseLogos())
 
 
         val ssExists: Boolean = PayCfg.theme
@@ -147,7 +147,7 @@ class ConfigurationModule : BaseModule() {
             val widgetRender2 = RenderNode(
                 type = RenderType.CARD_LOGO_SECTION,
                 cardLogo = RenderCardLogoConfig(
-                    icons = PluginManager.getInUseLogos(),
+                    icons = getInUseLogos(),
                     iconSizeDp = 86,
                 ),
             )

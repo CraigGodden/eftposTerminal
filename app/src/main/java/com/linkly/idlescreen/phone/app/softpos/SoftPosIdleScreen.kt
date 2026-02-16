@@ -322,6 +322,13 @@ fun SoftPosIdleScreen( theme: IdleScreenLayout) {
         // Single Screen from Module used by new PayAppController.
         ModuleUI.setModules(PayAppModuleRegistry.getOrCreateModules())
 
+        val langStrings  = PluginManager.getLanguageStringsFromModules()
+        Dictionary.setGlobalMap(langStrings)
+        Dictionary.setLanguage("en")
+        Log.d("LangStrings", "Loaded language strings: $langStrings")
+
+
+
         payController.startPowerUp3()
     }
     // Create all of the Modules the app has defined.

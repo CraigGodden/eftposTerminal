@@ -28,7 +28,6 @@ import com.linkly.idlescreen.phone.app.TextAlignment
 import com.linkly.idlescreen.phone.app.ToggleRowConfig
 import com.linkly.idlescreen.phone.app.WidgetSection
 import com.linkly.idlescreen.phone.plugin.GetCardButton
-import com.linkly.idlescreen.phone.plugin.PluginManager.addGetCardButton
 import com.linkly.idlescreen.phone.plugin.ModuleManifestInterface
 import com.linkly.idlescreen.phone.plugin.ModuleResult
 import com.linkly.idlescreen.phone.modules.testmodule.ui.TestModuleAppUi
@@ -36,7 +35,6 @@ import com.linkly.idlescreen.phone.modules.testmodule.ui.TestModuleFullScreen
 import com.linkly.idlescreen.phone.modules.testmodule.ui.TestModulePowerUpScreen
 import com.linkly.idlescreen.phone.plugin.BaseModule
 import com.linkly.idlescreen.phone.plugin.PluginManager
-import com.linkly.idlescreen.phone.plugin.PluginManager.updatePosDialog
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
@@ -990,7 +988,7 @@ class TestModule : BaseModule() {
             )
         )
 
-        PluginManager.updateWidget(
+        PluginManager.appCallbacks?.updateWidget(
             appId = basketWidgetAppId,
             newRender = basketWidget,
             spanColumns = -1,

@@ -112,7 +112,7 @@ enum class StyleSection {
 @Serializable
 data class LaunchableScreen(
     val id: String = "",
-    val onLaunchBarForAutoBuild: Boolean? = null,
+    val onLaunchBar: Boolean? = null,
     val onLauncher: Boolean? = null,
     val moduleId: String? = null,
     val label: String?= null ,
@@ -208,4 +208,21 @@ interface ModuleManifestInterface {
 
     // OnEvents that this Module registers for.
     val registeredEntryPoints: Set<ModuleEntryPoints>
+
+
+    val languageStrings: List<Dictionary.LanguageStrings>
+        get() = emptyList()
+
+
+    fun moduleString(id: String, en: String, es: String? = null, fr: String? = null): Dictionary.LanguageStrings {
+        return Dictionary.LanguageStrings("${moduleId}.$id", en, es, fr)
+    }
+
+    fun sharedString(id: String, en: String, es: String? = null, fr: String? = null): Dictionary.LanguageStrings {
+        //return Dictionary.sharedString(id, en, es, fr)
+        return Dictionary.LanguageStrings("@$id", en, es, fr)
+
+    }
+
+
 }

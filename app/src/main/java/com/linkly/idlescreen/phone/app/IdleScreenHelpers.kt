@@ -1,5 +1,6 @@
 package com.linkly.idlescreen.phone.app
 import android.content.Context
+import com.linkly.idlescreen.phone.plugin.BaseModule
 import com.linkly.idlescreen.phone.plugin.PluginManager
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
@@ -12,7 +13,12 @@ import kotlin.collections.set
 import kotlin.collections.toMutableMap
 
 
+
 fun asset(rel: String?): String? {
+
+    // in future, will look in file system
+
+
     val raw = rel?.trim().orEmpty()
     if (raw.isBlank()) return null
 
@@ -39,7 +45,7 @@ fun drawCardLogoAsWidget(theme: IdleScreenLayout) {
     val cardLogoRender = RenderNode(
         type = RenderType.CARD_LOGO_SECTION,
         cardLogo = RenderCardLogoConfig(
-            icons = PluginManager.getInUseLogos(),
+            icons = BaseModule.getInUseLogos(),
             iconSizeDp = iconRowSizeDp,
         ),
     )
@@ -62,7 +68,7 @@ fun drawCardLogoAsWidget(theme: IdleScreenLayout) {
     }
 
 
-    PluginManager.updateWidget(
+    PluginManager.appCallbacks?.updateWidget(
         appId = "_cardLogoWidget_",
         newRender = cardLogoRender,
         spanColumns = -1,
@@ -94,7 +100,7 @@ fun drawBadgesAsWidget(theme: IdleScreenLayout, badges: List<AppLineBadge>) {
                 widgetSection = WidgetSection.TOP
             }
 
-        PluginManager.updateWidget(
+        PluginManager.appCallbacks?.updateWidget(
             appId = "_payapp_badges_",
             newRender = badgeWidgetRender,
             spanColumns = -1,
@@ -130,6 +136,37 @@ fun loadThemeFromAssets(context: Context): Pair<IdleScreenLayout?, String?> {
         return JsonObject(merged)
     }
 
+    fun parsePatchOrNull(raw: String?): JsonElement? {
+        if (raw.isNullOrBlank()) return null
+        return try {
+            Json.parseToJsonElement(raw)
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    fun applyPatchIfPresent(base: JsonElement, patchRaw: String?): JsonElement {
+        val patch = parsePatchOrNull(patchRaw)
+        return if (patch != null) mergeJsonPatch(base, patch) else base
+    }
+
+
+
+    fun readFileByPath(vararg paths: String): String? {
+        for (path in paths) {
+            try {
+                val file = java.io.File(context.filesDir, path)
+                if (file.exists()) {
+                    return file.readText()
+                }
+            } catch (_: IOException) {
+                // try next
+            }
+        }
+        return null
+    }
+
+
     fun readAssetByFileNameOrPath(vararg namesOrPaths: String): String? {
         // Only try the provided names/paths; no traversal.
         for (candidate in namesOrPaths) {
@@ -142,17 +179,23 @@ fun loadThemeFromAssets(context: Context): Pair<IdleScreenLayout?, String?> {
         return null
     }
 
-    val orbitTypography = readAssetByFileNameOrPath("idle/orbitTypography.json")
-        ?: readAssetByFileNameOrPath("idle/defaultTypography.json")
+    val themePath = "idle/themes/orbit/"
+
+    val orbitTypography = readAssetByFileNameOrPath(themePath + "orbitTypography.json")
+        ?: readAssetByFileNameOrPath(themePath + "defaultTypography.json")
         ?: error("defaultTypography.json must always exist")
 
-    val orbitThemeRaw = readAssetByFileNameOrPath("idle/orbitTheme.json")
-        ?: readAssetByFileNameOrPath("idle/defaultTheme.json")
+
+    val orbitThemeRaw = readAssetByFileNameOrPath(themePath +"orbitTheme.json")
+        ?: readAssetByFileNameOrPath(themePath +"defaultTheme.json")
         ?: error("defaultTheme.json must always exist")
 
 
-    val orbitThemePatchRaw = readAssetByFileNameOrPath(
-        "idle/orbitThemePatch.json",
+    val orbitThemeModelPatchRaw = readAssetByFileNameOrPath(
+        themePath +"orbitThemeModelPatch.json",
+    )
+    val orbitThemeMerchantPatchRaw = readAssetByFileNameOrPath(
+        themePath +"orbitThemeMerchantPatch.json",
     )
 
     // add orbitTypography as a node in orbitTheme when available
@@ -163,16 +206,8 @@ fun loadThemeFromAssets(context: Context): Pair<IdleScreenLayout?, String?> {
     }
 
     val themeElem = Json.parseToJsonElement(orbitTheme)
-    val patchedElem = if (!orbitThemePatchRaw.isNullOrBlank()) {
-        val patchElem = try {
-            Json.parseToJsonElement(orbitThemePatchRaw)
-        } catch (_: Exception) {
-            null
-        }
-        if (patchElem != null) mergeJsonPatch(themeElem, patchElem) else themeElem
-    } else {
-        themeElem
-    }
+    val modelPatched = applyPatchIfPresent(themeElem, orbitThemeModelPatchRaw)
+    val patchedElem = applyPatchIfPresent(modelPatched, orbitThemeMerchantPatchRaw)
 
     val finalThemeString = json.encodeToString(JsonElement.serializer(), patchedElem)
     val decodedTheme = json.decodeFromJsonElement(IdleScreenLayout.serializer(), patchedElem)
