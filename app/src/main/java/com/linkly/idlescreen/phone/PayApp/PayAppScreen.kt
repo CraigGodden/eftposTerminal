@@ -35,7 +35,7 @@ fun PayAppScreen(
     // Here, just reference the already-created list from the registry to avoid
     // constructing new module instances on each PayAppScreen usage.
     val modules: List<BaseModule> = remember {
-        val modulesList = PayAppModuleRegistry.modules
+        val modulesList = PluginManager.modules
         modulesList
     }
     // Track which plugin entry points have already run for a given PayState in this visit.

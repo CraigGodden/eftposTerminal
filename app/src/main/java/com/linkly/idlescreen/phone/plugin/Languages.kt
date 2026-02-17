@@ -3,7 +3,6 @@ package com.linkly.idlescreen.phone.plugin
 object Dictionary
 {
     private var globalMap: Map<String, String> = emptyMap()
-    private const val commonScope: String = "common"
     private const val defaultLanguage: String = "en"
     var currentLanguage: String = "en"
 
@@ -48,9 +47,9 @@ object Dictionary
             .trim()
             .lowercase()
 
-        // Your map currently stores globals as "@.cancel.en"
+        // Your map currently stores globals as "@cancel.en"
         val moduleBase = "$moduleId.$keyId"
-        val globalBase = "@.$keyId"
+        val globalBase = "@$keyId"
 
         fun lookup(base: String, l: String): String? =
             globalMap["$base.$l"]
@@ -59,14 +58,14 @@ object Dictionary
             // "@Cancel" -> global only
             lookup(globalBase, lang)
                 ?: lookup(globalBase, defaultLanguage)
-                ?: keyId
+                ?: id
         } else {
             // "Cancel" -> module first, else global fallback
             lookup(moduleBase, lang)
                 ?: lookup(globalBase, lang)
                 ?: lookup(moduleBase, defaultLanguage)
                 ?: lookup(globalBase, defaultLanguage)
-                ?: keyId
+                ?: id
         }
     }
 

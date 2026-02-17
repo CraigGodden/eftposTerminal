@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 fun StatusBar(
     theme: IdleScreenLayout,
     statusBar: StatusBarPayload,
-    dispatch: (Action?) -> Unit,
 ) {
     val sb = theme.style.statusBar
     val bgColor = theme.resolveThemeColor(theme.style.statusBar.background)
@@ -58,46 +57,43 @@ fun StatusBar(
            StatusBarSystemLine(
                theme = theme,
                systemLine = statusBar.systemLine,
-               dispatch = dispatch,
            )
        }
 
         // BEFORE_BANNER slot
-        CardLogoSection(theme = theme, statusBar = statusBar, position = CardLogoPosition.BEFORE_BANNER, padding = padding, dispatch = dispatch)
+        CardLogoSection(theme = theme, statusBar = statusBar, position = CardLogoPosition.BEFORE_BANNER, padding = padding)
 
         if (theme.style.banner?.bannerName?.isNotBlank() == true)
         {
             StatusBarBanner(
                 theme = theme,
-                dispatch = dispatch,
             )
             Spacer(Modifier.height(sb.afterBannerPaddingDp.dp))
         }
 
         // AFTER_BANNER slot
-        CardLogoSection(theme = theme, statusBar = statusBar, position = CardLogoPosition.AFTER_BANNER, padding = padding, dispatch = dispatch)
+        CardLogoSection(theme = theme, statusBar = statusBar, position = CardLogoPosition.AFTER_BANNER, padding = padding)
 
         statusBar.systemLine?.let { sys ->
             StatusBarTimeLine(
                 theme = theme,
-                systemLine = sys,
-                dispatch = dispatch,
+                systemLine = sys
             )
         }
 
         // AFTER_DATE slot
-        CardLogoSection(theme = theme, statusBar = statusBar,  position = CardLogoPosition.AFTER_DATE, padding = padding, dispatch = dispatch)
+        CardLogoSection(theme = theme, statusBar = statusBar,  position = CardLogoPosition.AFTER_DATE, padding = padding)
 
     //    Spacer(Modifier.height(rowGap))
 
         // --- Badges (from appLine), now delegated to BadgeBarSection ---
-        BadgeBarSection(theme = theme, statusBar = statusBar, dispatch = dispatch)
+        BadgeBarSection(theme = theme, statusBar = statusBar)
 
         // AFTER_BADGES slot
-        CardLogoSection(theme = theme, statusBar = statusBar, position = CardLogoPosition.AFTER_BADGES, padding = padding, dispatch = dispatch)
+        CardLogoSection(theme = theme, statusBar = statusBar, position = CardLogoPosition.AFTER_BADGES, padding = padding)
 
 
-        CardLogoSection(theme = theme, statusBar = statusBar, position = CardLogoPosition.END_OF_STATUS_BAR, padding = padding, dispatch = dispatch)
+        CardLogoSection(theme = theme, statusBar = statusBar, position = CardLogoPosition.END_OF_STATUS_BAR, padding = padding)
 
     }
 }

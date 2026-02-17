@@ -11,15 +11,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.linkly.idlescreen.phone.app.softpos.ModuleUI
 import com.linkly.idlescreen.phone.plugin.BaseModule
-import com.linkly.idlescreen.phone.PayApp.PayAppModuleRegistry
 import com.linkly.idlescreen.phone.components.JsonObjectEditor
+import com.linkly.idlescreen.phone.plugin.PluginManager
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 
 @Composable
 fun TmsLogonScreen(onExit: () -> Unit) {
-    val modules = PayAppModuleRegistry.modules
+    val modules = PluginManager.modules
 
     // Helper to compute a stable id per module based on its engine plugin manifest when available
     fun moduleId(module: BaseModule, index: Int): String {

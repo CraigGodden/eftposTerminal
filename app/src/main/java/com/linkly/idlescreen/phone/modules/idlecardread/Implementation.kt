@@ -41,7 +41,7 @@ class IdleCardRead : BaseModule() {
             text,
             null,
             badgeValue = idleCardReadCount,
-            badgeDotStyleOverride = dotOverride,
+            badgeDotStyleOverride = dotOverride
         )
 
     }

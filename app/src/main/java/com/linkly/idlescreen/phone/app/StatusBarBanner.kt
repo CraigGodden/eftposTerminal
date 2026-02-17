@@ -7,11 +7,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.layout.ContentScale
+import com.linkly.idlescreen.phone.plugin.PluginManager
 
 @Composable
 fun StatusBarBanner(
     theme: IdleScreenLayout,
-    dispatch: (Action?) -> Unit,
 ) {
     val banner = theme.style.banner ?: return
     val bannerName = theme.style.banner.bannerName
@@ -39,7 +39,7 @@ fun StatusBarBanner(
         .padding(bottom = 0.dp)
         .let { base ->
             if (banner.clickable && banner.action != null) {
-                base.clickable { dispatch(banner.action) }
+                base.clickable { PluginManager.dispatch(banner.action) }
             } else base
         }
 
@@ -69,7 +69,6 @@ fun StatusBarBanner(
 
                 StatusBarMenuButton(
                     theme = theme,
-                    dispatch = dispatch,
                 )
             }
         } else {

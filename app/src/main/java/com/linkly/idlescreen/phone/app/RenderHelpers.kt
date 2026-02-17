@@ -32,6 +32,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Shape
@@ -48,6 +50,9 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.core.graphics.createBitmap
+import com.linkly.idlescreen.phone.plugin.BaseModule
+import com.linkly.idlescreen.phone.plugin.BaseModule.Companion.getLanguageString
+import com.linkly.idlescreen.phone.plugin.Dictionary
 import com.linkly.idlescreen.phone.plugin.PluginManager
 
 import androidx.compose.ui.text.TextStyle as ComposeTextStyle
@@ -66,6 +71,11 @@ fun String.debugCodePoints(tag: String) {
     val cps = this.codePoints().toArray()
     android.util.Log.d(tag, cps.joinToString(" ") { "U+%04X".format(it) } + " value=[$this]")
 }
+
+@Composable
+fun String.lang(): String = getLanguageString(this)
+
+
 
 private fun buildButtonModifier(
     padding: Dp = 8.dp,
@@ -471,7 +481,6 @@ fun AutoShrinkText(
 fun BadgeIconGrid(
     badges: List<AppLineBadge>,
     iconSize: Dp,
-    dispatch: (Action?) -> Unit,
     idleTextStyle: TextStyle? = null,
     textPosition: IconTextPosition = IconTextPosition.BELOW,
     theme: IdleScreenLayout,
@@ -489,14 +498,19 @@ fun BadgeIconGrid(
         val maxWidthDp = maxWidth
 
         val gap = theme.style.badgeBar?.iconGapDp?.dp ?:  4.dp
-        val approxBadgeWidth = when (textPosition)
+        var approxBadgeWidth = when (textPosition)
         {
-            IconTextPosition.LEFT -> iconSize * 2
-            IconTextPosition.RIGHT -> iconSize * 2
+            IconTextPosition.LEFT -> iconSize * 2.5f
+            IconTextPosition.RIGHT -> iconSize * 2.5f
             IconTextPosition.ABOVE -> iconSize
             IconTextPosition.BELOW -> iconSize
             else -> 0.dp
         }
+        // number of badges with no text?
+        val badgesWithNoText = badges.count { it.text == null }
+        val adjustedGap = if (badgesWithNoText > 0) gap * 1.5f else gap
+        approxBadgeWidth -= adjustedGap
+
        // val approxBadgeWidth = iconSize + textWidth   // icon + label
         val rawPerRow = maxWidthDp / (approxBadgeWidth + gap)
         val maxPerRow = rawPerRow.toInt().coerceAtLeast(1)
@@ -523,7 +537,7 @@ fun BadgeIconGrid(
 
                         val clickableItemModifier =
                             if (badge.onClick != null) {
-                                baseItemModifier.clickable { dispatch(badge.onClick) }
+                                baseItemModifier.clickable { PluginManager.dispatch(badge.onClick) }
                             } else {
                                 baseItemModifier
                             }
@@ -540,11 +554,23 @@ fun BadgeIconGrid(
                             fontWeight = override?.fontWeight ?: themeDotStyle?.fontWeight,
                         )
 
+
+                        val effectiveAlpha: Float? = when {
+                            badge.iconAlpha != null -> badge.iconAlpha
+                            badge.iconGreyedOut == true -> 0.35f
+                            else -> null
+                        }
+                        val iconModifier = Modifier
+                            .then(if (effectiveAlpha != null) Modifier.alpha(effectiveAlpha) else Modifier)
+                            .then(if (badge.iconRotation != null) Modifier.rotate(badge.iconRotation) else Modifier)
+
+
                         Box(
                             modifier = clickableItemModifier,
                             contentAlignment = Alignment.TopCenter,
                         ) {
                             IconWithBadge(
+                                modifier = iconModifier,
                                 iconPath = badge.icon,
                                 text = if (hasText) badge.text else null,
                                 iconSize = iconSize,
@@ -876,9 +902,10 @@ fun ThemedText(
 @Composable
 fun ThemedText(
     text: String,
-    style: TextStyle,
-    theme: IdleScreenLayout,
     modifier: Modifier = Modifier,
+    style: TextStyle = getDefaultTextStyle(),
+    theme: IdleScreenLayout = PluginManager.getTheme()!!,
+
     textAlign: TextAlign? = null,
     maxLines: Int = Int.MAX_VALUE,
     softWrap: Boolean = true,
@@ -897,6 +924,7 @@ fun ThemedText(
 
         Text(
             text = text,
+           // text = getLanguageString(text),
             modifier = modifier,
             color = rs.color,
             fontSize = rs.fontSize,

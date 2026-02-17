@@ -28,15 +28,10 @@ class MultiMerchantManifest : ModuleManifestInterface {
     override val onlyLaunchIfStandalone: Boolean = false
 
 
-//    var resolvedLanguage: Languages? = null
-//    //------ Helper in BaseModule that is called from Someone to get this modules strings
-
-
     override val languageStrings: List<Dictionary.LanguageStrings> = listOf(
         moduleString(id = "Purchase", en = "Purchase", es = "Compra",   fr = "Achat" ),
-        sharedString(id = "Cancel",   en = "Cancel",   es = "Cancelar", fr = "Annuler" )
+        sharedString(id = "Cancel",   en = "CANCELLED",   es = "Cancelar", fr = "Annuler" )
     )
-
 
     override var moduleVars: List<ModuleVarSpec> = listOf(
 

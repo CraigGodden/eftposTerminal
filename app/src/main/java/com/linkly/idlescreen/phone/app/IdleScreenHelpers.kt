@@ -1,5 +1,6 @@
 package com.linkly.idlescreen.phone.app
 import android.content.Context
+import androidx.compose.runtime.Composable
 import com.linkly.idlescreen.phone.plugin.BaseModule
 import com.linkly.idlescreen.phone.plugin.PluginManager
 import kotlinx.serialization.json.Json
@@ -12,32 +13,59 @@ import kotlin.collections.iterator
 import kotlin.collections.set
 import kotlin.collections.toMutableMap
 
-
-
+@Composable
 fun asset(rel: String?): String? {
-
-    // in future, will look in file system
-
-
+    val context = androidx.compose.ui.platform.LocalContext.current
     val raw = rel?.trim().orEmpty()
     if (raw.isBlank()) return null
 
-    // If the caller already gave us an absolute URI/URL, don't try to re-wrap it.
-    if (
-        raw.startsWith("file://") ||
-        raw.startsWith("content://") ||
-        raw.startsWith("android.resource://") ||
-        raw.startsWith("http://") ||
-        raw.startsWith("https://")
-    ) {
-        return raw
-    }
-
     val rel2 = raw.removePrefix("/")
+    val localFile = java.io.File(context.filesDir, "idle/$rel2")
 
-    return "file:///android_asset/idle/$rel2"
+    return localFile.absolutePath
 }
 
+fun copyAssetsToFilesDir(context: Context, assetPath: String = "") {
+
+
+
+    try {
+        val assets = context.assets.list(assetPath) ?: return
+
+        if (assets.isEmpty()) {
+            // This is a file, check if it exists before copying
+            val destFile = if (assetPath.isEmpty()) {
+                context.filesDir
+            } else {
+                java.io.File(context.filesDir, assetPath)
+            }
+
+            // Only copy if the file doesn't exist
+            if (!destFile.exists()) {
+                destFile.parentFile?.mkdirs()
+
+                context.assets.open(assetPath).use { inputStream ->
+                    destFile.outputStream().use { outputStream ->
+                        inputStream.copyTo(outputStream)
+                    }
+                }
+            }
+        } else {
+            // This is a directory, create it and recurse
+            if (assetPath.isNotEmpty()) {
+                val destDir = java.io.File(context.filesDir, assetPath)
+                destDir.mkdirs()
+            }
+
+            for (file in assets) {
+                val subPath = if (assetPath.isEmpty()) file else "$assetPath/$file"
+                copyAssetsToFilesDir(context, subPath)
+            }
+        }
+    } catch (e: IOException) {
+        e.printStackTrace()
+    }
+}
 fun drawCardLogoAsWidget(theme: IdleScreenLayout) {
     val logoSize = theme.style.cardLogoBar?.iconSizeDp ?: 0
     val iconRowSizeDp = if (logoSize > 0) logoSize else null
@@ -167,34 +195,37 @@ fun loadThemeFromAssets(context: Context): Pair<IdleScreenLayout?, String?> {
     }
 
 
-    fun readAssetByFileNameOrPath(vararg namesOrPaths: String): String? {
-        // Only try the provided names/paths; no traversal.
-        for (candidate in namesOrPaths) {
-            try {
-                context.assets.open(candidate).bufferedReader().use { return it.readText() }
-            } catch (_: IOException) {
-                // try next
-            }
-        }
-        return null
-    }
+//    fun readAssetByFileNameOrPath(vararg namesOrPaths: String): String? {
+//
+//        return readFileByPath(*namesOrPaths);
+//
+//        // Only try the provided names/paths; no traversal.
+////        for (candidate in namesOrPaths) {
+////            try {
+////                context.assets.open(candidate).bufferedReader().use { return it.readText() }
+////            } catch (_: IOException) {
+////                // try next
+////            }
+////        }
+////        return null
+//    }
 
     val themePath = "idle/themes/orbit/"
 
-    val orbitTypography = readAssetByFileNameOrPath(themePath + "orbitTypography.json")
-        ?: readAssetByFileNameOrPath(themePath + "defaultTypography.json")
+    val orbitTypography = readFileByPath(themePath + "orbitTypography.json")
+        ?: readFileByPath(themePath + "defaultTypography.json")
         ?: error("defaultTypography.json must always exist")
 
 
-    val orbitThemeRaw = readAssetByFileNameOrPath(themePath +"orbitTheme.json")
-        ?: readAssetByFileNameOrPath(themePath +"defaultTheme.json")
+    val orbitThemeRaw = readFileByPath(themePath +"orbitTheme.json")
+        ?: readFileByPath(themePath +"defaultTheme.json")
         ?: error("defaultTheme.json must always exist")
 
 
-    val orbitThemeModelPatchRaw = readAssetByFileNameOrPath(
+    val orbitThemeModelPatchRaw = readFileByPath(
         themePath +"orbitThemeModelPatch.json",
     )
-    val orbitThemeMerchantPatchRaw = readAssetByFileNameOrPath(
+    val orbitThemeMerchantPatchRaw = readFileByPath(
         themePath +"orbitThemeMerchantPatch.json",
     )
 

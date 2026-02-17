@@ -38,7 +38,6 @@ fun CardLogoSection(
     statusBar: StatusBarPayload,
     position: CardLogoPosition,
     padding: Dp,
-    dispatch: (Action?) -> Unit,
     forcedDraw: Boolean = false,  // Force it to draw here.
     forcedSize: Int? = null,      // Force the icon size
 ) {
@@ -222,7 +221,6 @@ fun CardLogoSection(
                     StatusBarMenuButton(
                         theme = theme,
                         menuIconSize = menuButtonSize,
-                        dispatch = dispatch
                     )
                 }
             }

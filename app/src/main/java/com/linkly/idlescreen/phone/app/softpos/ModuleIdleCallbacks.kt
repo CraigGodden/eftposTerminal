@@ -5,7 +5,6 @@ import android.util.Log
 import com.linkly.companion.api.CommonRequestProperties
 import com.linkly.companion.api.TransactionRequest
 import com.linkly.idlescreen.phone.PayApp.PayAppController
-import com.linkly.idlescreen.phone.PayApp.PayAppModuleRegistry
 import com.linkly.idlescreen.phone.PayApp.TransRec
 import com.linkly.idlescreen.phone.app.Action
 import com.linkly.idlescreen.phone.app.ActionType
@@ -30,6 +29,7 @@ import com.linkly.idlescreen.phone.app.WidgetSection
 import com.linkly.idlescreen.phone.plugin.CardLogo
 import com.linkly.idlescreen.phone.plugin.LaunchableScreen
 import com.linkly.idlescreen.phone.plugin.ModuleCallbacks
+import com.linkly.idlescreen.phone.plugin.PluginManager
 import com.linkly.idlescreen.phone.plugin.PluginUiLaunchable
 import com.linkly.idlescreen.phone.plugin.PluginUiShowScreen
 import kotlinx.serialization.json.Json
@@ -56,8 +56,30 @@ class ModuleIdleState(
 class ModuleIdleCallbacks(
     private val context: Context,
     private val payController: PayAppController,
-    private val state: ModuleIdleState
+    private val state: ModuleIdleState,
+    private val onOpenAppLauncher: () -> Unit = {},
+    private val onCloseAppLauncher: () -> Unit = {},
+    private val onReRenderIdle: () -> Unit = {},
 ) : ModuleCallbacks {
+
+    override fun reRenderIdleScreen(){
+        onReRenderIdle()
+    }
+
+    override fun openAppLauncher(){
+        onOpenAppLauncher()
+    }
+
+    override fun callModule(action: Action) {
+        payController.handleModuleAction(action)
+    }
+
+    override fun launchApp(action: Action) {
+        val rawAppId = action.appId?.trim().orEmpty()
+        if (rawAppId.isNotBlank() && payController.launchModuleScreen(action, rawAppId)) {
+            onCloseAppLauncher()
+        }
+    }
 
     override fun stopCardReader() {
         payController.setIdleCardReader(false, false)
@@ -152,7 +174,10 @@ class ModuleIdleCallbacks(
         text: String?,
         onClick: Action?,
         badgeValue: Int?,
-        badgeDotStyleOverride: BadgeDotStyle?
+        badgeDotStyleOverride: BadgeDotStyle?,
+        iconGreyedOut: Boolean?,
+        iconRotation: Float?,
+        iconAlpha: Float?
     ) {
         state.statusBarState.value = state.statusBarState.value?.let { sb ->
             val current = sb.appLine
@@ -167,7 +192,10 @@ class ModuleIdleCallbacks(
                         text = text ?: badge.text,
                         onClick = onClick ?: badge.onClick,
                         badgeDotValue = badgeValue ?: badge.badgeDotValue,
-                        badgeDotStyleOverride = badgeDotStyleOverride ?: badge.badgeDotStyleOverride
+                        badgeDotStyleOverride = badgeDotStyleOverride ?: badge.badgeDotStyleOverride,
+                        iconGreyedOut = iconGreyedOut ?: badge.iconGreyedOut,
+                        iconRotation = iconRotation ?: badge.iconRotation,
+                        iconAlpha = iconAlpha ?: badge.iconAlpha
                     )
                 } else badge
             }
@@ -181,7 +209,10 @@ class ModuleIdleCallbacks(
                     onClick = onClick,
                     badgeDotValue = badgeValue,
                     badgeBelowIcon = false,
-                    badgeDotStyleOverride = badgeDotStyleOverride
+                    badgeDotStyleOverride = badgeDotStyleOverride,
+                    iconGreyedOut = iconGreyedOut,
+                    iconRotation = iconRotation,
+                    iconAlpha = iconAlpha
                 )
             } else {
                 updatedBadges
@@ -251,7 +282,7 @@ class ModuleIdleCallbacks(
         }
 
         if (!base.containsKey("firstTimeRun")) {
-            val module = PayAppModuleRegistry.getModuleById(pluginId)
+            val module = PluginManager.getModuleById(pluginId)
             return buildJsonObject {
                 put("firstTimeRun", false)
                 put("requiresMerchantPassword", module?.manifest?.mustHaveMerchantPassword ?: false)
@@ -270,7 +301,7 @@ class ModuleIdleCallbacks(
         }
 
         val manifestFlag = try {
-            val module = PayAppModuleRegistry.getModuleById(pluginId)
+            val module = PluginManager.getModuleById(pluginId)
             module?.manifest?.mustHaveMerchantPassword ?: false
         } catch (e: Exception) {
             Log.w("IdleHostCallbacks", "Failed to resolve manifest for $pluginId", e)
@@ -484,4 +515,3 @@ class ModuleIdleCallbacks(
 
     override fun getWidgetGridAutoColumns(): Int = state.widgetGridAutoColumns.value
 }
-

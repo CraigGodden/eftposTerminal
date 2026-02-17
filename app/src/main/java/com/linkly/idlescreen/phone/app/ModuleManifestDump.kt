@@ -3,7 +3,7 @@ package com.linkly.idlescreen.phone.app
 import android.util.Log
 import com.linkly.idlescreen.phone.plugin.ModuleEntryPoints
 import com.linkly.idlescreen.phone.plugin.ModuleManifestInterface
-import com.linkly.idlescreen.phone.PayApp.PayAppModuleRegistry
+import com.linkly.idlescreen.phone.plugin.PluginManager
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.*
 import java.io.File
@@ -162,6 +162,21 @@ private fun buildManifestJson(manifest: ModuleManifestInterface): JsonObject = b
         }
     }
     put("registeredEntryPoints", entryPoints)
+
+    // Language strings exported by the module. Each entry includes id + per-language values.
+    val languageStrings = buildJsonArray {
+        manifest.languageStrings.forEach { s ->
+            add(
+                buildJsonObject {
+                    put("id", s.id)
+                    put("en", s.en)
+                    s.es?.let { put("es", it) }
+                    s.fr?.let { put("fr", it) }
+                }
+            )
+        }
+    }
+    put("languageStrings", languageStrings)
 }
 
 /**
@@ -169,7 +184,7 @@ private fun buildManifestJson(manifest: ModuleManifestInterface): JsonObject = b
  * Returns null if the module cannot be found.
  */
 fun buildModuleManifestJsonById(moduleId: String): JsonObject? {
-    val modules = PayAppModuleRegistry.getOrCreateModules()
+    val modules = PluginManager.getOrCreateModules()
     val wrapper = modules.firstOrNull { it.manifest.moduleId == moduleId } ?: return null
     val manifest = wrapper.manifest
     return buildManifestJson(manifest)
@@ -180,7 +195,7 @@ fun buildModuleManifestJsonById(moduleId: String): JsonObject? {
  * generic manifest->Json builder above.
  */
 fun buildAllModuleManifestsJsonDebug(): Map<String, JsonObject> {
-    val modules = PayAppModuleRegistry.getOrCreateModules()
+    val modules = PluginManager.getOrCreateModules()
     val result = mutableMapOf<String, JsonObject>()
 
     modules.forEach { wrapper ->

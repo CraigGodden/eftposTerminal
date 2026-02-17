@@ -7,6 +7,7 @@ import android.os.Looper
 import android.util.Log
 import android.view.Display
 import androidx.compose.runtime.MutableState
+import com.linkly.idlescreen.phone.plugin.PluginManager
 
 /**
  * Owns a [SecondaryDisplayPresentation] for the best available secondary display.
@@ -17,10 +18,11 @@ import androidx.compose.runtime.MutableState
  */
 class SecondaryDisplayHost(
     private val context: Context,
-    private val idleTheme: IdleScreenLayout,
+//    private val idleTheme: IdleScreenLayout,
     private val activeContentState: MutableState<SecondaryScreenContent?>,
-    private val dispatch: (Action?) -> Unit,
+  //  private val dispatch: (Action?) -> Unit,
 ) {
+    val idleTheme = PluginManager.getTheme()!!
     // Expose whether an actual external display is available (for debugging / UI fallback).
     var hasExternalDisplay: Boolean = false
         private set
@@ -69,7 +71,7 @@ class SecondaryDisplayHost(
             display = display,
             idleTheme = idleTheme,
             activeContentState = activeContentState,
-            dispatch = dispatch,
+            dispatch = PluginManager.dispatch,
         ).also { it.show() }
     }
 

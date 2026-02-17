@@ -12,7 +12,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import com.linkly.idlescreen.phone.PayApp.PayAppModuleRegistry
+import com.linkly.idlescreen.phone.plugin.PluginManager
 
 /**
  * Simple standalone launch screen for the Settings module
@@ -23,7 +23,7 @@ fun SettingsAppUi(onExit: () -> Unit) {
     val (showTmsScreen, setShowTmsScreen) = remember { mutableStateOf(false) }
 
 
-    val modules = PayAppModuleRegistry.modules
+    val modules = PluginManager.modules
 
     if (showTmsScreen) {
         // Show full-screen TMS Logon UI

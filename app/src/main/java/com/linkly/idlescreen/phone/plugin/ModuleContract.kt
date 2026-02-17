@@ -15,6 +15,7 @@ import com.linkly.idlescreen.phone.app.Action as IdleAction
 import com.linkly.idlescreen.phone.app.RenderNode
 import com.linkly.idlescreen.phone.app.WidgetSection
 import kotlinx.serialization.json.JsonObject
+import kotlin.Float
 
 
 /** Simple description of a plugin-added button on the GetCard screen. */
@@ -169,6 +170,9 @@ interface ModuleContract {
         onClick: IdleAction? = null,
         badgeValue: Int? = null,
         badgeDotStyleOverride: BadgeDotStyle? = null,
+        iconGreyedOut: Boolean? = null,
+        iconRotation: Float? = null,
+        iconAlpha: Float? = null
     ) {}
 
     fun removeStatusBarBadge(key: String) {}

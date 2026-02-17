@@ -18,6 +18,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.linkly.idlescreen.phone.components.resolveThemeColor
+import com.linkly.idlescreen.phone.plugin.PluginManager
 
 import kotlinx.coroutines.delay
 import java.util.UUID
@@ -142,13 +143,12 @@ fun ToastCard(
 
 @Composable
 fun DrawToasts(
-    theme: IdleScreenLayout,
-    dispatch: (Action?) -> Unit,
     toastsState: List<IdleToast>,
     onClearToast: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     if (toastsState.isEmpty()) return
+    val theme = PluginManager.getTheme()!!
 
     Column(
         modifier = modifier
@@ -162,7 +162,7 @@ fun DrawToasts(
                     toast = toast,
                     onClicked = { clickedId, dismissOnly ->
                         if (!dismissOnly) {
-                            toast.onClick?.let(dispatch)
+                            toast.onClick?.let(PluginManager.dispatch)
                         }
                         onClearToast(clickedId)
                     },

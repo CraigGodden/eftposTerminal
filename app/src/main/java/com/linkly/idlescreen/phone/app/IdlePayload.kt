@@ -127,6 +127,13 @@ data class AppLineBadge(
     val onClick: Action? = null,
     // Optional per-badge dot style override; if null, the theme's badgeBar.badgeDot is used.
     val badgeDotStyleOverride: BadgeDotStyle? = null,
+
+    // test...
+    val iconGreyedOut: Boolean? = null,
+    val iconRotation: Float? = null,
+    val iconAlpha: Float? = null,
+
+
 )
 
 @SuppressLint("UnsafeOptInUsageError")
@@ -315,7 +322,11 @@ data class RenderIconEmojiConfig(
     val icon: String? = null,
     val iconSizeDp: Int = 24,
     val centred: Boolean = false,
-)
+    val greyedOut: Boolean? = null,  // if false, grey out
+    val rotationDegrees: Float? = null,
+    val alpha: Float? = null, // apply if not null
+    val onClick: Action? = null,
+    )
 
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable
@@ -502,6 +513,12 @@ data class IconChoice(
     val icon: String,             // emoji or asset path
     val id: String? = null,       // optional logical id
     val label: String? = null,    // optional label under icon
+
+    val greyedOut: Boolean? = null,
+    val rotationDegrees: Float? = null,
+    val alpha: Float? = null,
+
+
     val onClick: Action? = null,  // per-icon click action
 )
 

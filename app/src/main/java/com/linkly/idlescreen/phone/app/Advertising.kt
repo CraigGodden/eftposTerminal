@@ -24,13 +24,13 @@ import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.linkly.idlescreen.phone.components.toColor
 import com.linkly.idlescreen.phone.components.resolveThemeColor
+import com.linkly.idlescreen.phone.plugin.PluginManager
 import kotlinx.coroutines.delay
 
 @Composable
 fun Advertising(
     theme: IdleScreenLayout,
     advertising: AdvertisingPayload,
-    dispatch: (Action?) -> Unit
 ) {
     val style = theme.style.advertising
     val cornerRadius = style.cornerRadiusDp.dp
@@ -76,7 +76,7 @@ fun Advertising(
             modifier = Modifier
                 .fillMaxSize()
                 .clickable {
-                    dispatch(advertising.onClick)
+                    PluginManager.dispatch(advertising.onClick)
                 }
         ) {
             when (item.type) {

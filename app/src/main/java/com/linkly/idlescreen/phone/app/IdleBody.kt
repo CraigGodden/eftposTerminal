@@ -13,30 +13,28 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.linkly.idlescreen.phone.plugin.BaseModule
+import com.linkly.idlescreen.phone.plugin.PluginManager
 
 
 @Composable
 fun IdleBody(
-    theme: IdleScreenLayout,
+ //   theme: IdleScreenLayout,
     widgetsState: List<WidgetPayload>,
     statusBarState: StatusBarPayload?,
     advertisingState: AdvertisingPayload?,
     launchBarState: LaunchBarPayload?,
     launchBarPluginEntries: List<LaunchBarItem>,
-    modules: List<BaseModule>,
+    //modules: List<BaseModule>,
     badges: List<AppLineBadge>,
     setWidgetGridAutoColumns: (Int) -> Unit,
-    dispatch: (Action?) -> Unit,
     launcherState: Boolean,
     isCovered: Boolean = false   // true if we dont need the Idle to render
 ) {
-
+    val theme = PluginManager.getTheme()!!
     LaunchedEffect(isCovered) {
         if (isCovered) return@LaunchedEffect
     }
-    //if (isCovered) return
-
-    Background(theme)
+    Background()
 
     Column(Modifier.fillMaxSize()) {
 
@@ -60,13 +58,13 @@ fun IdleBody(
 
         // --- System-bar widget section (very top, above StatusBar) ---
         if (systemBarWidgets.isNotEmpty()) {
-            WidgetGrid(theme, systemBarWidgets, dispatch)
+            WidgetGrid(theme, systemBarWidgets, PluginManager.dispatch)
             Spacer(Modifier.height(gap))
         }
 
         // --- Status bar + side-effect widgets (badges, card logos) ---
         statusBarState?.let { sb ->
-            StatusBar(theme, sb, dispatch)
+            StatusBar(theme, sb)
 
             val cardLogoPos = theme.style.cardLogoBar?.position ?: CardLogoPosition.NONE.name
             val badgePos = theme.style.badgeBar?.position ?: BadgeBarPosition.NONE.name
@@ -97,13 +95,12 @@ fun IdleBody(
             theme = theme,
             widgets = topSectionWidgets,
             gap = gap,
-            dispatch = dispatch
         )
 
         // Middle: advertising fills remaining space; if none, spacer keeps bottom anchored
         if (advertisingState != null) {
             Box(modifier = Modifier.weight(1f)) {
-                Advertising(theme, advertisingState,dispatch)
+                Advertising(theme, advertisingState)
             }
         } else {
             Spacer(Modifier.weight(1f))
@@ -120,27 +117,11 @@ fun IdleBody(
                 theme = theme,
                 widgets = bottomSectionWidgets,
                 gap = gap,
-                dispatch = dispatch
             )
 
             launchBarPluginEntries.let {
                 launchBarState?.let { baseLaunchBar ->
-
-//                    val en = baseLaunchBar.copy(items = launchBarPluginEntries)
- //                   LaunchBar(theme, en,  dispatch)
-                    LaunchBar(theme, launchBarPluginEntries,  dispatch)
-
-
-//                    val merged = mergeLaunchBarPayload(
-//                        theme = theme,
-//                        baseLaunchBar = baseLaunchBar,
-//                        pluginEntries = launchBarPluginEntries,
-//                        modules = modules
-//                    )
-//
-//                    if (merged.items.isNotEmpty()) {
-//                        LaunchBar(theme, merged,  dispatch)
-//                    }
+                    LaunchBar(theme, launchBarPluginEntries)
                 }
             }
         }
@@ -155,7 +136,6 @@ fun DrawWidgetSection(
     theme: IdleScreenLayout,
     widgets: List<WidgetPayload>,
     gap: Dp,
-    dispatch: (Action?) -> Unit
 ) {
     if (widgets.isEmpty()) return
 
@@ -165,7 +145,7 @@ fun DrawWidgetSection(
     @Composable
     fun draw(list: List<WidgetPayload>) {
         if (list.isNotEmpty()) {
-            WidgetGrid(theme, list, dispatch)
+            WidgetGrid(theme, list, PluginManager.dispatch)
             Spacer(Modifier.height(gap))
         }
     }
@@ -174,59 +154,4 @@ fun DrawWidgetSection(
     draw(normal)
     draw(pinnedBottom)
 }
-
-//
-//fun mergeLaunchBarPayload(
-//    theme: IdleScreenLayout,
-//    baseLaunchBar: LaunchBarPayload,
-//    pluginEntries: List<LaunchBarItem>,
-//    modules: List<BaseModule>, // <- your real type
-//): LaunchBarPayload {
-//
-//    val themeLaunchBarStyle = theme.style.launchBar
-//
-//    val autoBuild = true;//themeLaunchBarStyle.autoBuild ?: true
-//
-////    return if (!autoBuild)
-////    {
-////        val themeItems: List<LaunchBarItem> =
-////            themeLaunchBarStyle.items?.map { cfg ->
-////
-////                val module = modules.find { it.manifest.moduleId == cfg.appId }
-////                val manifest = module?.manifest
-////                val screen = manifest?.findScreenByName(cfg.screenName)
-////
-////                val launchIcon: String = cfg.icon ?: screen?.icon ?: "icons/apps.png"
-////                val label: String = cfg.label ?: screen?.label ?: "App"
-////
-////                val action = when (cfg.type) {
-////                    "launchApp" -> Action(
-////                        type = ActionType.LAUNCH_APP,
-////                        appId = cfg.appId,
-////                        reason = cfg.screenName
-////                    )
-////                    "openLauncher" -> Action(type = ActionType.OPEN_APP_LAUNCHER)
-////                    else -> null
-////                } ?: Action(type = ActionType.OPEN_APP_LAUNCHER)
-////
-////                LaunchBarItem(
-////                    id = label,
-////                    appId = action.appId,
-////                    icon = launchIcon,
-////                    label = label,
-////                    badge = null,
-////                    onClick = action
-////                )
-////            } ?: emptyList()
-////
-////        baseLaunchBar.copy(items = themeItems)
-////    } else
-////    {
-//        // Merge plugin entries and base entries, and de-dupe while preserving first occurrence.
-//        val combinedItems = (pluginEntries + baseLaunchBar.items)
-//        val deduped = combinedItems
-//            .distinctBy { (it.appId ?: "") + "|" + it.id }
-//       return  baseLaunchBar.copy(items = deduped)
-//   // }
-//}
 

@@ -15,7 +15,6 @@ import androidx.compose.ui.unit.Dp
 fun StatusBarSystemLine(
     theme: IdleScreenLayout,
     systemLine: SystemLine,
-    dispatch: (Action?) -> Unit,
 ) {
     // We should draw these on the Android System Bar.
     // Only show here if we dont have an Android System Line?

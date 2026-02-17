@@ -63,19 +63,6 @@ class Weather : BaseModule() {
                 reason = "fromWeather",
             )
         )
-
-//        updateStatusBarBadge(
-//            "newWeather2",
-//            icon = "icons/rain.jpeg",
-//         //   text = "  ☀️\nSunny",
-//            text = "Rain",
-//            onClick = Action(
-//                type = ActionType.CALL_MODULE,
-//                appId = manifest.moduleId,
-//                reason = "fromWeather",
-//            )
-//        )
-
         // Build the idle weather widget card
         val widgetRender = RenderNode(
             type = RenderType.CARD,
@@ -86,14 +73,19 @@ class Weather : BaseModule() {
                         type = RenderType.ICON,
                         icon = RenderIconEmojiConfig(
                            icon  = "🚗",
-                            iconSizeDp = 64
+                            iconSizeDp = 64,
+                            greyedOut = false,
+                            rotationDegrees = carRotationAngle,
+                            onClick = Action(
+                                type = ActionType.CALL_MODULE,
+                                appId = manifest.moduleId,
+                                reason = "spinCar",
+                            )
                         ),
                         onClick = Action(
-                           // type = ActionType.LAUNCH_APP,
                             type = ActionType.CALL_MODULE,
                             appId = manifest.moduleId,
                             reason = "fromWeather",
-                        //    appId = "TestModule"
                         )
                     ),
                     RenderNode(
@@ -212,7 +204,19 @@ class Weather : BaseModule() {
         // removeSecondaryScreen()
     }
 
-    override fun onModuleEnabled() {
+
+    var carRotationAngle = 13f
+
+    var actionClickedHandlers = listOf(
+        "spinCar" to {
+            carRotationAngle+=10f;
+            if (carRotationAngle>360) carRotationAngle=0f;
+            updateWeather()
+         },
+        "fromWeather" to { updateWeather() }
+        )
+
+        override fun onModuleEnabled() {
         useCelcius = getConfigVarFromManifest("useCelsius") as Boolean;
         updateWeather();
     }
@@ -278,7 +282,10 @@ class Weather : BaseModule() {
 
     override fun onActionClicked(action: Action?) {
 
-        updateWeather()
+        actionClickedHandlers.find { it.first == action?.reason }?.second?.invoke()
+
+
+//        updateWeather()
         debug("onActionClicked: action=$action")
 
     }

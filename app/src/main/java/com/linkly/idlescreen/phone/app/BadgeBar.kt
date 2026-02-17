@@ -19,7 +19,6 @@ import com.linkly.idlescreen.phone.components.toColor
 fun BadgeBarSection(
     theme: IdleScreenLayout,
     statusBar: StatusBarPayload,
-    dispatch: (Action?) -> Unit,
 ) {
     val badgeBarStyle = theme.style.badgeBar
 
@@ -39,6 +38,8 @@ fun BadgeBarSection(
     statusBar.appLine?.let { app ->
         val perBadgeStyle = badgeBarStyle?.badge
         val badgeIconSize = ((perBadgeStyle?.iconSizeDp ?: 0).takeIf { it > 0 } ?: 24).dp
+
+        Log.d("BadgeBar", "badge iconSizeDp=${perBadgeStyle?.iconSizeDp} => badgeIconSize=$badgeIconSize")
 
         // Resolve per-badge text style via theme.
         val badgeIdleTextStyle: TextStyle? = perBadgeStyle
@@ -74,7 +75,6 @@ fun BadgeBarSection(
                 BadgeIconGrid(
                     badges = app.badges,
                     iconSize = badgeIconSize,
-                    dispatch = dispatch,
                     idleTextStyle = badgeIdleTextStyle,
                     textPosition = badgeBarStyle.textPosition,
                     theme = theme,

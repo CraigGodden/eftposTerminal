@@ -356,7 +356,7 @@ class PayAppController(private val appScope: CoroutineScope) {
         val due = BaseModule.pollDueTimers(now)
         if (due.isNotEmpty()) {
             due.forEach { timer ->
-                val module = PayAppModuleRegistry.getModuleById(timer.ownerModuleId)
+                val module = PluginManager.getModuleById(timer.ownerModuleId)
                     ?: return@forEach
                 if (!module.moduleEnabled) return@forEach
 

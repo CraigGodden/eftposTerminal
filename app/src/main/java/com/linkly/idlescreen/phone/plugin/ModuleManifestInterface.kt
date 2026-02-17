@@ -219,7 +219,6 @@ interface ModuleManifestInterface {
     }
 
     fun sharedString(id: String, en: String, es: String? = null, fr: String? = null): Dictionary.LanguageStrings {
-        //return Dictionary.sharedString(id, en, es, fr)
         return Dictionary.LanguageStrings("@$id", en, es, fr)
 
     }

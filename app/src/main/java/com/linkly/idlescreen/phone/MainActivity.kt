@@ -2,6 +2,7 @@ package com.linkly.idlescreen.phone
 
 import android.app.Application
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.material3.MaterialTheme
@@ -17,10 +18,12 @@ import androidx.compose.material3.Text
 import androidx.compose.ui.platform.LocalContext
 import com.linkly.idlescreen.phone.PayApp.PayAppService
 import com.linkly.idlescreen.phone.PayApp.PayCfg
+import com.linkly.idlescreen.phone.app.copyAssetsToFilesDir
 import com.linkly.idlescreen.phone.app.toMaterialColorScheme
 import com.linkly.idlescreen.phone.app.toMaterialTypography
 import kotlin.collections.joinToString
 import kotlin.collections.orEmpty
+import java.io.File
 
 import  com.linkly.idlescreen.phone.app.loadThemeFromAssets
 
@@ -48,7 +51,22 @@ class MainActivity : ComponentActivity() {
 
                     LaunchedEffect(Unit) {
                         try {
+
+                            // 1) Copy the whole idle asset tree if missing (images, default themes, etc.)
+                            copyAssetsToFilesDir(context, "idle")
+
+                            // 2) Force-refresh the Orbit theme folder from assets so we always use the packaged files
+                            //    (This is intentionally done here in MainActivity as a temporary bootstrap step.)
+                            runCatching {
+                                val orbitDir = File(context.filesDir, "idle/themes/orbit")
+                                if (orbitDir.exists()) {
+                                    orbitDir.deleteRecursively()
+                                }
+                            }
+                            copyAssetsToFilesDir(context, "idle/themes/orbit")
+
                             val (loadedTheme, rawTheme) = loadThemeFromAssets(context)
+
                             if (loadedTheme != null && rawTheme != null) {
                                 theme = loadedTheme
                                 PayCfg.theme = loadedTheme
@@ -82,7 +100,7 @@ class MainActivity : ComponentActivity() {
                                 typography = typography
                             ) {
                                 Surface {
-                                    SoftPosIdleScreen(theme = idleTheme)
+                                    SoftPosIdleScreen()
                                 }
                             }
                         }

@@ -10,61 +10,37 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import com.linkly.companion.api.CommonRequestProperties
-import com.linkly.companion.api.TransactionRequest
 import com.linkly.idlescreen.phone.PayApp.DefaultPayAppHost
-import com.linkly.idlescreen.phone.PayApp.Mpos2ToTransRec
 import com.linkly.idlescreen.phone.PayApp.PayAppController
 import com.linkly.idlescreen.phone.PayApp.PayAppHost
-import com.linkly.idlescreen.phone.PayApp.PayAppModuleRegistry
 import com.linkly.idlescreen.phone.PayApp.PayAppService
 import com.linkly.idlescreen.phone.PayApp.PayOverlayHost
 import com.linkly.idlescreen.phone.PayApp.PayScreen
 import com.linkly.idlescreen.phone.PayApp.PayUiRequest
-import com.linkly.idlescreen.phone.PayApp.PayUiState
-import com.linkly.idlescreen.phone.PayApp.TransRec
 import com.linkly.idlescreen.phone.app.Action
 import com.linkly.idlescreen.phone.app.ActionType
-import com.linkly.idlescreen.phone.app.AdItem
-import com.linkly.idlescreen.phone.app.AdType
 import com.linkly.idlescreen.phone.app.AdvertisingPayload
 import com.linkly.idlescreen.phone.app.AppLauncher
-import com.linkly.idlescreen.phone.app.AppLine
-import com.linkly.idlescreen.phone.app.AppLineBadge
-import com.linkly.idlescreen.phone.app.BadgeDotStyle
 import com.linkly.idlescreen.phone.app.DateConfig
 import com.linkly.idlescreen.phone.app.DrawToasts
 import com.linkly.idlescreen.phone.app.IdleBody
-import com.linkly.idlescreen.phone.app.IdleScreenLayout
 import com.linkly.idlescreen.phone.app.IdleToast
 import com.linkly.idlescreen.phone.app.LaunchBarItem
 import com.linkly.idlescreen.phone.app.LaunchBarPayload
 import com.linkly.idlescreen.phone.app.LauncherItem
 import com.linkly.idlescreen.phone.app.MenuButton
-import com.linkly.idlescreen.phone.app.RenderNode
 import com.linkly.idlescreen.phone.app.SecondaryDisplayHost
 import com.linkly.idlescreen.phone.app.SecondaryScreenContent
 import com.linkly.idlescreen.phone.app.SecondaryScreenController
 import com.linkly.idlescreen.phone.app.SecondaryScreenEntry
-import com.linkly.idlescreen.phone.app.StatusBarCardLogos
 import com.linkly.idlescreen.phone.app.StatusBarPayload
-import com.linkly.idlescreen.phone.app.SystemIcon
 import com.linkly.idlescreen.phone.app.SystemLine
 import com.linkly.idlescreen.phone.app.TimeConfig
 import com.linkly.idlescreen.phone.app.WidgetPayload
-import com.linkly.idlescreen.phone.app.WidgetSection
-import com.linkly.idlescreen.phone.app.dumpModuleManifestDebug
+import com.linkly.idlescreen.phone.app.dumpAllModuleManifestsToFileDebug
 import com.linkly.idlescreen.phone.plugin.*
-import kotlinx.coroutines.delay
-import kotlinx.serialization.json.*
+import com.linkly.idlescreen.phone.plugin.PluginManager.payCfg
 import java.io.File
-import kotlin.collections.plus
-
-//private sealed class ActiveApp {
-//    object IDLE : ActiveApp()
-//    object PAY : ActiveApp()
-//    data class MODULE(val appId: String) : ActiveApp()
-//}
 
 // Module Screen Handler
 object ModuleUI {
@@ -128,8 +104,12 @@ object ModuleUI {
 
 
 @Composable
-fun SoftPosIdleScreen( theme: IdleScreenLayout) {
+fun SoftPosIdleScreen( ) {
     val ctx = LocalContext.current
+    val theme = PluginManager.getTheme()!!
+
+    // Forces a full IdleBody subtree recompose when incremented.
+    var idleRecomposeKey by remember { mutableStateOf(0) }
 
 
     //------------ New PayApp
@@ -207,13 +187,6 @@ fun SoftPosIdleScreen( theme: IdleScreenLayout) {
     //--------------------------------------------------------------------
 
     var isLauncherOpen by remember { mutableStateOf(false) }
-   // var activeApp by remember { mutableStateOf<ActiveApp>(ActiveApp.IDLE) }
- //   var hasRunPowerUp by remember { mutableStateOf(false) }
-  //  var isPowerUpComplete by remember { mutableStateOf(false) }
-  //  var mpos2RequestModuleId by remember { mutableStateOf("") }
-
-    // Reusable transaction record for PayApp; Idle owns it and can reuse it
-    //val sharedTransRec = remember { TransRec() }
 
     // Should not be required when we have a default Theme built into the App.
     val defaultStatusBar: StatusBarPayload = remember {
@@ -305,7 +278,14 @@ fun SoftPosIdleScreen( theme: IdleScreenLayout) {
 
     // Implement how the modules will get stuff to us to put on the IdleScreen
     val moduleCallbacks = remember(ctx, payController, moduleState) {
-        ModuleIdleCallbacks(ctx, payController, moduleState)
+        ModuleIdleCallbacks(
+            ctx,
+            payController,
+            moduleState,
+            onOpenAppLauncher = { isLauncherOpen = true },
+            onCloseAppLauncher = { isLauncherOpen = false },
+            onReRenderIdle = { idleRecomposeKey++ },
+        )
     }
 
     // Keep it synced with the controller's active entry by mirroring the top RenderNode
@@ -320,20 +300,29 @@ fun SoftPosIdleScreen( theme: IdleScreenLayout) {
         PluginManager.registerIdleHostCallbacks(moduleCallbacks)
 
         // Single Screen from Module used by new PayAppController.
-        ModuleUI.setModules(PayAppModuleRegistry.getOrCreateModules())
+        ModuleUI.setModules(PluginManager.getOrCreateModules())
 
         val langStrings  = PluginManager.getLanguageStringsFromModules()
         Dictionary.setGlobalMap(langStrings)
         Dictionary.setLanguage("en")
         Log.d("LangStrings", "Loaded language strings: $langStrings")
 
+        // Debug-only: dump a combined manifest JSON file to disk so you can inspect what the
+        // app believes each module manifest is at runtime.
+        runCatching {
 
+            if (ctx != null) {
+                val outDir = File(ctx.filesDir, "idle/manifests")
+                dumpAllModuleManifestsToFileDebug(outDir)
+                Log.d("PayAppModuleRegistry", "Wrote module manifests to: ${outDir.absolutePath}")
+            }
+        }
 
         payController.startPowerUp3()
     }
     // Create all of the Modules the app has defined.
     val modules = remember(Unit) {
-        PayAppModuleRegistry.getOrCreateModules()
+        PluginManager.getOrCreateModules()
     }
 
 
@@ -350,18 +339,9 @@ fun SoftPosIdleScreen( theme: IdleScreenLayout) {
         val rawAppId = action.appId?.trim().orEmpty()
         if (rawAppId.isNotBlank() && launchViaModule(action, rawAppId)) {
             closeAppLauncher()
-            //activeApp = ActiveApp.IDLE
         }
     }
 
-    val dispatch: (Action?) -> Unit = { action ->
-        when (action?.type) {
-            ActionType.OPEN_APP_LAUNCHER -> {   openAppLauncher()  }
-            ActionType.LAUNCH_APP -> {   launchApp(action)   }
-            ActionType.CALL_MODULE -> {  callModule(action)  }
-            null -> {}
-        }
-    }
 
     @Composable
     fun OpenLauncher(launcherEntries: List<LauncherItem>,) {
@@ -371,12 +351,12 @@ fun SoftPosIdleScreen( theme: IdleScreenLayout) {
             onDismiss = { closeAppLauncher() },
             onLaunch = { item ->
                 closeAppLauncher()
-                val action = Action(
-                    type = ActionType.LAUNCH_APP,
-                    appId = item?.moduleId,
-                    reason = item?.id
-                )
-                dispatch(action)
+                PluginManager.dispatch(
+                    Action(
+                        type = ActionType.LAUNCH_APP,
+                        appId = item?.moduleId,
+                        reason = item?.id)
+                    )
             }
         )
     }
@@ -385,9 +365,9 @@ fun SoftPosIdleScreen( theme: IdleScreenLayout) {
     val secondaryDisplayHost = remember {
         SecondaryDisplayHost(
             context = ctx,
-            idleTheme = theme,
+           // idleTheme = theme,
             activeContentState = activeSecondaryContentState,
-            dispatch = dispatch,
+          //  dispatch = PluginManager.dispatch,
         )
     }
     // Put a callback into the ModuleUI object to allow it to clear the secondary screen
@@ -405,23 +385,24 @@ fun SoftPosIdleScreen( theme: IdleScreenLayout) {
    //------ Our actual Renderer
 
     Box(Modifier.fillMaxSize()) {
-        IdleBody(
-            theme = theme,
-            widgetsState = widgetsState,
-            statusBarState = statusBarState,
-            advertisingState = advertisingState,
-            launchBarState = launchBarState,
-            launchBarPluginEntries = launchBarPluginEntries,
-            modules = modules,
-            badges = moduleCallbacks.getStatusBarBadges(),
-            setWidgetGridAutoColumns = { widgetGridAutoColumns = it },
-            dispatch = dispatch,
-            launcherState = isLauncherOpen,
-
-            // Tell the IdleBody, we dont need it to render anything as we are in a sale.
-            isCovered = isCovered
-
-        )
+        key(idleRecomposeKey) {
+            IdleBody(
+            //    theme = theme,
+                widgetsState = widgetsState,
+                statusBarState = statusBarState,
+                advertisingState = advertisingState,
+                launchBarState = launchBarState,
+                launchBarPluginEntries = launchBarPluginEntries,
+            //    modules = modules,
+                badges = moduleCallbacks.getStatusBarBadges(),
+                setWidgetGridAutoColumns = { cols ->
+                    widgetGridAutoColumns = cols
+                    moduleState.widgetGridAutoColumns.value = cols
+                },
+                launcherState = isLauncherOpen,
+                isCovered = isCovered
+            )
+        }
         PayOverlayHost(
             screen = screen,
             controller = payController,
@@ -435,8 +416,6 @@ fun SoftPosIdleScreen( theme: IdleScreenLayout) {
     }
     if (toastsEnabled && toastsState.isNotEmpty()) {
         DrawToasts(
-            theme = theme,
-            dispatch = dispatch,
             toastsState = toastsState,
             onClearToast = { id -> toastsState = toastsState.filterNot { it.id == id } }
         )
@@ -455,14 +434,9 @@ fun SoftPosIdleScreen( theme: IdleScreenLayout) {
             isPowerUpComplete = true,
             onFinished = {
                 payController.finish()
-             //   activeApp = ActiveApp.IDLE
-                //   checkPayAppReturn()
             },
             onEventComplete = { /* optional */ }
         )
     }
 
     }
-
-
-

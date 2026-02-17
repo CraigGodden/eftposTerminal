@@ -96,13 +96,12 @@ PayApp
 - doTx API
 
 Changes:
-- launchBar now resizes icons down to minIconSize to for omn one line
-- BaseModule Split so that PlugInManager is an interface
-- BadgeBar and LaunchBar now have the option for text to be above, below, left, right or none of the icon.
-- Emoji can be used anywhere icons were ( launchbar, toasts, card icons etc)
-- BadgeBar can now centre icons on each row via style option
-- added buttonStyle section to the theme. Buttons link to a style, so style can be shared.
-- SoftPos PayApp starting to take shape! Not complete yet.
+- dispatch now global
+- theme global
+- ThemedText auto translates
+- Widgets can be drawn on User screens
+- greyOut, alpha and rotate paramaters added to Icons in badge and widgets
+- reRenderIdleScreen() from module to re-render the idleScreen
 
 
 

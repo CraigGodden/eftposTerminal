@@ -11,6 +11,22 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import com.linkly.idlescreen.phone.app.Action
+import com.linkly.idlescreen.phone.app.ActionType
+import com.linkly.idlescreen.phone.app.RenderIconEmojiConfig
+import com.linkly.idlescreen.phone.app.RenderMetricConfig
+import com.linkly.idlescreen.phone.app.RenderNode
+import com.linkly.idlescreen.phone.app.RenderTextConfig
+import com.linkly.idlescreen.phone.app.RenderType
+import com.linkly.idlescreen.phone.app.RenderWidget
+import com.linkly.idlescreen.phone.app.TextAlignment
+import com.linkly.idlescreen.phone.app.ThemedText
+import com.linkly.idlescreen.phone.app.WidgetPayload
+import com.linkly.idlescreen.phone.app.getDefaultTextStyle
+import com.linkly.idlescreen.phone.app.lang
+import com.linkly.idlescreen.phone.plugin.BaseModule.Companion.LocalModule
+import com.linkly.idlescreen.phone.plugin.BaseModule.Companion.getLanguageString
+import com.linkly.idlescreen.phone.plugin.PluginManager
 import kotlinx.coroutines.delay
 
 /**
@@ -26,6 +42,54 @@ fun TestModuleAppUi(
 ) {
     var currentScreen by remember { mutableStateOf(1) }
     var showAltScreen by remember { mutableStateOf(false) }
+
+    val theme = PluginManager.getTheme()
+
+    val widgetRender = RenderNode(
+        type = RenderType.CARD,
+        header = RenderNode(
+            type = RenderType.ROW,
+            children = listOf(
+                RenderNode(
+                    type = RenderType.ICON,
+                    icon = RenderIconEmojiConfig(
+                        icon = "🚗",
+                        iconSizeDp = 64,
+                        greyedOut = true,
+                        rotationDegrees = 28f,
+                        onClick = Action(
+                            type = ActionType.CALL_MODULE,
+                            appId = LocalModule.current,
+                            reason = "fromWeather2",
+                        )
+                    )
+
+                )
+            )
+        ),
+        rows = listOf(
+            RenderNode(
+                type = RenderType.METRIC_ROW,
+                metric = RenderMetricConfig(
+                    label = "High",
+                    value = "27°C",
+                )
+            )
+
+        )
+    )
+
+
+
+    val demoWidget = remember {
+        WidgetPayload(
+            appId = "testmodule_demo_widget",
+            spanColumns = 1,
+            onClick = Action(ActionType.CALL_MODULE, reason = "DemoWidgetClick"),
+            render = widgetRender,
+
+        )
+    }
 
     if (showAltScreen) {
         TestModuleAltScreen(
@@ -62,12 +126,33 @@ fun TestModuleAppUi(
                         Button(onClick = onExit) {
                             Text("OK")
                         }
+                        Button(onClick = onExit) {
+                            ThemedText(
+                                text = "cancel",
+                              //  text = "cancel".lang(),
+                            )
+
+                        }
                         Button(onClick = { showAltScreen = true }) {
                             Text("Alt screen")
                         }
                         Button(onClick = { currentScreen = 2 }) {
                             Text("Screen 2")
                         }
+                    }
+
+                    if (theme != null) {
+                        Spacer(Modifier.height(16.dp))
+                        RenderWidget(
+                            widget = demoWidget,
+                            theme = theme,
+                            dispatch = { action ->  PluginManager.dispatch(action)},
+                            modifier = Modifier
+                              //  .wrapContentSize()
+                                .widthIn(max = 120.dp)
+                                .heightIn(min = 80.dp),
+                            contentPadding = 12.dp,
+                        )
                     }
                 }
             }
@@ -103,3 +188,9 @@ fun TestModuleAppUi(
         }
     }
 }
+
+
+
+
+
+

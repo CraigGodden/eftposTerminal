@@ -9,11 +9,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.unit.Dp
+import com.linkly.idlescreen.phone.plugin.PluginManager
 
 @Composable
 fun StatusBarMenuButton(
     theme: IdleScreenLayout,
-    dispatch: (Action?) -> Unit,
     modifier: Modifier = Modifier,
     menuIconSize: Dp = (theme.style.buttons?.menuButton?.iconSizeDp ?: 24).dp
 ) {
@@ -31,7 +31,7 @@ fun StatusBarMenuButton(
     val baseIconModifier = Modifier
         .padding(menuPadding)
         .clip(RoundedCornerShape(menuCornerRadius))
-        .clickable { dispatch(clickAction) }
+        .clickable { PluginManager.dispatch(clickAction) }
 
     // Optional theme button styling (background/border/etc). We still keep the click behavior.
     val iconModifier: Modifier = theme.getButtonModifierFromStyle(styleName = menuButtonStyle?.buttonStyleRef)

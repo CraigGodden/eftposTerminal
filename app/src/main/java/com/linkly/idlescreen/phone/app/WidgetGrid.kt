@@ -22,7 +22,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
@@ -41,6 +43,7 @@ import com.linkly.idlescreen.phone.app.TimeConfig
 import com.linkly.idlescreen.phone.components.resolveThemeColor
 import com.linkly.idlescreen.phone.components.toColor
 import com.linkly.idlescreen.phone.components.toCompose
+import com.linkly.idlescreen.phone.plugin.PluginManager
 import kotlin.collections.forEach
 import kotlin.collections.forEachIndexed
 import kotlin.collections.orEmpty
@@ -49,10 +52,26 @@ import kotlin.text.get
 import kotlin.text.orEmpty
 
 
+
+//--- Helper to apply alpha and rotation modifiers based on widget configuration
+private fun getIconModifierForWidgets(alpha: Float?, rotationDegrees: Float?, greyedOut: Boolean?): Modifier{
+
+    val effectiveAlpha: Float? = when {
+        alpha != null -> alpha
+        greyedOut == true -> 0.35f
+        else -> null
+    }
+
+   return Modifier
+        .then(if (effectiveAlpha != null) Modifier.alpha(effectiveAlpha) else Modifier)
+        .then(if (rotationDegrees != null) Modifier.rotate(rotationDegrees) else Modifier)
+
+}
+
+
+
 @Composable
-fun rememberWidgetGridAutoColumns(
-    targetWidgetWidth: Dp = 110.dp
-): Int {
+fun rememberWidgetGridAutoColumns( targetWidgetWidth: Dp = 110.dp): Int {
     val configuration = LocalConfiguration.current
     val screenWidthDp = configuration.screenWidthDp.dp
     return (screenWidthDp / targetWidgetWidth)
@@ -402,24 +421,44 @@ private fun RenderNodeView(
         }
     }
 
+
     @Composable
     fun renderIconOrEmoji(node: RenderIconEmojiConfig) {
+        val icon = node.icon?.takeIf { it.isNotBlank() } ?: return
 
-        if (node.icon == null) return;
         val iconSize = node.iconSizeDp.dp
+
         val alignment: Alignment =
-            if (node.centred)
-                Alignment.Center
-            else
-                Alignment.CenterStart
+            if (node.centred) Alignment.Center else Alignment.CenterStart
+
+        // If explicitly disabled, grey it out.
+        // If alpha is provided, it wins. Otherwise use a sensible disabled alpha.
+//        val effectiveAlpha: Float? = when {
+//            node.alpha != null -> node.alpha
+//            node.greyedOut == true -> 0.35f
+//            else -> null
+//        }
+//
+//        val iconModifier = Modifier
+//            .then(if (effectiveAlpha != null) Modifier.alpha(effectiveAlpha) else Modifier)
+//            .then(if (node.rotationDegrees != null) Modifier.rotate(node.rotationDegrees) else Modifier)
+
+        val iconModifier = getIconModifierForWidgets(node.alpha, node.rotationDegrees, node.greyedOut)
+
+        val clickableModifier = if (node.onClick != null) {
+            Modifier.clickable { dispatch(node.onClick) }
+        } else {
+            Modifier
+        }
 
         Box(
-            modifier = Modifier,
+            modifier = clickableModifier,
             contentAlignment = alignment
         ) {
             SimpleIconOrEmoji(
-                iconValue = node.icon,
-                size = iconSize
+                iconValue = icon,
+                size = iconSize,
+                modifier = iconModifier
             )
         }
     }
@@ -672,6 +711,7 @@ private fun RenderNodeView(
                     items.forEachIndexed { index, choice ->
                         if (index > 0) Spacer(modifier = Modifier.width(gap))
 
+                        val iconModifier = getIconModifierForWidgets(choice.alpha, choice.rotationDegrees, choice.greyedOut)
                         Column(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             modifier = Modifier
@@ -683,6 +723,7 @@ private fun RenderNodeView(
                                 contentAlignment = Alignment.Center
                             ) {
                                 SimpleIconOrEmoji(
+                                    modifier = iconModifier,
                                     iconValue = choice.icon,
                                     size = iconSize,
                                 )
@@ -735,7 +776,6 @@ private fun RenderNodeView(
             BadgeIconGrid(
                 badges = badges,
                 iconSize = iconSizeDp,
-                dispatch = dispatch,
                 idleTextStyle = textStyle,
                 textPosition = textPosition,
                 theme = theme,
@@ -1010,7 +1050,6 @@ private fun RenderNodeView(
                 ),
                 position = CardLogoPosition.NONE,  // Not used in this...
                 padding = 2.dp,
-                dispatch = dispatch,
                 forcedDraw = true,
                 forcedSize = cfg.iconSizeDp
             )
@@ -1053,18 +1092,7 @@ fun WidgetGrid(
 
     // Use widget card style from theme so cards stand out
 
-    val defaultCardBg = ws.background?.let { raw -> theme.resolveThemeColor(raw) ?: raw.toColor() }
-        ?: ws.background.let { raw -> theme.resolveThemeColor(raw) ?: raw.toColor() }
-    val cardTopRadius = (ws.topCornerRadiusDp ?: ws.cornerRadiusDp).dp
-    val cardBottomRadius = (ws.bottomCornerRadiusDp ?: ws.cornerRadiusDp).dp
-    val cardShape = RoundedCornerShape(
-        topStart = cardTopRadius,
-        topEnd = cardTopRadius,
-        bottomStart = cardBottomRadius,
-        bottomEnd = cardBottomRadius
-    )
-    val themeBorderColor = ws.borderColor?.toColor()
-    val themeBorderWidth = ws.borderWidthDp.dp
+    // (Card styling handled by RenderWidget)
 
     // --- Dynamic columns based on screen width ---
     val columns = rememberWidgetGridAutoColumns()
@@ -1150,40 +1178,18 @@ fun WidgetGrid(
                     rowWidgets.forEach { item ->
                         val widget = item.payload
                         val span = item.span
-                        val cardBg = widget.backgroundColor
-                            ?.let { raw -> theme.resolveThemeColor(raw) ?: raw.toColor() }
-                            ?: defaultCardBg
 
-                        // Decide border visibility per widget:
-                        // null  -> use theme default
-                        // false -> force no border
-                        // true  -> force border when theme defines one
-                        val widgetWantsBorder = widget.showBorder
-                        val effectiveBorderColor = when (widgetWantsBorder) {
-                            false -> null
-                            true, null -> themeBorderColor
-                        }
-                        val effectiveBorderWidth = when (widgetWantsBorder) {
-                            false -> 0.dp
-                            true, null -> themeBorderWidth
-                        }
-
-                        Box(
+                        RenderWidget(
+                            widget = widget,
+                            theme = theme,
+                            dispatch = dispatch,
                             modifier = Modifier
                                 .weight(span.toFloat())
-                                .padding(horizontal = gap / 2)
-                                .clip(cardShape)
-                                .let { base ->
-                                    if (effectiveBorderColor != null && effectiveBorderWidth > 0.dp) {
-                                        base.border(effectiveBorderWidth, effectiveBorderColor, cardShape)
-                                    } else base
-                                }
-                                .background(cardBg)
-                                .clickable { dispatch(widget.onClick) }
-                                .padding(8.dp)
-                        ) {
-                            RenderNodeView(widget.render, theme,  dispatch)
-                        }
+                                .padding(horizontal = gap / 2),
+                            contentPadding = 8.dp,
+                            clickable = true,
+                            widgetStyle = ws,
+                        )
                     }
                     // If total span is less than columns, pad remaining space for even spacing
                     val remainingSpan = (columns - totalSpan).coerceAtLeast(0)
@@ -1193,5 +1199,70 @@ fun WidgetGrid(
                 }
             }
         }
+    }
+}
+
+
+
+@Composable
+fun RenderWidget(
+    widget: WidgetPayload,
+    theme: IdleScreenLayout,
+    dispatch: (Action?) -> Unit,
+    modifier: Modifier = Modifier,
+    contentPadding: Dp = 8.dp,
+    clickable: Boolean = true,
+    widgetStyle: WidgetsStyle = theme.style.widgets,
+) {
+    val ws = widgetStyle
+
+    val defaultCardBg =
+        ws.background?.let { raw -> theme.resolveThemeColor(raw) ?: raw.toColor() }
+            ?: Color.Transparent
+
+    val cardBg = widget.backgroundColor
+        ?.let { raw -> theme.resolveThemeColor(raw) ?: raw.toColor() }
+        ?: defaultCardBg
+
+    val cardTopRadius = (ws.topCornerRadiusDp ?: ws.cornerRadiusDp).dp
+    val cardBottomRadius = (ws.bottomCornerRadiusDp ?: ws.cornerRadiusDp).dp
+    val cardShape = RoundedCornerShape(
+        topStart = cardTopRadius,
+        topEnd = cardTopRadius,
+        bottomStart = cardBottomRadius,
+        bottomEnd = cardBottomRadius
+    )
+
+    val themeBorderColor = ws.borderColor?.toColor()
+    val themeBorderWidth = ws.borderWidthDp.dp
+
+    // Per-widget border override logic (same as your grid)
+    val widgetWantsBorder = widget.showBorder
+    val effectiveBorderColor = when (widgetWantsBorder) {
+        false -> null
+        true, null -> themeBorderColor
+    }
+    val effectiveBorderWidth = when (widgetWantsBorder) {
+        false -> 0.dp
+        true, null -> themeBorderWidth
+    }
+
+    val clickMod =
+        if (clickable && widget.onClick != null) Modifier.clickable { dispatch(widget.onClick) }
+        else Modifier
+
+    Box(
+        modifier = modifier
+            .clip(cardShape)
+            .let { base ->
+                if (effectiveBorderColor != null && effectiveBorderWidth > 0.dp) {
+                    base.border(effectiveBorderWidth, effectiveBorderColor, cardShape)
+                } else base
+            }
+            .background(cardBg)
+            .then(clickMod)
+            .padding(contentPadding)
+    ) {
+        RenderNodeView(widget.render, theme, dispatch) // <- see note below
     }
 }

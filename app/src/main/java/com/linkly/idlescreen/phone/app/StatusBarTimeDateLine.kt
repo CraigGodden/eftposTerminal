@@ -15,7 +15,6 @@ import androidx.compose.ui.unit.Dp
 fun StatusBarTimeLine(
     theme: IdleScreenLayout,
     systemLine: SystemLine,
-    dispatch: (Action?) -> Unit,
 ) {
     Box(modifier = Modifier.fillMaxWidth()) {
         TimeDateBlock(theme = theme)
@@ -23,7 +22,6 @@ fun StatusBarTimeLine(
             systemLine.menuButton?.let { payloadMenu ->
                 StatusBarMenuButton(
                     theme = theme,
-                    dispatch = dispatch,
                     modifier = Modifier.align(Alignment.CenterEnd)
                 )
             }

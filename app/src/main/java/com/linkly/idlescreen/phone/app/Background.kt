@@ -13,10 +13,12 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.linkly.idlescreen.phone.components.resolveThemeColor
+import com.linkly.idlescreen.phone.plugin.PluginManager
 
 @Composable
- fun Background(theme: IdleScreenLayout) {
+ fun Background() {
     Box(Modifier.fillMaxSize()) {
+        val theme = PluginManager.getTheme()!!
         val bgImage = theme.style.background.image
         val bgColor = theme.resolveThemeColor(bgImage)
 

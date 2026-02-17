@@ -5,9 +5,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 
-class HostExtensionData(
-    private var backing: JsonObject = buildJsonObject { }
-) {
+class HostExtensionData( private var backing: JsonObject = buildJsonObject { }) {
     fun asJson(): JsonObject = backing
 
     fun put(key: String, value: String) = apply {

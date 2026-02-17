@@ -2,9 +2,12 @@ package com.linkly.idlescreen.phone.plugin
 
 import android.util.Log
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocal
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Modifier
 import com.linkly.companion.api.CommonRequestProperties
-import com.linkly.idlescreen.phone.PayApp.PayAppModuleRegistry
 import com.linkly.idlescreen.phone.PayApp.PayCfg
 import com.linkly.idlescreen.phone.app.Action
 import com.linkly.idlescreen.phone.app.AdItem
@@ -25,8 +28,6 @@ import kotlin.reflect.KClass
 
 
 abstract class BaseModule : ModuleContract {
-
-    protected open val pluginInterfaceManager: PluginManagerBridge = DefaultPluginManagerBridge
 
     // holds all vars we get from TMS as well as any we create locally that we want to store
     final override var currentVars: JsonObject? = null
@@ -222,7 +223,7 @@ abstract class BaseModule : ModuleContract {
         }
     }
     fun getModuleVarDefault(varName: String): Any? {
-        val modules = PayAppModuleRegistry.getOrCreateModules()
+        val modules = PluginManager.getOrCreateModules()
         modules.forEach { wrapper ->
             val manifest = wrapper.manifest ?: return@forEach
             val spec = manifest.moduleVars.firstOrNull { it.name.equals(varName, ignoreCase = true) }
@@ -249,6 +250,7 @@ abstract class BaseModule : ModuleContract {
     }
 
 //--------- Implementation Specific UI helpers for Modules ---------
+
 protected fun showScreen(
     asDialog: Boolean = false,
     blocked: Boolean = true,
@@ -257,8 +259,10 @@ protected fun showScreen(
     val uir = object : PluginUiShowScreen {
         @Composable
         override fun Content(modifier: Modifier, onExit: (Boolean) -> Unit) {
-           // manifest.moduleId
-            screen( modifier, onExit )
+
+            CompositionLocalProvider(LocalModule provides manifest.moduleId) {
+                screen(modifier, onExit)
+            }
         }
     }
     appCallbacks?.setUiScreenRequest(uir)
@@ -267,7 +271,9 @@ fun launchScreen(screen: @Composable (modifier: Modifier, onExit:(Boolean) -> Un
         val uir = object: PluginUiLaunchable {
         @Composable
         override fun Content(modifier:Modifier, onExit: (Boolean) -> Unit) {
-            screen(modifier, onExit)
+            CompositionLocalProvider(LocalModule provides manifest.moduleId) {
+                screen(modifier, onExit)
+            }
         }
     }
     appCallbacks?.setUiScreenRequestIdle(uir)
@@ -297,6 +303,7 @@ fun launchScreen(screen: @Composable (modifier: Modifier, onExit:(Boolean) -> Un
             cfg.forEach { (k, v) -> put(k, v) }
         }
         currentVars = merged
+        Log.d(manifest.moduleId, "onNewConfiguration: currentVars=$currentVars")
         extractIdleScreenVars()
         saveVars(merged)
     }
@@ -376,9 +383,13 @@ fun launchScreen(screen: @Composable (modifier: Modifier, onExit:(Boolean) -> Un
         screens.forEach { screen ->
             if (screen.onLauncher == true)
                appCallbacks?.setLauncherEntry(manifest.moduleId, screen)
+            else
+                appCallbacks?.removeLauncherEntry(screen)
 
             if(screen.onLaunchBar ==true)
                 appCallbacks?.setLaunchBarEntry(manifest.moduleId,screen)
+            else
+                appCallbacks?.removeLaunchBarEntry(screen)
         }
     }
     private fun removeLaunchCapabilities(screens: List<LaunchableScreen>)
@@ -546,9 +557,12 @@ fun launchScreen(screen: @Composable (modifier: Modifier, onExit:(Boolean) -> Un
         onClick: Action? ,
         badgeValue: Int?,
         badgeDotStyleOverride: BadgeDotStyle?,
+        iconGreyedOut: Boolean?,
+        iconRotation: Float?,
+        iconAlpha: Float?
     ) {
         if (!allowBadge) return
-        appCallbacks?.updateStatusBarBadge(key, icon, text, onClick, badgeValue, badgeDotStyleOverride)
+        appCallbacks?.updateStatusBarBadge(key, icon, text, onClick, badgeValue, badgeDotStyleOverride, iconGreyedOut, iconRotation, iconAlpha)
     }
     override fun removeStatusBarBadge(key: String) {
         appCallbacks?.removeStatusBarBadge(key)
@@ -580,8 +594,6 @@ fun launchScreen(screen: @Composable (modifier: Modifier, onExit:(Boolean) -> Un
             onClick = onClick,
             timeoutMs = timeoutMs
         )
-
-
         if (!allowToasts) return ""
         appCallbacks?.addToast(toast)
         return toast.id
@@ -707,7 +719,6 @@ fun launchScreen(screen: @Composable (modifier: Modifier, onExit:(Boolean) -> Un
         )
     }
 
-
     fun debug(msg: String) =
         Log.d(
             manifest.moduleId.takeIf { it.isNotBlank() }
@@ -715,8 +726,6 @@ fun launchScreen(screen: @Composable (modifier: Modifier, onExit:(Boolean) -> Un
                 ?: "Plugin",
             msg
         )
-
-
     fun getModuleLanguageMap(): Map<String, String> {
 
         val out = mutableMapOf<String, String>()
@@ -749,7 +758,33 @@ fun launchScreen(screen: @Composable (modifier: Modifier, onExit:(Boolean) -> Un
     }
 
 
+    fun addCardLogo(ownerModuleId: String, icon: String, hint: String? = null) {
+        val exists = cardLogos.any { it.ownerModuleId == ownerModuleId && it.icon == icon && it.hint == hint }
+        if (!exists) {
+            cardLogos += CardLogo(ownerModuleId = ownerModuleId, icon = icon, hint = hint)
+            appCallbacks?.updateCardLogos(cardLogos.toList())
+        }
+    }
+    fun removeCardLogosForModule(ownerModuleId: String) {
+        val changed = cardLogos.removeAll { it.ownerModuleId == ownerModuleId }
+        if (changed) {
+            appCallbacks?.updateCardLogos(cardLogos.toList())
+        }
+    }
+
+
+
     companion object {
+
+        val LocalModule = compositionLocalOf<String> {
+           ""
+        }
+        @Composable
+        fun getLanguageString(id: String, moduleId: String = LocalModule.current): String {
+           return Dictionary.resolveString(moduleId = moduleId, id = id)
+        }
+
+
         private val getCardButtons: MutableList<GetCardButton> = mutableListOf()
         fun addGetCardButton(button: GetCardButton) {
             synchronized(getCardButtons) {
@@ -849,19 +884,6 @@ fun launchScreen(screen: @Composable (modifier: Modifier, onExit:(Boolean) -> Un
 
         // Card logos registered by modules for the idle screen.
         private val cardLogos: MutableList<CardLogo> = mutableListOf()
-        fun addCardLogo(ownerModuleId: String, icon: String, hint: String? = null) {
-            val exists = cardLogos.any { it.ownerModuleId == ownerModuleId && it.icon == icon && it.hint == hint }
-            if (!exists) {
-                cardLogos += CardLogo(ownerModuleId = ownerModuleId, icon = icon, hint = hint)
-                appCallbacks?.updateCardLogos(cardLogos.toList())
-            }
-        }
-        fun removeCardLogosForModule(ownerModuleId: String) {
-            val changed = cardLogos.removeAll { it.ownerModuleId == ownerModuleId }
-            if (changed) {
-                appCallbacks?.updateCardLogos(cardLogos.toList())
-            }
-        }
         fun getCardLogoList(): List<CardLogo> = cardLogos.toList()
 
 

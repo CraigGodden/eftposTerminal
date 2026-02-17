@@ -13,6 +13,12 @@ import kotlinx.serialization.json.JsonObject
 
 interface ModuleCallbacks {
 
+    fun openAppLauncher()
+    fun callModule(action : Action)
+    fun launchApp(action : Action)
+    fun reRenderIdleScreen()
+
+
     /** Globally enable or disable all module-driven widgets on the idle screen. */
     fun setWidgetsEnabled(enabled: Boolean)
 
@@ -37,6 +43,9 @@ interface ModuleCallbacks {
         onClick: Action? = null,
         badgeValue: Int? = null,
         badgeDotStyleOverride: BadgeDotStyle? = null,
+        iconGreyedOut: Boolean? = null,
+        iconRotation: Float? = null,
+        iconAlpha: Float? = null
     )
     fun removeStatusBarBadge(key: String)
 
