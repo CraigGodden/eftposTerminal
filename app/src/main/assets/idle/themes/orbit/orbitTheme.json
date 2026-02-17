@@ -240,20 +240,7 @@
       "borderWidthDp": 1,
       "buttonStyleRef": "glass",
       "heightDp": 0,
-      "wrapContentHeight": true,
-      "autoBuild": true,
-      "items": [
-        {
-          "appId": "Purchase",
-          "screenName": "PurchaseScreen",
-          "type": "launchApp"
-        },
-        {
-          "type": "openLauncher",
-          "icon": null,
-          "label": "Apps"
-        }
-      ]
+      "wrapContentHeight": true
     },
     "widgetSectionContainer": {
       "background": "widgetSectionBackground",

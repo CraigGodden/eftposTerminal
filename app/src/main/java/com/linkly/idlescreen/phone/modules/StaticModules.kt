@@ -18,4 +18,5 @@ val staticModuleNames = listOf(
     "com.linkly.idlescreen.phone.modules.RunningTotal.RunningTotal",
     "com.linkly.idlescreen.phone.modules.Offers.Offers",
     "com.linkly.idlescreen.phone.modules.idlecardread.IdleCardRead",
+    "com.linkly.idlescreen.phone.modules.Languages.Languages",
 )

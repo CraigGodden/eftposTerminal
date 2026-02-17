@@ -87,7 +87,7 @@ PayApp
 
 - implement default directories
 - generate theme manifest using ModuleVars
-- click on ad broken!!!
+
 - may need to remove widget timeouts? 
 
 
@@ -102,6 +102,7 @@ Changes:
 - Widgets can be drawn on User screens
 - greyOut, alpha and rotate paramaters added to Icons in badge and widgets
 - reRenderIdleScreen() from module to re-render the idleScreen
+- 
 
 
 

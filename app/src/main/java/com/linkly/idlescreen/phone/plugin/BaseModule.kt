@@ -731,13 +731,24 @@ fun launchScreen(screen: @Composable (modifier: Modifier, onExit:(Boolean) -> Un
         val out = mutableMapOf<String, String>()
         fun normalizeId(raw: String): String {
             val trimmed = raw.trim()
+            if (trimmed.isEmpty()) return trimmed
 
-            return if (trimmed.startsWith("@")) {
-                "@" + trimmed.drop(1).lowercase()
-            } else {
-                trimmed.lowercase()
+            return when {
+                trimmed.startsWith("@") -> {
+                    val rest = trimmed.drop(1)
+                    "@${rest.lowercase()}"
+                }
+
+                trimmed.contains('.') -> {
+                    val firstDot = trimmed.indexOf('.')
+                    val before = trimmed.substring(0, firstDot + 1) // keep including dot
+                    val after = trimmed.substring(firstDot + 1).lowercase()
+                    before + after
+                }
+                else -> trimmed
             }
         }
+
         fun put(id: String, lang: String, value: String?) {
             if (!value.isNullOrBlank()) {
                 out["$id.$lang"] = value

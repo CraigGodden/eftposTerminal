@@ -923,8 +923,8 @@ fun ThemedText(
         )
 
         Text(
-            text = text,
-           // text = getLanguageString(text),
+           // text = text,
+            text = getLanguageString(text),
             modifier = modifier,
             color = rs.color,
             fontSize = rs.fontSize,

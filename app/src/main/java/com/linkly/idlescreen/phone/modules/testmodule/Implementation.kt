@@ -276,10 +276,6 @@ class TestModule : BaseModule() {
     var rating = 4.5f;
     // onActionClicked handlers
     var actionClickedHandlers = listOf(
-
-        "EnglishOnClick" to { currentLang = "en";showLanguageDemo() },
-        "SpanishOnClick" to { currentLang = "es"; showLanguageDemo()},
-
         "volumeDecrement" to { volumeDown() },
         "volumeIncrement" to { volumeUp() },
         "startBasketDemo" to { scheduleIntervalTimer(id = "updateBasket", intervalMs = 3000) },
@@ -493,98 +489,6 @@ class TestModule : BaseModule() {
         )
     }
 
-    var currentLang: String = "en"
-
-    fun showLanguageDemo() {
-
-        debug("showLanguageDemo: currentLang=$currentLang")
-
-        updateStatusBarBadge(
-            key = "EnglishLanguageBadge",
-            icon = "🇦🇺",
-            iconGreyedOut = currentLang != "en",
-            iconRotation = if (currentLang == "en") 0f else 90f,
-            text = "",
-            onClick = Action(type = ActionType.CALL_MODULE,
-                appId = manifest.moduleId,
-                reason = "EnglishOnClick"),
-        )
-        updateStatusBarBadge(
-            key = "SpanishLanguageBadge",
-            icon = "🇪🇸",
-            iconGreyedOut = currentLang != "es",
-            iconRotation = if (currentLang == "es") 0f else 90f,
-            text = "",
-            onClick = Action(type = ActionType.CALL_MODULE,
-                appId = manifest.moduleId,
-                reason = "SpanishOnClick"),
-        )
-
-
-        val widgetRender = RenderNode(
-            type = RenderType.ROW,
-            children = listOf(
-                RenderNode(
-                    type = RenderType.ICON,
-                    icon = RenderIconEmojiConfig(
-                        icon = "🇦🇺",
-                        iconSizeDp = 32
-                    )
-                ),
-                RenderNode(
-                    type = RenderType.SPACER,
-                    spacer = SpacerConfig(
-                        verticalPadding = false,
-                        sizeDp = 16,
-                    )
-                ),
-                RenderNode(
-                    type = RenderType.ICON,
-                    icon = RenderIconEmojiConfig(
-                        icon = "🇪🇸",
-                        iconSizeDp = 32
-                    )
-                ),
-
-
-                )
-        )
-
-        val widgetRender2 = RenderNode(
-            type = RenderType.ICON_CHOOSER,
-            iconChooser = IconChooserConfig(
-                items = listOf(
-                    IconChoice(
-                        icon ="🇦🇺",
-                        greyedOut = currentLang != "en",
-                        onClick = Action(
-                        type = ActionType.CALL_MODULE,
-                        appId = manifest.moduleId,
-                        reason = "EnglishOnClick"
-                    )),
-                    IconChoice(icon ="🇪🇸",
-                        greyedOut = currentLang != "es",
-                        onClick = Action(
-                        type = ActionType.CALL_MODULE,
-                        appId = manifest.moduleId,
-                        reason = "SpanishOnClick"
-                    ))
-                ),
-                iconSizeDp = 32,
-            )
-        )
-
-
-        updateWidget(
-            widgetAppId = "language_demo",
-            newRender = widgetRender2,
-            spanColumns = 1,
-            section = WidgetSection.BOTTOM,
-        )
-
-
-    }
-
 
     fun updateSecondaryScreenVolume(){
         updateSecondaryScreen(
@@ -610,9 +514,6 @@ class TestModule : BaseModule() {
         showSmileyRatingChooser()
         showBasketDemoBadge()
         showTextStylesDenoBadge()
-
-
-        showLanguageDemo()
 
        // showCarouselDemoWidget()
         val max_widgetColumns = getWidgetGridAutoColumns()

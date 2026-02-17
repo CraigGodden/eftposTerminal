@@ -454,7 +454,7 @@ private val defaultTertiaryColour = Color(0xFF6750A4)
 private val defaultOnTertiaryColour = Color.White
 private val defaultScrimColour = Color(0x66000000)
 
-private fun Map<String, String>.resolveColor(
+fun Map<String, String>.resolveColor(
     key: String,
     fallback: Color,
     maxHops: Int = 8
@@ -622,7 +622,7 @@ private fun resolveSpWithDelta(
 }
 
 // Helper: resolve a base TextStyle from either typography.styles or a chain of aliases.
-private fun IdleScreenLayout.resolveBaseTextStyleFromRef(ref: String): TextStyle {
+fun IdleScreenLayout.resolveBaseTextStyleFromRef(ref: String): TextStyle {
     // 1. If ref points to a typography.styles entry, map it directly.
     val typo = typography?.styles?.get(ref)
     if (typo != null) {
