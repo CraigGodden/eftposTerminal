@@ -39,7 +39,6 @@ import com.linkly.idlescreen.phone.app.TimeConfig
 import com.linkly.idlescreen.phone.app.WidgetPayload
 import com.linkly.idlescreen.phone.app.dumpAllModuleManifestsToFileDebug
 import com.linkly.idlescreen.phone.plugin.*
-import com.linkly.idlescreen.phone.plugin.PluginManager.payCfg
 import java.io.File
 
 // Module Screen Handler
@@ -303,8 +302,8 @@ fun SoftPosIdleScreen( ) {
         ModuleUI.setModules(PluginManager.getOrCreateModules())
 
         val langStrings  = PluginManager.getLanguageStringsFromModules()
-        Dictionary.setGlobalMap(langStrings)
-        Dictionary.setLanguage("en")
+        Languages.setGlobalMap(langStrings)
+        Languages.setLanguage(Languages.getDefaultLanguage())
         Log.d("LangStrings", "Loaded language strings: $langStrings")
 
         // Debug-only: dump a combined manifest JSON file to disk so you can inspect what the

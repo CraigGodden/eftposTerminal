@@ -189,6 +189,16 @@ interface ModuleManifestInterface {
     fun styleSection(section: StyleSection): String =
         "style.$section.name"
 
+
+    val allowBadge: Boolean
+        get() = false
+    val allowToast: Boolean
+        get() = false
+    val allowWidget: Boolean
+        get() = false
+
+
+
     val supportWidgets: Boolean
         get() = false
     val supportBadges: Boolean
@@ -210,16 +220,16 @@ interface ModuleManifestInterface {
     val registeredEntryPoints: Set<ModuleEntryPoints>
 
 
-    val languageStrings: List<Dictionary.LanguageStrings>
+    val languageStrings: List<Languages.LanguageStrings>
         get() = emptyList()
 
 
-    fun moduleString(id: String, en: String, es: String? = null, fr: String? = null): Dictionary.LanguageStrings {
-        return Dictionary.LanguageStrings("${moduleId}.$id", en, es, fr)
+    fun moduleString(id: String, en: String, es: String? = null, fr: String? = null): Languages.LanguageStrings {
+        return Languages.LanguageStrings("${moduleId}.$id", en, es, fr)
     }
 
-    fun sharedString(id: String, en: String, es: String? = null, fr: String? = null): Dictionary.LanguageStrings {
-        return Dictionary.LanguageStrings("@$id", en, es, fr)
+    fun sharedString(id: String, en: String, es: String? = null, fr: String? = null): Languages.LanguageStrings {
+        return Languages.LanguageStrings("@$id", en, es, fr)
 
     }
 

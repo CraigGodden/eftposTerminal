@@ -2,9 +2,7 @@ package com.linkly.idlescreen.phone.plugin
 
 import android.util.Log
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocal
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Modifier
 import com.linkly.companion.api.CommonRequestProperties
@@ -22,8 +20,6 @@ import com.linkly.idlescreen.phone.plugin.PluginManager.appCallbacks
 import kotlinx.serialization.json.*
 import java.util.AbstractMap
 import kotlin.collections.plusAssign
-import kotlin.collections.remove
-import kotlin.compareTo
 import kotlin.reflect.KClass
 
 
@@ -559,10 +555,22 @@ fun launchScreen(screen: @Composable (modifier: Modifier, onExit:(Boolean) -> Un
         badgeDotStyleOverride: BadgeDotStyle?,
         iconGreyedOut: Boolean?,
         iconRotation: Float?,
-        iconAlpha: Float?
+        iconAlpha: Float?,
+        iconOverlay: String?
     ) {
         if (!allowBadge) return
-        appCallbacks?.updateStatusBarBadge(key, icon, text, onClick, badgeValue, badgeDotStyleOverride, iconGreyedOut, iconRotation, iconAlpha)
+        appCallbacks?.updateStatusBarBadge(
+            key,
+            icon,
+            text,
+            onClick,
+            badgeValue,
+            badgeDotStyleOverride,
+            iconGreyedOut,
+            iconRotation,
+            iconAlpha,
+            iconOverlay,
+        )
     }
     override fun removeStatusBarBadge(key: String) {
         appCallbacks?.removeStatusBarBadge(key)
@@ -792,7 +800,7 @@ fun launchScreen(screen: @Composable (modifier: Modifier, onExit:(Boolean) -> Un
         }
         @Composable
         fun getLanguageString(id: String, moduleId: String = LocalModule.current): String {
-           return Dictionary.resolveString(moduleId = moduleId, id = id)
+           return Languages.resolveString(moduleId = moduleId, id = id)
         }
 
 

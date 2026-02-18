@@ -3,6 +3,7 @@ package com.linkly.idlescreen.phone.app
 import com.linkly.idlescreen.phone.R
 import android.annotation.SuppressLint
 import android.graphics.Bitmap
+import android.util.Log
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -50,9 +51,7 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.core.graphics.createBitmap
-import com.linkly.idlescreen.phone.plugin.BaseModule
 import com.linkly.idlescreen.phone.plugin.BaseModule.Companion.getLanguageString
-import com.linkly.idlescreen.phone.plugin.Dictionary
 import com.linkly.idlescreen.phone.plugin.PluginManager
 
 import androidx.compose.ui.text.TextStyle as ComposeTextStyle
@@ -175,6 +174,7 @@ fun IconWithBadge(
     modifier: Modifier = Modifier,
     iconPath: String,
     text: String?,
+    overlay: String? = null,
     iconSize: Dp,
     textStyle: TextStyle?,
     textPosition: IconTextPosition = IconTextPosition.BELOW,
@@ -186,6 +186,7 @@ fun IconWithBadge(
     SimpleIconOrEmoji(
         iconValue = iconPath,
         iconText = text,
+        iconOverlay = overlay,
         size = iconSize,
         modifier = modifier,
         textStyle = textStyle ?: getDefaultTextStyle(),
@@ -313,7 +314,12 @@ fun IconRowRenderer( node: RenderNode) {
                     ) {
                         items.forEachIndexed { index, iconText ->
                             if (index > 0) Spacer(Modifier.width(hGap))
-                            SimpleIconOrEmoji(iconText.icon, baseIconSize,iconText = iconText.text,)
+                            SimpleIconOrEmoji(
+                                iconValue = iconText.icon,
+                                size = baseIconSize,
+                                iconText = iconText.text,
+                                iconOverlay = null,
+                            )
                         }
                     }
                     // Second copy
@@ -323,7 +329,12 @@ fun IconRowRenderer( node: RenderNode) {
                     ) {
                         items.forEachIndexed { index, iconText ->
                             if (index > 0) Spacer(Modifier.width(hGap))
-                            SimpleIconOrEmoji(iconText.icon, baseIconSize,iconText = iconText.text,)
+                            SimpleIconOrEmoji(
+                                iconValue = iconText.icon,
+                                size = baseIconSize,
+                                iconText = iconText.text,
+                                iconOverlay = null,
+                            )
                         }
                     }
                 }
@@ -342,7 +353,11 @@ fun IconRowRenderer( node: RenderNode) {
                 ) {
                     items.forEachIndexed { index, iconText ->
                         if (index > 0) Spacer(Modifier.width(hGap))
-                        SimpleIconOrEmoji(iconText.icon, baseIconSize,iconText = iconText.text,)
+                        SimpleIconOrEmoji(
+                            iconValue = iconText.icon,
+                            size = baseIconSize,
+                            iconText = iconText.text,
+                        )
                     }
                 }
             }
@@ -536,7 +551,7 @@ fun BadgeIconGrid(
                         }
 
                         val clickableItemModifier =
-                            if (badge.onClick != null) {
+                            if (badge.onClick != null ) {
                                 baseItemModifier.clickable { PluginManager.dispatch(badge.onClick) }
                             } else {
                                 baseItemModifier
@@ -573,6 +588,7 @@ fun BadgeIconGrid(
                                 modifier = iconModifier,
                                 iconPath = badge.icon,
                                 text = if (hasText) badge.text else null,
+                                overlay = badge.iconOverlay,
                                 iconSize = iconSize,
                                 textStyle = idleTextStyle,
                                 textPosition = textPosition,
@@ -600,6 +616,7 @@ fun SimpleIconOrEmoji(
     iconValue: String,
     size: Dp,
     modifier: Modifier = Modifier,
+    iconOverlay: String?= null,
 ) {
     if (iconValue.isBlank()) return
     val baseModifier = modifier.size(size)
@@ -609,7 +626,18 @@ fun SimpleIconOrEmoji(
 
     if (looksLikePath) {
         // Normal asset icon
-        SimpleSquareImage(path = asset(iconValue), size = size, modifier = baseModifier)
+        Box(
+            modifier = Modifier,
+        ) {
+            SimpleSquareImage(path = asset(iconValue), size = size, modifier = baseModifier)
+
+            if (iconOverlay != null) {
+                Text(
+                    text = iconOverlay,
+                    fontSize = (size.value * 0.85f).sp,
+                )
+            }
+        }
     } else {
         // Treat as emoji / text icon. Use a font size slightly smaller than the box height
         // so the glyph is large but not clipped.
@@ -624,6 +652,15 @@ fun SimpleIconOrEmoji(
                 fontSize = fontSize,
                 color = Color.White,
             )
+            if (iconOverlay != null) {
+                Log.d("emoji", "Overlaying emoji: $iconOverlay")
+
+                Text(
+                    text = iconOverlay,
+                    fontSize = fontSize,
+                    color = Color.White,
+                )
+            }
         }
     }
 }
@@ -631,6 +668,7 @@ fun SimpleIconOrEmoji(
 @Composable
 fun SimpleIconOrEmoji(
     iconValue: String,
+    iconOverlay: String? = null,
     size: Dp,
     modifier: Modifier = Modifier,
     textPosition: IconTextPosition = IconTextPosition.NONE,
@@ -648,6 +686,7 @@ fun SimpleIconOrEmoji(
         if (hasIcon) {
             SimpleIconOrEmoji(
                 iconValue = iconValue,
+                iconOverlay = iconOverlay,
                 size = size,
                 modifier = modifier
             )

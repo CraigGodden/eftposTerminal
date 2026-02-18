@@ -39,8 +39,6 @@ fun BadgeBarSection(
         val perBadgeStyle = badgeBarStyle?.badge
         val badgeIconSize = ((perBadgeStyle?.iconSizeDp ?: 0).takeIf { it > 0 } ?: 24).dp
 
-        Log.d("BadgeBar", "badge iconSizeDp=${perBadgeStyle?.iconSizeDp} => badgeIconSize=$badgeIconSize")
-
         // Resolve per-badge text style via theme.
         val badgeIdleTextStyle: TextStyle? = perBadgeStyle
             ?.textStyleRef

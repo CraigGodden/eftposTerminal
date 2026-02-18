@@ -177,7 +177,8 @@ class ModuleIdleCallbacks(
         badgeDotStyleOverride: BadgeDotStyle?,
         iconGreyedOut: Boolean?,
         iconRotation: Float?,
-        iconAlpha: Float?
+        iconAlpha: Float?,
+        iconOverlay: String?
     ) {
         state.statusBarState.value = state.statusBarState.value?.let { sb ->
             val current = sb.appLine
@@ -195,7 +196,8 @@ class ModuleIdleCallbacks(
                         badgeDotStyleOverride = badgeDotStyleOverride ?: badge.badgeDotStyleOverride,
                         iconGreyedOut = iconGreyedOut ?: badge.iconGreyedOut,
                         iconRotation = iconRotation ?: badge.iconRotation,
-                        iconAlpha = iconAlpha ?: badge.iconAlpha
+                        iconAlpha = iconAlpha ?: badge.iconAlpha,
+                        iconOverlay = iconOverlay ?: badge.iconOverlay
                     )
                 } else badge
             }
@@ -212,7 +214,8 @@ class ModuleIdleCallbacks(
                     badgeDotStyleOverride = badgeDotStyleOverride,
                     iconGreyedOut = iconGreyedOut,
                     iconRotation = iconRotation,
-                    iconAlpha = iconAlpha
+                    iconAlpha = iconAlpha,
+                    iconOverlay = iconOverlay
                 )
             } else {
                 updatedBadges

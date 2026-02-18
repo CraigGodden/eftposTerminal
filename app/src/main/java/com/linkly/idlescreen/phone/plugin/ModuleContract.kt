@@ -172,7 +172,8 @@ interface ModuleContract {
         badgeDotStyleOverride: BadgeDotStyle? = null,
         iconGreyedOut: Boolean? = null,
         iconRotation: Float? = null,
-        iconAlpha: Float? = null
+        iconAlpha: Float? = null,
+        iconOverlay: String? = null
     ) {}
 
     fun removeStatusBarBadge(key: String) {}

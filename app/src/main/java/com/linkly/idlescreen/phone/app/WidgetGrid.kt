@@ -431,21 +431,9 @@ private fun RenderNodeView(
         val alignment: Alignment =
             if (node.centred) Alignment.Center else Alignment.CenterStart
 
-        // If explicitly disabled, grey it out.
-        // If alpha is provided, it wins. Otherwise use a sensible disabled alpha.
-//        val effectiveAlpha: Float? = when {
-//            node.alpha != null -> node.alpha
-//            node.greyedOut == true -> 0.35f
-//            else -> null
-//        }
-//
-//        val iconModifier = Modifier
-//            .then(if (effectiveAlpha != null) Modifier.alpha(effectiveAlpha) else Modifier)
-//            .then(if (node.rotationDegrees != null) Modifier.rotate(node.rotationDegrees) else Modifier)
-
         val iconModifier = getIconModifierForWidgets(node.alpha, node.rotationDegrees, node.greyedOut)
 
-        val clickableModifier = if (node.onClick != null) {
+        val clickableModifier = if (node.onClick != null ) {
             Modifier.clickable { dispatch(node.onClick) }
         } else {
             Modifier
@@ -716,7 +704,9 @@ private fun RenderNodeView(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             modifier = Modifier
                                 .weight(1f)
-                                .clickable { dispatch(choice.onClick) }
+                                .clickable {
+                                        dispatch(choice.onClick)
+                                }
                         ) {
                             Box(
                                 modifier = Modifier.fillMaxWidth(),

@@ -1,21 +1,9 @@
 package com.linkly.idlescreen.phone.modules.multimerchant
 
-import com.linkly.idlescreen.phone.plugin.Dictionary
-import com.linkly.idlescreen.phone.plugin.ModuleControlType
+import com.linkly.idlescreen.phone.plugin.Languages
 import com.linkly.idlescreen.phone.plugin.ModuleEntryPoints
 import com.linkly.idlescreen.phone.plugin.ModuleManifestInterface
 import com.linkly.idlescreen.phone.plugin.ModuleVarSpec
-import com.linkly.idlescreen.phone.plugin.ModuleVarType
-import kotlinx.serialization.json.JsonArray
-import kotlinx.serialization.json.JsonObjectBuilder
-import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.buildJsonArray
-import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.json.put
-import org.intellij.lang.annotations.Language
-import org.json.JSONObject
-
-
 
 
 class MultiMerchantManifest : ModuleManifestInterface {
@@ -28,7 +16,7 @@ class MultiMerchantManifest : ModuleManifestInterface {
     override val onlyLaunchIfStandalone: Boolean = false
 
 
-    override val languageStrings: List<Dictionary.LanguageStrings> = listOf(
+    override val languageStrings: List<Languages.LanguageStrings> = listOf(
         moduleString(id = "Purchase", en = "Purchase", es = "Compra",   fr = "Achat" ),
         sharedString(id = "Cancel",   en = "CANCELLED",   es = "Cancelar", fr = "Annuler" )
     )

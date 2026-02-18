@@ -83,25 +83,29 @@ PayApp
   - Future --> PayApp screens from a PayApp Module, not IdleScreen.
 
 
-- autoBuild launchbar to move to module Vars?
+- Vars for Language Module
+- GetCard Language select works for the sale only
+- Fix screens during a sale
+- Send manifest to Jett
+- Fix ThemedText to actually take the correct style and work it out.
+
 
 - implement default directories
 - generate theme manifest using ModuleVars
 
 - may need to remove widget timeouts? 
 
+- landscape sections?
+- launchBar on left or right.
+- add allowBadge etc to every module.
+- icon Overlay text from widgets and badge through to the Emoji Renderer.
 
 
 - doco theme
-- doTx API
+- doTx API  --> Scott
+- DoREstCall --> Scott
 
-Changes:
-- dispatch now global
-- theme global
-- ThemedText auto translates
-- Widgets can be drawn on User screens
-- greyOut, alpha and rotate paramaters added to Icons in badge and widgets
-- reRenderIdleScreen() from module to re-render the idleScreen
+
 - 
 
 

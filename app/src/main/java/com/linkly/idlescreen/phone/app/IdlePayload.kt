@@ -132,6 +132,8 @@ data class AppLineBadge(
     val iconGreyedOut: Boolean? = null,
     val iconRotation: Float? = null,
     val iconAlpha: Float? = null,
+    val iconOverlay: String? = null
+
 
 
 )

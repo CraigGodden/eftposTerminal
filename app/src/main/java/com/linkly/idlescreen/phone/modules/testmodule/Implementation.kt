@@ -113,6 +113,7 @@ class TestModule : BaseModule() {
             text,
             action,
             badgeValue = internationalCardReadCount,
+            iconOverlay = "❌"
 
         )
 //        val key2 = "intlCards2"
