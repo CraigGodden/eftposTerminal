@@ -40,6 +40,8 @@ fun parseSpToDouble(value: String?, default: Double): Double =
 @Serializable enum class FontWeight { Normal, Medium, SemiBold, Bold, Light, Black}
 @Serializable enum class Transition { FADE, SLIDE, NONE }
 
+@Serializable enum class LaunchBarPosition { NONE,TOP, BOTTOM,LEFT, RIGHT}
+
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable
 data class IdleScreenLayout(
@@ -228,6 +230,10 @@ data class LaunchBarStyle(
     val bottomCornerRadiusDp: Int? = null,
     val heightDp: Int = 0,
     val iconGapDp: Int = 6,
+    val position: LaunchBarPosition = LaunchBarPosition.BOTTOM,
+    val asVerticalWidthDp: Int? = null,
+    val centreItemsOnRow: Boolean = true,
+
   //  val autoBuild: Boolean? = false,
     // Optional declarative launch bar items from the theme; currently parsed but not yet used.
   //  val items: List<LaunchBarItemConfig>? = null,
@@ -384,7 +390,8 @@ data class DateLineStyle(
     val textStyleRef: String,
     val dateFormat: String = "dd MMM yyyy",
     // When true, render the date above the time; when false, render it below; when null, do not draw the date at all.
-    val aboveTime: Boolean? = true,
+    val aboveTime: Boolean = true,
+    val show: Boolean = true,
 )
 
 

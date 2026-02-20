@@ -23,11 +23,15 @@ class TestModuleManifest : ModuleManifestInterface {
     override val allowFrontAppToEnable: Boolean = true
     override val dependsUponModules: List<String> = emptyList()
 
-    // says our Module can support Widgets. TMS can tell us not to.
+    // says our Module can support Widgets.Not changeable by TMS
     override val supportWidgets: Boolean = true
-    // says our Module can support badges. TMS can tell us not to.
     override val supportBadges: Boolean = true
     override val supportToasts: Boolean = true
+
+    // Does TMS want us to do these flags?
+    override val allowWidget: Boolean = true
+    override val allowBadge: Boolean = true
+    override val allowToast: Boolean = true
 
     override val mustHaveMerchantPassword: Boolean = false
     override val onlyLaunchIfStandalone: Boolean = false

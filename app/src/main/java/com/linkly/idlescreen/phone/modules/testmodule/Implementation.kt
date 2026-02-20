@@ -90,7 +90,7 @@ class TestModule : BaseModule() {
         updateWidget(
             widgetAppId = thankYouWidgetId,
             newRender = widgetRender,
-            spanColumns = -1,
+            spanColumns = 1,
             section = WidgetSection.BOTTOM,
             autoDismissAfterMs = 2000
         )
@@ -486,7 +486,7 @@ class TestModule : BaseModule() {
         updateWidget(
             widgetAppId = "smiley_rating",
             newRender = widgetRender,
-            spanColumns = -1,
+            spanColumns = 3,
             section = WidgetSection.BOTTOM,
         )
     }

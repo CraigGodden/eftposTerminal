@@ -42,9 +42,9 @@ private fun buildSystemSettingsJsonGeneric(manifest: ModuleManifestInterface): J
             }
         )
     }
-    addSetting("supportWidgets", manifest.supportWidgets, "Whether this module can provide widgets")
-    addSetting("supportBadges", manifest.supportBadges, "Whether this module can provide status bar badges")
-    addSetting("supportToasts", manifest.supportToasts, "Whether this module can show toasts on the idle screen")
+    addSetting("allowWidget", manifest.allowWidget, "Whether this module can provide widgets")
+    addSetting("allowBadge", manifest.allowBadge, "Whether this module can provide status bar badges")
+    addSetting("allowToast", manifest.allowToast, "Whether this module can show toasts on the idle screen")
     addSetting("mustHaveMerchantPassword", manifest.mustHaveMerchantPassword, "Whether this module requires a merchant password before use")
     addSetting("onlyLaunchIfStandalone", manifest.onlyLaunchIfStandalone, "Whether this module can only be launched in standalone mode")
 
@@ -107,12 +107,10 @@ private fun buildManifestJson(manifest: ModuleManifestInterface): JsonObject = b
 
 
     // Existing core capability fields
-//    put("launchIcon", manifest.launchIcon)
- //   put("launchName", manifest.launchName)
-  //  put("supportLaunch", manifest.//supportLaunch)
     put("supportWidgets", manifest.supportWidgets)
     put("supportBadges", manifest.supportBadges)
     put("supportToasts", manifest.supportToasts)
+
     put("mustHaveMerchantPassword", manifest.mustHaveMerchantPassword)
     put("onlyLaunchIfStandalone", manifest.onlyLaunchIfStandalone)
 

@@ -86,15 +86,16 @@ fun WidgetGridRenderNodeViewBridge(
     asset: (String?) -> String?,
     dispatch: (Action?) -> Unit,
 ) {
-    RenderNodeView(node = node, theme = theme, dispatch = dispatch)
+    RenderNodeView(node = node, theme = theme)
 }
 
 @Composable
 private fun RenderNodeView(
     node: RenderNode,
     theme: IdleScreenLayout,
-    dispatch: (Action?) -> Unit
+   // dispatch: (Action?) -> Unit
 ) {
+    val dispatch = PluginManager.dispatch
     fun resolveNodeTextStyle(node: RenderNode): TextStyle {
         val ref = node.textConfig?.textStyleRef
         // Prefer the alias-aware resolver and fall back to the default style.
@@ -824,7 +825,7 @@ private fun RenderNodeView(
             // when we want per-slide click actions. RenderNodeView will honour
             // each slide's own onClick.
             Box(modifier = contentModifier) {
-                RenderNodeView(slides[currentIndex], theme,  dispatch)
+                RenderNodeView(slides[currentIndex], theme)
             }
 
             if (cfg?.showIndicators == true && slides.size > 1) {
@@ -946,7 +947,7 @@ private fun RenderNodeView(
             ) {
                 node.children.orEmpty().forEachIndexed { index, child ->
                     if (index > 0) Spacer(Modifier.width(8.dp))
-                    RenderNodeView(child, theme, dispatch)
+                    RenderNodeView(child, theme)
                 }
             }
         }
@@ -967,7 +968,7 @@ private fun RenderNodeView(
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 node.children.orEmpty().forEach { child ->
-                    RenderNodeView(child, theme, dispatch)
+                    RenderNodeView(child, theme)
                 }
             }
 
@@ -980,14 +981,14 @@ private fun RenderNodeView(
                 Modifier
             }
             Column(modifier = cardModifier) {
-                node.header?.let { RenderNodeView(it, theme,  dispatch) }
+                node.header?.let { RenderNodeView(it, theme) }
                 node.rows.orEmpty().forEach { row ->
         //            Spacer(Modifier.height(4.dp))
-                    RenderNodeView(row, theme,  dispatch)
+                    RenderNodeView(row, theme)
                 }
                 node.footer?.let {
               //     Spacer(Modifier.height(4.dp))
-                    RenderNodeView(it, theme,  dispatch)
+                    RenderNodeView(it, theme)
                 }
             }
         }
@@ -1172,7 +1173,6 @@ fun WidgetGrid(
                         RenderWidget(
                             widget = widget,
                             theme = theme,
-                            dispatch = dispatch,
                             modifier = Modifier
                                 .weight(span.toFloat())
                                 .padding(horizontal = gap / 2),
@@ -1198,13 +1198,13 @@ fun WidgetGrid(
 fun RenderWidget(
     widget: WidgetPayload,
     theme: IdleScreenLayout,
-    dispatch: (Action?) -> Unit,
     modifier: Modifier = Modifier,
     contentPadding: Dp = 8.dp,
     clickable: Boolean = true,
     widgetStyle: WidgetsStyle = theme.style.widgets,
 ) {
     val ws = widgetStyle
+
 
     val defaultCardBg =
         ws.background?.let { raw -> theme.resolveThemeColor(raw) ?: raw.toColor() }
@@ -1238,7 +1238,7 @@ fun RenderWidget(
     }
 
     val clickMod =
-        if (clickable && widget.onClick != null) Modifier.clickable { dispatch(widget.onClick) }
+        if (clickable && widget.onClick != null) Modifier.clickable { PluginManager.dispatch(widget.onClick) }
         else Modifier
 
     Box(
@@ -1253,6 +1253,6 @@ fun RenderWidget(
             .then(clickMod)
             .padding(contentPadding)
     ) {
-        RenderNodeView(widget.render, theme, dispatch) // <- see note below
+        RenderNodeView(widget.render, theme) // <- see note below
     }
 }

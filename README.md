@@ -86,8 +86,8 @@ PayApp
 - Vars for Language Module
 - GetCard Language select works for the sale only
 - Fix screens during a sale
-- Send manifest to Jett
 - Fix ThemedText to actually take the correct style and work it out.
+- launchBar on side scrolls??
 
 
 - implement default directories
@@ -97,7 +97,6 @@ PayApp
 
 
 - add allowBadge etc to every module.
-- icon Overlay text from widgets and badge through to the Emoji Renderer.
 - TxnRef Module
 - Physical Keyboard input etc
 - may need to remove widget timeouts? or Fix it to work!
@@ -108,14 +107,16 @@ PayApp
 
 Layout
 - landscape sections?
-- launchBar on left or right.
+- launchBar on left or right. --> Done
 - columns or rows?
 
 
 
 ### Changes Made
-- iconOverlay in badges and SimpleEmoji- allows Emohi over emoji
+- iconOverlay in badges and SimpleEmoji- allows Emoji over emoji
 - language Module interface to TMS
+- date now adheres to show instead of aboveTime for removing it.
+- allowBadge etc is now a part of the Manifest. SupportBadges is fixed bool from Module only
 
 
 

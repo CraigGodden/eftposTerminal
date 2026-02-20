@@ -136,13 +136,15 @@
     "timeLine": {
       "alignment": "CENTER",
       "textStyleRef": "time",
-      "timeFormat": "HH:mm a"
+      "timeFormat": "HH:mm a",
+      "show": false
     },
     "dateLine": {
       "alignment": "CENTER",
       "textStyleRef": "date",
       "dateFormat": "dd MMM yyyy",
-      "aboveTime": true
+      "aboveTime": true,
+      "show": false
     },
     "buttons": {
       "menuButton": {
@@ -219,7 +221,7 @@
     },
     "cardLogoBar": {
       "iconSizeDp": 56,
-      "position": "BEFORE_BANNER",
+      "position": "NONE",
       "scrollSpeed": 30000,
       "borderColor": "cardLogoBarBorder",
       "borderWidthDp": 0,
@@ -240,7 +242,10 @@
       "borderWidthDp": 1,
       "buttonStyleRef": "glass",
       "heightDp": 0,
-      "wrapContentHeight": true
+      "wrapContentHeight": true,
+      "position": "LEFT",
+      "centreItemsOnRow": true,
+      "asVerticalWidthDp": null
     },
     "widgetSectionContainer": {
       "background": "widgetSectionBackground",

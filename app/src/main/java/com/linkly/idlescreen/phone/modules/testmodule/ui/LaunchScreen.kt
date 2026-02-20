@@ -146,7 +146,7 @@ fun TestModuleAppUi(
                         RenderWidget(
                             widget = demoWidget,
                             theme = theme,
-                            dispatch = { action ->  PluginManager.dispatch(action)},
+                        //    dispatch = { action ->  PluginManager.dispatch(action)},
                             modifier = Modifier
                               //  .wrapContentSize()
                                 .widthIn(max = 120.dp)

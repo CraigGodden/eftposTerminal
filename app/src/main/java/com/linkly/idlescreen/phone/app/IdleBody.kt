@@ -2,43 +2,121 @@ package com.linkly.idlescreen.phone.app
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.linkly.idlescreen.phone.plugin.BaseModule
 import com.linkly.idlescreen.phone.plugin.PluginManager
 
 
 @Composable
 fun IdleBody(
- //   theme: IdleScreenLayout,
     widgetsState: List<WidgetPayload>,
     statusBarState: StatusBarPayload?,
     advertisingState: AdvertisingPayload?,
     launchBarState: LaunchBarPayload?,
     launchBarPluginEntries: List<LaunchBarItem>,
-    //modules: List<BaseModule>,
     badges: List<AppLineBadge>,
     setWidgetGridAutoColumns: (Int) -> Unit,
     launcherState: Boolean,
-    isCovered: Boolean = false   // true if we dont need the Idle to render
+    isCovered: Boolean = false
 ) {
     val theme = PluginManager.getTheme()!!
-    LaunchedEffect(isCovered) {
-        if (isCovered) return@LaunchedEffect
-    }
+    if (isCovered) return
+
     Background()
 
-    Column(Modifier.fillMaxSize()) {
+    // Theme model already stores this as an enum (LaunchBarPosition).
+    val launchBarPosition = theme.style.launchBar.position
 
-        // Partition widgets once into sections
+    val showLaunchBar = launchBarState != null && launchBarPluginEntries.isNotEmpty()
+
+    when (launchBarPosition) {
+        LaunchBarPosition.LEFT, LaunchBarPosition.RIGHT -> {
+            Row(Modifier.fillMaxSize()) {
+                if (showLaunchBar && launchBarPosition == LaunchBarPosition.LEFT) {
+                    LaunchBarRail(theme, launchBarPluginEntries)
+                }
+
+                Box(Modifier.weight(1f).fillMaxSize()) {
+                    IdleMainContent(
+                        theme = theme,
+                        widgetsState = widgetsState,
+                        statusBarState = statusBarState,
+                        advertisingState = advertisingState,
+                        badges = badges,
+                        setWidgetGridAutoColumns = setWidgetGridAutoColumns,
+                        launcherState = launcherState,
+                    )
+                }
+
+                if (showLaunchBar && launchBarPosition == LaunchBarPosition.RIGHT) {
+                    LaunchBarRail(theme, launchBarPluginEntries)
+                }
+            }
+        }
+
+        LaunchBarPosition.TOP, LaunchBarPosition.BOTTOM, LaunchBarPosition.NONE -> {
+            Column(Modifier.fillMaxSize()) {
+                if (showLaunchBar && launchBarPosition == LaunchBarPosition.TOP) {
+                    LaunchBarStrip(theme, launchBarPluginEntries)
+                }
+
+                Box(Modifier.weight(1f).fillMaxSize()) {
+                    IdleMainContent(
+                        theme = theme,
+                        widgetsState = widgetsState,
+                        statusBarState = statusBarState,
+                        advertisingState = advertisingState,
+                        badges = badges,
+                        setWidgetGridAutoColumns = setWidgetGridAutoColumns,
+                        launcherState = launcherState,
+                    )
+                }
+
+                if (showLaunchBar && launchBarPosition == LaunchBarPosition.BOTTOM) {
+                    LaunchBarStrip(theme, launchBarPluginEntries)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun LaunchBarRail(theme: IdleScreenLayout, items: List<LaunchBarItem>) {
+    val railWidth = theme.style.launchBar.asVerticalWidthDp?.dp ?: (theme.style.launchBar.iconSizeDp.dp * 2)
+    Box(
+        modifier = Modifier
+            .fillMaxHeight()
+            .width(railWidth)
+    ) {
+        LaunchBar(theme, items)
+    }
+}
+
+@Composable
+private fun LaunchBarStrip(theme: IdleScreenLayout, items: List<LaunchBarItem>) {
+    LaunchBar(theme, items)
+}
+
+@Composable
+private fun IdleMainContent(
+    theme: IdleScreenLayout,
+    widgetsState: List<WidgetPayload>,
+    statusBarState: StatusBarPayload?,
+    advertisingState: AdvertisingPayload?,
+    badges: List<AppLineBadge>,
+    setWidgetGridAutoColumns: (Int) -> Unit,
+    launcherState: Boolean,
+) {
+    Column(Modifier.fillMaxSize()) {
         val (systemBarWidgets, nonSystemBarWidgets) =
             widgetsState.partition { it.section == WidgetSection.SYSTEM_BAR }
 
@@ -51,18 +129,14 @@ fun IdleBody(
         val containerStyle = theme.style.widgetSectionContainer
         val gap = containerStyle.gapDp?.dp ?: 4.dp
 
-        // Recompute and cache autoColumns so non-composable callbacks can query it.
-        // NOTE: keep this assignment here so it updates as the UI measures.
         val autoCols = rememberWidgetGridAutoColumns()
         LaunchedEffect(autoCols) { setWidgetGridAutoColumns(autoCols) }
 
-        // --- System-bar widget section (very top, above StatusBar) ---
         if (systemBarWidgets.isNotEmpty()) {
             WidgetGrid(theme, systemBarWidgets, PluginManager.dispatch)
             Spacer(Modifier.height(gap))
         }
 
-        // --- Status bar + side-effect widgets (badges, card logos) ---
         statusBarState?.let { sb ->
             StatusBar(theme, sb)
 
@@ -77,58 +151,29 @@ fun IdleBody(
                                     cardLogoPos == CardLogoPosition.AFTER_STATUS_BAR.name ||
                                     cardLogoPos == CardLogoPosition.TOP_OF_SCREEN.name)
 
-                if (shouldDrawCardLogosAsWidget) {
-                    drawCardLogoAsWidget(theme)
-                }
+                if (shouldDrawCardLogosAsWidget) drawCardLogoAsWidget(theme)
 
                 val shouldDrawBadgesAsWidget =
                     badgePos != BadgeBarPosition.NONE.name && !badgeOnStatusBar
 
-                if (shouldDrawBadgesAsWidget) {
-                    drawBadgesAsWidget(theme, badges)
-                }
+                if (shouldDrawBadgesAsWidget) drawBadgesAsWidget(theme, badges)
             }
         }
 
-        // --- Top widget section (above advertising) ---
-        DrawWidgetSection(
-            theme = theme,
-            widgets = topSectionWidgets,
-            gap = gap,
-        )
+        DrawWidgetSection(theme, topSectionWidgets, gap)
 
-        // Middle: advertising fills remaining space; if none, spacer keeps bottom anchored
         if (advertisingState != null) {
-            Box(modifier = Modifier.weight(1f)) {
+            Box(modifier = Modifier.weight(1f)){
                 Advertising(theme, advertisingState)
             }
         } else {
             Spacer(Modifier.weight(1f))
         }
 
-        // --- Bottom widget + LaunchBar section ---
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .wrapContentHeight(unbounded = true)
-        ) {
-
-            DrawWidgetSection(
-                theme = theme,
-                widgets = bottomSectionWidgets,
-                gap = gap,
-            )
-
-            launchBarPluginEntries.let {
-                launchBarState?.let { baseLaunchBar ->
-                    LaunchBar(theme, launchBarPluginEntries)
-                }
-            }
-        }
+        DrawWidgetSection(theme, bottomSectionWidgets, gap)
     }
 
-    // Wandering sprites over idle screen, driven by all active spriteConfigs
-    RenderIdleSprites( isLauncherOpen = launcherState)
+    RenderIdleSprites(isLauncherOpen = launcherState)
 }
 
 @Composable
@@ -154,4 +199,3 @@ fun DrawWidgetSection(
     draw(normal)
     draw(pinnedBottom)
 }
-
