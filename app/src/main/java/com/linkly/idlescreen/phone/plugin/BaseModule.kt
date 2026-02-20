@@ -550,7 +550,7 @@ fun launchScreen(screen: @Composable (modifier: Modifier, onExit:(Boolean) -> Un
         key: String,
         icon: String?,
         text: String?,
-        onClick: Action? ,
+        onClick: Action?,
         badgeValue: Int?,
         badgeDotStyleOverride: BadgeDotStyle?,
         iconGreyedOut: Boolean?,
@@ -569,7 +569,7 @@ fun launchScreen(screen: @Composable (modifier: Modifier, onExit:(Boolean) -> Un
             iconGreyedOut,
             iconRotation,
             iconAlpha,
-            iconOverlay,
+            iconOverlay
         )
     }
     override fun removeStatusBarBadge(key: String) {

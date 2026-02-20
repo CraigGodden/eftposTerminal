@@ -113,9 +113,10 @@ class TestModule : BaseModule() {
             text,
             action,
             badgeValue = internationalCardReadCount,
-            iconOverlay = "❌"
+            iconOverlay = "🚫️",)
 
-        )
+
+
 //        val key2 = "intlCards2"
 //        updateStatusBarBadge(key2, icon, text)
     }

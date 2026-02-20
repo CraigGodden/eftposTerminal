@@ -38,6 +38,7 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.zIndex
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.EncodeHintType
 import com.google.zxing.qrcode.QRCodeWriter
@@ -616,7 +617,7 @@ fun SimpleIconOrEmoji(
     iconValue: String,
     size: Dp,
     modifier: Modifier = Modifier,
-    iconOverlay: String?= null,
+    iconOverlay: String?= null
 ) {
     if (iconValue.isBlank()) return
     val baseModifier = modifier.size(size)
@@ -627,42 +628,48 @@ fun SimpleIconOrEmoji(
     if (looksLikePath) {
         // Normal asset icon
         Box(
-            modifier = Modifier,
-        ) {
-            SimpleSquareImage(path = asset(iconValue), size = size, modifier = baseModifier)
-
-            if (iconOverlay != null) {
-                Text(
-                    text = iconOverlay,
-                    fontSize = (size.value * 0.85f).sp,
-                )
-            }
-        }
-    } else {
-        // Treat as emoji / text icon. Use a font size slightly smaller than the box height
-        // so the glyph is large but not clipped.
-        val fontSize = (size.value * 0.85f).sp
-
-        Box(
             modifier = baseModifier,
-         //   contentAlignment = Alignment.Center
-        ) {
-            Text(
-                text = iconValue,
-                fontSize = fontSize,
-                color = Color.White,
-            )
-            if (iconOverlay != null) {
-                Log.d("emoji", "Overlaying emoji: $iconOverlay")
+         ) {
+            // Base icon
+            SimpleSquareImage(path = asset(iconValue), size = size, modifier = Modifier.matchParentSize())
 
-                Text(
-                    text = iconOverlay,
-                    fontSize = fontSize,
+             if (iconOverlay != null) {
+                 Text(
+                     text = iconOverlay,
+                    // Make it clearly an overlay and not participate in normal layout flow
+                    modifier = Modifier
+                        .align(Alignment.Center)
+                        .zIndex(1f),
+                    fontSize = (size.value).sp,
                     color = Color.White,
-                )
-            }
-        }
-    }
+                 )
+             }
+         }
+     } else {
+         // Treat as emoji / text icon. Use a font size slightly smaller than the box height
+         // so the glyph is large but not clipped.
+         val fontSize = (size.value * 0.85f).sp
+
+         Box(
+             modifier = baseModifier,
+         ) {
+             Text(
+                 text = iconValue,
+                 fontSize = fontSize,
+                 color = Color.White,
+             )
+             if (iconOverlay != null) {
+                 Text(
+                     text = iconOverlay,
+                     modifier = Modifier
+                        .align(Alignment.TopStart)
+                        .zIndex(1f),
+                     fontSize = fontSize,//(size.value * 0.85f).sp,
+                     color = Color.White,
+                 )
+             }
+         }
+     }
 }
 
 @Composable

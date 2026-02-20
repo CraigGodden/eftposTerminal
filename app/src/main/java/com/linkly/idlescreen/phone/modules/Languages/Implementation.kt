@@ -101,7 +101,7 @@ class Languages : BaseModule() {
             updateStatusBarBadge(
                 key = lang.name+ "_Badge",
                 icon = lang.flag,
-                iconOverlay = "❌",
+            //    iconOverlay = "❌",
                 iconGreyedOut = getLanguage().isoCode != lang.isoCode,
                 iconRotation = if (getLanguage().isoCode == lang.isoCode) 0f else 90f,
                 text = "",

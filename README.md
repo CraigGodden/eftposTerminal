@@ -93,20 +93,29 @@ PayApp
 - implement default directories
 - generate theme manifest using ModuleVars
 
-- may need to remove widget timeouts? 
 
-- landscape sections?
-- launchBar on left or right.
+
+
 - add allowBadge etc to every module.
 - icon Overlay text from widgets and badge through to the Emoji Renderer.
-
+- TxnRef Module
+- Physical Keyboard input etc
+- may need to remove widget timeouts? or Fix it to work!
 
 - doco theme
 - doTx API  --> Scott
 - DoREstCall --> Scott
 
+Layout
+- landscape sections?
+- launchBar on left or right.
+- columns or rows?
 
-- 
+
+
+### Changes Made
+- iconOverlay in badges and SimpleEmoji- allows Emohi over emoji
+- language Module interface to TMS
 
 
 
