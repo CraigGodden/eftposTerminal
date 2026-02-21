@@ -92,6 +92,7 @@ PayApp
 
 - implement default directories
 - generate theme manifest using ModuleVars
+- physical keyboard input
 
 
 
@@ -117,6 +118,11 @@ Layout
 - language Module interface to TMS
 - date now adheres to show instead of aboveTime for removing it.
 - allowBadge etc is now a part of the Manifest. SupportBadges is fixed bool from Module only
+- defaultSection in widgets style defines where module widgets go by default
+  - modules can override this, but probably not a good idea!
+- leftPane and rightPane sections added to the layout
+  - defined in widget width
+
 
 
 

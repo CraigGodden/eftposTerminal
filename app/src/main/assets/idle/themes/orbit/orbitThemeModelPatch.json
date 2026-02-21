@@ -2,7 +2,53 @@
   "style": {
     "widgets": {
       "cornerRadiusDp": 16,
-      "borderWidthDp": 2
+      "borderWidthDp": 2,
+      "defaultSection": "RIGHT_PANE"
+    },
+    "timeLine": {
+      "timeFormat": "HH:mm a",
+      "show": false
+    },
+    "dateLine": {
+      "show": false
+    },
+    "cardLogoBar": {
+      "iconSizeDp": 20,
+      "position": "BOTTOM_OF_SCREEN"
+    },
+
+    "badgeBar": {
+      "position": "ON_STATUS_BAR",
+      "centreBadgesOnRow": true,
+      "badge": {
+        "iconSizeDp": 16
+      }
+    },
+    "launchBar": {
+      "position": "LEFT",
+      "centreItemsOnRow": true,
+      "asVerticalWidthDp": null,
+      "asVerticalWidthWidget": 1
+    },
+    "leftPane": {
+      "widthInWidgets": 0,
+      "heightDp": 0,
+      "background": null,
+      "paddingDp": 8,
+      "borderColor": "#66FFFFFF",
+      "borderWidthDp": 1,
+      "cornerRadiusDp": 16,
+      "mustFit:": "false"
+    },
+    "rightPane": {
+      "widthInWidgets": 1,
+      "heightDp": 0,
+      "background": "#22000000",
+      "paddingDp": 8,
+      "borderColor": "#33FFFFFF",
+      "borderWidthDp": 1,
+      "cornerRadiusDp": 16,
+      "mustFit": "true"
     }
   },
   "colors": {

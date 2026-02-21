@@ -83,6 +83,25 @@ data class Background(val image: String, val scale: Scale, val dimOverlay: Doubl
 
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable
+data class SidePaneStyle(
+    // Pane is visible only when widthInWidgets is non-null and > 0.
+    // Actual width is widthInWidgets * getWidgetWidth().
+    val widthInWidgets: Int? = null,
+    // Height rules are handled by the host:
+    // - null/0 => fillMaxHeight
+    // - >0 => fixed height in dp
+    val heightDp: Int? = null,
+    // Optional styling
+    val background: String? = null,
+    val paddingDp: Int = 0,
+    val borderColor: String? = null,
+    val borderWidthDp: Int = 0,
+    val cornerRadiusDp: Int = 0,
+    val mustFit: Boolean = false  // if true, widgets that are too wide are rejected
+)
+
+@SuppressLint("UnsafeOptInUsageError")
+@Serializable
 data class Style(
     val background: Background,
     val statusBar: StatusBarStyle,
@@ -90,6 +109,8 @@ data class Style(
     val widgets: WidgetsStyle,
     val advertising: AdvertisingStyle,
     val widgetSectionContainer: WidgetSectionContainerStyle = WidgetSectionContainerStyle(),
+    val leftPane: SidePaneStyle? = null,
+    val rightPane: SidePaneStyle? = null,
     val badgeBar: BadgeBarStyle? = null,
     val badgeDot: BadgeDotStyle? = null,
     val cardLogoBar: CardLogoBarStyle? = null,
@@ -232,6 +253,7 @@ data class LaunchBarStyle(
     val iconGapDp: Int = 6,
     val position: LaunchBarPosition = LaunchBarPosition.BOTTOM,
     val asVerticalWidthDp: Int? = null,
+    val asVerticalWidthWidget: Int? = null,  // be the size of a widget to look like a sidebar
     val centreItemsOnRow: Boolean = true,
 
   //  val autoBuild: Boolean? = false,
@@ -262,7 +284,8 @@ data class WidgetsStyle(
     val topCornerRadiusDp: Int? = null,
     val bottomCornerRadiusDp: Int? = null,
     val borderColor: String? = null,
-    val borderWidthDp: Int = 0
+    val borderWidthDp: Int = 0,
+    val defaultSection: String = WidgetSection.BOTTOM.name
 )
 
 @SuppressLint("UnsafeOptInUsageError")
@@ -347,7 +370,7 @@ data class CardLogoBarStyle(
     val scrollSpeedMs: Int? = null,
     // Optional default position for card logos when not overridden by payload
     // (e.g. "BEFORE_BANNER", "AFTER_BANNER", "AFTER_DATE", "AFTER_BADGES", "BOTTOM_OF_SCREEN", "NONE").
-    val position: String? = null,
+    val position: CardLogoPosition = CardLogoPosition.BEFORE_BANNER,
     // Optional horizontal gap between card logos, in dp; if null, defaults to 6dp.
     val horizontalGapDp: Int? = null,
 )

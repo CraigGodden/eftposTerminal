@@ -129,7 +129,6 @@ private fun SecondaryDisplayContent(
                 WidgetGrid(
                     theme = theme,
                     widgets = widgets,
-                    dispatch = dispatch,
                     useSecondaryScreen = true
                 )
             }

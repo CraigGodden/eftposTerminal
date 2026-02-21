@@ -134,7 +134,7 @@ class Languages : BaseModule() {
             widgetAppId = "language_demo",
             newRender = widgetRender2,
             spanColumns = 1,
-            section = WidgetSection.BOTTOM,
+          //  section = WidgetSection.BOTTOM,
         )
 
     }

@@ -153,7 +153,7 @@ interface ModuleContract {
         newRender: RenderNode,
         onClick: IdleAction? = null,
         spanColumns: Int = 1,
-        section: WidgetSection = WidgetSection.BOTTOM,
+        section: WidgetSection? = null,
         pinToTop: Boolean = false,
         pinToBottom: Boolean = false,
         backgroundColor: String? = null,

@@ -512,7 +512,15 @@ fun launchScreen(screen: @Composable (modifier: Modifier, onExit:(Boolean) -> Un
      * preserved.
      */
     fun updateWidget(appId: String, render: RenderNode, spanColumns: Int = 1,onClick: Action? = null) {
-        appCallbacks?.updateWidget(appId, render, onClick, spanColumns = spanColumns)
+
+        updateWidget(
+            widgetAppId = appId,
+            newRender = render,
+            onClick = onClick,
+            spanColumns = spanColumns
+        )
+
+     //   appCallbacks?.updateWidget(appId, render, onClick, spanColumns = spanColumns)
     }
     // ---- Convenience helpers that do NOT require stored state (just PluginManager)
     override fun updateWidget(
@@ -520,7 +528,7 @@ fun launchScreen(screen: @Composable (modifier: Modifier, onExit:(Boolean) -> Un
         newRender: RenderNode,
         onClick: Action?,
         spanColumns: Int,
-        section: WidgetSection,
+        section: WidgetSection?,
         pinToTop: Boolean,
         pinToBottom: Boolean,
         backgroundColor: String?,
@@ -529,12 +537,30 @@ fun launchScreen(screen: @Composable (modifier: Modifier, onExit:(Boolean) -> Un
     ) {
         if (!allowWidget) return
 
+        // Resolve widget section:
+        // - prefer explicit section from caller
+        // - else map the theme's widgets.defaultSection (String) to WidgetSection
+        // - else fallback to BOTTOM
+        val themeDefaultSection: WidgetSection? = PluginManager.getTheme()
+            ?.style
+            ?.widgets
+            ?.defaultSection
+            ?.trim()
+            ?.takeIf { it.isNotEmpty() }
+            ?.let { raw ->
+                WidgetSection.entries.firstOrNull { it.name.equals(raw, ignoreCase = true) }
+            }
+
+        val widgetSection: WidgetSection = section ?: themeDefaultSection ?: WidgetSection.BOTTOM
+
         appCallbacks?.updateWidget(
             widgetAppId,
             newRender,
             onClick,
             spanColumns,
-            section,
+
+            widgetSection,
+
             pinToTop,
             pinToBottom,
             backgroundColor,

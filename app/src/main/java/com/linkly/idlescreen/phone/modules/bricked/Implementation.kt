@@ -41,7 +41,7 @@ class BrickedModule : BaseModule() {
                 widgetAppId = brickedName,
                 newRender = node,
                 spanColumns = -1,
-                section = WidgetSection.TOP,
+         //       section = WidgetSection.TOP,
                 pinToTop = true,
             )
         }

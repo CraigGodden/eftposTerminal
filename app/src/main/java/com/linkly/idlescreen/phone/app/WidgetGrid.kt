@@ -52,6 +52,8 @@ import kotlin.text.get
 import kotlin.text.orEmpty
 
 
+private val targetWidgetWidth: Dp = 110.dp
+fun getWidgetWidth(): Dp = targetWidgetWidth
 
 //--- Helper to apply alpha and rotation modifiers based on widget configuration
 private fun getIconModifierForWidgets(alpha: Float?, rotationDegrees: Float?, greyedOut: Boolean?): Modifier{
@@ -71,7 +73,7 @@ private fun getIconModifierForWidgets(alpha: Float?, rotationDegrees: Float?, gr
 
 
 @Composable
-fun rememberWidgetGridAutoColumns( targetWidgetWidth: Dp = 110.dp): Int {
+fun rememberWidgetGridAutoColumns( ): Int {
     val configuration = LocalConfiguration.current
     val screenWidthDp = configuration.screenWidthDp.dp
     return (screenWidthDp / targetWidgetWidth)
@@ -93,7 +95,6 @@ fun WidgetGridRenderNodeViewBridge(
 private fun RenderNodeView(
     node: RenderNode,
     theme: IdleScreenLayout,
-   // dispatch: (Action?) -> Unit
 ) {
     val dispatch = PluginManager.dispatch
     fun resolveNodeTextStyle(node: RenderNode): TextStyle {
@@ -1052,9 +1053,9 @@ private fun RenderNodeView(
 fun WidgetGrid(
     theme: IdleScreenLayout,
     widgets: List<WidgetPayload>,
-    dispatch: (Action?) -> Unit,
     useSecondaryScreen: Boolean = false,
-    ) {
+    columnsOverride: Int? = null,
+) {
     val section = theme.style.secondaryScreen
         ?.takeIf { useSecondaryScreen }
         ?.widgetSectionContainer
@@ -1081,12 +1082,11 @@ fun WidgetGrid(
         ws = theme.style.secondaryScreen?.widgets ?: ws
     }
 
-    // Use widget card style from theme so cards stand out
-
-    // (Card styling handled by RenderWidget)
-
-    // --- Dynamic columns based on screen width ---
-    val columns = rememberWidgetGridAutoColumns()
+    // --- Columns ---
+    // Old behaviour: fixed-width columns based on targetWidgetWidth.
+    // - In "main" layouts we still choose the number of columns to fit the screen.
+    // - For side panes caller can force a fixed column count.
+    val columns = columnsOverride?.coerceAtLeast(1) ?: rememberWidgetGridAutoColumns()
 
     // Normalize spans: -1 means full-width (columns), otherwise clamp to [1, columns]
     data class NormalizedWidget(
@@ -1098,18 +1098,12 @@ fun WidgetGrid(
         val requested = if (w.spanColumns == -1) columns else w.spanColumns
         val span = requested.coerceIn(1, columns)
 
-
         NormalizedWidget(
             payload = if (span != w.spanColumns) w.copy(spanColumns = span) else w,
             span = span
         )
     }
 
-    // Build rows in a way that packs widgets to fill gaps as much as possible.
-    // Strategy:
-    // 1. Sort by span ascending so smaller widgets are placed first.
-    // 2. Greedily place widgets in each row until no more fit.
-    // 3. Move to next row and repeat.
     fun buildPackedRows(items: List<NormalizedWidget>): List<List<NormalizedWidget>> {
         val remaining = items.toMutableList()
         val rows = mutableListOf<List<NormalizedWidget>>()
@@ -1117,7 +1111,6 @@ fun WidgetGrid(
             var used = 0
             val row = mutableListOf<NormalizedWidget>()
 
-            // Iterate over a snapshot so we can remove from remaining as we go.
             val iter = remaining.iterator()
             while (iter.hasNext()) {
                 val w = iter.next()
@@ -1129,8 +1122,6 @@ fun WidgetGrid(
                 }
             }
 
-            // If we couldn't place anything (shouldn't happen because every span>=1 and columns>=1),
-            // place the first remaining item to avoid infinite loop.
             if (row.isEmpty()) {
                 val w = remaining.removeAt(0)
                 rows += listOf(w)
@@ -1142,6 +1133,9 @@ fun WidgetGrid(
     }
 
     val rows = buildPackedRows(normalized)
+
+    // Fixed cell width for the old behaviour.
+    val cellWidth = getWidgetWidth()
 
     Box(
         modifier = Modifier
@@ -1161,30 +1155,27 @@ fun WidgetGrid(
         ) {
             rows.forEachIndexed { rowIndex, rowWidgets ->
                 if (rowIndex > 0) Spacer(Modifier.height(gap))
+
+                // Keep the row full-width so panes and center sections align the same.
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.Top
                 ) {
-                    val totalSpan = rowWidgets.sumOf { it.span }
                     rowWidgets.forEach { item ->
                         val widget = item.payload
                         val span = item.span
+                        val w = (cellWidth * span)
 
                         RenderWidget(
                             widget = widget,
                             theme = theme,
                             modifier = Modifier
-                                .weight(span.toFloat())
+                                .width(w)
                                 .padding(horizontal = gap / 2),
                             contentPadding = 8.dp,
                             clickable = true,
                             widgetStyle = ws,
                         )
-                    }
-                    // If total span is less than columns, pad remaining space for even spacing
-                    val remainingSpan = (columns - totalSpan).coerceAtLeast(0)
-                    repeat(remainingSpan) {
-                        Spacer(Modifier.weight(1f))
                     }
                 }
             }

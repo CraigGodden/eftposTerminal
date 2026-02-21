@@ -95,10 +95,7 @@ class Weather : BaseModule() {
                 )
             ),
             rows = listOf(
-//                RenderNode(
-//                    type = RenderType.SECTION_HEADER,
-//                    text = "Today"
-//                ),
+
                 RenderNode(
                     type = RenderType.METRIC_ROW,
                     metric = RenderMetricConfig(
@@ -107,25 +104,19 @@ class Weather : BaseModule() {
                     )
                 )
                ,
-//                RenderNode(
-//                    type = RenderType.ROW,
-//                    children = listOf(
-//                        RenderNode(type = RenderType.IMAGE, file = "icons/pay.png", size = "SMALL",
-//                            onClick = Action(
-//                                type = ActionType.LAUNCH_APP,
-//                                appId = ""
-//                            )
-//
-//                        ),
-//                        RenderNode(type = RenderType.IMAGE, file = "icons/pay.png", size = "SMALL"),
-//                        RenderNode(type = RenderType.IMAGE, file = "icons/pay.png", size = "SMALL"),
-//                    )
-//                )
             )
         )
 
         // test that widgets fill the gaps!
-        updateWidget(appId = "weather", render = widgetRender, spanColumns = 1, onClick = Action( type = ActionType.LAUNCH_APP, appId = manifest.moduleId ) )
+        updateWidget(appId = "weather",
+            render = widgetRender,
+            spanColumns = 1,
+            onClick = Action( type = ActionType.LAUNCH_APP, appId = manifest.moduleId )
+        )
+
+
+
+
 //        updateWidget(appId = "weather2", render = widgetRender, spanColumns = -1, )
 //        updateWidget(appId = "weather3", render = widgetRender, spanColumns = 1, )
 //        updateWidget(appId = "weather4", render = widgetRender, spanColumns = 1, )

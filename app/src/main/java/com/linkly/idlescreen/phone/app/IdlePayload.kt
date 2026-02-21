@@ -197,6 +197,8 @@ enum class WidgetSection {
     SYSTEM_BAR, // Widgets drawn in a dedicated strip above the system bar/time row
     TOP,        // Widgets between system bar and advertising
     BOTTOM,     // Widgets between advertising and launch bar
+    LEFT_PANE,  // Widgets drawn in a left side pane
+    RIGHT_PANE, // Widgets drawn in a right side pane
     SECONDARY_SCREEN,
     NONE
 }

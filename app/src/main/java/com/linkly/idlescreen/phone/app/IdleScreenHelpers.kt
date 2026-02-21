@@ -80,13 +80,13 @@ fun drawCardLogoAsWidget(theme: IdleScreenLayout) {
     var pinToBottom = false
     var pinToTop = false
 
-    val ws = if (theme.style.cardLogoBar?.position == CardLogoPosition.BOTTOM_OF_SCREEN.name) {
+    val ws = if (theme.style.cardLogoBar?.position == CardLogoPosition.BOTTOM_OF_SCREEN) {
         pinToBottom = true
         WidgetSection.BOTTOM
     } else
     {
         pinToTop = true;
-        if (theme.style.cardLogoBar?.position == CardLogoPosition.TOP_OF_SCREEN.name)
+        if (theme.style.cardLogoBar?.position == CardLogoPosition.TOP_OF_SCREEN)
         {
             WidgetSection.SYSTEM_BAR
         }

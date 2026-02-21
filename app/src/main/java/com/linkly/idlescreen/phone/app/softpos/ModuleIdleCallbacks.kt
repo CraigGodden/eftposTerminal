@@ -109,7 +109,7 @@ class ModuleIdleCallbacks(
         newRender: RenderNode,
         onClick: Action?,
         spanColumns: Int,
-        section: WidgetSection,
+        section: WidgetSection?,
         pinToTop: Boolean,
         pinToBottom: Boolean,
         backgroundColor: String?,
@@ -121,13 +121,28 @@ class ModuleIdleCallbacks(
         val now = System.currentTimeMillis()
         val hasMatch = state.widgetsState.value.any { it.appId == appId }
 
+        // Theme default is stored as a String; map it to WidgetSection (case-insensitive)
+        val themeDefaultSection: com.linkly.idlescreen.phone.app.WidgetSection? = PluginManager.getTheme()
+            ?.style
+            ?.widgets
+            ?.defaultSection
+            ?.trim()
+            ?.takeIf { it.isNotEmpty() }
+            ?.let { raw ->
+                com.linkly.idlescreen.phone.app.WidgetSection.entries
+                    .firstOrNull { it.name.equals(raw, ignoreCase = true) }
+            }
+
+        val widgetSection: com.linkly.idlescreen.phone.app.WidgetSection =
+            section ?: themeDefaultSection ?: com.linkly.idlescreen.phone.app.WidgetSection.BOTTOM
+
         state.widgetsState.value = if (hasMatch) {
             state.widgetsState.value.map { widget ->
                 if (widget.appId == appId) widget.copy(
                     render = newRender,
                     onClick = onClick ?: widget.onClick,
                     spanColumns = spanColumns,
-                    section = section,
+                    section = widgetSection,
                     pinToTop = pinToTop,
                     pinToBottom = pinToBottom,
                     backgroundColor = backgroundColor ?: widget.backgroundColor,
@@ -141,7 +156,7 @@ class ModuleIdleCallbacks(
                 render = newRender,
                 onClick = onClick,
                 spanColumns = spanColumns,
-                section = section,
+                section = widgetSection,
                 pinToTop = pinToTop,
                 pinToBottom = pinToBottom,
                 backgroundColor = backgroundColor,

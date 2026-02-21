@@ -91,7 +91,7 @@ class TestModule : BaseModule() {
             widgetAppId = thankYouWidgetId,
             newRender = widgetRender,
             spanColumns = 1,
-            section = WidgetSection.BOTTOM,
+        //    section = WidgetSection.BOTTOM,
             autoDismissAfterMs = 2000
         )
 
@@ -252,7 +252,7 @@ class TestModule : BaseModule() {
             widgetAppId = "banner", // reuse the same ID so this replaces the banner demo
             newRender = widgetRender,
             spanColumns = -1,                // full width (auto-columns)
-            section = WidgetSection.TOP,    // put it in the main/top section so it can fill the screen
+      //      section = WidgetSection.TOP,    // put it in the main/top section so it can fill the screen
             pinToTop = true,
             backgroundColor = "#00000000",
             showBorder = false
@@ -357,7 +357,7 @@ class TestModule : BaseModule() {
             widgetAppId = "basket_plus_minus",
             newRender = getBasketNodeWidgetUpdated(),
             spanColumns = 1,
-            section = WidgetSection.BOTTOM,
+        //    section = WidgetSection.BOTTOM,
         )
     }
 
@@ -391,7 +391,7 @@ class TestModule : BaseModule() {
             widgetAppId = "mute_toggle",
             newRender = widgetRender,
             spanColumns = 1,
-            section = WidgetSection.BOTTOM,
+       //     section = WidgetSection.BOTTOM,
         )
     }
 
@@ -487,7 +487,7 @@ class TestModule : BaseModule() {
             widgetAppId = "smiley_rating",
             newRender = widgetRender,
             spanColumns = 3,
-            section = WidgetSection.BOTTOM,
+    //       section = WidgetSection.BOTTOM,
         )
     }
 
@@ -619,7 +619,7 @@ class TestModule : BaseModule() {
             widgetAppId = "carousel_demo",
             newRender = widgetRender,
             spanColumns = -1,
-            section = WidgetSection.TOP,
+     //       section = WidgetSection.TOP,
             pinToTop = true,
             backgroundColor = "#00000000",
             showBorder = false,

@@ -48,8 +48,10 @@ fun CardLogoSection(
     val cardLogoBarStyle = theme.style.cardLogoBar
 
     // Determine effective position from theme; default to NONE if not set
-    val themePosStr: String = cardLogoBarStyle?.position ?: "NONE"
-    val effectivePosition = CardLogoPosition.valueOf(themePosStr)
+  //  val themePosStr: String = cardLogoBarStyle?.position ?: CardLogoPosition.NONE.name
+    //val effectivePosition = CardLogoPosition.valueOf(themePosStr)
+
+    val effectivePosition = cardLogoBarStyle?.position ?: CardLogoPosition.NONE
     if (!forcedDraw) {
         if (effectivePosition != position) {
             return

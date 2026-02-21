@@ -137,14 +137,14 @@
       "alignment": "CENTER",
       "textStyleRef": "time",
       "timeFormat": "HH:mm a",
-      "show": false
+      "show": true
     },
     "dateLine": {
       "alignment": "CENTER",
       "textStyleRef": "date",
       "dateFormat": "dd MMM yyyy",
       "aboveTime": true,
-      "show": false
+      "show": true
     },
     "buttons": {
       "menuButton": {
@@ -221,7 +221,7 @@
     },
     "cardLogoBar": {
       "iconSizeDp": 56,
-      "position": "NONE",
+      "position": "BOTTOM_OF_SCREEN",
       "scrollSpeed": 30000,
       "borderColor": "cardLogoBarBorder",
       "borderWidthDp": 0,
@@ -243,9 +243,10 @@
       "buttonStyleRef": "glass",
       "heightDp": 0,
       "wrapContentHeight": true,
-      "position": "LEFT",
+      "position": "BOTTOM",
       "centreItemsOnRow": true,
-      "asVerticalWidthDp": null
+      "asVerticalWidthDp": null,
+      "asVerticalWidthWidget": null
     },
     "widgetSectionContainer": {
       "background": "widgetSectionBackground",
@@ -263,7 +264,8 @@
       "topCornerRadiusDp": 16,
       "bottomCornerRadiusDp": 16,
       "borderColor": "widgetBorder",
-      "borderWidthDp": 1
+      "borderWidthDp": 1,
+      "defaultSection": "BOTTOM"
     },
     "advertising": {
       "cornerRadiusDp": 0,
@@ -275,42 +277,6 @@
       "borderWidthDp": 0,
       "background": "advertisingBackground"
     },
-    "linkly": {
-      "poweredBy": {
-        "position": "BOTTOM_CENTER",
-        "imageSizeDp": 16,
-        "imageName": "icons/poweredbylinkly2.png"
-      }
-
-    },
-
-    "eftpos": {
-
-      "textStyle": "eftposTextStyle",
-      "background": "eftpos",
-
-      "accountScreen":{
-
-      },
-
-      "getCard": {
-        "CardlogoPosition": "TOP_LEFT",
-        "TapoImageIcon": "icons/eftpos.png",
-        "TapImagePostion": "BOTTOM_RIGHT"
-
-      }
-
-    },
-
-
-    "modules": {
-      "Bricked": {
-        "displayType": "SPRITES",
-        "background": "brickedBackground"
-      }
-
-    },
-
     "buttonStyles": {
       "glass": {
         "paddingHorizontalDp": 9,
@@ -405,7 +371,6 @@
         "iconSizeDp": 40
       }
     },
-
     "secondaryScreen": {
       "widgetSectionContainer": {
         "background": "secondaryScreenBackground",
@@ -429,7 +394,61 @@
       "widthDp": 0,
       "exists": true,
       "showLastOnly": false
+    },
+    "leftPane": {
+      "widthInWidgets": 0,
+      "heightDp": 0,
+      "background": null,
+      "paddingDp": 8,
+      "borderColor": "#66FFFFFF",
+      "borderWidthDp": 1,
+      "cornerRadiusDp": 16
+    },
+    "rightPane": {
+      "widthInWidgets": 0,
+      "heightDp": 0,
+      "background": "#22000000",
+      "paddingDp": 8,
+      "borderColor": "#33FFFFFF",
+      "borderWidthDp": 1,
+      "cornerRadiusDp": 16
+    },
+    "linkly": {
+      "poweredBy": {
+        "position": "BOTTOM_CENTER",
+        "imageSizeDp": 16,
+        "imageName": "icons/poweredbylinkly2.png"
+      }
+
+    },
+
+    "eftpos": {
+
+      "textStyle": "eftposTextStyle",
+      "background": "eftpos",
+
+      "accountScreen":{
+
+      },
+
+      "getCard": {
+        "CardlogoPosition": "TOP_LEFT",
+        "TapoImageIcon": "icons/eftpos.png",
+        "TapImagePostion": "BOTTOM_RIGHT"
+
+      }
+
+    },
+
+
+    "modules": {
+      "Bricked": {
+        "displayType": "SPRITES",
+        "background": "brickedBackground"
+      }
+
     }
+
   },
   "colors": {
     "primary": "blueGray",
