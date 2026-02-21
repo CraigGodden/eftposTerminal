@@ -224,13 +224,12 @@ private fun SidePane(
 @Composable
 private fun LaunchBarRail(theme: IdleScreenLayout, items: List<LaunchBarItem>) {
 
-    val asWidgetWidth = theme.style.launchBar.asVerticalWidthWidget
-
-    var railWidth = theme.style.launchBar.asVerticalWidthDp?.dp ?: (theme.style.launchBar.iconSizeDp.dp * 2)
-
-    if (asWidgetWidth!= null) {
-       railWidth = (getWidgetWidth() * asWidgetWidth)
-    }
+    val railWidth =
+        theme.style.launchBar.asVerticalWidthWidget?.let { multiplier ->
+            getWidgetWidth() * multiplier
+        }
+            ?: theme.style.launchBar.asVerticalWidthDp?.dp
+            ?: (theme.style.launchBar.iconSizeDp.dp * 2)
 
 
 
@@ -288,8 +287,8 @@ private fun IdleMainContent(
             StatusBar(theme, sb)
 
             val cardLogoPos = theme.style.cardLogoBar?.position ?: CardLogoPosition.NONE.name
-            val badgePos = theme.style.badgeBar?.position ?: BadgeBarPosition.NONE.name
-            val badgeOnStatusBar = (badgePos == BadgeBarPosition.ON_STATUS_BAR.name)
+            val badgePos = theme.style.badgeBar?.position ?: BadgeBarPosition.NONE
+            val badgeOnStatusBar = (badgePos == BadgeBarPosition.ON_STATUS_BAR)
 
             LaunchedEffect(cardLogoPos, badgePos) {
                 val shouldDrawCardLogosAsWidget =
@@ -302,7 +301,7 @@ private fun IdleMainContent(
                     drawCardLogoAsWidget(theme)
 
                 val shouldDrawBadgesAsWidget =
-                    badgePos != BadgeBarPosition.NONE.name && !badgeOnStatusBar
+                    badgePos != BadgeBarPosition.NONE && !badgeOnStatusBar
 
                 if (shouldDrawBadgesAsWidget) drawBadgesAsWidget(theme, badges)
             }

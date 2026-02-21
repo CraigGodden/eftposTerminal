@@ -26,10 +26,11 @@ fun BadgeBarSection(
 
     // Respect theme.styles.badgeBar.position: only draw badges on the status bar
     // when position is ON_STATUS_BAR (or absent for backward compatibility).
+
     val badgePosition = badgeBarStyle?.position
-    if (badgePosition != null && !badgePosition.equals("ON_STATUS_BAR", ignoreCase = true)) {
-        return
-    }
+
+    if (badgePosition == BadgeBarPosition.NONE ||
+        badgePosition!= BadgeBarPosition.ON_STATUS_BAR) return
 
     // Resolve dot style from theme.style.badgeBar.badgeDot
     val themeDot = theme.style.badgeDot //badgeBarStyle?.badgeDot

@@ -128,7 +128,8 @@
       "rowGapDp": 8,
       "borderColor": "statusBarBorder",
       "borderWidthDp": 1,
-      "paddingDp": 12,
+      "heightPaddingDp": 2,
+      "widthPaddingDp": 10,
       "topCornerRadiusDp": 0,
       "bottomCornerRadiusDp": 24,
       "menuButtonPosition": "RIGHT_OF_BANNER"
@@ -148,7 +149,7 @@
     },
     "buttons": {
       "menuButton": {
-        "iconSizeDp": 48,
+        "iconSizeDp": 36,
         "paddingDp": 6,
         "cornerRadiusDp": 10,
         "icon": "⚙\uFE0F",
@@ -226,6 +227,8 @@
       "borderColor": "cardLogoBarBorder",
       "borderWidthDp": 0,
       "cornerRadiusDp": 0,
+      "horizontalGapDp": 6,
+      "verticalGapDp": 4,
       "background": "cardLogoBarBackground"
     },
     "launchBar": {
@@ -369,6 +372,15 @@
         "background": "transparent",
         "elevationDp": 0,
         "iconSizeDp": 40
+      },
+      "iconBox": {
+        "paddingHorizontalDp": 10,
+        "paddingVerticalDp": 10,
+        "cornerRadiusDp": 0,
+        "borderWidthDp": 2,
+        "borderColor": "white",
+        "backgroundColor": "#20FFFFFF",
+        "elevationDp": 0
       }
     },
     "secondaryScreen": {

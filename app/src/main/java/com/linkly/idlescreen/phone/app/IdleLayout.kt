@@ -219,7 +219,8 @@ data class StatusBarStyle(
     val borderWidthDp: Int = 0,
     val topCornerRadiusDp: Int? = null,
     val bottomCornerRadiusDp: Int? = null,
-    val paddingDp: Int = 12,
+    val heightPaddingDp: Int = 2,
+    val widthPaddingDp: Int = 10,
     val afterBannerPaddingDp: Int = 0,
     val menuButtonPosition: MenuIconPosition? = MenuIconPosition.RIGHT_OF_TIME
 )
@@ -320,7 +321,7 @@ data class WidgetSectionContainerStyle(
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable
 data class BadgeBarStyle(
-    val position: String? = null,
+    val position: BadgeBarPosition = BadgeBarPosition.ON_STATUS_BAR,
     val borderColor: String? = null,
     val borderWidthDp: Int = 0,
     val cornerRadiusDp: Int = 0,
@@ -373,6 +374,7 @@ data class CardLogoBarStyle(
     val position: CardLogoPosition = CardLogoPosition.BEFORE_BANNER,
     // Optional horizontal gap between card logos, in dp; if null, defaults to 6dp.
     val horizontalGapDp: Int? = null,
+    val verticalGapDp: Int = 4,
 )
 
 @SuppressLint("UnsafeOptInUsageError")
@@ -977,7 +979,13 @@ fun IdleScreenLayout.getButtonModifierFromStyle(
 ): Modifier {
     if (styleName.isNullOrBlank()) return Modifier
 
-    val style = styleName.let { style.buttonStyles?.get(it) }
+    val normalized = styleName.trim().lowercase()
+    // Explicit opt-out keywords (lets themes set buttonStyleRef: "none")
+    if (normalized == "none" || normalized == "off" || normalized == "false" || normalized == "null") {
+        return Modifier
+    }
+
+    val style = style.buttonStyles?.get(styleName)
 
     // If the style isn't found, optionally return a built-in default button style.
     // This keeps callers simple and ensures a consistent baseline appearance.

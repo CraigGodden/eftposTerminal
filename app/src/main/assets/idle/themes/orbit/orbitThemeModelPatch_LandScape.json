@@ -12,16 +12,28 @@
     "dateLine": {
       "show": false
     },
+    "buttons": {
+      "menuButton": {
+        "iconSizeDp": 24,
+        "paddingDp": 4
+      }
+    },
+    "statusBar": {
+      "heightPaddingDp": 2,
+      "widthPaddingDp": 10,
+      "menuButtonPosition": "RIGHT_OF_CARD_LOGO"
+    },
     "cardLogoBar": {
-      "iconSizeDp": 16,
-      "position": "BOTTOM_OF_SCREEN"
+      "iconSizeDp": 24,
+      "position": "BEFORE_BANNER"
     },
 
     "badgeBar": {
       "position": "ON_STATUS_BAR",
       "centreBadgesOnRow": true,
+      "buttonStyleRef": "none",
       "badge": {
-        "iconSizeDp": 16
+        "iconSizeDp": 24
       }
     },
     "launchBar": {
@@ -38,7 +50,7 @@
       "borderColor": "#66FFFFFF",
       "borderWidthDp": 1,
       "cornerRadiusDp": 16,
-      "mustFit:": "false"
+      "mustFit": "false"
     },
     "rightPane": {
       "widthInWidgets": 1,
@@ -48,7 +60,7 @@
       "borderColor": "#33FFFFFF",
       "borderWidthDp": 1,
       "cornerRadiusDp": 16,
-      "mustFit:": "true"
+      "mustFit": "true"
     }
   },
   "colors": {

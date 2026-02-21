@@ -110,7 +110,21 @@ fun drawCardLogoAsWidget(theme: IdleScreenLayout) {
 }
 
 fun drawBadgesAsWidget(theme: IdleScreenLayout, badges: List<AppLineBadge>) {
-    val badgeBarPosition = BadgeBarPosition.valueOf(theme.style.badgeBar?.position?:"ON_STATUS_BAR")
+
+    val badgeBarPosition = theme.style.badgeBar?.position ?: return
+    if (badgeBarPosition == BadgeBarPosition.NONE) return
+
+
+//    val badgeBarPosition: BadgeBarPosition = when (val pos = theme.style.badgeBar?.position) {
+//        null -> BadgeBarPosition.ON_STATUS_BAR
+//        is BadgeBarPosition -> pos
+//        else -> {
+//            val raw = pos.toString().trim()
+//            BadgeBarPosition.entries.firstOrNull { it.name.equals(raw, ignoreCase = true) }
+//                ?: BadgeBarPosition.ON_STATUS_BAR
+//        }
+//    }
+
 
     if (badges.isNotEmpty()) {
         // Build a widget that renders the badges using the BADGE_LIST RenderType.

@@ -124,7 +124,7 @@ class TestModule : BaseModule() {
 
         val key = "basketDemo"
         val icon = "🧺"
-        val text = "Basket\nDemo"
+        val text = "Demo"
 
 
         val action = Action(
@@ -154,9 +154,9 @@ class TestModule : BaseModule() {
         val key = "TextStyles2"
         val icon = "📗"//"icons/ant.gif"
 
-        var text = "Show\nStyles"
+        var text = "Show"
         if (showingStyles) {
-            text = "Hide\nStyles"
+            text = "Hide"
         }
         val action = Action(
             type = ActionType.CALL_MODULE,

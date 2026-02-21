@@ -39,9 +39,9 @@ class Weather : BaseModule() {
         val endText = "\u00b0C"
         if (temp in 26..<28) {
             icon = ""//""icons/rain.jpeg"
-            text = "☔️ $temp${endText} Rainy"
+            text = "☔️ $temp${endText}"
         } else {
-            text = "☀️ $temp${endText} Sunny"
+            text = "☀️ $temp${endText}"
         }
 
 //        updateStatusBarBadge(
@@ -56,7 +56,7 @@ class Weather : BaseModule() {
         updateStatusBarBadge(
             "newWeather",
             icon = "☀️",//icon,
-            text = " $temp${endText}\nSunny",
+            text = " $temp${endText}",
             onClick = Action(
                 type = ActionType.CALL_MODULE,
                 appId = manifest.moduleId,

@@ -47,10 +47,6 @@ fun CardLogoSection(
 
     val cardLogoBarStyle = theme.style.cardLogoBar
 
-    // Determine effective position from theme; default to NONE if not set
-  //  val themePosStr: String = cardLogoBarStyle?.position ?: CardLogoPosition.NONE.name
-    //val effectivePosition = CardLogoPosition.valueOf(themePosStr)
-
     val effectivePosition = cardLogoBarStyle?.position ?: CardLogoPosition.NONE
     if (!forcedDraw) {
         if (effectivePosition != position) {
@@ -61,15 +57,16 @@ fun CardLogoSection(
     // Horizontal gap is theme-driven; default to 6dp
     val hGap = (cardLogoBarStyle?.horizontalGapDp ?: 6).dp
     // Vertical gap is fixed for now; can be themed later if needed
-    val vGap = 4.dp
+    val vGap =   (cardLogoBarStyle?.verticalGapDp ?: 4).dp
 
     val menuButtonPosition = theme.style.statusBar.menuButtonPosition
     val mb = theme.style.buttons?.menuButton
     val shouldShowMenuRightOfLogos = !forcedDraw && (menuButtonPosition == MenuIconPosition.RIGHT_OF_CARD_LOGO)
     val menuGap = 4.dp
-    val menuButtonSize: Dp = if (shouldShowMenuRightOfLogos && mb != null) {
-        mb.iconSizeDp.dp + (mb.paddingDp.dp * 2)
-    } else 0.dp
+    val menuButtonSize: Dp =
+        if (shouldShowMenuRightOfLogos && mb != null) {
+            mb.iconSizeDp.dp + (mb.paddingDp.dp * 2)
+        } else 0.dp
     val trailingReserve: Dp = if (menuButtonSize > 0.dp) menuButtonSize + menuGap else 0.dp
 
     // Single implementation of the logo drawing logic. If the menu is present,
@@ -228,4 +225,7 @@ fun CardLogoSection(
             }
         }
     }
+
+    Spacer(Modifier.height(vGap))
+
 }

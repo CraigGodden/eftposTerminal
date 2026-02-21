@@ -772,6 +772,7 @@ private fun RenderNodeView(
                 textPosition = textPosition,
                 theme = theme,
                 themeDotStyle = themeDotStyle,
+                centerRows = true
             )
         }
     }
@@ -1083,10 +1084,11 @@ fun WidgetGrid(
     }
 
     // --- Columns ---
-    // Old behaviour: fixed-width columns based on targetWidgetWidth.
-    // - In "main" layouts we still choose the number of columns to fit the screen.
-    // - For side panes caller can force a fixed column count.
-    val columns = columnsOverride?.coerceAtLeast(1) ?: rememberWidgetGridAutoColumns()
+    // Behaviour:
+    // - Each column is at least targetWidgetWidth.
+    // - If the container has extra width, columns expand evenly to fill it.
+    // - Side panes can force a column count via columnsOverride.
+    val minCellWidth = getWidgetWidth()
 
     // Normalize spans: -1 means full-width (columns), otherwise clamp to [1, columns]
     data class NormalizedWidget(
@@ -1094,50 +1096,7 @@ fun WidgetGrid(
         val span: Int
     )
 
-    val normalized = widgets.map { w ->
-        val requested = if (w.spanColumns == -1) columns else w.spanColumns
-        val span = requested.coerceIn(1, columns)
-
-        NormalizedWidget(
-            payload = if (span != w.spanColumns) w.copy(spanColumns = span) else w,
-            span = span
-        )
-    }
-
-    fun buildPackedRows(items: List<NormalizedWidget>): List<List<NormalizedWidget>> {
-        val remaining = items.toMutableList()
-        val rows = mutableListOf<List<NormalizedWidget>>()
-        while (remaining.isNotEmpty()) {
-            var used = 0
-            val row = mutableListOf<NormalizedWidget>()
-
-            val iter = remaining.iterator()
-            while (iter.hasNext()) {
-                val w = iter.next()
-                if (w.span <= columns - used) {
-                    row += w
-                    used += w.span
-                    iter.remove()
-                    if (used == columns) break
-                }
-            }
-
-            if (row.isEmpty()) {
-                val w = remaining.removeAt(0)
-                rows += listOf(w)
-            } else {
-                rows += row
-            }
-        }
-        return rows
-    }
-
-    val rows = buildPackedRows(normalized)
-
-    // Fixed cell width for the old behaviour.
-    val cellWidth = getWidgetWidth()
-
-    Box(
+    BoxWithConstraints(
         modifier = Modifier
             .fillMaxWidth()
             .clip(sectionShape)
@@ -1148,6 +1107,66 @@ fun WidgetGrid(
             }
             .background(sectionBg)
     ) {
+        val availableWidth = this.maxWidth
+
+        val columns = remember(availableWidth, columnsOverride) {
+            val raw = columnsOverride?.coerceAtLeast(1)
+                ?: (availableWidth / minCellWidth).toInt().coerceAtLeast(1)
+            raw
+        }
+
+        val normalized = widgets.map { w ->
+            val requested = if (w.spanColumns == -1) columns else w.spanColumns
+            val span = requested.coerceIn(1, columns)
+
+            NormalizedWidget(
+                payload = if (span != w.spanColumns) w.copy(spanColumns = span) else w,
+                span = span
+            )
+        }
+
+        fun buildPackedRows(items: List<NormalizedWidget>): List<List<NormalizedWidget>> {
+            val remaining = items.toMutableList()
+            val rows = mutableListOf<List<NormalizedWidget>>()
+            while (remaining.isNotEmpty()) {
+                var used = 0
+                val row = mutableListOf<NormalizedWidget>()
+
+                val iter = remaining.iterator()
+                while (iter.hasNext()) {
+                    val w = iter.next()
+                    if (w.span <= columns - used) {
+                        row += w
+                        used += w.span
+                        iter.remove()
+                        if (used == columns) break
+                    }
+                }
+
+                if (row.isEmpty()) {
+                    val w = remaining.removeAt(0)
+                    rows += listOf(w)
+                } else {
+                    rows += row
+                }
+            }
+            return rows
+        }
+
+        val rows = buildPackedRows(normalized)
+
+        // Compute the actual cell width:
+        // - at least minCellWidth
+        // - expand to fill availableWidth (minus outerPadding and per-item gaps)
+        val effectiveInnerWidth = (availableWidth - (outerPadding * 2)).coerceAtLeast(0.dp)
+
+        // Total horizontal gap inside a full row (columns widgets => columns * (gap) from padding(left+right)).
+        // Each widget has padding(horizontal = gap/2) on both sides => total gap per widget = gap.
+        val totalGapWidth = gap * columns
+        val widthForCells = (effectiveInnerWidth - totalGapWidth).coerceAtLeast(0.dp)
+
+        val cellWidth = (widthForCells / columns).coerceAtLeast(minCellWidth)
+
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -1156,7 +1175,6 @@ fun WidgetGrid(
             rows.forEachIndexed { rowIndex, rowWidgets ->
                 if (rowIndex > 0) Spacer(Modifier.height(gap))
 
-                // Keep the row full-width so panes and center sections align the same.
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.Top
@@ -1164,7 +1182,7 @@ fun WidgetGrid(
                     rowWidgets.forEach { item ->
                         val widget = item.payload
                         val span = item.span
-                        val w = (cellWidth * span)
+                        val w = cellWidth * span
 
                         RenderWidget(
                             widget = widget,
@@ -1247,3 +1265,4 @@ fun RenderWidget(
         RenderNodeView(widget.render, theme) // <- see note below
     }
 }
+

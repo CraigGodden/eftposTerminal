@@ -23,8 +23,9 @@ fun StatusBar(
     val bgColor = theme.resolveThemeColor(theme.style.statusBar.background)
         ?: theme.style.statusBar.background.toColor()
 
-    val padding = sb.paddingDp.dp
-    val rowGap = sb.rowGapDp.dp
+    val paddingH = sb.heightPaddingDp.dp
+    val paddingW = sb.widthPaddingDp.dp
+    //val rowGap = sb.rowGapDp.dp
 
     // If per-edge radii are provided, use them; otherwise fall back to uniform cornerRadiusDp
     val topRadius = (sb.topCornerRadiusDp ?: sb.cornerRadiusDp).dp
@@ -49,7 +50,7 @@ fun StatusBar(
                 } else base
             }
             .background(bgColor)
-            .padding(padding)
+            .padding(horizontal = paddingW, vertical = paddingH)
     ) {
 
         // --- First line: system icons only ---
@@ -61,18 +62,16 @@ fun StatusBar(
        }
 
         // BEFORE_BANNER slot
-        CardLogoSection(theme = theme, statusBar = statusBar, position = CardLogoPosition.BEFORE_BANNER, padding = padding)
+        CardLogoSection(theme = theme, statusBar = statusBar, position = CardLogoPosition.BEFORE_BANNER, padding = paddingW)
 
         if (theme.style.banner?.bannerName?.isNotBlank() == true)
         {
-            StatusBarBanner(
-                theme = theme,
-            )
+            StatusBarBanner(theme = theme)
             Spacer(Modifier.height(sb.afterBannerPaddingDp.dp))
         }
 
         // AFTER_BANNER slot
-        CardLogoSection(theme = theme, statusBar = statusBar, position = CardLogoPosition.AFTER_BANNER, padding = padding)
+        CardLogoSection(theme = theme, statusBar = statusBar, position = CardLogoPosition.AFTER_BANNER, padding = paddingW)
 
         statusBar.systemLine?.let { sys ->
             StatusBarTimeLine(
@@ -82,7 +81,7 @@ fun StatusBar(
         }
 
         // AFTER_DATE slot
-        CardLogoSection(theme = theme, statusBar = statusBar,  position = CardLogoPosition.AFTER_DATE, padding = padding)
+        CardLogoSection(theme = theme, statusBar = statusBar,  position = CardLogoPosition.AFTER_DATE, padding = paddingW)
 
     //    Spacer(Modifier.height(rowGap))
 
@@ -90,10 +89,10 @@ fun StatusBar(
         BadgeBarSection(theme = theme, statusBar = statusBar)
 
         // AFTER_BADGES slot
-        CardLogoSection(theme = theme, statusBar = statusBar, position = CardLogoPosition.AFTER_BADGES, padding = padding)
+        CardLogoSection(theme = theme, statusBar = statusBar, position = CardLogoPosition.AFTER_BADGES, padding = paddingW)
 
 
-        CardLogoSection(theme = theme, statusBar = statusBar, position = CardLogoPosition.END_OF_STATUS_BAR, padding = padding)
+        CardLogoSection(theme = theme, statusBar = statusBar, position = CardLogoPosition.END_OF_STATUS_BAR, padding = paddingW)
 
     }
 }
