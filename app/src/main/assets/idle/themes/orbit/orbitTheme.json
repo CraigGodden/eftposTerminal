@@ -497,6 +497,7 @@
       },
       "leftPane": {
         "widthDp": 0,
+        "widthPercent": 0,
         "background": "#33000000",
         "paddingDp": 0,
         "borderColor": "#66FFFFFF",

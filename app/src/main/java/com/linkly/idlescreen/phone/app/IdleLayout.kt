@@ -424,6 +424,7 @@ data class PayScreenLayoutStyle(
 @Serializable
 data class PayScreenSidePane(
     val widthDp: Int? = null,
+    val widthPercent: Float? = null,
     /** Optional styling */
     val background: String? = null,
     val paddingDp: Int = 0,

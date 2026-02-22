@@ -92,8 +92,6 @@ PayApp
 
 - implement default directories
 - generate theme manifest using ModuleVars
-- physical keyboard input
-
 
 
 
@@ -106,10 +104,6 @@ PayApp
 - doTx API  --> Scott
 - DoREstCall --> Scott
 
-Layout
-- landscape sections?
-- launchBar on left or right. --> Done
-- columns or rows?
 
 
 
@@ -128,6 +122,7 @@ Layout
   - callbacks to draw sections
   - screen decides what goes where.
   - default SaleBanner from theme
+  - landscape left and right panes definable in Dp or Percent.
 
 
 

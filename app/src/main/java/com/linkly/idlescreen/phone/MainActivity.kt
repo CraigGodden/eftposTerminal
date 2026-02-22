@@ -15,6 +15,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalContext
 import com.linkly.idlescreen.phone.PayApp.PayAppService
 import com.linkly.idlescreen.phone.PayApp.PayCfg
@@ -26,8 +29,6 @@ import kotlin.collections.orEmpty
 import java.io.File
 
 import  com.linkly.idlescreen.phone.app.loadThemeFromAssets
-
-
 
 class App : Application() {
     override fun onCreate() {

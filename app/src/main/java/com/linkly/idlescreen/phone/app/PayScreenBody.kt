@@ -1,5 +1,6 @@
 package com.linkly.idlescreen.phone.app
 
+import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
@@ -17,6 +18,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.linkly.idlescreen.phone.PayApp.TransRec
@@ -57,15 +59,58 @@ fun PayScreenBody(
     modifier: Modifier = Modifier,
     gap: Dp = theme.style.payScreen?.layout?.gapDp?.dp ?: 8.dp
 ) {
+    val config = LocalConfiguration.current
+    val screenWidthDp = config.screenWidthDp.toFloat().takeIf { it > 0f } ?: 1f
+
+    // widthDp wins, else widthPercent; clamp combined percent widths to max 80%
+    fun resolvePaneWidthDp(style: PayScreenSidePane?): Float? {
+        if (style == null) return null
+        val fixed = style.widthDp?.takeIf { it > 0 }
+        if (fixed != null) return fixed.toFloat()
+        val p = style.widthPercent?.takeIf { it > 0f }
+        if (p != null) {
+            val clamped = p.coerceIn(0f, 1f)
+            return clamped * screenWidthDp
+        }
+        return null
+    }
+
+    val rawLeftWidthDp = resolvePaneWidthDp(leftPaneStyle)
+    val rawRightWidthDp = resolvePaneWidthDp(rightPaneStyle)
+
+    // If both are percent-based (i.e., no widthDp), clamp their sum to 80%.
+    // We detect percent-based by checking widthDp is null/<=0 and widthPercent set.
+    val leftIsPercent = (leftPaneStyle?.widthDp ?: 0) <= 0 && (leftPaneStyle?.widthPercent ?: 0f) > 0f
+    val rightIsPercent = (rightPaneStyle?.widthDp ?: 0) <= 0 && (rightPaneStyle?.widthPercent ?: 0f) > 0f
+
+    val maxPercentTotal = 0.80f
+
+    val (finalLeftWidthDp, finalRightWidthDp) = if (leftIsPercent || rightIsPercent) {
+        val leftP = (leftPaneStyle?.widthPercent ?: 0f).coerceIn(0f, 1f)
+        val rightP = (rightPaneStyle?.widthPercent ?: 0f).coerceIn(0f, 1f)
+        val sum = leftP + rightP
+
+        if (sum > maxPercentTotal && sum > 0f) {
+            val scale = maxPercentTotal / sum
+            Log.w("PayScreenBody", "Clamping payScreen pane widths: left=$leftP right=$rightP sum=$sum -> scale=$scale")
+            (leftP * scale * screenWidthDp) to (rightP * scale * screenWidthDp)
+        } else {
+            (rawLeftWidthDp ?: 0f) to (rawRightWidthDp ?: 0f)
+        }
+    } else {
+        (rawLeftWidthDp ?: 0f) to (rawRightWidthDp ?: 0f)
+    }
+
     Column(modifier.fillMaxSize()) {
         val drewHeader = header(Modifier.fillMaxWidth())
         if (drewHeader) Spacer(Modifier.height(gap))
 
         Row(Modifier.weight(1f).fillMaxWidth()) {
-            if ((leftPaneStyle?.widthDp ?: 0) > 0) {
+            if (finalLeftWidthDp > 0f && leftPaneStyle != null) {
                 PaySidePane(
                     theme = theme,
-                    style = leftPaneStyle!!,
+                    style = leftPaneStyle,
+                    overrideWidth = finalLeftWidthDp.dp,
                     content = leftPaneContent,
                 )
             }
@@ -79,10 +124,11 @@ fun PayScreenBody(
                 }
             }
 
-            if ((rightPaneStyle?.widthDp ?: 0) > 0) {
+            if (finalRightWidthDp > 0f && rightPaneStyle != null) {
                 PaySidePane(
                     theme = theme,
-                    style = rightPaneStyle!!,
+                    style = rightPaneStyle,
+                    overrideWidth = finalRightWidthDp.dp,
                     content = rightPaneContent,
                 )
             }
@@ -97,9 +143,10 @@ fun PayScreenBody(
 private fun PaySidePane(
     theme: IdleScreenLayout,
     style: PayScreenSidePane,
+    overrideWidth: Dp,
     content: @Composable (Modifier) -> Boolean,
 ) {
-    val width = style.widthDp?.takeIf { it > 0 } ?: return
+    val width = overrideWidth
 
     val defaultBg = "#33000000"
     val bg: Color = style.background
@@ -112,7 +159,7 @@ private fun PaySidePane(
 
     Box(
         modifier = Modifier
-            .width(width.dp)
+            .width(width)
             .fillMaxHeight()
             .clip(shape)
             .background(bg)

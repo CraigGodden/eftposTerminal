@@ -21,6 +21,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.dp
 import com.linkly.idlescreen.phone.PayApp.NextStateResult
 import com.linkly.idlescreen.phone.app.PayScreenBody
@@ -28,7 +29,6 @@ import com.linkly.idlescreen.phone.PayApp.PayState
 import com.linkly.idlescreen.phone.PayApp.TransRec
 import com.linkly.idlescreen.phone.plugin.GetCardButton
 import com.linkly.idlescreen.phone.plugin.PluginManager
-import com.linkly.idlescreen.phone.app.PayAppSaleBanner
 import androidx.compose.foundation.shape.RoundedCornerShape
 import com.linkly.idlescreen.phone.app.drawDefaultSalesBanner
 
@@ -45,8 +45,15 @@ fun GetCardScreen(
 
     val fired = remember { mutableStateOf(false) }
     val cancelled = remember { mutableStateOf(false) }
-    val leftPaneWidth = remember {leftPaneStyle?.widthDp ?: 0}
-    val landscapeMode = remember {leftPaneWidth > 0}
+
+    val cfg = LocalConfiguration.current
+    val isActuallyLandscape = cfg.screenWidthDp > cfg.screenHeightDp
+
+    val themeWantsSidePanes =
+        ((leftPaneStyle?.widthDp ?: 0) > 0) || ((rightPaneStyle?.widthDp ?: 0) > 0) ||
+            ((leftPaneStyle?.widthPercent ?: 0f) > 0f) || ((rightPaneStyle?.widthPercent ?: 0f) > 0f)
+
+    val landscapeMode = isActuallyLandscape && themeWantsSidePanes
 
 
     //------- Define this screens sections that will get drawn somewhere.
@@ -157,8 +164,7 @@ fun GetCardScreen(
     @Composable
     fun drawHeader(modifier1: Modifier): Boolean {
         if (!landscapeMode) {
-            DebugSection(name = "HEADER", modifier1 = modifier1, color = Color(0xFF76FF03)) {
-            }
+            DebugSection(name = "HEADER", modifier1 = modifier1, color = Color(0xFF76FF03)){}
             return true
         }
         return false
@@ -172,6 +178,9 @@ fun GetCardScreen(
             }
             return true
         }
+
+        DebugSection(name = "FOOTER", modifier1 = modifier1, color = Color(0xFFFFD600)) { inner ->{}}
+
         return false
     }
 
