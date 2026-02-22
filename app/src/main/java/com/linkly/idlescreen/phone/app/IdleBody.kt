@@ -68,7 +68,7 @@ fun IdleBody(
                     )
                 }
 
-                 Box(Modifier.weight(1f).fillMaxSize()) {
+                Box(Modifier.weight(1f).fillMaxSize()) {
                      IdleMainContent(
                          theme = theme,
                          widgetsState = widgetsState,
@@ -231,8 +231,6 @@ private fun LaunchBarRail(theme: IdleScreenLayout, items: List<LaunchBarItem>) {
             ?: theme.style.launchBar.asVerticalWidthDp?.dp
             ?: (theme.style.launchBar.iconSizeDp.dp * 2)
 
-
-
     Box(
         modifier = Modifier
             .fillMaxHeight()
@@ -292,10 +290,13 @@ private fun IdleMainContent(
 
             LaunchedEffect(cardLogoPos, badgePos) {
                 val shouldDrawCardLogosAsWidget =
-                    cardLogoPos != CardLogoPosition.NONE &&
-                        (cardLogoPos == CardLogoPosition.BOTTOM_OF_SCREEN ||
-                            cardLogoPos == CardLogoPosition.AFTER_STATUS_BAR ||
-                            cardLogoPos == CardLogoPosition.TOP_OF_SCREEN)
+                         cardLogoPos != CardLogoPosition.NONE &&
+                         (cardLogoPos == CardLogoPosition.BOTTOM_OF_SCREEN ||
+                          cardLogoPos == CardLogoPosition.AFTER_STATUS_BAR ||
+                          cardLogoPos == CardLogoPosition.TOP_OF_SCREEN ||
+                          cardLogoPos == CardLogoPosition.LEFT_PANE ||
+                          cardLogoPos == CardLogoPosition.RIGHT_PANE
+                        )
 
                 if (shouldDrawCardLogosAsWidget)
                     drawCardLogoAsWidget(theme)
@@ -303,7 +304,8 @@ private fun IdleMainContent(
                 val shouldDrawBadgesAsWidget =
                     badgePos != BadgeBarPosition.NONE && !badgeOnStatusBar
 
-                if (shouldDrawBadgesAsWidget) drawBadgesAsWidget(theme, badges)
+                if (shouldDrawBadgesAsWidget)
+                    drawBadgesAsWidget(theme, badges)
             }
         }
 

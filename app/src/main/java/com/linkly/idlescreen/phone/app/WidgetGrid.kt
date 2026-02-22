@@ -1,6 +1,7 @@
 package com.linkly.idlescreen.phone.app
 
 import android.R
+import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -1033,6 +1034,9 @@ private fun RenderNodeView(
         }
         RenderType.CARD_LOGO_SECTION->{
             val cfg = node.cardLogo ?: return
+
+            Log.d("WidgetGrid", "Rendering CARD_LOGO_SECTION with ${cfg.iconSizeDp}")
+
             val items: List<IconText> = cfg.icons.orEmpty()
             if (items.isEmpty()) return
 
@@ -1044,7 +1048,8 @@ private fun RenderNodeView(
                 position = CardLogoPosition.NONE,  // Not used in this...
                 padding = 2.dp,
                 forcedDraw = true,
-                forcedSize = cfg.iconSizeDp
+                forcedSize = cfg.iconSizeDp,
+                autoScroll = cfg.scroll,
             )
         }
     }

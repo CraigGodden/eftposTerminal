@@ -122,6 +122,12 @@ Layout
   - modules can override this, but probably not a good idea!
 - leftPane and rightPane sections added to the layout
   - defined in widget width
+- Card Logo can now go on the left or right pane.
+  - can also disable scrolling when drawn on widget panes to draw down the widget.
+- GetCardScreen implements the PayScreen interface
+  - callbacks to draw sections
+  - screen decides what goes where.
+  - default SaleBanner from theme
 
 
 

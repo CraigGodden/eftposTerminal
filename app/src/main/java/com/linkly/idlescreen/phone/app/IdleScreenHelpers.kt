@@ -1,8 +1,6 @@
 package com.linkly.idlescreen.phone.app
 import android.content.Context
 import androidx.compose.runtime.Composable
-import com.linkly.idlescreen.phone.plugin.BaseModule
-import com.linkly.idlescreen.phone.plugin.PluginManager
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -64,97 +62,6 @@ fun copyAssetsToFilesDir(context: Context, assetPath: String = "") {
         }
     } catch (e: IOException) {
         e.printStackTrace()
-    }
-}
-fun drawCardLogoAsWidget(theme: IdleScreenLayout) {
-    val logoSize = theme.style.cardLogoBar?.iconSizeDp ?: 0
-    val iconRowSizeDp = if (logoSize > 0) logoSize else null
-
-    val cardLogoRender = RenderNode(
-        type = RenderType.CARD_LOGO_SECTION,
-        cardLogo = RenderCardLogoConfig(
-            icons = BaseModule.getInUseLogos(),
-            iconSizeDp = iconRowSizeDp,
-        ),
-    )
-    var pinToBottom = false
-    var pinToTop = false
-
-    val ws = if (theme.style.cardLogoBar?.position == CardLogoPosition.BOTTOM_OF_SCREEN) {
-        pinToBottom = true
-        WidgetSection.BOTTOM
-    } else
-    {
-        pinToTop = true;
-        if (theme.style.cardLogoBar?.position == CardLogoPosition.TOP_OF_SCREEN)
-        {
-            WidgetSection.SYSTEM_BAR
-        }
-        else {
-            WidgetSection.TOP
-        }
-    }
-
-
-    PluginManager.appCallbacks?.updateWidget(
-        appId = "_cardLogoWidget_",
-        newRender = cardLogoRender,
-        spanColumns = -1,
-        section = ws,
-        pinToBottom = pinToBottom,
-        pinToTop = pinToTop,
-        backgroundColor = "#00000000",
-        onClick = null,
-        showBorder = false
-    )
-}
-
-fun drawBadgesAsWidget(theme: IdleScreenLayout, badges: List<AppLineBadge>) {
-
-    val badgeBarPosition = theme.style.badgeBar?.position ?: return
-    if (badgeBarPosition == BadgeBarPosition.NONE) return
-
-
-//    val badgeBarPosition: BadgeBarPosition = when (val pos = theme.style.badgeBar?.position) {
-//        null -> BadgeBarPosition.ON_STATUS_BAR
-//        is BadgeBarPosition -> pos
-//        else -> {
-//            val raw = pos.toString().trim()
-//            BadgeBarPosition.entries.firstOrNull { it.name.equals(raw, ignoreCase = true) }
-//                ?: BadgeBarPosition.ON_STATUS_BAR
-//        }
-//    }
-
-
-    if (badges.isNotEmpty()) {
-        // Build a widget that renders the badges using the BADGE_LIST RenderType.
-        val badgeWidgetRender = RenderNode(
-            type = RenderType.BADGE_LIST,
-            badges = badges
-        )
-
-        var widgetSection = WidgetSection.BOTTOM
-        if (badgeBarPosition == BadgeBarPosition.BEFORE_STATUS_BAR) {
-            widgetSection = WidgetSection.SYSTEM_BAR
-        }
-        else
-            if (badgeBarPosition == BadgeBarPosition.AFTER_STATUS_BAR) {
-                widgetSection = WidgetSection.TOP
-            }
-
-        PluginManager.appCallbacks?.updateWidget(
-            appId = "_payapp_badges_",
-            newRender = badgeWidgetRender,
-            spanColumns = -1,
-            section = widgetSection,
-            pinToBottom = true,
-            // Transparent background to let theme show through
-            backgroundColor = theme.style.badgeBar?.background,//"rgba(0,0,0,0.0)",
-            // No border so it feels like part of the bar
-            showBorder = false,
-            onClick = null
-        )
-
     }
 }
 

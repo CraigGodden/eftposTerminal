@@ -1,6 +1,7 @@
 package com.linkly.idlescreen.phone.app
 
 import android.annotation.SuppressLint
+import android.util.Log
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
@@ -22,12 +23,8 @@ import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.pointer.pointerInput
-
-/**
- * Standalone composables for rendering card logos inside the status bar, in specific
- * slots relative to the banner/date/badges.
- */
-
+import com.linkly.idlescreen.phone.plugin.BaseModule
+import com.linkly.idlescreen.phone.plugin.PluginManager
 
 
 @SuppressLint("UnusedBoxWithConstraintsScope")
@@ -40,6 +37,7 @@ fun CardLogoSection(
     padding: Dp,
     forcedDraw: Boolean = false,  // Force it to draw here.
     forcedSize: Int? = null,      // Force the icon size
+    autoScroll: Boolean? = null
 ) {
     val cardLogoCfg = statusBar.cardLogos ?: return
     val logos = cardLogoCfg.items
@@ -93,7 +91,6 @@ fun CardLogoSection(
                 // Fixed size from theme
                 baseSizeDp
             }
-
             val totalLogosWidth = logoIconSize * count
             val totalGapWidth = if (count > 1) hGap * (count - 1) else 0.dp
             val totalNeeded = totalLogosWidth + totalGapWidth
@@ -105,7 +102,10 @@ fun CardLogoSection(
             // - If theme.iconSizeDp == 0 (auto-fit), we never scroll: we already sized to fit.
             // - If theme.iconSizeDp > 0 (fixed size), we scroll only when content overflows.
             val themeScrollMs = cardLogoBarStyle?.scrollSpeedMs ?: 30000
-            val shouldScroll = hasFixedSize && overflow && count > 0
+
+
+           // val shouldScroll = hasFixedSize && overflow && count > 0
+            val shouldScroll = autoScroll ?: hasFixedSize && overflow && count > 0
 
             // Constrain the rendered logo area so it can't draw under the menu button.
             val logoAreaModifier = Modifier.width(contentWidthDp + (padding * 2))
@@ -229,3 +229,64 @@ fun CardLogoSection(
     Spacer(Modifier.height(vGap))
 
 }
+
+
+//--- Card Logo as a widget based on the theme.
+fun drawCardLogoAsWidget(theme: IdleScreenLayout) {
+    val logoSize = theme.style.cardLogoBar?.iconSizeDp ?: 0
+    val iconRowSizeDp = if (logoSize > 0) logoSize else null
+
+    var pinToBottom = false
+    var pinToTop = false
+    val cpos = theme.style.cardLogoBar?.position ?: return
+    var autoScroll = true
+
+    // set up special properties for the Widget Section its on.
+    val ws = when (cpos) {
+        CardLogoPosition.BOTTOM_OF_SCREEN -> {
+            pinToBottom = true
+            WidgetSection.BOTTOM
+        }
+
+        CardLogoPosition.TOP_OF_SCREEN -> WidgetSection.SYSTEM_BAR
+
+        CardLogoPosition.LEFT_PANE -> {
+            autoScroll = false
+            WidgetSection.LEFT_PANE
+        }
+
+        CardLogoPosition.RIGHT_PANE -> {
+            autoScroll = false
+            WidgetSection.RIGHT_PANE
+        }
+
+        else -> WidgetSection.TOP
+    }
+
+    if (cpos != CardLogoPosition.BOTTOM_OF_SCREEN) {
+        pinToTop = true
+    }
+    val cardLogoRender = RenderNode(
+        type = RenderType.CARD_LOGO_SECTION,
+        cardLogo = RenderCardLogoConfig(
+            icons = BaseModule.getInUseLogos(),
+            iconSizeDp = iconRowSizeDp,
+            scroll = autoScroll
+        ),
+    )
+
+    PluginManager.appCallbacks?.updateWidget(
+        appId = "_cardLogoWidget_",
+        newRender = cardLogoRender,
+        spanColumns = -1,
+        section = ws,
+        pinToBottom = pinToBottom,
+        pinToTop = pinToTop,
+        //backgroundColor = "#00000000",
+    //    backgroundColor = theme.style.cardLogoBar.background,
+        onClick = null,
+     //   showBorder = theme.style.cardLogoBar.borderWidthDp >0
+    )
+}
+
+

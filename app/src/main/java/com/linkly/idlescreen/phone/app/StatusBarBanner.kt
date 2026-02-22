@@ -12,13 +12,20 @@ import com.linkly.idlescreen.phone.plugin.PluginManager
 @Composable
 fun StatusBarBanner(
     theme: IdleScreenLayout,
+    ignoreMenuButton: Boolean = false,
 ) {
     val banner = theme.style.banner ?: return
     val bannerName = theme.style.banner.bannerName
     if (bannerName.isBlank()) return
     val resolved = asset(bannerName) ?: return
 
-    val menuButtonPosition = theme.style.statusBar.menuButtonPosition
+    //val menuButtonPosition = theme.style.statusBar.menuButtonPosition
+    val menuButtonPosition =
+        if (!ignoreMenuButton)
+            theme.style.statusBar.menuButtonPosition
+        else{
+            MenuIconPosition.RIGHT_OF_TIME
+        }
 
     val cs = when (banner.contentScale.uppercase()) {
         "CROP"        -> ContentScale.Crop

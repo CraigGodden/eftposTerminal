@@ -386,13 +386,11 @@ fun SoftPosIdleScreen( ) {
     Box(Modifier.fillMaxSize()) {
         key(idleRecomposeKey) {
             IdleBody(
-            //    theme = theme,
                 widgetsState = widgetsState,
                 statusBarState = statusBarState,
                 advertisingState = advertisingState,
                 launchBarState = launchBarState,
                 launchBarPluginEntries = launchBarPluginEntries,
-            //    modules = modules,
                 badges = moduleCallbacks.getStatusBarBadges(),
                 setWidgetGridAutoColumns = { cols ->
                     widgetGridAutoColumns = cols

@@ -122,6 +122,7 @@ data class Style(
     val linkly: LinklyStyle? = null,
     val banner: BannerStyle? = null,
     val secondaryScreen: SecondaryScreenStyle? = null,
+    val payScreen: PayScreenStyle? = null,
     val textStyles: Map<String, TextStyleAlias>? = null,
     val buttonStyles: Map<String, ButtonStyle>? = null,
 )
@@ -169,8 +170,6 @@ data class SecondaryScreenStyle(
     val showLastOnly: Boolean = true
 
 )
-
-
 
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable
@@ -268,14 +267,6 @@ data class LaunchBarStyle(
     val wrapContentHeight: Boolean = true,
 )
 
-@Serializable
-data class LaunchBarItemConfig(
-    val type: String? = null,
-    val appId: String? = null,
-    val icon: String? = null,
-    val screenName: String? = null,
-    val label: String? = null,
-)
 
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable
@@ -418,6 +409,92 @@ data class DateLineStyle(
     val aboveTime: Boolean = true,
     val show: Boolean = true,
 )
+
+// PayApp Screen Style Section....
+
+@SuppressLint("UnsafeOptInUsageError")
+@Serializable
+data class PayScreenLayoutStyle(
+    val gapDp: Int?,
+)
+
+
+
+@SuppressLint("UnsafeOptInUsageError")
+@Serializable
+data class PayScreenSidePane(
+    val widthDp: Int? = null,
+    /** Optional styling */
+    val background: String? = null,
+    val paddingDp: Int = 0,
+    val borderColor: String? = null,
+    val borderWidthDp: Int = 0,
+    val cornerRadiusDp: Int = 0,
+)
+@SuppressLint("UnsafeOptInUsageError")
+@Serializable
+data class PayScreenHeaderStyle(
+    val background: String? = null,
+    val paddingDp: Int = 0,
+    val borderColor: String? = null,
+    val borderWidthDp: Int = 0,
+    val cornerRadiusDp: Int = 0,
+)
+@SuppressLint("UnsafeOptInUsageError")
+@Serializable
+data class PayScreenFooterStyle(
+    val background: String? = null,
+    val paddingDp: Int = 0,
+    val borderColor: String? = null,
+    val borderWidthDp: Int = 0,
+    val cornerRadiusDp: Int = 0,
+)
+
+@SuppressLint("UnsafeOptInUsageError")
+@Serializable
+data class PayScreenSaleBannerCardLogoStyle(
+    val show: Boolean = true,
+    val scroll: Boolean = true,
+    val iconSizeDp: Int = 36,
+    val backgroundColor: String?
+)
+
+@SuppressLint("UnsafeOptInUsageError")
+@Serializable
+data class PayScreenSaleBannerStyle(
+    val cardLogo: PayScreenSaleBannerCardLogoStyle? = null,
+    val amountTextStyleRef: String? = null,
+    val txnTypeTextStyleRef: String? = null,
+    val background: String? = null,
+    val paddingDp: Int = 0,
+    val borderColor: String? = null,
+    val borderWidthDp: Int = 0,
+    val cornerRadiusDp: Int = 0,
+)
+@SuppressLint("UnsafeOptInUsageError")
+@Serializable
+data class PayScreenBodyStyle(
+    val background: String? = null,
+    val paddingDp: Int = 0,
+    val borderColor: String? = null,
+    val borderWidthDp: Int = 0,
+    val cornerRadiusDp: Int = 0,
+)
+
+
+@SuppressLint("UnsafeOptInUsageError")
+@Serializable
+data class PayScreenStyle(
+    val layout: PayScreenLayoutStyle? = null,
+    val header:   PayScreenHeaderStyle? = null,
+    val footer:   PayScreenFooterStyle? = null,
+    val saleBanner: PayScreenSaleBannerStyle? = null,
+    val body: PayScreenBodyStyle? = null,
+    val leftPane: PayScreenSidePane? = null,
+    val rightPane: PayScreenSidePane? = null,
+)
+
+
 
 
 

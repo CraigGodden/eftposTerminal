@@ -61,7 +61,19 @@
       "borderWidthDp": 1,
       "cornerRadiusDp": 16,
       "mustFit": "true"
+    },
+
+    "payScreen": {
+     "leftPane": {
+        "widthDp": 120
+      },
+      "rightPane": {
+        "widthDp": 120
+      }
     }
+
+
+
   },
   "colors": {
     "primary": "blueGray"

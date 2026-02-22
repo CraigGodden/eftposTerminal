@@ -459,9 +459,61 @@
         "background": "brickedBackground"
       }
 
+    },
+    "payScreen": {
+      "layout":{
+        "gapDp": 0
+      },
+      "header": {
+        "background": "#22000000",
+        "paddingDp": 8,
+        "borderColor": "#66FFFFFF",
+        "borderWidthDp": 1,
+        "cornerRadiusDp": 12
+      },
+      "saleBanner": {
+        "amountTextStyleRef": "time",
+        "txnTypeTextStyleRef": "header1",
+        "cardLogo":{
+          "show": true,
+          "iconSizeDp": 36,
+          "scroll": true,
+          "backgroundColor": "transparent"
+        }
+      },
+      "body": {
+        "background": "transparent",
+        "paddingDp": 10,
+        "borderColor": "#33FFFFFF",
+        "borderWidthDp": 1,
+        "cornerRadiusDp": 16
+      },
+      "footer": {
+        "background": "#22000000",
+        "paddingDp": 8,
+        "borderColor": "#66FFFFFF",
+        "borderWidthDp": 1,
+        "cornerRadiusDp": 12
+      },
+      "leftPane": {
+        "widthDp": 0,
+        "background": "#33000000",
+        "paddingDp": 0,
+        "borderColor": "#66FFFFFF",
+        "borderWidthDp": 0,
+        "cornerRadiusDp": 0
+      },
+      "rightPane": {
+        "widthDp": 0,
+        "background": "#33000000",
+        "paddingDp": 0,
+        "borderColor": "#66FFFFFF",
+        "borderWidthDp": 0,
+        "cornerRadiusDp": 0
+      }
     }
 
-  },
+},
   "colors": {
     "primary": "blueGray",
     "onPrimary": "#FFFFFF",

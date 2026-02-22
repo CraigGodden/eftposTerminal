@@ -10,6 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.linkly.idlescreen.phone.components.resolveThemeColor
 import com.linkly.idlescreen.phone.components.toColor
+import com.linkly.idlescreen.phone.plugin.PluginManager
 
 /**
  * Standalone composables for rendering the Badge bar inside the status bar.
@@ -84,3 +85,54 @@ fun BadgeBarSection(
         }
     }
 }
+
+
+fun drawBadgesAsWidget(theme: IdleScreenLayout, badges: List<AppLineBadge>) {
+
+    val badgeBarPosition = theme.style.badgeBar?.position ?: return
+    if (badgeBarPosition == BadgeBarPosition.NONE) return
+
+
+//    val badgeBarPosition: BadgeBarPosition = when (val pos = theme.style.badgeBar?.position) {
+//        null -> BadgeBarPosition.ON_STATUS_BAR
+//        is BadgeBarPosition -> pos
+//        else -> {
+//            val raw = pos.toString().trim()
+//            BadgeBarPosition.entries.firstOrNull { it.name.equals(raw, ignoreCase = true) }
+//                ?: BadgeBarPosition.ON_STATUS_BAR
+//        }
+//    }
+
+
+    if (badges.isNotEmpty()) {
+        // Build a widget that renders the badges using the BADGE_LIST RenderType.
+        val badgeWidgetRender = RenderNode(
+            type = RenderType.BADGE_LIST,
+            badges = badges
+        )
+
+        var widgetSection = WidgetSection.BOTTOM
+        if (badgeBarPosition == BadgeBarPosition.BEFORE_STATUS_BAR) {
+            widgetSection = WidgetSection.SYSTEM_BAR
+        }
+        else
+            if (badgeBarPosition == BadgeBarPosition.AFTER_STATUS_BAR) {
+                widgetSection = WidgetSection.TOP
+            }
+
+        PluginManager.appCallbacks?.updateWidget(
+            appId = "_payapp_badges_",
+            newRender = badgeWidgetRender,
+            spanColumns = -1,
+            section = widgetSection,
+            pinToBottom = true,
+            // Transparent background to let theme show through
+            backgroundColor = theme.style.badgeBar?.background,//"rgba(0,0,0,0.0)",
+            // No border so it feels like part of the bar
+            showBorder = false,
+            onClick = null
+        )
+
+    }
+}
+

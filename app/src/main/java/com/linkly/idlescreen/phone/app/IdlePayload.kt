@@ -40,6 +40,9 @@ enum class CardLogoPosition {
     TOP_OF_SCREEN,
     AFTER_STATUS_BAR,
     BOTTOM_OF_SCREEN,
+
+    LEFT_PANE,
+    RIGHT_PANE,
     NONE
 }
 @SuppressLint("UnsafeOptInUsageError")
@@ -338,6 +341,7 @@ data class RenderIconEmojiConfig(
 data class RenderCardLogoConfig(
     val icons: List<IconText>? = null,
     val iconSizeDp: Int? = null,
+    val scroll: Boolean? = null
 )
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable
