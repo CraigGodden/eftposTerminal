@@ -89,6 +89,25 @@ class ModuleIdleCallbacks(
         payController.setIdleCardReader(msr, contactless)
     }
 
+    override fun doTxRx(
+        msgType: String,
+        transRec: TransRec,
+        timeoutSeconds: Long,
+        onInterimUiUpdate: (String) -> Unit
+    ): Boolean {
+        TODO("Not yet implemented")
+    }
+
+    override fun doRestTxRx(
+        method: String,
+        url: String,
+        headers: Map<String, String>,
+        body: String?,
+        timeoutSeconds: Long
+    ): Pair<Int, String?> {
+        TODO("Not yet implemented")
+    }
+
     override fun setUiScreenRequest(uiRequest: PluginUiShowScreen) {
         ModuleUI.setUiShowScreen(uiRequest)
     }

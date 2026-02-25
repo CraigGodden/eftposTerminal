@@ -1,6 +1,7 @@
 package com.linkly.idlescreen.phone.plugin
 
 import com.linkly.companion.api.CommonRequestProperties
+import com.linkly.idlescreen.phone.PayApp.TransRec
 import com.linkly.idlescreen.phone.app.Action
 import com.linkly.idlescreen.phone.app.AdItem
 import com.linkly.idlescreen.phone.app.AppLineBadge
@@ -129,4 +130,12 @@ interface ModuleCallbacks {
 
     fun stopCardReader()
     fun startIdleCardRead(msr:Boolean, contactless: Boolean)
+    fun doTxRx(msgType: String, transRec: TransRec, timeoutSeconds: Long, onInterimUiUpdate: (String) -> Unit): Boolean
+    fun doRestTxRx(
+        method: String,
+        url: String,
+        headers: kotlin.collections.Map<String, String>,
+        body: String?,
+        timeoutSeconds: Long
+    ): Pair<Int, String?>
 }

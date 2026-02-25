@@ -6,7 +6,6 @@
       "defaultSection": "RIGHT_PANE"
     },
     "timeLine": {
-      "timeFormat": "HH:mm a",
       "show": false
     },
     "dateLine": {
@@ -64,16 +63,36 @@
     },
 
     "payScreen": {
-     "leftPane": {
-        "widthDp": 120
+
+      "layout":{
+        "cardReadSection": "RIGHT_PANE",
+        "cardButtonsSection": "LEFT_PANE",
+        "bannerSection": "HEADER"
+      },
+      "leftPane": {
+        "widthDp": 0,
+        "widthPercent": 0.30
       },
       "rightPane": {
-        "widthDp": 120
+        "widthDp": 0,
+        "widthPercent": 0.30
+      },
+      "header": {
+        "maxHeightDp": 150,
+        "cancelButtonPosition": "RIGHT"
+      },
+      "footer": {
+        "maxHeightDp": 40,
+        "forceMaxHeight": true,
+        "cancelButtonPosition": "LEFT"
+      },
+      "saleBanner": {
+        "amountTextStyleRef": "body",
+        "txnTypeTextStyleRef": "body",
+        "cancelButtonPosition": "BOTTOM_RIGHT"
+
       }
     }
-
-
-
   },
   "colors": {
     "primary": "blueGray"

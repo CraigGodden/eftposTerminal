@@ -55,7 +55,10 @@ class LanguagesManifest : ModuleManifestInterface {
 
 
     override val languageStrings: List<Languages.LanguageStrings> = listOf(
-        moduleString(id = "title", en = "Language Selection", es = "Compra",   fr = "Achat" ),
+        moduleString(id = "title", en = "Language Selection", es = "Selección de idioma",   fr = "Achat" ),
+        moduleString(id = "Cancel",en = "Cancelled",   es = "Cancelar", fr = "Annuler" ),
+
+        moduleString(id = "Languages",en = "Languages",   es = "Idiomas", fr = "Langues" ),
 
         // All shared/Common ids here..
         sharedString(id = "Cancel",   en = "CANCELLED",   es = "Cancelar", fr = "Annuler" ),

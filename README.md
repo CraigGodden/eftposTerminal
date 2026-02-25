@@ -2,63 +2,6 @@
 
 - Orbit Terminal Emulator to speed up building modules
 
-## Features:
-- modules defined close to real PayApp
-- modules drive idleScreen with an interface
-- Settings Page
-  - simulates a TMS Logon Response
-  - UI to add/remove modules
-  - persistent storage of modules
-- custom card buttons on GetCard screen
-  - onCardRead event fires when pressed with cardType set to value to indicate the button pressed.
-- Receipt Patching system to allow modules to add or remove sections from a receipt that will be built by the payApp.
-- HostLink Custom Data - modules can add Json data to the message that will be sent to the HostLink
-- AddCard Api for modules to add card logos to be constructed into a card jpg
-- Secondary Screen API implemented for modules to use
-
-## widgets
-  - add or remove from within module at any time
-  - single, double, triple or full width
-  - json render definition
-    - images, text, progress bar
-  - onclick to launch an app
-  - 3 Widget Sections
-    - above System Bar
-    - Below System Bar
-    - Below Advertising Section
-
-## System Bar
-  - Banner
-     - defined by TMS.
-     - drawn above the time
-  - System Icons
-    - app defines an icon.
-    - It should go in Android system bar.
-    - only draw above the time if terminal does not support android bar.
-  - time
-  - date
-  - Menu Icon ( size and icon)
-  - App Badges
-    - add or remove from within module at any time
-    - icon and text
-    - 3 per row or grows to suit the screen
-    - location options
-  - Quick Launch Bar
-    - add or remove from within the module at any time
-    - Simple Button to launch an app instead of using larger Launch Bar
-
-  ## Advertising Section
-  - onClick option to launch an app.
-    - from Configuration settings on TMS
-  - Images etc sent from TMS to Advertising Module
-  - images and videos in a list
-
-## Launch Bar
-  - Icons to launch apps in a traditional way.
-  - defined from TMS or theme
-
-## Floating icons
-  - icons that fly around the screen
 
 ## TODO:
 
@@ -99,6 +42,12 @@ PayApp
 - TxnRef Module
 - Physical Keyboard input etc
 - may need to remove widget timeouts? or Fix it to work!
+
+Layout
+- do we need extra sections above and below banner?
+- should header section have a max height?
+
+
 
 - doco theme
 - doTx API  --> Scott
@@ -164,26 +113,7 @@ PayApp
 
 # Notes
 
-
-## Problems with this demo:
-- The PayApp is started by IdleScreen
-   = each event must come from a screen so it can draw on a screen.
-- Adding events is a pain.
-   = multiples place in the PayAppScreen as well as plugin code.
-- onHealth events cannot draw on the screen.
-   - they fire from the IdleScreen and not PayApp, so no screen.
-   - if they fire from payApp, there will be screen flicker.
-- onPowerUp events cannot use popups reliably.
-  - bug....
-- requires static list of Modules
-
-## Good Points
-- modules are independent of IdleScreen and PayApp.
-  - events in module are correct
-  - UI in a module is close to how it should be.
-- modules can update the IdleScreen on the fly.
-- modules auto handle new config and it defines the IdleScren info automatically.
-- the idleScreen is broken into many re-usable parts
+git archive -o 220226.zip HEAD   
 
 
 

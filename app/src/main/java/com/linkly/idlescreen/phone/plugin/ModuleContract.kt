@@ -90,6 +90,15 @@ interface ModuleContract {
     fun onClientDisconnect(id:String){}
 
 
+    fun onTxnTipping(transRec: TransRec): ModuleResult = ModuleResult.Continue
+    fun onModuleData(jsonObject: JsonObject){}
+    fun onMerchantSelect(transRec: TransRec): ModuleResult = ModuleResult.Continue
+    fun onApplicationSelect(transRec: TransRec): ModuleResult = ModuleResult.Continue
+    fun onApplicationSelected(transRec: TransRec): ModuleResult = ModuleResult.Continue
+    fun onCancelled(transRec: TransRec): ModuleResult = ModuleResult.Continue
+
+
+
    // fun onPosMessageRequest(posMessage: Any): ModuleResult = ModuleResult.Continue
 
 

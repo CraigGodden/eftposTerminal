@@ -44,6 +44,7 @@ import com.linkly.idlescreen.phone.app.TimeConfig
 import com.linkly.idlescreen.phone.components.resolveThemeColor
 import com.linkly.idlescreen.phone.components.toColor
 import com.linkly.idlescreen.phone.components.toCompose
+import com.linkly.idlescreen.phone.plugin.BaseModule.Companion.LocalDispatch
 import com.linkly.idlescreen.phone.plugin.PluginManager
 import kotlin.collections.forEach
 import kotlin.collections.forEachIndexed
@@ -97,7 +98,7 @@ private fun RenderNodeView(
     node: RenderNode,
     theme: IdleScreenLayout,
 ) {
-    val dispatch = PluginManager.dispatch
+    val dispatch = LocalDispatch.current//  PluginManager.dispatch
     fun resolveNodeTextStyle(node: RenderNode): TextStyle {
         val ref = node.textConfig?.textStyleRef
         // Prefer the alias-aware resolver and fall back to the default style.
@@ -436,7 +437,7 @@ private fun RenderNodeView(
 
         val iconModifier = getIconModifierForWidgets(node.alpha, node.rotationDegrees, node.greyedOut)
 
-        val clickableModifier = if (node.onClick != null ) {
+        val clickableModifier = if (node.onClick != null) {
             Modifier.clickable { dispatch(node.onClick) }
         } else {
             Modifier

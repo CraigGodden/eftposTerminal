@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.MutableState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ComposeView
@@ -21,6 +22,9 @@ import androidx.savedstate.SavedStateRegistryController
 import androidx.savedstate.SavedStateRegistryOwner
 import androidx.lifecycle.setViewTreeLifecycleOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
+import com.linkly.idlescreen.phone.plugin.BaseModule.Companion.LocalDispatch
+import com.linkly.idlescreen.phone.plugin.BaseModule.Companion.LocalTheme
+import com.linkly.idlescreen.phone.plugin.PluginManager
 
 /**
  * Secondary-display Presentation that renders the active secondary-screen RenderNode.
@@ -123,14 +127,19 @@ private fun SecondaryDisplayContent(
 
     MaterialTheme(colorScheme = colorScheme, typography = typography) {
         Surface {
-            if (widgets.isEmpty()) {
-                Box(modifier = Modifier.fillMaxSize())
-            } else {
-                WidgetGrid(
-                    theme = theme,
-                    widgets = widgets,
-                    useSecondaryScreen = true
-                )
+            CompositionLocalProvider(
+                LocalTheme provides theme,
+                LocalDispatch provides dispatch,
+            ) {
+                if (widgets.isEmpty()) {
+                    Box(modifier = Modifier.fillMaxSize())
+                } else {
+                    WidgetGrid(
+                        theme = theme,
+                        widgets = widgets,
+                        useSecondaryScreen = true
+                    )
+                }
             }
         }
     }

@@ -1,9 +1,6 @@
 package com.linkly.idlescreen.phone.app
 
-import android.R
 import android.annotation.SuppressLint
-import android.util.Log
-import androidx.compose.animation.core.AnimationEndReason
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.Typography as MaterialTypography
 import androidx.compose.material3.lightColorScheme
@@ -20,8 +17,6 @@ import com.linkly.idlescreen.phone.components.resolveThemeColor
 import com.linkly.idlescreen.phone.components.toColor
 import com.linkly.idlescreen.phone.components.toCompose
 import kotlinx.serialization.Serializable
-import kotlin.collections.containsKey
-import kotlin.text.get
 
 import androidx.compose.ui.text.TextStyle as ComposeTextStyle
 
@@ -131,6 +126,8 @@ data class Style(
 @Serializable
 data class ButtonsStyle(
     val menuButton: MenuButtonStyle? = null,
+    val eftposKeypad: EftposKeypadStyle? = null,
+    val payScreenCancelButton: GenericButtonStyle? = null,
 )
 
 @SuppressLint("UnsafeOptInUsageError")
@@ -226,6 +223,19 @@ data class StatusBarStyle(
 
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable
+data class GenericButtonStyle(
+    val iconSizeDp: Int = 24,
+    val paddingDp: Int = 6,
+    val cornerRadiusDp: Int = 10,
+    // Optional override for the menu button icon asset path; if null, payload icon is used.
+    val icon: String? = null,
+    val buttonStyleRef: String? = null,
+    val text: String = "",
+)
+
+
+@SuppressLint("UnsafeOptInUsageError")
+@Serializable
 data class MenuButtonStyle(
     val iconSizeDp: Int = 24,
     val paddingDp: Int = 6,
@@ -234,6 +244,29 @@ data class MenuButtonStyle(
     val icon: String? = null,
     val buttonStyleRef: String? = null,
     val text: String = "Apps",
+)
+
+@SuppressLint("UnsafeOptInUsageError")
+@Serializable
+data class EftposKeypadStyle(
+    val iconSizeDp: Int? = null,
+    val paddingDp: Int? = null,
+    val color: String? = null,
+    val cornerRadiusDp: Int? = null,
+    val icon: String? = null,
+    val text: String? = null,
+    val buttonIcons: List<ButtonIcon>? = null,
+    val buttonStyleRef: String? = null,
+    val textStyleRef: String? = null
+)
+
+@SuppressLint("UnsafeOptInUsageError")
+@Serializable
+data class ButtonIcon(
+    val key: String,
+    val display: String,
+    val buttonStyleRef: String? = null,
+    val textStyleRef: String? = null
 )
 
 @SuppressLint("UnsafeOptInUsageError")
@@ -416,6 +449,20 @@ data class DateLineStyle(
 @Serializable
 data class PayScreenLayoutStyle(
     val gapDp: Int?,
+
+    val cardReadSection: String = PayScreenSection.BODY.name,
+    val cardButtonsSection: String = PayScreenSection.BODY.name,
+    val accountSelectSection: String = PayScreenSection.BODY.name,
+    val pinEntrySection: String = PayScreenSection.BODY.name,
+    val processingSection: String = PayScreenSection.BODY.name,
+
+    val resultsResultSection: String = PayScreenSection.BODY.name,
+    val resultsReceiptSection: String = PayScreenSection.BODY.name,
+    val resultsOptionsSection: String = PayScreenSection.BODY.name,
+
+
+    val bannerSection: String? = PayScreenSection.BODY_TOP.name
+
 )
 
 
@@ -440,6 +487,9 @@ data class PayScreenHeaderStyle(
     val borderColor: String? = null,
     val borderWidthDp: Int = 0,
     val cornerRadiusDp: Int = 0,
+    /** When >0, PayScreenBody enforces this as a max height for the header. 0 means no limit. */
+    val maxHeightDp: Int = 0,
+    val cancelButtonPosition: String? = null
 )
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable
@@ -449,6 +499,16 @@ data class PayScreenFooterStyle(
     val borderColor: String? = null,
     val borderWidthDp: Int = 0,
     val cornerRadiusDp: Int = 0,
+    /** When >0, PayScreenBody enforces this as a max height for the footer. 0 means no limit. */
+    val maxHeightDp: Int = 0,
+    /** When true, PayScreenBody always reserves footer space (using an enforced height when provided). */
+    val forceMaxHeight: Boolean = false,
+    /**
+     * When >0 and forceVisible=true, PayScreenBody reserves EXACTLY this height for the footer.
+     * This is preferred over overloading maxHeightDp semantics.
+     */
+    val forceHeightDp: Int = 0,
+    val cancelButtonPosition: String? = null
 )
 
 @SuppressLint("UnsafeOptInUsageError")
@@ -462,8 +522,17 @@ data class PayScreenSaleBannerCardLogoStyle(
 
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable
+data class PayScreenSaleBannerBannerStyle(
+    val show: Boolean = true,
+    val heightDp: Int = 0,
+    val name: String? = null
+)
+
+@SuppressLint("UnsafeOptInUsageError")
+@Serializable
 data class PayScreenSaleBannerStyle(
     val cardLogo: PayScreenSaleBannerCardLogoStyle? = null,
+    val banner: PayScreenSaleBannerBannerStyle? = null,
     val amountTextStyleRef: String? = null,
     val txnTypeTextStyleRef: String? = null,
     val background: String? = null,
@@ -471,6 +540,9 @@ data class PayScreenSaleBannerStyle(
     val borderColor: String? = null,
     val borderWidthDp: Int = 0,
     val cornerRadiusDp: Int = 0,
+    val cancelButtonPosition: String? = null,
+    val singleLineAmountAndType: Boolean = false
+
 )
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable

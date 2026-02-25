@@ -29,6 +29,9 @@ import kotlin.collections.orEmpty
 import java.io.File
 
 import  com.linkly.idlescreen.phone.app.loadThemeFromAssets
+import com.linkly.idlescreen.phone.plugin.BaseModule.Companion.LocalDispatch
+import com.linkly.idlescreen.phone.plugin.BaseModule.Companion.LocalTheme
+import com.linkly.idlescreen.phone.plugin.PluginManager.dispatch
 
 class App : Application() {
     override fun onCreate() {
@@ -100,9 +103,27 @@ class MainActivity : ComponentActivity() {
                                 colorScheme = colorScheme,
                                 typography = typography
                             ) {
+
+
+
                                 Surface {
-                                    SoftPosIdleScreen()
+
+
+                                    CompositionLocalProvider(
+                                        LocalTheme provides idleTheme,
+                                        LocalDispatch provides dispatch,
+                                    ) {
+                                        SoftPosIdleScreen()
+                                    }
+
+
+
+
                                 }
+
+
+
+
                             }
                         }
 

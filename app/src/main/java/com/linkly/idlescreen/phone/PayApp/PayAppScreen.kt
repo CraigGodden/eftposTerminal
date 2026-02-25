@@ -392,7 +392,7 @@ fun PayAppScreen(
 
                             PayState.GET_CARD -> {
                                 val extraButtons: List<GetCardButton> = BaseModule.getGetCardButtons()
-                                val (result, target) = GetCardScreen(
+                                val (result, target) = getCardScreen(
                                     transRec = transRec,
                                     modifier = Modifier.padding(24.dp),
                                     extraButtons = extraButtons

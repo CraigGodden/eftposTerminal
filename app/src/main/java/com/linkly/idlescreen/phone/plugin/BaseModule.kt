@@ -4,14 +4,17 @@ import android.util.Log
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import com.linkly.companion.api.CommonRequestProperties
 import com.linkly.idlescreen.phone.PayApp.PayCfg
+import com.linkly.idlescreen.phone.PayApp.TransRec
 import com.linkly.idlescreen.phone.app.Action
 import com.linkly.idlescreen.phone.app.AdItem
 import com.linkly.idlescreen.phone.app.AppLineBadge
 import com.linkly.idlescreen.phone.app.BadgeDotStyle
 import com.linkly.idlescreen.phone.app.IconText
+import com.linkly.idlescreen.phone.app.IdleScreenLayout
 import com.linkly.idlescreen.phone.app.IdleToast
 import com.linkly.idlescreen.phone.app.RenderNode
 import com.linkly.idlescreen.phone.app.StatusBarCardLogos
@@ -818,12 +821,39 @@ fun launchScreen(screen: @Composable (modifier: Modifier, onExit:(Boolean) -> Un
     }
 
 
+    fun doTxRx(msgType: String, transRec: TransRec, timeoutSeconds: Long, onInterimUiUpdate: (String) -> Unit): Boolean {
+        return appCallbacks?.doTxRx(msgType, transRec, timeoutSeconds, onInterimUiUpdate) == true
+    }
+
+    fun doRestTxRx(
+        method: String,
+        url: String,
+        headers: Map<String, String> = emptyMap(),
+        body: String? = null,
+        timeoutSeconds: Long = 30
+    ): Pair<Int, String?> = appCallbacks?.doRestTxRx(
+        method = method,
+        url = url,
+        headers = headers,
+        body = body,
+        timeoutSeconds = timeoutSeconds,
+    )!!
+
 
     companion object {
 
         val LocalModule = compositionLocalOf<String> {
            ""
         }
+        val LocalTheme = staticCompositionLocalOf<IdleScreenLayout> {
+            error("No IdleScreenLayout provided")
+        }
+        val LocalDispatch = staticCompositionLocalOf<(Action?) -> Unit> {
+            error("No IdleScreenAction dispatcher provided")
+        }
+
+
+
         @Composable
         fun getLanguageString(id: String, moduleId: String = LocalModule.current): String {
            return Languages.resolveString(moduleId = moduleId, id = id)
