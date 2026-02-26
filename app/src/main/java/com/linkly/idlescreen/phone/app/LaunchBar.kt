@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.linkly.idlescreen.phone.components.toColor
 import com.linkly.idlescreen.phone.components.resolveThemeColor
+import com.linkly.idlescreen.phone.plugin.BaseModule.Companion.LocalTheme
 import com.linkly.idlescreen.phone.plugin.PluginManager
 import kotlin.math.floor
 
@@ -32,9 +33,9 @@ import kotlin.math.floor
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun LaunchBar(
-    theme: IdleScreenLayout,
     launchBar: List<LaunchBarItem>,
 ) {
+    val theme = LocalTheme.current
     val lb = theme.style.launchBar
 
     // When the LaunchBar is used as a left/right rail, we want it to occupy the full height
@@ -286,7 +287,6 @@ fun LaunchBar(
                             textPosition = lb.textPosition,
                             badgeDotCount = item.badge,
                             dotStyle = item.badgeDotStyleOverride,
-                            theme = theme,
                             modifier = iconModifier
                         )
                     }

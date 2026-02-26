@@ -135,7 +135,6 @@ private fun SecondaryDisplayContent(
                     Box(modifier = Modifier.fillMaxSize())
                 } else {
                     WidgetGrid(
-                        theme = theme,
                         widgets = widgets,
                         useSecondaryScreen = true
                     )

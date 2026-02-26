@@ -394,7 +394,7 @@ fun PayAppScreen(
                                 val extraButtons: List<GetCardButton> = BaseModule.getGetCardButtons()
                                 val (result, target) = getCardScreen(
                                     transRec = transRec,
-                                    modifier = Modifier.padding(24.dp),
+                                    modifier = Modifier.padding(2.dp),
                                     extraButtons = extraButtons
                                 )
                                 // Default path after a normal card read is AFTER_CARD_READ,

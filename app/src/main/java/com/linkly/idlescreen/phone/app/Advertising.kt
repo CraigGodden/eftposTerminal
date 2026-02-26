@@ -24,14 +24,15 @@ import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.linkly.idlescreen.phone.components.toColor
 import com.linkly.idlescreen.phone.components.resolveThemeColor
+import com.linkly.idlescreen.phone.plugin.BaseModule.Companion.LocalTheme
 import com.linkly.idlescreen.phone.plugin.PluginManager
 import kotlinx.coroutines.delay
 
 @Composable
 fun Advertising(
-    theme: IdleScreenLayout,
     advertising: AdvertisingPayload,
 ) {
+    val theme = LocalTheme.current
     val style = theme.style.advertising
     val cornerRadius = style.cornerRadiusDp.dp
     val shape = RoundedCornerShape(cornerRadius)

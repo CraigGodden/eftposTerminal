@@ -77,7 +77,6 @@ fun BadgeBarSection(
                     iconSize = badgeIconSize,
                     idleTextStyle = badgeIdleTextStyle,
                     textPosition = badgeBarStyle.textPosition,
-                    theme = theme,
                     themeDotStyle = themeDot,
                     centerRows = badgeBarStyle.centreBadgesOnRow
                 )

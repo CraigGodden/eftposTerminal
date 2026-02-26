@@ -11,14 +11,16 @@ import androidx.compose.ui.unit.dp
 import com.linkly.idlescreen.phone.components.resolveThemeColor
 import com.linkly.idlescreen.phone.components.toColor
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import com.linkly.idlescreen.phone.plugin.BaseModule.Companion.LocalTheme
 
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun StatusBar(
-    theme: IdleScreenLayout,
+   // theme: IdleScreenLayout,
     statusBar: StatusBarPayload,
 ) {
+    val theme = LocalTheme.current
     val sb = theme.style.statusBar
     val bgColor = theme.resolveThemeColor(theme.style.statusBar.background)
         ?: theme.style.statusBar.background.toColor()
@@ -56,7 +58,6 @@ fun StatusBar(
         // --- First line: system icons only ---
        if (statusBar.systemLine?.systemIcons?.isNotEmpty() ?: false) {
            StatusBarSystemLine(
-               theme = theme,
                systemLine = statusBar.systemLine,
            )
        }
@@ -66,7 +67,7 @@ fun StatusBar(
 
         if (theme.style.banner?.bannerName?.isNotBlank() == true)
         {
-            StatusBarBanner(theme = theme)
+            StatusBarBanner()
             Spacer(Modifier.height(sb.afterBannerPaddingDp.dp))
         }
 
@@ -75,7 +76,6 @@ fun StatusBar(
 
         statusBar.systemLine?.let { sys ->
             StatusBarTimeLine(
-                theme = theme,
                 systemLine = sys
             )
         }

@@ -310,7 +310,8 @@ data class WidgetsStyle(
     val bottomCornerRadiusDp: Int? = null,
     val borderColor: String? = null,
     val borderWidthDp: Int = 0,
-    val defaultSection: String = WidgetSection.BOTTOM.name
+    val defaultSection: String = WidgetSection.BOTTOM.name,
+    val contentPaddingDp: Int = 6,
 )
 
 @SuppressLint("UnsafeOptInUsageError")
@@ -449,6 +450,8 @@ data class DateLineStyle(
 @Serializable
 data class PayScreenLayoutStyle(
     val gapDp: Int?,
+    val bannerSection: String? = PayScreenSection.HEADER.name,
+
 
     val cardReadSection: String = PayScreenSection.BODY.name,
     val cardButtonsSection: String = PayScreenSection.BODY.name,
@@ -460,8 +463,6 @@ data class PayScreenLayoutStyle(
     val resultsReceiptSection: String = PayScreenSection.BODY.name,
     val resultsOptionsSection: String = PayScreenSection.BODY.name,
 
-
-    val bannerSection: String? = PayScreenSection.BODY_TOP.name
 
 )
 
@@ -489,7 +490,7 @@ data class PayScreenHeaderStyle(
     val cornerRadiusDp: Int = 0,
     /** When >0, PayScreenBody enforces this as a max height for the header. 0 means no limit. */
     val maxHeightDp: Int = 0,
-    val cancelButtonPosition: String? = null
+    val cancelButtonPosition: String? = null,
 )
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable
@@ -500,9 +501,9 @@ data class PayScreenFooterStyle(
     val borderWidthDp: Int = 0,
     val cornerRadiusDp: Int = 0,
     /** When >0, PayScreenBody enforces this as a max height for the footer. 0 means no limit. */
-    val maxHeightDp: Int = 0,
+    val maxHeightDp: Int = 1,  // Provides an anchor for the bottom of the screen
     /** When true, PayScreenBody always reserves footer space (using an enforced height when provided). */
-    val forceMaxHeight: Boolean = false,
+    val forceMaxHeight: Boolean = true,
     /**
      * When >0 and forceVisible=true, PayScreenBody reserves EXACTLY this height for the footer.
      * This is preferred over overloading maxHeightDp semantics.
@@ -517,7 +518,8 @@ data class PayScreenSaleBannerCardLogoStyle(
     val show: Boolean = true,
     val scroll: Boolean = true,
     val iconSizeDp: Int = 36,
-    val backgroundColor: String?
+    val backgroundColor: String?,
+    val top: Boolean = false
 )
 
 @SuppressLint("UnsafeOptInUsageError")
@@ -541,7 +543,17 @@ data class PayScreenSaleBannerStyle(
     val borderWidthDp: Int = 0,
     val cornerRadiusDp: Int = 0,
     val cancelButtonPosition: String? = null,
-    val singleLineAmountAndType: Boolean = false
+    val singleLineAmountAndType: Boolean = false,
+
+    val dividerWidthDp: Int = 0,
+    val dividerColor: String? = null,
+    val gapAfterDividerDp: Int = 0,
+
+    val actionTextStyleRef: String? = null,
+    val actionTextPaddingDp: Int = 0
+
+
+
 
 )
 @SuppressLint("UnsafeOptInUsageError")
@@ -557,6 +569,16 @@ data class PayScreenBodyStyle(
 
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable
+data class PayScreenStyleStyle(
+    val background: String? = null,
+    val paddingDp: Int = 0,
+    val borderColor: String? = null,
+    val borderWidthDp: Int = 0,
+    val cornerRadiusDp: Int = 0,
+)
+
+@SuppressLint("UnsafeOptInUsageError")
+@Serializable
 data class PayScreenStyle(
     val layout: PayScreenLayoutStyle? = null,
     val header:   PayScreenHeaderStyle? = null,
@@ -565,6 +587,7 @@ data class PayScreenStyle(
     val body: PayScreenBodyStyle? = null,
     val leftPane: PayScreenSidePane? = null,
     val rightPane: PayScreenSidePane? = null,
+    val style: PayScreenStyleStyle? = null,
 )
 
 

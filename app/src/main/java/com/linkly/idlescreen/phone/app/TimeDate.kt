@@ -9,19 +9,19 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.linkly.idlescreen.phone.components.toCompose
+import com.linkly.idlescreen.phone.plugin.BaseModule.Companion.LocalTheme
 import kotlinx.coroutines.delay
 
 @Composable
 fun TimeDateBlock(
-    theme: IdleScreenLayout,
-
-    // Overrides
+       // Overrides
     timeFormat: String? = null,
     dateFormat: String? = null,
     showTime: Boolean?= null,
     showDate: Boolean?= null,
     dateAboveTime: Boolean? = null,
 ) {
+    val theme = LocalTheme.current
     val timeLineStyle = theme.style.timeLine
     val dateLineStyle = theme.style.dateLine
     val systemLineStyle = theme.style.systemLine
@@ -105,7 +105,6 @@ fun TimeDateBlock(
                         ThemedText(
                             text = annotated,
                             style = ts,
-                            theme = theme,
                         )
                     }
        //         }
@@ -138,7 +137,6 @@ fun TimeDateBlock(
                     ThemedText(
                         text = currentDate,
                         style = ts,
-                        theme = theme,
                     )
                 }
             }

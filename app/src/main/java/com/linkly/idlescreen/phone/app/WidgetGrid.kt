@@ -1,6 +1,5 @@
 package com.linkly.idlescreen.phone.app
 
-import android.R
 import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -11,8 +10,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.Divider
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,30 +24,20 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
-import com.linkly.idlescreen.phone.app.DateConfig
-import com.linkly.idlescreen.phone.app.TimeConfig
 import com.linkly.idlescreen.phone.components.resolveThemeColor
 import com.linkly.idlescreen.phone.components.toColor
-import com.linkly.idlescreen.phone.components.toCompose
 import com.linkly.idlescreen.phone.plugin.BaseModule.Companion.LocalDispatch
+import com.linkly.idlescreen.phone.plugin.BaseModule.Companion.LocalTheme
 import com.linkly.idlescreen.phone.plugin.PluginManager
 import kotlin.collections.forEach
 import kotlin.collections.forEachIndexed
 import kotlin.collections.orEmpty
-import kotlin.compareTo
-import kotlin.text.get
 import kotlin.text.orEmpty
 
 
@@ -90,18 +77,15 @@ fun WidgetGridRenderNodeViewBridge(
     asset: (String?) -> String?,
     dispatch: (Action?) -> Unit,
 ) {
-    RenderNodeView(node = node, theme = theme)
+    RenderNodeView(node = node)
 }
 
 @Composable
-private fun RenderNodeView(
-    node: RenderNode,
-    theme: IdleScreenLayout,
-) {
-    val dispatch = LocalDispatch.current//  PluginManager.dispatch
+private fun RenderNodeView( node: RenderNode) {
+    val theme = LocalTheme.current
+    val dispatch = LocalDispatch.current
     fun resolveNodeTextStyle(node: RenderNode): TextStyle {
         val ref = node.textConfig?.textStyleRef
-        // Prefer the alias-aware resolver and fall back to the default style.
         return theme.resolveTextStyle(ref) ?: getDefaultTextStyle()
     }
     fun resolveTextStyleRef( ref: String?, fallback: TextStyle? = null ): TextStyle {
@@ -139,7 +123,6 @@ private fun RenderNodeView(
             AutoShrinkText(
                 text = textValue,
                 style = ts,
-                theme = theme,
               //  baseFontSizeSp = requestedSizeSp,
               //  minFontSizeSp = minSizeSp,
                 modifier = Modifier.fillMaxWidth(),
@@ -152,7 +135,6 @@ private fun RenderNodeView(
             ThemedText(
                 text = textValue,
                 style = ts,
-                theme = theme,
                 modifier = Modifier.fillMaxWidth(),
                 textAlign = align,
                 maxLines = cfg?.maxLines ?: Int.MAX_VALUE,
@@ -195,7 +177,6 @@ private fun RenderNodeView(
                 ThemedText(
                     text = minusText,
                     style = buttonTextStyle,
-                    theme = theme,
                 )
             }
 
@@ -214,7 +195,6 @@ private fun RenderNodeView(
                     ThemedText(
                         text = label,
                         style = labelStyle,
-                        theme = theme,
                     )
                 }
             }
@@ -231,7 +211,7 @@ private fun RenderNodeView(
                 ThemedText(
                     text = plusText,
                     style = buttonTextStyle,
-                    theme = theme,
+
                 )
             }
         }
@@ -240,7 +220,6 @@ private fun RenderNodeView(
     @Composable
     fun renderDateTimeNode(cfg: RenderDateTimeConfig?) {
         TimeDateBlock(
-            theme = theme,
             // Define Possible Overrides to the theme
             dateFormat = cfg?.timeFormat,
             timeFormat = cfg?.timeFormat,
@@ -321,7 +300,7 @@ private fun RenderNodeView(
                     ThemedText(
                         text = h,
                         style = headerStyleCfg,
-                        theme = theme,
+
                         modifier = cellModifier,
                         textAlign = headerTextAlign,
                         maxLines = if (allowWrap) Int.MAX_VALUE else 1,
@@ -374,7 +353,6 @@ private fun RenderNodeView(
                             ThemedText(
                                 text = cellText,
                                 style = bodyStyle,
-                                theme = theme,
                                 modifier = cellModifier,
                                 textAlign = textAlign,
                                 maxLines = if (allowWrap) Int.MAX_VALUE else 1,
@@ -390,7 +368,6 @@ private fun RenderNodeView(
             if (dividerThickness != 0.dp) {
                 ThemedDivider(
                     color = cfg.cellBorderColor,
-                    theme = theme,
                     thickness = dividerThickness
                 )
             }
@@ -588,17 +565,14 @@ private fun RenderNodeView(
                     ThemedText(
                         text = min.toInt().toString(),
                         style = labelsStyle,
-                        theme = theme,
                     )
                     ThemedText(
                         text = raw.coerceIn(min, max).toInt().toString(),
                         style = labelsStyle,
-                        theme = theme,
                     )
                     ThemedText(
                         text = max.toInt().toString(),
                         style = labelsStyle,
-                        theme = theme,
                     )
                 }
             }
@@ -633,7 +607,6 @@ private fun RenderNodeView(
                 ThemedText(
                     text = label,
                     style = labelStyle,
-                    theme = theme,
                 )
             }
 
@@ -644,7 +617,6 @@ private fun RenderNodeView(
                 ThemedText(
                     text = v,
                     style = valueStyle,
-                    theme = theme,
                 )
             }
         }
@@ -662,7 +634,6 @@ private fun RenderNodeView(
             ThemedText(
                 text = cfg.label,
                 style = labelStyle,
-                theme = theme,
                 modifier = Modifier.weight(1f),
             )
 
@@ -727,7 +698,6 @@ private fun RenderNodeView(
                                 ThemedText(
                                     text = lbl,
                                     style = labelStyle,
-                                    theme = theme,
                                     modifier = Modifier.fillMaxWidth(),
                                     textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                                 )
@@ -772,7 +742,6 @@ private fun RenderNodeView(
                 iconSize = iconSizeDp,
                 idleTextStyle = textStyle,
                 textPosition = textPosition,
-                theme = theme,
                 themeDotStyle = themeDotStyle,
                 centerRows = true
             )
@@ -780,11 +749,7 @@ private fun RenderNodeView(
     }
 
     @Composable
-    fun CarouselNodeView(
-        node: RenderNode,
-        theme: IdleScreenLayout,
-        dispatch: (Action?) -> Unit,
-    ) {
+    fun CarouselNodeView( node: RenderNode) {
         val cfg = node.carousel
         val slides: List<RenderNode> = cfg?.slides?.takeIf { it.isNotEmpty() }
             ?: node.children.orEmpty()
@@ -829,7 +794,7 @@ private fun RenderNodeView(
             // when we want per-slide click actions. RenderNodeView will honour
             // each slide's own onClick.
             Box(modifier = contentModifier) {
-                RenderNodeView(slides[currentIndex], theme)
+                RenderNodeView(slides[currentIndex])
             }
 
             if (cfg?.showIndicators == true && slides.size > 1) {
@@ -913,7 +878,6 @@ private fun RenderNodeView(
             endInset = endInset,
             paddingTopDp = cfg.paddingTopDp.dp,
             paddingBottomDp = cfg.paddingBottomDp.dp,
-            theme = theme
         )
     }
 
@@ -951,7 +915,7 @@ private fun RenderNodeView(
             ) {
                 node.children.orEmpty().forEachIndexed { index, child ->
                     if (index > 0) Spacer(Modifier.width(8.dp))
-                    RenderNodeView(child, theme)
+                    RenderNodeView(child)
                 }
             }
         }
@@ -972,7 +936,7 @@ private fun RenderNodeView(
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 node.children.orEmpty().forEach { child ->
-                    RenderNodeView(child, theme)
+                    RenderNodeView(child)
                 }
             }
 
@@ -985,15 +949,9 @@ private fun RenderNodeView(
                 Modifier
             }
             Column(modifier = cardModifier) {
-                node.header?.let { RenderNodeView(it, theme) }
-                node.rows.orEmpty().forEach { row ->
-        //            Spacer(Modifier.height(4.dp))
-                    RenderNodeView(row, theme)
-                }
-                node.footer?.let {
-              //     Spacer(Modifier.height(4.dp))
-                    RenderNodeView(it, theme)
-                }
+                node.header?.let { RenderNodeView(it) }
+                node.rows.orEmpty().forEach { row -> RenderNodeView(row) }
+                node.footer?.let { RenderNodeView(it) }
             }
         }
         RenderType.PROGRESS_BAR -> {
@@ -1028,7 +986,7 @@ private fun RenderNodeView(
         }
         RenderType.CAROUSEL -> {
           //  node.carousel?.let { CarouselNodeView(it, theme, asset, dispatch) }
-           CarouselNodeView(node, theme, dispatch)
+           CarouselNodeView(node)
         }
         RenderType.QR_CODE -> {
             renderQrCodeNode(node)
@@ -1058,11 +1016,11 @@ private fun RenderNodeView(
 
 @Composable
 fun WidgetGrid(
-    theme: IdleScreenLayout,
     widgets: List<WidgetPayload>,
     useSecondaryScreen: Boolean = false,
     columnsOverride: Int? = null,
 ) {
+    val theme = LocalTheme.current
     val section = theme.style.secondaryScreen
         ?.takeIf { useSecondaryScreen }
         ?.widgetSectionContainer
@@ -1084,9 +1042,9 @@ fun WidgetGrid(
     val sectionBorderColor = section.borderColor?.let { raw -> theme.resolveThemeColor(raw) ?: raw.toColor() }
     val sectionBorderWidth = section.borderWidthDp.dp
 
-    var ws = theme.style.widgets
+    var widgetStyle = theme.style.widgets
     if (useSecondaryScreen) {
-        ws = theme.style.secondaryScreen?.widgets ?: ws
+        widgetStyle = theme.style.secondaryScreen?.widgets ?: widgetStyle
     }
 
     // --- Columns ---
@@ -1172,6 +1130,7 @@ fun WidgetGrid(
         val widthForCells = (effectiveInnerWidth - totalGapWidth).coerceAtLeast(0.dp)
 
         val cellWidth = (widthForCells / columns).coerceAtLeast(minCellWidth)
+        val widgetContentPaddingDp = widgetStyle.contentPaddingDp ?: 6  // Inner Widget Padding
 
         Column(
             modifier = Modifier
@@ -1192,13 +1151,12 @@ fun WidgetGrid(
 
                         RenderWidget(
                             widget = widget,
-                            theme = theme,
                             modifier = Modifier
                                 .width(w)
                                 .padding(horizontal = gap / 2),
-                            contentPadding = 8.dp,
+                            contentPadding = widgetContentPaddingDp.dp,
                             clickable = true,
-                            widgetStyle = ws,
+                            widgetStyle = widgetStyle,
                         )
                     }
                 }
@@ -1212,25 +1170,29 @@ fun WidgetGrid(
 @Composable
 fun RenderWidget(
     widget: WidgetPayload,
-    theme: IdleScreenLayout,
     modifier: Modifier = Modifier,
     contentPadding: Dp = 8.dp,
     clickable: Boolean = true,
-    widgetStyle: WidgetsStyle = theme.style.widgets,
+    widgetStyle: WidgetsStyle = LocalTheme.current.style.widgets,
+
+    // Widget Anywhere overrides????
+    // - bgColor  --> done by widget
+    // - corner radius (overall, top, bottom
+    // - border color and width
+
 ) {
-    val ws = widgetStyle
 
-
+    val theme = LocalTheme.current
     val defaultCardBg =
-        ws.background?.let { raw -> theme.resolveThemeColor(raw) ?: raw.toColor() }
+        widgetStyle.background.let { raw -> theme.resolveThemeColor(raw) ?: raw.toColor() }
             ?: Color.Transparent
 
     val cardBg = widget.backgroundColor
         ?.let { raw -> theme.resolveThemeColor(raw) ?: raw.toColor() }
         ?: defaultCardBg
 
-    val cardTopRadius = (ws.topCornerRadiusDp ?: ws.cornerRadiusDp).dp
-    val cardBottomRadius = (ws.bottomCornerRadiusDp ?: ws.cornerRadiusDp).dp
+    val cardTopRadius = (widgetStyle.topCornerRadiusDp ?: widgetStyle.cornerRadiusDp).dp
+    val cardBottomRadius = (widgetStyle.bottomCornerRadiusDp ?: widgetStyle.cornerRadiusDp).dp
     val cardShape = RoundedCornerShape(
         topStart = cardTopRadius,
         topEnd = cardTopRadius,
@@ -1238,8 +1200,8 @@ fun RenderWidget(
         bottomEnd = cardBottomRadius
     )
 
-    val themeBorderColor = ws.borderColor?.toColor()
-    val themeBorderWidth = ws.borderWidthDp.dp
+    val themeBorderColor = widgetStyle.borderColor?.toColor()
+    val themeBorderWidth = widgetStyle.borderWidthDp.dp
 
     // Per-widget border override logic (same as your grid)
     val widgetWantsBorder = widget.showBorder
@@ -1268,7 +1230,7 @@ fun RenderWidget(
             .then(clickMod)
             .padding(contentPadding)
     ) {
-        RenderNodeView(widget.render, theme) // <- see note below
+        RenderNodeView(widget.render)
     }
 }
 

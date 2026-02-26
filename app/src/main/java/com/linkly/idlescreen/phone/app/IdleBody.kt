@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import com.linkly.idlescreen.phone.plugin.PluginManager
 import com.linkly.idlescreen.phone.components.resolveThemeColor
 import com.linkly.idlescreen.phone.components.toColor
+import com.linkly.idlescreen.phone.plugin.BaseModule.Companion.LocalTheme
 
 
 @Composable
@@ -55,13 +56,12 @@ fun IdleBody(
         LaunchBarPosition.LEFT, LaunchBarPosition.RIGHT -> {
             Row(Modifier.fillMaxSize()) {
                 if (showLaunchBar && launchBarPosition == LaunchBarPosition.LEFT) {
-                    LaunchBarRail(theme, launchBarPluginEntries)
+                    LaunchBarRail(launchBarPluginEntries)
                 }
 
                 // Pane is on the inside of the LaunchBar (between rail and center).
                 if (showLeftPane) {
                     SidePane(
-                        theme = theme,
                         style = leftPaneStyle!!,
                         widgets = widgetsState,
                         section = WidgetSection.LEFT_PANE
@@ -70,7 +70,6 @@ fun IdleBody(
 
                 Box(Modifier.weight(1f).fillMaxSize()) {
                      IdleMainContent(
-                         theme = theme,
                          widgetsState = widgetsState,
                          statusBarState = statusBarState,
                          advertisingState = advertisingState,
@@ -83,7 +82,6 @@ fun IdleBody(
                 // Pane is on the inside of the LaunchBar (between center and rail).
                 if (showRightPane) {
                     SidePane(
-                        theme = theme,
                         style = rightPaneStyle!!,
                         widgets = widgetsState,
                         section = WidgetSection.RIGHT_PANE
@@ -91,7 +89,7 @@ fun IdleBody(
                 }
 
                 if (showLaunchBar && launchBarPosition == LaunchBarPosition.RIGHT) {
-                    LaunchBarRail(theme, launchBarPluginEntries)
+                    LaunchBarRail(launchBarPluginEntries)
                 }
               }
           }
@@ -99,13 +97,12 @@ fun IdleBody(
         LaunchBarPosition.TOP, LaunchBarPosition.BOTTOM, LaunchBarPosition.NONE -> {
             Column(Modifier.fillMaxSize()) {
                 if (showLaunchBar && launchBarPosition == LaunchBarPosition.TOP) {
-                    LaunchBarStrip(theme, launchBarPluginEntries)
+                    LaunchBarStrip(launchBarPluginEntries)
                 }
 
                 Row(Modifier.weight(1f).fillMaxSize()) {
                     if (showLeftPane) {
                         SidePane(
-                            theme = theme,
                             style = leftPaneStyle!!,
                             widgets = widgetsState,
                             section = WidgetSection.LEFT_PANE
@@ -114,7 +111,6 @@ fun IdleBody(
 
                     Box(Modifier.weight(1f).fillMaxSize()) {
                         IdleMainContent(
-                            theme = theme,
                             widgetsState = widgetsState,
                             statusBarState = statusBarState,
                             advertisingState = advertisingState,
@@ -126,7 +122,6 @@ fun IdleBody(
 
                     if (showRightPane) {
                         SidePane(
-                            theme = theme,
                             style = rightPaneStyle!!,
                             widgets = widgetsState,
                             section = WidgetSection.RIGHT_PANE
@@ -135,7 +130,7 @@ fun IdleBody(
                 }
 
                 if (showLaunchBar && launchBarPosition == LaunchBarPosition.BOTTOM) {
-                    LaunchBarStrip(theme, launchBarPluginEntries)
+                    LaunchBarStrip(launchBarPluginEntries)
                 }
             }
         }
@@ -144,11 +139,11 @@ fun IdleBody(
 
 @Composable
 private fun SidePane(
-    theme: IdleScreenLayout,
     style: SidePaneStyle,
     widgets: List<WidgetPayload>,
     section: WidgetSection,
 ) {
+    val theme = LocalTheme.current
     val wInWidgets = (style.widthInWidgets ?: 0).takeIf { it > 0 } ?: return
 
     // Inner container (widget section container styling) so pane widgets draw inside a dedicated container.
@@ -215,15 +210,16 @@ private fun SidePane(
                 .padding(containerPadding)
         ) {
             if (paneWidgets.isNotEmpty()) {
-                WidgetGrid(theme, paneWidgets, columnsOverride = wInWidgets)
+                WidgetGrid( paneWidgets, columnsOverride = wInWidgets)
             }
         }
     }
 }
 
 @Composable
-private fun LaunchBarRail(theme: IdleScreenLayout, items: List<LaunchBarItem>) {
+private fun LaunchBarRail(items: List<LaunchBarItem>) {
 
+    val theme = LocalTheme.current
     val railWidth =
         theme.style.launchBar.asVerticalWidthWidget?.let { multiplier ->
             getWidgetWidth() * multiplier
@@ -236,18 +232,18 @@ private fun LaunchBarRail(theme: IdleScreenLayout, items: List<LaunchBarItem>) {
             .fillMaxHeight()
             .width(railWidth)
     ) {
-        LaunchBar(theme, items)
+        LaunchBar( items)
     }
 }
 
 @Composable
-private fun LaunchBarStrip(theme: IdleScreenLayout, items: List<LaunchBarItem>) {
-    LaunchBar(theme, items)
+private fun LaunchBarStrip( items: List<LaunchBarItem>) {
+    LaunchBar( items)
 }
 
 @Composable
 private fun IdleMainContent(
-    theme: IdleScreenLayout,
+  //  theme: IdleScreenLayout,
     widgetsState: List<WidgetPayload>,
     statusBarState: StatusBarPayload?,
     advertisingState: AdvertisingPayload?,
@@ -255,6 +251,7 @@ private fun IdleMainContent(
     setWidgetGridAutoColumns: (Int) -> Unit,
     launcherState: Boolean,
 ) {
+    val theme = LocalTheme.current
     Column(Modifier.fillMaxSize()) {
         // Exclude pane widgets from the center so they don't render twice.
         val centerWidgets = widgetsState.filter {
@@ -277,12 +274,12 @@ private fun IdleMainContent(
         LaunchedEffect(autoCols) { setWidgetGridAutoColumns(autoCols) }
 
         if (systemBarWidgets.isNotEmpty()) {
-            WidgetGrid(theme, systemBarWidgets)
+            WidgetGrid(systemBarWidgets)
             Spacer(Modifier.height(gap))
         }
 
         statusBarState?.let { sb ->
-            StatusBar(theme, sb)
+            StatusBar( sb)
 
             val cardLogoPos = theme.style.cardLogoBar?.position ?: CardLogoPosition.NONE.name
             val badgePos = theme.style.badgeBar?.position ?: BadgeBarPosition.NONE
@@ -309,17 +306,17 @@ private fun IdleMainContent(
             }
         }
 
-        DrawWidgetSection(theme, topSectionWidgets, gap)
+        DrawWidgetSection(topSectionWidgets, gap)
 
         if (advertisingState != null) {
             Box(modifier = Modifier.weight(1f)) {
-                Advertising(theme, advertisingState)
+                Advertising( advertisingState)
             }
         } else {
             Spacer(Modifier.weight(1f))
         }
 
-        DrawWidgetSection(theme, bottomSectionWidgets, gap)
+        DrawWidgetSection(bottomSectionWidgets, gap)
     }
 
     RenderIdleSprites(isLauncherOpen = launcherState)
@@ -327,7 +324,6 @@ private fun IdleMainContent(
 
 @Composable
 fun DrawWidgetSection(
-    theme: IdleScreenLayout,
     widgets: List<WidgetPayload>,
     gap: Dp,
 ) {
@@ -339,7 +335,7 @@ fun DrawWidgetSection(
     @Composable
     fun draw(list: List<WidgetPayload>) {
         if (list.isNotEmpty()) {
-            WidgetGrid(theme, list)
+            WidgetGrid(list)
             Spacer(Modifier.height(gap))
         }
     }

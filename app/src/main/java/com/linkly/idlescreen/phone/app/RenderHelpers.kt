@@ -52,6 +52,7 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.core.graphics.createBitmap
+import com.linkly.idlescreen.phone.plugin.BaseModule.Companion.LocalTheme
 import com.linkly.idlescreen.phone.plugin.BaseModule.Companion.getLanguageString
 import com.linkly.idlescreen.phone.plugin.PluginManager
 
@@ -181,9 +182,9 @@ fun IconWithBadge(
     textPosition: IconTextPosition = IconTextPosition.BELOW,
     badgeDotCount: Int? = null,
     dotStyle: BadgeDotStyle? = null,
-    theme: IdleScreenLayout,
 ) {
 
+    val theme = LocalTheme.current
     SimpleIconOrEmoji(
         iconValue = iconPath,
         iconText = text,
@@ -198,7 +199,6 @@ fun IconWithBadge(
         BadgeDotStyled(
             text = count.toString(),
             style = dotStyle,
-            theme = theme,
         )
     }
 }
@@ -209,8 +209,8 @@ fun BadgeDotStyled(
     modifier: Modifier = Modifier,
     text: String,
     style: BadgeDotStyle? = null,
-    theme: IdleScreenLayout,
 ) {
+    val theme = LocalTheme.current
     val bgRaw = style?.background
     val textRaw = style?.textColor
 
@@ -457,13 +457,13 @@ fun AutoShrinkText(
 fun AutoShrinkText(
     text: String,
     style: TextStyle,
-    theme: IdleScreenLayout,
     modifier: Modifier = Modifier,
     textAlign: TextAlign? = null,
     overrideFontSizeSp: String? = null,
     overrideColor: String? = null,
     ) {
 
+        val theme = LocalTheme.current
         val color: Color = resolveTextColor(
             baseColorRef = style.color,
             baseAlpha = style.alpha.toFloat(),
@@ -499,12 +499,12 @@ fun BadgeIconGrid(
     iconSize: Dp,
     idleTextStyle: TextStyle? = null,
     textPosition: IconTextPosition = IconTextPosition.BELOW,
-    theme: IdleScreenLayout,
     centerRows: Boolean = false,
     // Base theme dot style; each badge can override pieces of this.
     themeDotStyle: BadgeDotStyle? = null,
 ) {
 
+    val theme = LocalTheme.current
     val iconModifier = theme.getButtonModifierFromStyle(
         styleName = theme.style.badgeBar?.buttonStyleRef
     )
@@ -595,7 +595,6 @@ fun BadgeIconGrid(
                                 textPosition = textPosition,
                                 badgeDotCount = badge.badgeDotValue,
                                 dotStyle = effectiveDot,
-                                theme = theme,
                             )
                         }
                     }
@@ -706,7 +705,6 @@ fun SimpleIconOrEmoji(
                 ThemedText(
                     text = iconText,
                     style = effectiveStyle,
-                    theme = theme,
                     maxLines = Int.MAX_VALUE
                 )
             } else {
@@ -910,7 +908,6 @@ fun resolveComposeTextStyle(
 fun ThemedText(
     text: AnnotatedString,
     style: TextStyle,
-    theme: IdleScreenLayout,
     modifier: Modifier = Modifier,
     textAlign: TextAlign? = null,
     maxLines: Int = Int.MAX_VALUE,
@@ -920,6 +917,7 @@ fun ThemedText(
     overrideColor: String? = null,
     overrideFamily: String? = null,
 ) {
+    val theme = LocalTheme.current
     val rs = resolveComposeTextStyle(
         style = style,
         theme = theme,
@@ -950,8 +948,6 @@ fun ThemedText(
     text: String,
     modifier: Modifier = Modifier,
     style: TextStyle = getDefaultTextStyle(),
-    theme: IdleScreenLayout = PluginManager.getTheme()!!,
-
     textAlign: TextAlign? = null,
     maxLines: Int = Int.MAX_VALUE,
     softWrap: Boolean = true,
@@ -960,6 +956,7 @@ fun ThemedText(
     overrideColor: String? = null,
     overrideFamily: String? = null,
     ) {
+        val theme = LocalTheme.current
         val rs = resolveComposeTextStyle(
             style = style,
             theme = theme,
@@ -994,8 +991,8 @@ fun ThemedDivider(
     endInset: Dp = 0.dp,
     paddingTopDp: Dp = 0.dp,
     paddingBottomDp: Dp = 0.dp,
-    theme: IdleScreenLayout,
 ) {
+    val theme = LocalTheme.current
     val paddingValues = PaddingValues(
         start = startInset,
         end = endInset,

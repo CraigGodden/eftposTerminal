@@ -507,6 +507,14 @@
         "cardButtonsSection": "BODY",
         "bannerSection": "HEADER"
       },
+      "style": {
+        "background": "darkGray",
+        "paddingDp": 10,
+        "borderColor": "#33FFFFFF",
+        "borderWidthDp": 1,
+        "cornerRadiusDp": 16
+      },
+
       "header": {
         "maxHeightDp": 0,
         "background": "#22000000",
@@ -522,30 +530,40 @@
         "amountTextStyleRef": "time",
         "txnTypeTextStyleRef": "header1",
         "singleLineAmountAndType": false,
+
+        "dividerWidthDp": 2,
+        "dividerColor": "#66FFFFFF",
+        "gapAfterDividerDp": 5,
+
+        "actionTextStyleRef": "header",
+        "actionTextPaddingDp": 10,
+
+
         "banner": {
           "show": true,
-          "heightDp": 25,
+          "heightDp": 50,
           "name": ""
         },
         "cardLogo":{
           "show": true,
-          "iconSizeDp": 36,
+          "iconSizeDp": 76,
           "scroll": true,
+          "top": false,
           "backgroundColor": "transparent"
         }
       },
       "body": {
         "background": "transparent",
-        "paddingDp": 10,
-        "borderColor": "#33FFFFFF",
-        "borderWidthDp": 1,
-        "cornerRadiusDp": 16
+        "paddingDp": 0,
+        "borderColor": null,
+        "borderWidthDp": 0,
+        "cornerRadiusDp": 0
       },
       "footer": {
-        "maxHeightDp": 24,
+        "maxHeightDp": 1,
         "forceMaxHeight": true,
         "forceHeightDp": 0,
-        "background": "#22000000",
+        "background": "transparent",
         "paddingDp": 8,
         "borderColor": "#66FFFFFF",
         "borderWidthDp": 1,
@@ -555,7 +573,7 @@
       "leftPane": {
         "widthDp": 0,
         "widthPercent": 0,
-        "background": "#33000000",
+        "background": "transparent",
         "paddingDp": 0,
         "borderColor": "#66FFFFFF",
         "borderWidthDp": 0,
@@ -563,7 +581,7 @@
       },
       "rightPane": {
         "widthDp": 0,
-        "background": "#33000000",
+        "background": "transparent",
         "paddingDp": 0,
         "borderColor": "#66FFFFFF",
         "borderWidthDp": 0,

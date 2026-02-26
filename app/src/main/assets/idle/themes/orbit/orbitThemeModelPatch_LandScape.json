@@ -89,6 +89,7 @@
       "saleBanner": {
         "amountTextStyleRef": "body",
         "txnTypeTextStyleRef": "body",
+        "singleLineAmountAndType": true,
         "cancelButtonPosition": "BOTTOM_RIGHT"
 
       }

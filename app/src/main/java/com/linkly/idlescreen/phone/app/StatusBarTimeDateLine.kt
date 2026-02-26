@@ -9,19 +9,19 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.unit.Dp
+import com.linkly.idlescreen.phone.plugin.BaseModule.Companion.LocalTheme
 
 
 @Composable
 fun StatusBarTimeLine(
-    theme: IdleScreenLayout,
     systemLine: SystemLine,
 ) {
+    val theme = LocalTheme.current
     Box(modifier = Modifier.fillMaxWidth()) {
-        TimeDateBlock(theme = theme)
+        TimeDateBlock()
         if (theme.style.statusBar.menuButtonPosition == MenuIconPosition.RIGHT_OF_TIME) {
             systemLine.menuButton?.let { payloadMenu ->
                 StatusBarMenuButton(
-                    theme = theme,
                     modifier = Modifier.align(Alignment.CenterEnd)
                 )
             }

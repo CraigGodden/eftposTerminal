@@ -9,14 +9,15 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.unit.Dp
+import com.linkly.idlescreen.phone.plugin.BaseModule.Companion.LocalTheme
 import com.linkly.idlescreen.phone.plugin.PluginManager
 
 @Composable
 fun StatusBarMenuButton(
-    theme: IdleScreenLayout,
     modifier: Modifier = Modifier,
-    menuIconSize: Dp = (theme.style.buttons?.menuButton?.iconSizeDp ?: 24).dp
+    menuIconSize: Dp = (LocalTheme.current.style.buttons?.menuButton?.iconSizeDp ?: 24).dp
 ) {
+    val theme = LocalTheme.current
     val menuButtonStyle = theme.style.buttons?.menuButton
     val menuStyle = menuButtonStyle
     val menuPadding = (menuStyle?.paddingDp ?: 6).dp

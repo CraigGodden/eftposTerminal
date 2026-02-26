@@ -218,7 +218,6 @@ fun CardLogoSection(
                 if (menuButtonSize > 0.dp && mb != null) {
                     Spacer(Modifier.width(menuGap))
                     StatusBarMenuButton(
-                        theme = theme,
                         menuIconSize = menuButtonSize,
                     )
                 }

@@ -79,7 +79,6 @@ private fun IdleSprite(
 
 @Composable
 fun IdleSpriteLayer(
-   // asset: (String?) -> String?,
     isActive: Boolean,
     spriteAssetPath: String,
     spriteSizeDp: Float,

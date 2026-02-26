@@ -13,7 +13,6 @@ import androidx.compose.ui.unit.Dp
 
 @Composable
 fun StatusBarSystemLine(
-    theme: IdleScreenLayout,
     systemLine: SystemLine,
 ) {
     // We should draw these on the Android System Bar.

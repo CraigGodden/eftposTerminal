@@ -14,12 +14,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.wrapContentHeight
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -82,24 +78,24 @@ fun BoxScope.DrawPayScreenCancelButton(
     }
 }
 
-
 @Composable
 fun DrawDefaultSalesBanner(
     theme: IdleScreenLayout,
     transRec: TransRec,
     inner: Modifier = Modifier,
     showCardLogo: Boolean? = null,
-    onCancel: () -> Unit = {}
+    onCancel: () -> Unit = {},
+    actionText: String? = null
 ) {
     PayAppSaleBanner(
-        theme = theme,
         transRec = transRec,
         modifier = inner,
         amountPrefix = "",
         amountTextStyleRef = theme.style.payScreen?.saleBanner?.amountTextStyleRef ?: "header",
         showCardLogo = showCardLogo ?: theme.style.payScreen?.saleBanner?.cardLogo?.show ?: true,
         txnTypeTextStyleRef = theme.style.payScreen?.saleBanner?.txnTypeTextStyleRef ?: "header1",
-        onCancel = onCancel
+        onCancel = onCancel,
+        actionText = actionText
     )
 }
 
@@ -107,7 +103,7 @@ typealias PaySectionContent = @Composable (modifier: Modifier, availableWidth: D
 
 @Composable
 fun PayScreenBody(
-    theme: IdleScreenLayout,
+   // theme: IdleScreenLayout,
     header: PaySectionContent = { _, _, _ -> },
     banner: PaySectionContent = { _, _, _ -> },
     body: PaySectionContent,
@@ -115,12 +111,26 @@ fun PayScreenBody(
     leftPaneContent: PaySectionContent = { _, _, _ -> },
     rightPaneContent: PaySectionContent = { _, _, _ -> },
     modifier: Modifier = Modifier,
-    gap: Dp = theme.style.payScreen?.layout?.gapDp?.dp ?: 8.dp,
+    gap: Dp = LocalTheme.current.style.payScreen?.layout?.gapDp?.dp ?: 8.dp,
     showCancelButton: Boolean = true,
     onCancel: () -> Unit
 ) {
+    val theme = LocalTheme.current
     val config = LocalConfiguration.current
     val payScreenTheme = theme.style.payScreen
+
+    // Common container styling for all Pay screens (screen-level)
+    val screenStyle = payScreenTheme?.style
+    val containerBg: Color? = screenStyle?.background
+        ?.let { raw -> theme.resolveThemeColor(raw) ?: raw.toColor() }
+    val containerBorderColor: Color? = screenStyle?.borderColor
+        ?.let { raw -> theme.resolveThemeColor(raw) ?: raw.toColor() }
+    val containerBorderWidth = (screenStyle?.borderWidthDp ?: 0).dp
+    val containerCornerRadius = (screenStyle?.cornerRadiusDp ?: 0).dp
+    val containerPadding = (screenStyle?.paddingDp ?: 0).dp
+
+    val containerShape = RoundedCornerShape(containerCornerRadius)
+
     val leftPaneStyle = payScreenTheme?.leftPane
     val rightPaneStyle = payScreenTheme?.rightPane
 
@@ -164,7 +174,11 @@ fun PayScreenBody(
 
     val footerStyle = theme.style.payScreen?.footer
     // When true, reserve a fixed footer height (using forceHeightDp if set else maxHeightDp)
-    val footerForceMaxHeight = footerStyle?.forceMaxHeight == true
+    //val footerForceMaxHeight = footerStyle?.forceMaxHeight == true
+
+    // test... Enforce this so that we have an anchor for height at the bottom of the screen.
+    val footerForceMaxHeight = true
+
 
     val reservedFooterDp: Dp? = if (footerForceMaxHeight) {
         val forced = (footerStyle?.forceHeightDp ?: 0).takeIf { it > 0 }
@@ -172,7 +186,7 @@ fun PayScreenBody(
         (forced ?: legacy)?.dp
     } else null
 
-    // If forceMaxHeight=true but no height is configured, behave as not forced (no reservation).
+    // If forceMaxHeight=true but no positive height is configured, behave as not forced (no reservation).
     val effectiveReservedFooterDp: Dp? = reservedFooterDp
 
     val footerMaxDp: Dp? = if (!footerForceMaxHeight || effectiveReservedFooterDp == null) {
@@ -180,7 +194,17 @@ fun PayScreenBody(
     } else null
 
     // Use a Box so we can pin the footer to the bottom of the available screen.
-    Box(modifier = modifier.fillMaxSize()) {
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .let { m -> if (containerBg != null) m.clip(containerShape).background(containerBg) else m }
+            .let { m ->
+                if (containerBorderColor != null && containerBorderWidth > 0.dp)
+                    m.border(containerBorderWidth, containerBorderColor, containerShape)
+                else m
+            }
+            .padding(containerPadding)
+    ) {
         // Main content gets whatever height remains above the reserved footer.
         Column(
             modifier = Modifier
@@ -230,9 +254,9 @@ fun PayScreenBody(
                 }
 
                 Column(Modifier.weight(1f).fillMaxSize()) {
-                    BoxWithConstraints(Modifier.fillMaxWidth()) {
-                        banner(Modifier.fillMaxWidth(), this.maxWidth, null)
-                    }
+//                    BoxWithConstraints(Modifier.fillMaxWidth()) {
+//                        banner(Modifier.fillMaxWidth(), this.maxWidth, null)
+//                    }
                 //    Spacer(Modifier.height(gap))
 
                     // Body
@@ -261,23 +285,23 @@ fun PayScreenBody(
                     when {
                         effectiveReservedFooterDp != null -> m.height(effectiveReservedFooterDp)
                         footerMaxDp != null -> m.heightIn(max = footerMaxDp)
-                        else -> m
+                        else -> m.wrapContentHeight() // default: wrap content but stay bottom-aligned
                     }
                 }
         ) {
             val h = effectiveReservedFooterDp ?: footerMaxDp
 
             // Footer cancel is controlled ONLY by footer.cancelButtonPosition
-            val footerCancelPosition = theme.style.payScreen?.footer?.cancelButtonPosition
-
-            SectionWithOptionalCancelOverlay(
-                modifier = Modifier.fillMaxSize(),
-                cancelButtonPosition = footerCancelPosition,
-                showCancelButton = showCancelButton,
-                onCancel = onCancel,
-            ) {
+//            val footerCancelPosition = theme.style.payScreen?.footer?.cancelButtonPosition
+//
+//            SectionWithOptionalCancelOverlay(
+//                modifier = Modifier.fillMaxSize(),
+//                cancelButtonPosition = footerCancelPosition,
+//                showCancelButton = showCancelButton,
+//                onCancel = onCancel,
+//            ) {
                 footer(Modifier.fillMaxSize(), this@BoxWithConstraints.maxWidth, h)
-            }
+           // }
         }
     }
 }

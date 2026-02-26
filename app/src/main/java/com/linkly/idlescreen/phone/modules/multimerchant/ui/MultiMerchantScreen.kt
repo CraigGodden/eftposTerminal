@@ -52,7 +52,6 @@ fun MultiMerchantScreen(
                 ThemedText(
                     text = "cancel",
                     style = getDefaultTextStyle(),
-                    theme = PluginManager.getTheme()!!
                 )
                 Text(
                 //    text = "Select Merchant",

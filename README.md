@@ -5,10 +5,6 @@
 
 ## TODO:
 
-- secondary screen removeOnExit not working automatically.
-   - mostly an issue in the demo.
-   - to work during a sale, modules must be manually removed
-   - or let modules remove it on their own.
 
 - Secondary Screen Idle Layout
    - configured by TMS
@@ -33,6 +29,7 @@ PayApp
 - launchBar on side scrolls??
 
 
+
 - implement default directories
 - generate theme manifest using ModuleVars
 
@@ -44,8 +41,8 @@ PayApp
 - may need to remove widget timeouts? or Fix it to work!
 
 Layout
-- do we need extra sections above and below banner?
-- should header section have a max height?
+- Card Screen controls Language and Accesibility Mode?
+  - possibly put it on the footer?
 
 
 
