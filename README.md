@@ -41,8 +41,8 @@ PayApp
 - may need to remove widget timeouts? or Fix it to work!
 
 Layout
-- Card Screen controls Language and Accesibility Mode?
-  - possibly put it on the footer?
+- GetCard screen to draw languages and accesibility in its footer.
+- 
 
 
 

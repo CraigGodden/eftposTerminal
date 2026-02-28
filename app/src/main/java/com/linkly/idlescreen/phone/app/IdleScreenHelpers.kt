@@ -1,9 +1,12 @@
 package com.linkly.idlescreen.phone.app
 import android.content.Context
+import android.util.Log
 import androidx.compose.runtime.Composable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import java.io.IOException
 import kotlin.collections.component1
 import kotlin.collections.component2
@@ -24,9 +27,6 @@ fun asset(rel: String?): String? {
 }
 
 fun copyAssetsToFilesDir(context: Context, assetPath: String = "") {
-
-
-
     try {
         val assets = context.assets.list(assetPath) ?: return
 
@@ -115,22 +115,6 @@ fun loadThemeFromAssets(context: Context): Pair<IdleScreenLayout?, String?> {
         return null
     }
 
-
-//    fun readAssetByFileNameOrPath(vararg namesOrPaths: String): String? {
-//
-//        return readFileByPath(*namesOrPaths);
-//
-//        // Only try the provided names/paths; no traversal.
-////        for (candidate in namesOrPaths) {
-////            try {
-////                context.assets.open(candidate).bufferedReader().use { return it.readText() }
-////            } catch (_: IOException) {
-////                // try next
-////            }
-////        }
-////        return null
-//    }
-
     val themePath = "idle/themes/orbit/"
 
     val orbitTypography = readFileByPath(themePath + "orbitTypography.json")
@@ -149,7 +133,6 @@ fun loadThemeFromAssets(context: Context): Pair<IdleScreenLayout?, String?> {
     val orbitThemeMerchantPatchRaw = readFileByPath(
         themePath +"orbitThemeMerchantPatch.json",
     )
-
     // add orbitTypography as a node in orbitTheme when available
     val orbitTheme = if (orbitThemeRaw.contains("\"typography\":")) {
         orbitThemeRaw.replace("\"typography\":", "\"typography\":$orbitTypography,")
@@ -159,7 +142,23 @@ fun loadThemeFromAssets(context: Context): Pair<IdleScreenLayout?, String?> {
 
     val themeElem = Json.parseToJsonElement(orbitTheme)
     val modelPatched = applyPatchIfPresent(themeElem, orbitThemeModelPatchRaw)
-    val patchedElem = applyPatchIfPresent(modelPatched, orbitThemeMerchantPatchRaw)
+
+
+  //  val modelVersion = modelPatched.jsonObject["model"]?.jsonObject["version"]?.jsonPrimitive?.content ?: ""
+    // See if there is a merchant Model Patch for this terminal
+    val nowTheme = json.decodeFromJsonElement(IdleScreenLayout.serializer(), modelPatched)
+    val modelVersion = nowTheme.model.model + nowTheme.model.version
+    val patchName = "orbitThemeMerchantModelPatch.$modelVersion.json"
+    Log.d("IdleScreenHelpers", "patchName: $patchName")
+
+    val orbitThemeMerchantModelPatchRaw = readFileByPath(
+        themePath +patchName,
+    )
+    // Apply merchant Model Patch
+    val mmPatch = applyPatchIfPresent(modelPatched, orbitThemeMerchantModelPatchRaw)
+
+    // Apply the Merchant Patch
+    val patchedElem = applyPatchIfPresent(mmPatch, orbitThemeMerchantPatchRaw)
 
     val finalThemeString = json.encodeToString(JsonElement.serializer(), patchedElem)
     val decodedTheme = json.decodeFromJsonElement(IdleScreenLayout.serializer(), patchedElem)

@@ -563,11 +563,11 @@ fun BadgeIconGrid(
 
                         // Merge themeDotStyle and override at the data level; colors are resolved at draw time.
                         val effectiveDot = BadgeDotStyle(
-                            background = override?.background ?: themeDotStyle?.background,
+                            background = override?.background ?: themeDotStyle?.background ?: "transparent",
                             textColor = override?.textColor ?: themeDotStyle?.textColor,
-                            sizeDp = override?.sizeDp ?: themeDotStyle?.sizeDp,
-                            fontSize = override?.fontSize ?: themeDotStyle?.fontSize,
-                            fontWeight = override?.fontWeight ?: themeDotStyle?.fontWeight,
+                            sizeDp = override?.sizeDp ?: themeDotStyle?.sizeDp ?: 10,
+                            fontSize = override?.fontSize ?: themeDotStyle?.fontSize ?: "8",
+                            fontWeight = override?.fontWeight ?: themeDotStyle?.fontWeight ?: com.linkly.idlescreen.phone.app.FontWeight.Normal
                         )
 
 

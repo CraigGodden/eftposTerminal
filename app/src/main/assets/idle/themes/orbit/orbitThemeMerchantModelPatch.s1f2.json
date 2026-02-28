@@ -1,0 +1,13 @@
+{
+  "model": {
+    "manufacturer": "Castles",
+    "model": "s1f2",
+    "version": ""
+  },
+  "style": {
+    "widgets": {
+      "cornerRadiusDp": 0,
+      "borderWidthDp": 8
+    }
+  }
+}

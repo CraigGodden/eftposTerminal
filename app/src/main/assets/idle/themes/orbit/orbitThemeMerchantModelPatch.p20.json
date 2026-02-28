@@ -1,0 +1,13 @@
+{
+  "model": {
+    "manufacturer": "Castles",
+    "model": "p20",
+    "version": ""
+  },
+  "style": {
+    "widgets": {
+      "cornerRadiusDp": 16,
+      "borderWidthDp": 8
+    }
+  }
+}

@@ -1,17 +1,7 @@
 {
-  "style": {
-    "widgets": {
-      "cornerRadiusDp": 16,
-      "borderWidthDp": 2
-    },
-    "badgeBar": {
-      "position": "BOTTOM_OF_SCREEN"
-    }
-  },
-  "colors": {
-    "primary": "blueGray"
-  },
-  "typography": {
-    "fontFamily": "linkly"
+  "model": {
+    "manufacturer": "Castles",
+    "model": "s1f2",
+    "version": "100"
   }
 }

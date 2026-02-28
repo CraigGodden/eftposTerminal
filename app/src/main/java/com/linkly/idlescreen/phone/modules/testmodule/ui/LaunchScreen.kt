@@ -16,18 +16,13 @@ import com.linkly.idlescreen.phone.app.ActionType
 import com.linkly.idlescreen.phone.app.RenderIconEmojiConfig
 import com.linkly.idlescreen.phone.app.RenderMetricConfig
 import com.linkly.idlescreen.phone.app.RenderNode
-import com.linkly.idlescreen.phone.app.RenderTextConfig
 import com.linkly.idlescreen.phone.app.RenderType
-import com.linkly.idlescreen.phone.app.RenderWidget
-import com.linkly.idlescreen.phone.app.TextAlignment
+import com.linkly.idlescreen.phone.app.RenderWidgetHere
 import com.linkly.idlescreen.phone.app.ThemedText
 import com.linkly.idlescreen.phone.app.WidgetPayload
-import com.linkly.idlescreen.phone.app.getDefaultTextStyle
-import com.linkly.idlescreen.phone.app.lang
+import com.linkly.idlescreen.phone.app.WidgetsStyle
 import com.linkly.idlescreen.phone.plugin.BaseModule.Companion.LocalModule
-import com.linkly.idlescreen.phone.plugin.BaseModule.Companion.getLanguageString
 import com.linkly.idlescreen.phone.plugin.PluginManager
-import kotlinx.coroutines.delay
 
 /**
  * Simple standalone screen for TestModule that can be launched from
@@ -84,10 +79,9 @@ fun TestModuleAppUi(
     val demoWidget = remember {
         WidgetPayload(
             appId = "testmodule_demo_widget",
-            spanColumns = 1,
+            spanColumns = 2,
             onClick = Action(ActionType.CALL_MODULE, reason = "DemoWidgetClick"),
             render = widgetRender,
-
         )
     }
 
@@ -143,14 +137,12 @@ fun TestModuleAppUi(
 
                     if (theme != null) {
                         Spacer(Modifier.height(16.dp))
-                        RenderWidget(
-                            widget = demoWidget,
-                            modifier = Modifier
-                              //  .wrapContentSize()
-                                .widthIn(max = 120.dp)
-                                .heightIn(min = 80.dp),
-                            contentPadding = 12.dp,
+                        val ws = WidgetsStyle(
+
+
                         )
+                        RenderWidgetHere(widget = demoWidget,
+                            widgetStyle = ws)
                     }
                 }
             }

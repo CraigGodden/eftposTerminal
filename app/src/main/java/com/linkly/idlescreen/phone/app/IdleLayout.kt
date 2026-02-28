@@ -42,9 +42,17 @@ fun parseSpToDouble(value: String?, default: Double): Double =
 data class IdleScreenLayout(
     val themeVersion: String,
     val name: String,
+    val model: TerminalModel = TerminalModel(),
     val style: Style,
     val colors: Map<String, String>,
     val typography: ThemeTypography? = null,
+)
+@SuppressLint("UnsafeOptInUsageError")
+@Serializable
+data class TerminalModel(
+    val manufacturer: String = "",
+    val model: String = "",
+    val version: String = "",
 )
 
 @SuppressLint("UnsafeOptInUsageError")
@@ -81,15 +89,15 @@ data class Background(val image: String, val scale: Scale, val dimOverlay: Doubl
 data class SidePaneStyle(
     // Pane is visible only when widthInWidgets is non-null and > 0.
     // Actual width is widthInWidgets * getWidgetWidth().
-    val widthInWidgets: Int? = null,
+    val widthInWidgets: Int = 0,
     // Height rules are handled by the host:
     // - null/0 => fillMaxHeight
     // - >0 => fixed height in dp
-    val heightDp: Int? = null,
+    val heightDp: Int = 0,
     // Optional styling
-    val background: String? = null,
+    val background: String = "transparent",
     val paddingDp: Int = 0,
-    val borderColor: String? = null,
+    val borderColor: String = "black",
     val borderWidthDp: Int = 0,
     val cornerRadiusDp: Int = 0,
     val mustFit: Boolean = false  // if true, widgets that are too wide are rejected
@@ -104,20 +112,21 @@ data class Style(
     val widgets: WidgetsStyle,
     val advertising: AdvertisingStyle,
     val widgetSectionContainer: WidgetSectionContainerStyle = WidgetSectionContainerStyle(),
-    val leftPane: SidePaneStyle? = null,
-    val rightPane: SidePaneStyle? = null,
-    val badgeBar: BadgeBarStyle? = null,
-    val badgeDot: BadgeDotStyle? = null,
-    val cardLogoBar: CardLogoBarStyle? = null,
-    val systemLine: SystemLineStyle? = null,
-    val toast: ToastStyle? = null,
+    val leftPane: SidePaneStyle = SidePaneStyle(),
+    val rightPane: SidePaneStyle = SidePaneStyle(),
+    val badgeBar: BadgeBarStyle = BadgeBarStyle(),
+    val badgeDot: BadgeDotStyle = BadgeDotStyle(),
+    val cardLogoBar: CardLogoBarStyle = CardLogoBarStyle(),
+    val systemLine: SystemLineStyle =SystemLineStyle(),
+    val toast: ToastStyle = ToastStyle(),
     val timeLine: TimeLineStyle,
     val dateLine: DateLineStyle,
-    val buttons: ButtonsStyle? = null,
-    val linkly: LinklyStyle? = null,
-    val banner: BannerStyle? = null,
+    val buttons: ButtonsStyle = ButtonsStyle(),
+    val linkly: LinklyStyle = LinklyStyle(),
+    val banner: BannerStyle = BannerStyle(),
     val secondaryScreen: SecondaryScreenStyle? = null,
-    val payScreen: PayScreenStyle? = null,
+    val payScreen: ScreenStyle = ScreenStyle(),
+    val launchableScreen: ScreenStyle = ScreenStyle(),
     val textStyles: Map<String, TextStyleAlias>? = null,
     val buttonStyles: Map<String, ButtonStyle>? = null,
 )
@@ -125,9 +134,9 @@ data class Style(
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable
 data class ButtonsStyle(
-    val menuButton: MenuButtonStyle? = null,
-    val eftposKeypad: EftposKeypadStyle? = null,
-    val payScreenCancelButton: GenericButtonStyle? = null,
+    val menuButton: MenuButtonStyle = MenuButtonStyle(),
+    val eftposKeypad: EftposKeypadStyle = EftposKeypadStyle(),
+    val payScreenCancelButton: GenericButtonStyle = GenericButtonStyle(),
 )
 
 @SuppressLint("UnsafeOptInUsageError")
@@ -143,7 +152,7 @@ data class BannerStyle(
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable
 data class LinklyStyle(
-    val poweredBy: PoweredByStyle? = null,
+    val poweredBy: PoweredByStyle = PoweredByStyle(),
 )
 
 @SuppressLint("UnsafeOptInUsageError")
@@ -208,17 +217,17 @@ data class TextStyleAlias(
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable
 data class StatusBarStyle(
-    val background: String,
-    val rowGapDp: Int,
+    val background: String = "transparent",
+    val rowGapDp: Int = 0,
     val cornerRadiusDp: Int = 0,
-    val borderColor: String? = null,
+    val borderColor: String = "black",
     val borderWidthDp: Int = 0,
-    val topCornerRadiusDp: Int? = null,
-    val bottomCornerRadiusDp: Int? = null,
+    val topCornerRadiusDp: Int = 0,
+    val bottomCornerRadiusDp: Int = 0,
     val heightPaddingDp: Int = 2,
     val widthPaddingDp: Int = 10,
     val afterBannerPaddingDp: Int = 0,
-    val menuButtonPosition: MenuIconPosition? = MenuIconPosition.RIGHT_OF_TIME
+    val menuButtonPosition: MenuIconPosition = MenuIconPosition.RIGHT_OF_TIME
 )
 
 @SuppressLint("UnsafeOptInUsageError")
@@ -272,28 +281,28 @@ data class ButtonIcon(
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable
 data class LaunchBarStyle(
-    val background: String,
-    val iconSizeDp: Int,
-    val minIconSizeDp: Int? = null,
-    val labelTextStyleRef: String,
+    val background: String = "transparent",
+    val iconSizeDp: Int = 24,
+    val minIconSizeDp: Int = 16,
+    val labelTextStyleRef: String = "",
     val textPosition: IconTextPosition = IconTextPosition.BELOW,
     val cornerRadiusDp: Int = 0,
-    val borderColor: String? = null,
+    val borderColor: String = "black",
     val borderWidthDp: Int = 0,
-    val topCornerRadiusDp: Int? = null,
-    val bottomCornerRadiusDp: Int? = null,
+    val topCornerRadiusDp: Int = 0,
+    val bottomCornerRadiusDp: Int = 0,
     val heightDp: Int = 0,
     val iconGapDp: Int = 6,
     val position: LaunchBarPosition = LaunchBarPosition.BOTTOM,
-    val asVerticalWidthDp: Int? = null,
-    val asVerticalWidthWidget: Int? = null,  // be the size of a widget to look like a sidebar
+    val asVerticalWidthDp: Int = 0,
+    val asVerticalWidthWidget: Int = 0,  // be the size of a widget to look like a sidebar
     val centreItemsOnRow: Boolean = true,
 
   //  val autoBuild: Boolean? = false,
     // Optional declarative launch bar items from the theme; currently parsed but not yet used.
   //  val items: List<LaunchBarItemConfig>? = null,
 //    val itemAsButton: Boolean? = false,
-    val buttonStyleRef: String? = null,
+    val buttonStyleRef: String = "",
 
     // When true, allow the LaunchBar to wrap its content height (for FlowRow).
     // When false or null, use fixed heightDp as before.
@@ -304,11 +313,11 @@ data class LaunchBarStyle(
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable
 data class WidgetsStyle(
-    val background: String,
+    val background: String = "transparent",
     val cornerRadiusDp: Int = 16,
-    val topCornerRadiusDp: Int? = null,
-    val bottomCornerRadiusDp: Int? = null,
-    val borderColor: String? = null,
+    val topCornerRadiusDp: Int = 0,
+    val bottomCornerRadiusDp: Int = 0,
+    val borderColor: String = "black",
     val borderWidthDp: Int = 0,
     val defaultSection: String = WidgetSection.BOTTOM.name,
     val contentPaddingDp: Int = 6,
@@ -317,14 +326,14 @@ data class WidgetsStyle(
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable
 data class AdvertisingStyle(
-    val cornerRadiusDp: Int,
-    val transition: Transition,
-    val transitionMs: Int,
-    val borderColor: String? = null,
+    val cornerRadiusDp: Int = 0,
+    val transition: Transition = Transition.FADE,
+    val transitionMs: Int = 10000,
+    val borderColor: String = "black",
     val borderWidthDp: Int = 0,
-    val topCornerRadiusDp: Int? = null,
-    val bottomCornerRadiusDp: Int? = null,
-    val background: String? = null,
+    val topCornerRadiusDp: Int = 0,
+    val bottomCornerRadiusDp: Int = 0,
+    val background: String = "transparent",
 )
 
 @SuppressLint("UnsafeOptInUsageError")
@@ -332,13 +341,13 @@ data class AdvertisingStyle(
 data class WidgetSectionContainerStyle(
     val background: String = "rgba(0,0,0,0)",
     val cornerRadiusDp: Int = 0,
-    val borderColor: String? = null,
+    val borderColor: String = "black",
     val borderWidthDp: Int = 0,
-    val topCornerRadiusDp: Int? = null,
-    val bottomCornerRadiusDp: Int? = null,
+    val topCornerRadiusDp: Int = 0,
+    val bottomCornerRadiusDp: Int = 0,
 
-    val gapDp: Int? = null,
-    val paddingDp: Int? = null
+    val gapDp: Int = 0,
+    val paddingDp: Int = 2
 
 )
 
@@ -347,58 +356,57 @@ data class WidgetSectionContainerStyle(
 @Serializable
 data class BadgeBarStyle(
     val position: BadgeBarPosition = BadgeBarPosition.ON_STATUS_BAR,
-    val borderColor: String? = null,
+    val borderColor: String = "black",
     val borderWidthDp: Int = 0,
     val cornerRadiusDp: Int = 0,
     val textPosition: IconTextPosition = IconTextPosition.BELOW,
     val centreBadgesOnRow: Boolean = true,
     val iconGapDp: Int = 6,
     //val heightPaddingDp: Int = 2,
-    val background: String? = null,
-    val buttonStyleRef: String? = null,
+    val background: String = "transparent",
+    val buttonStyleRef: String = "",
     // Optional per-badge style block loaded from theme.style.badgeBar.badge
-    val badge: BadgeStyle? = null
+    val badge: BadgeStyle = BadgeStyle(),
 )
 
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable
 data class BadgeStyle(
-    val textStyleRef: String? = null,
-    val iconSizeDp: Int = 0,
+    val textStyleRef: String = "",
+    val iconSizeDp: Int = 24,
     val borderWidthDp: Int = 0,
-    val borderColor: String? = null,
+    val borderColor: String = "black",
     val cornerRadiusDp: Int = 0,
-    val background: String? = null,
+    val background: String = "transparent",
 )
 
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable
 data class BadgeDotStyle(
-    val background: String? = null,
-    val textColor: String? = null,
-    val sizeDp: Int? = null,
-    // Use Material-style string (e.g. "12sp") for font size to be consistent with TextStyle.
-    val fontSize: String? = null,
-    val fontWeight: FontWeight? = null,
+    val background: String = "red",
+    val textColor: String? = "white",
+    val sizeDp: Int = 20,
+    val fontSize: String = "14sp",
+    val fontWeight: FontWeight = FontWeight.Normal,
 )
 
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable
 data class CardLogoBarStyle(
     val iconSizeDp: Int = 24,
-    val borderColor: String? = null,
+    val borderColor: String = "black",
     val borderWidthDp: Int = 0,
     val cornerRadiusDp: Int = 0,
-    val background: String? = null,
+    val background: String = "transparent",
     // Optional marquee scroll speed in milliseconds for card logos drawn in the status bar.
     // If null, defaults to 30000ms.
     @kotlinx.serialization.SerialName("scrollSpeed")
-    val scrollSpeedMs: Int? = null,
+    val scrollSpeedMs: Int = 30000,
     // Optional default position for card logos when not overridden by payload
     // (e.g. "BEFORE_BANNER", "AFTER_BANNER", "AFTER_DATE", "AFTER_BADGES", "BOTTOM_OF_SCREEN", "NONE").
     val position: CardLogoPosition = CardLogoPosition.BEFORE_BANNER,
     // Optional horizontal gap between card logos, in dp; if null, defaults to 6dp.
-    val horizontalGapDp: Int? = null,
+    val horizontalGapDp: Int = 0,
     val verticalGapDp: Int = 4,
 )
 
@@ -406,9 +414,9 @@ data class CardLogoBarStyle(
 @Serializable
 data class SystemLineStyle(
     val alignment: IdleAlignment = IdleAlignment.START,
-    val textStyleRef: String? = null,
+    val textStyleRef: String = "",
     // Optional icon for the system line; if set, overrides the default system icon asset
-    val icon: String? = null,
+    val icon: String = "",
 )
 
 @SuppressLint("UnsafeOptInUsageError")
@@ -419,9 +427,9 @@ data class ToastStyle(
     val elevationDp: Int = 6,
     val paddingHorizontalDp: Int = 12,
     val paddingVerticalDp: Int = 10,
-    val textStyleRef: String? = null,
+    val textStyleRef: String = "",
     val iconSizeDp: Int = 20,
-    val dismissIcon: String? = null,
+    val dismissIcon: String = "❌",
 )
 
 @SuppressLint("UnsafeOptInUsageError")
@@ -448,58 +456,66 @@ data class DateLineStyle(
 
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable
-data class PayScreenLayoutStyle(
-    val gapDp: Int?,
-    val bannerSection: String? = PayScreenSection.HEADER.name,
+data class ScreenLayoutStyle(
+    val gapDp: Int = 0,
+    val bannerSection: String = ScreenSection.HEADER.name,
+
+    val cardReadSection: String = ScreenSection.BODY.name,
+    val cardButtonsSection: String = ScreenSection.BODY.name,
+    val accountSelectSection: String = ScreenSection.BODY.name,
+    val pinEntrySection: String = ScreenSection.BODY.name,
+    val processingSection: String = ScreenSection.BODY.name,
+
+    val resultsResultSection: String = ScreenSection.BODY.name,
+    val resultsReceiptSection: String = ScreenSection.BODY.name,
+    val resultsOptionsSection: String = ScreenSection.BODY.name,
 
 
-    val cardReadSection: String = PayScreenSection.BODY.name,
-    val cardButtonsSection: String = PayScreenSection.BODY.name,
-    val accountSelectSection: String = PayScreenSection.BODY.name,
-    val pinEntrySection: String = PayScreenSection.BODY.name,
-    val processingSection: String = PayScreenSection.BODY.name,
-
-    val resultsResultSection: String = PayScreenSection.BODY.name,
-    val resultsReceiptSection: String = PayScreenSection.BODY.name,
-    val resultsOptionsSection: String = PayScreenSection.BODY.name,
-
-
-)
+    )
 
 
 
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable
-data class PayScreenSidePane(
-    val widthDp: Int? = null,
-    val widthPercent: Float? = null,
+data class ScreenSidePane(
+    val widthDp: Int = 0,
+    val widthPercent: Float = 0f,
     /** Optional styling */
-    val background: String? = null,
+    val background: String = "transparent",
     val paddingDp: Int = 0,
-    val borderColor: String? = null,
+    val borderColor: String = "black",
     val borderWidthDp: Int = 0,
     val cornerRadiusDp: Int = 0,
 )
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable
-data class PayScreenHeaderStyle(
-    val background: String? = null,
+data class ScreenHeaderStyle(
+    val background: String = "transparent",
     val paddingDp: Int = 0,
-    val borderColor: String? = null,
+    val borderColor: String = "black",
     val borderWidthDp: Int = 0,
+    /** Backward-compatible fallback when top/bottom are not provided. */
     val cornerRadiusDp: Int = 0,
+    /** Optional override for top corners. When null, falls back to cornerRadiusDp. */
+    val topCornerRadiusDp: Int = 0,
+    /** Optional override for bottom corners. When null, falls back to cornerRadiusDp. */
+    val bottomCornerRadiusDp: Int =0,
     /** When >0, PayScreenBody enforces this as a max height for the header. 0 means no limit. */
     val maxHeightDp: Int = 0,
-    val cancelButtonPosition: String? = null,
 )
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable
-data class PayScreenFooterStyle(
-    val background: String? = null,
+data class ScreenFooterStyle(
+    val background: String = "transparent",
     val paddingDp: Int = 0,
-    val borderColor: String? = null,
+    val borderColor: String = "black",
     val borderWidthDp: Int = 0,
+    /** Backward-compatible fallback when top/bottom are not provided. */
     val cornerRadiusDp: Int = 0,
+    /** Optional override for top corners. When null, falls back to cornerRadiusDp. */
+    val topCornerRadiusDp: Int = 0,
+    /** Optional override for bottom corners. When null, falls back to cornerRadiusDp. */
+    val bottomCornerRadiusDp: Int = 0,
     /** When >0, PayScreenBody enforces this as a max height for the footer. 0 means no limit. */
     val maxHeightDp: Int = 1,  // Provides an anchor for the bottom of the screen
     /** When true, PayScreenBody always reserves footer space (using an enforced height when provided). */
@@ -509,7 +525,6 @@ data class PayScreenFooterStyle(
      * This is preferred over overloading maxHeightDp semantics.
      */
     val forceHeightDp: Int = 0,
-    val cancelButtonPosition: String? = null
 )
 
 @SuppressLint("UnsafeOptInUsageError")
@@ -519,7 +534,8 @@ data class PayScreenSaleBannerCardLogoStyle(
     val scroll: Boolean = true,
     val iconSizeDp: Int = 36,
     val backgroundColor: String?,
-    val top: Boolean = false
+    val top: Boolean = false,
+    val position: String? = null,
 )
 
 @SuppressLint("UnsafeOptInUsageError")
@@ -532,36 +548,45 @@ data class PayScreenSaleBannerBannerStyle(
 
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable
-data class PayScreenSaleBannerStyle(
+data class ScreenSaleBannerStyle(
     val cardLogo: PayScreenSaleBannerCardLogoStyle? = null,
     val banner: PayScreenSaleBannerBannerStyle? = null,
-    val amountTextStyleRef: String? = null,
-    val txnTypeTextStyleRef: String? = null,
-    val background: String? = null,
+    val amountTextStyleRef: String = "",
+    val txnTypeTextStyleRef: String = "",
+    val background: String = "transparent",
     val paddingDp: Int = 0,
-    val borderColor: String? = null,
+
+    val borderColor: String = "black",
     val borderWidthDp: Int = 0,
+    /** Backward-compatible fallback when top/bottom are not provided. */
     val cornerRadiusDp: Int = 0,
-    val cancelButtonPosition: String? = null,
+    /** Optional override for top corners. When null, falls back to cornerRadiusDp. */
+    val topCornerRadiusDp: Int = 0,
+    /** Optional override for bottom corners. When null, falls back to cornerRadiusDp. */
+    val bottomCornerRadiusDp: Int = 0,
+
+    /** Optional elevation (shadow) for the sale banner container. 0 disables shadow. */
+    val elevationDp: Int = 0,
+
+    val cancelButtonPosition: String = "RIGHT",
     val singleLineAmountAndType: Boolean = false,
 
     val dividerWidthDp: Int = 0,
-    val dividerColor: String? = null,
+    val dividerColor: String = "black",
     val gapAfterDividerDp: Int = 0,
 
-    val actionTextStyleRef: String? = null,
-    val actionTextPaddingDp: Int = 0
-
-
+    val actionTextStyleRef: String = "",
+    val actionTextPaddingBeforeDp: Int = 0,
+    val actionTextPaddingAfterDp: Int = 0,
 
 
 )
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable
-data class PayScreenBodyStyle(
-    val background: String? = null,
+data class ScreenBodyStyle(
+    val background: String = "transparent",
     val paddingDp: Int = 0,
-    val borderColor: String? = null,
+    val borderColor: String = "black",
     val borderWidthDp: Int = 0,
     val cornerRadiusDp: Int = 0,
 )
@@ -569,25 +594,25 @@ data class PayScreenBodyStyle(
 
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable
-data class PayScreenStyleStyle(
-    val background: String? = null,
+data class ScreenStyleStyle(
+    val background: String ="red",
     val paddingDp: Int = 0,
-    val borderColor: String? = null,
+    val borderColor: String = "black",
     val borderWidthDp: Int = 0,
     val cornerRadiusDp: Int = 0,
 )
 
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable
-data class PayScreenStyle(
-    val layout: PayScreenLayoutStyle? = null,
-    val header:   PayScreenHeaderStyle? = null,
-    val footer:   PayScreenFooterStyle? = null,
-    val saleBanner: PayScreenSaleBannerStyle? = null,
-    val body: PayScreenBodyStyle? = null,
-    val leftPane: PayScreenSidePane? = null,
-    val rightPane: PayScreenSidePane? = null,
-    val style: PayScreenStyleStyle? = null,
+data class ScreenStyle(
+    val layout: ScreenLayoutStyle = ScreenLayoutStyle(),
+    val header:   ScreenHeaderStyle = ScreenHeaderStyle(),
+    val footer:   ScreenFooterStyle = ScreenFooterStyle(),
+    val saleBanner: ScreenSaleBannerStyle = ScreenSaleBannerStyle(),
+    val body: ScreenBodyStyle = ScreenBodyStyle(),
+    val leftPane: ScreenSidePane = ScreenSidePane(),
+    val rightPane: ScreenSidePane = ScreenSidePane(),
+    val style: ScreenStyleStyle = ScreenStyleStyle(),
 )
 
 

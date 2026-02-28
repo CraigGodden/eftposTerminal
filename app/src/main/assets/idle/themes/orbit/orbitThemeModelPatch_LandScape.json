@@ -1,4 +1,9 @@
 {
+  "model": {
+    "manufacturer": "Castles",
+    "model": "p20",
+    "version": ""
+  },
   "style": {
     "widgets": {
       "cornerRadiusDp": 16,
@@ -38,13 +43,13 @@
     "launchBar": {
       "position": "LEFT",
       "centreItemsOnRow": true,
-      "asVerticalWidthDp": null,
+      "asVerticalWidthDp": 0,
       "asVerticalWidthWidget": 1
     },
     "leftPane": {
       "widthInWidgets": 0,
       "heightDp": 0,
-      "background": null,
+
       "paddingDp": 8,
       "borderColor": "#66FFFFFF",
       "borderWidthDp": 1,
@@ -65,33 +70,34 @@
     "payScreen": {
 
       "layout":{
-        "cardReadSection": "RIGHT_PANE",
-        "cardButtonsSection": "LEFT_PANE",
+        "cardReadSection": "BODY",
+        "cardButtonsSection": "BODY",
         "bannerSection": "HEADER"
       },
       "leftPane": {
         "widthDp": 0,
-        "widthPercent": 0.30
+        "widthPercent": 0.2
       },
       "rightPane": {
         "widthDp": 0,
-        "widthPercent": 0.30
+        "widthPercent": 0.20
       },
       "header": {
-        "maxHeightDp": 150,
-        "cancelButtonPosition": "RIGHT"
+        "maxHeightDp": 0
       },
       "footer": {
         "maxHeightDp": 40,
-        "forceMaxHeight": true,
-        "cancelButtonPosition": "LEFT"
+        "forceMaxHeight": true
       },
       "saleBanner": {
         "amountTextStyleRef": "body",
         "txnTypeTextStyleRef": "body",
         "singleLineAmountAndType": true,
-        "cancelButtonPosition": "BOTTOM_RIGHT"
-
+        "cancelButtonPosition": "RIGHT",
+        "cardLogo": {
+          "iconSizeDp": 24,
+          "position": "BOTTOM"
+        }
       }
     }
   },

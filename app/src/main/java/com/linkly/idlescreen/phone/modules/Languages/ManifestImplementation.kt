@@ -30,8 +30,6 @@ class LanguagesManifest : ModuleManifestInterface {
     override val mustHaveMerchantPassword: Boolean = false
     override val onlyLaunchIfStandalone: Boolean = false
 
-
-
     override val allowToast: Boolean = false
 
 

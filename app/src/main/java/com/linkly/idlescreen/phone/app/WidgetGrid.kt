@@ -1168,7 +1168,7 @@ fun WidgetGrid(
 
 
 @Composable
-fun RenderWidget(
+fun RenderWidgetHere(
     widget: WidgetPayload,
     modifier: Modifier = Modifier,
     contentPadding: Dp = 8.dp,
@@ -1181,6 +1181,36 @@ fun RenderWidget(
     // - border color and width
 
 ) {
+    RenderWidget(
+        widget = widget,
+        modifier = modifier,
+        contentPadding = contentPadding,
+        clickable = clickable,
+        outsideWidgetContainer = true,
+        widgetStyle = widgetStyle,
+    )
+}
+
+@Composable
+fun RenderWidget(
+    widget: WidgetPayload,
+    modifier: Modifier = Modifier,
+    contentPadding: Dp = 8.dp,
+    clickable: Boolean = true,
+    widgetStyle: WidgetsStyle = LocalTheme.current.style.widgets,
+
+    outsideWidgetContainer: Boolean = false,
+
+
+    // Widget Anywhere overrides????
+    // - bgColor  --> done by widget
+    // - corner radius (overall, top, bottom
+    // - border color and width
+
+) {
+
+
+
 
     val theme = LocalTheme.current
     val defaultCardBg =
@@ -1217,7 +1247,9 @@ fun RenderWidget(
     val clickMod =
         if (clickable && widget.onClick != null) Modifier.clickable { PluginManager.dispatch(widget.onClick) }
         else Modifier
-
+    if (outsideWidgetContainer){
+        // fix the modifier to have the correct width base on the payload wisget size.
+    }
     Box(
         modifier = modifier
             .clip(cardShape)
@@ -1226,9 +1258,24 @@ fun RenderWidget(
                     base.border(effectiveBorderWidth, effectiveBorderColor, cardShape)
                 } else base
             }
+            .let { base ->
+                if (outsideWidgetContainer) {
+                    if (widget.spanColumns == -1)
+                        base.fillMaxWidth()
+                    else
+                        base.width( (widget.spanColumns * 110).dp)
+                } else base
+            }
             .background(cardBg)
             .then(clickMod)
             .padding(contentPadding)
+
+
+
+
+
+
+
     ) {
         RenderNodeView(widget.render)
     }

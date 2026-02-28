@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.material3.Button
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
@@ -28,9 +27,8 @@ import com.linkly.idlescreen.phone.PayApp.PayState
 import com.linkly.idlescreen.phone.PayApp.TransRec
 import com.linkly.idlescreen.phone.plugin.GetCardButton
 import androidx.compose.ui.unit.Dp
-import com.linkly.idlescreen.phone.PayApp.ReceiptContent
 import com.linkly.idlescreen.phone.app.PayScreenBase
-import com.linkly.idlescreen.phone.app.PayScreenSection
+import com.linkly.idlescreen.phone.app.ScreenSection
 import com.linkly.idlescreen.phone.app.SimpleIconOrEmoji
 import com.linkly.idlescreen.phone.plugin.BaseModule.Companion.LocalTheme
 
@@ -42,16 +40,18 @@ fun getCardScreen(
     extraButtons: List<GetCardButton> = emptyList(),
 ): Pair<NextStateResult?, PayState?> {
 
-
     val theme = LocalTheme.current
     val payScreenLayout = theme.style.payScreen?.layout
+
     val basePayScreen = PayScreenBase(
         theme = theme,
         transRec = transRec,
-        useDefaultBanner = true,
+        showDefaultBanner = true,
         showCardLogoOnBanner = true,
         showCancelButton = true,
-        actionText = "Present Card"
+        actionText = "Present Card",
+     //   actionTextLeftIcon = "icons/contactless-reverse.png",
+        actionTextRightIcon = "icons/contactless-reverse.png",
     )
     val isActualLandscape = basePayScreen.isActualLandscape()
     //---- Draw differently if theme puts both sections on the Body
@@ -59,15 +59,20 @@ fun getCardScreen(
     val crb = theme.style.payScreen?.layout?.cardButtonsSection ?: "None"
     val bothComposablesOnBody = (crs == "BODY" && crb == "BODY") && isActualLandscape
 
-
     val fired = remember { mutableStateOf(false) }
     val cancelled = remember { mutableStateOf(false) }
 
+    @Composable
+    fun drawTinyCardBody(section: ScreenSection, modifier: Modifier, w: Dp? = null, h: Dp? = null ) {
+    }
+    fun drawLandscapeCardBody(section: ScreenSection, modifier: Modifier, w: Dp? = null, h: Dp? = null ) {
+    }
+    fun drawPortraitCardBody(section: ScreenSection, modifier: Modifier, w: Dp? = null, h: Dp? = null ) {
+    }
 
     @Composable
-    fun getCardSelection( section: PayScreenSection,modifier: Modifier, w: Dp? = null, h: Dp? = null ) {
+    fun getCardSelection(section: ScreenSection, modifier: Modifier, w: Dp? = null, h: Dp? = null ) {
         Log.d("GetCardScreen", "getCardSelection width: $w, height: $h")
-
         Column(
             // Important: don't fill the whole parent height, otherwise it will overlap with buttons
             modifier = modifier
@@ -90,7 +95,7 @@ fun getCardScreen(
         }
     }
     @Composable
-    fun getCardButtons(section: PayScreenSection, modifier: Modifier, w: Dp? = null, h: Dp? = null ) {
+    fun getCardButtons(section: ScreenSection, modifier: Modifier, w: Dp? = null, h: Dp? = null ) {
 
         data class CardBtn(val label: String, val cardType: String)
 
@@ -171,7 +176,7 @@ fun getCardScreen(
 
     @Composable
     fun DrawCardSelectionAndButtonsSideBySide(
-        section: PayScreenSection,
+        section: ScreenSection,
         modifier: Modifier,
         w: Dp? = null,
         h: Dp? = null,
@@ -204,9 +209,24 @@ fun getCardScreen(
     // Render selection and buttons via separate sections (as before).
     // Ensure they don't overlap by having each renderer wrap to content height.
     basePayScreen.addSection(
-        themeKey = payScreenLayout?.cardReadSection ?: PayScreenSection.BODY.name,
-        renderer = { section, m, w, h ->
-            if (bothComposablesOnBody) {
+         sectionName = basePayScreen.parseToSection(payScreenLayout?.cardReadSection),
+         renderer = { section, m, w, h ->
+
+
+            // Ideas for this?????
+            if (h!! < 160.dp) {
+                drawTinyCardBody(section, m, w, h)
+            }
+            else if (isActualLandscape) {
+                drawLandscapeCardBody(section, m, w, h)
+            }
+            else {
+                drawPortraitCardBody(section, m, w, h)
+            }
+
+
+
+                   if (bothComposablesOnBody) {
                 Column(modifier = m.fillMaxWidth()) {
 
                     DrawCardSelectionAndButtonsSideBySide(section, Modifier.fillMaxWidth(), w, h)
@@ -223,18 +243,15 @@ fun getCardScreen(
     )
 
     basePayScreen.addSection(
-        themeKey = payScreenLayout?.cardButtonsSection ?: PayScreenSection.BODY.name,
+        sectionName = basePayScreen.parseToSection(payScreenLayout?.cardButtonsSection),
         renderer = { section, m, w, h ->
-            if (bothComposablesOnBody) {
-                // In the side-by-side mode, buttons are already drawn by the cardReadSection renderer.
-                // Render nothing here to avoid duplication.
-                return@addSection
+            if (!bothComposablesOnBody) {
+                getCardButtons(section, m.fillMaxWidth().wrapContentHeight(), w, h)
             }
-            getCardButtons(section, m.fillMaxWidth().wrapContentHeight(), w, h)
         }
     )
 
-    basePayScreen.RenderPayScreenBody(modifier, onCancel = { cancelled.value = true })
+    basePayScreen.RenderBody (modifier, onCancel = { cancelled.value = true })
 
     return when {
         cancelled.value -> NextStateResult.STATE to PayState.CANCELLED

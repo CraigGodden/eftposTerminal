@@ -1,5 +1,10 @@
 {
   "themeVersion": "1.0",
+  "model": {
+    "manufacturer": "",
+    "model": "",
+    "version": ""
+  },
   "name": "orbitTheme",
   "style": {
     "background": {
@@ -269,8 +274,8 @@
       "wrapContentHeight": true,
       "position": "BOTTOM",
       "centreItemsOnRow": true,
-      "asVerticalWidthDp": null,
-      "asVerticalWidthWidget": null
+      "asVerticalWidthDp": 0,
+      "asVerticalWidthWidget": 0
     },
     "widgetSectionContainer": {
       "background": "widgetSectionBackground",
@@ -431,7 +436,7 @@
     "leftPane": {
       "widthInWidgets": 0,
       "heightDp": 0,
-      "background": null,
+      "background": "",
       "paddingDp": 8,
       "borderColor": "#66FFFFFF",
       "borderWidthDp": 1,
@@ -440,7 +445,7 @@
     "rightPane": {
       "widthInWidgets": 0,
       "heightDp": 0,
-      "background": "#22000000",
+      "background": "",
       "paddingDp": 8,
       "borderColor": "#33FFFFFF",
       "borderWidthDp": 1,
@@ -454,25 +459,6 @@
       }
 
     },
-
-    "eftpos": {
-
-      "textStyle": "eftposTextStyle",
-      "background": "eftpos",
-
-      "accountScreen":{
-
-      },
-
-      "getCard": {
-        "CardlogoPosition": "TOP_LEFT",
-        "TapoImageIcon": "icons/eftpos.png",
-        "TapImagePostion": "BOTTOM_RIGHT"
-
-      }
-
-    },
-
 
     "modules": {
       "Bricked": {
@@ -509,10 +495,10 @@
       },
       "style": {
         "background": "darkGray",
-        "paddingDp": 10,
+        "paddingDp": 0,
         "borderColor": "#33FFFFFF",
-        "borderWidthDp": 1,
-        "cornerRadiusDp": 16
+        "borderWidthDp": 0,
+        "cornerRadiusDp": 0
       },
 
       "header": {
@@ -521,22 +507,30 @@
         "paddingDp": 8,
         "borderColor": "#66FFFFFF",
         "borderWidthDp": 1,
-        "cornerRadiusDp": 12,
-        "cancelButtonPosition": "NONE"
+        "cornerRadiusDp": 0
       },
       "saleBanner": {
         "cancelButtonPosition": "RIGHT",
         "gapAfterBannerDp": 2,
         "amountTextStyleRef": "time",
-        "txnTypeTextStyleRef": "header1",
+        "txnTypeTextStyleRef": "header",
         "singleLineAmountAndType": false,
 
         "dividerWidthDp": 2,
         "dividerColor": "#66FFFFFF",
         "gapAfterDividerDp": 5,
 
+        "background": "gray",
+        "topCornerRadiusDp": 32 ,
+        "bottomCornerRadiusDp": 32,
+        "elevationDp": 50,
+        "borderWidthDp": 1,
+        "borderColor": "#66FFFFFF",
+
+
         "actionTextStyleRef": "header",
-        "actionTextPaddingDp": 10,
+        "actionTextPaddingBeforeDp": 3,
+        "actionTextPaddingAfterDp": 2,
 
 
         "banner": {
@@ -548,14 +542,14 @@
           "show": true,
           "iconSizeDp": 76,
           "scroll": true,
-          "top": false,
+          "position": "BOTTOM",
           "backgroundColor": "transparent"
         }
       },
       "body": {
         "background": "transparent",
         "paddingDp": 0,
-        "borderColor": null,
+        "borderColor": "black",
         "borderWidthDp": 0,
         "cornerRadiusDp": 0
       },
@@ -567,8 +561,7 @@
         "paddingDp": 8,
         "borderColor": "#66FFFFFF",
         "borderWidthDp": 1,
-        "cornerRadiusDp": 12,
-        "cancelButtonPosition": "NONE"
+        "cornerRadiusDp": 0
       },
       "leftPane": {
         "widthDp": 0,

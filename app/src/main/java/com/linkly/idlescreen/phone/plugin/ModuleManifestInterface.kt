@@ -2,6 +2,8 @@ package com.linkly.idlescreen.phone.plugin
 
 import android.annotation.SuppressLint
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
 import kotlin.String
 
 
@@ -72,6 +74,8 @@ data class ModuleVarSpec(
     val maxDouble: Double? = null,
     val regex: String? = null,
     val allowedValues: List<String>? = null,
+    val allowedValuesJson: JsonElement? = null,
+    val elementName: String? = null,
     val controlType: ModuleControlType? = null,
     val placeholder: String? = null,
     val validationMessage: String? = null,
