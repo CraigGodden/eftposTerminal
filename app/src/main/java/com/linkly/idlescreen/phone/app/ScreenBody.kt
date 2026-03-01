@@ -32,10 +32,27 @@ import com.linkly.idlescreen.phone.components.resolveThemeColor
 import com.linkly.idlescreen.phone.components.toColor
 import com.linkly.idlescreen.phone.plugin.BaseModule.Companion.LocalTheme
 
+/*
+
+Screen Layout Options
+- Portrait ( Do no use LEFT and RIGHT)
+- Landscape ( Use LEFT and RIGHT for spacers or content)
+
+┌─────────────────────────────────────────────────────┐
+│             HEADER(always full width)               │
+├─────────────────┬──────────────────┬────────────────┤
+│                 │                  │                │
+│   LEFT_PANE     │       BODY       │ RIGHT_PANE     │
+│ (default to off)│                  │(default to off)│
+│                 │                  │                │
+├─────────────────┴──────────────────┴────────────────┤
+│             FOOTER(always full width)               │
+└─────────────────────────────────────────────────────┘
+
+ */
 
 enum class ScreenSection {
     HEADER,
-  // BODY_TOP,
     BODY,
     FOOTER,
     LEFT_PANE,
@@ -49,7 +66,7 @@ typealias ScreenSectionContent = @Composable (modifier: Modifier, availableWidth
 @Composable
 fun ScreenBody(
     header: ScreenSectionContent = { _, _, _ -> },
-//    bodyTop: ScreenSectionContent = { _, _, _ -> },
+
     body: ScreenSectionContent,
     footer: ScreenSectionContent = { _, _, _ -> },
     leftPaneContent: ScreenSectionContent = { _, _, _ -> },
@@ -113,14 +130,15 @@ fun ScreenBody(
     // When true, reserve a fixed footer height (using forceHeightDp if set else maxHeightDp)
     //val footerForceMaxHeight = footerStyle?.forceMaxHeight == true
 
-    // test... Enforce this so that we have an anchor for height at the bottom of the screen.
+    // Enforce this so that we have an anchor for height at the bottom of the screen.
     val footerForceMaxHeight = true
 
-    val reservedFooterDp: Dp? = if (footerForceMaxHeight) {
-        val forced = (footerStyle?.forceHeightDp ?: 0).takeIf { it > 0 }
-        val legacy = (footerStyle?.maxHeightDp ?: 0).takeIf { it > 0 }
-        (forced ?: legacy)?.dp
-    } else null
+    val reservedFooterDp: Dp? =
+        if (footerForceMaxHeight) {
+            val forced = (footerStyle?.forceHeightDp ?: 0).takeIf { it > 0 }
+            val legacy = (footerStyle?.maxHeightDp ?: 0).takeIf { it > 0 }
+            (forced ?: legacy)?.dp
+        } else null
 
     // If forceMaxHeight=true but no positive height is configured, behave as not forced (no reservation).
     val effectiveReservedFooterDp: Dp? = reservedFooterDp
@@ -169,13 +187,6 @@ fun ScreenBody(
                         content = leftPaneContent,
                     )
                 }
-
-                // Body Top
-//                Column(Modifier.weight(1f).fillMaxSize()) {
-//                    BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
-//                        bodyTop(Modifier.fillMaxSize(), this.maxWidth, this.maxHeight)
-//                    }
-//                }
                 // Body
                 Column(Modifier.weight(1f).fillMaxSize()) {
                     BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
@@ -246,10 +257,8 @@ private fun ScreenSidePane(
     }
 }
 
-
 abstract class ScreenBase {
     val headerList: MutableList<ScreenDrawCallback> = mutableListOf()
-    val bodyTopList: MutableList<ScreenDrawCallback> = mutableListOf()
     val bodyList: MutableList<ScreenDrawCallback> = mutableListOf()
     val leftPaneList: MutableList<ScreenDrawCallback> = mutableListOf()
     val rightPaneList: MutableList<ScreenDrawCallback> = mutableListOf()
@@ -408,14 +417,10 @@ abstract class ScreenBase {
             screenStyle = ourScreenStyle,
             modifier = modifier.fillMaxSize(),
             header = { m, w, h -> DrawSection(ScreenSection.HEADER, m, w, h) },
-         //  bodyTop = { m, w, h -> DrawSection(ScreenSection.BODY_TOP, m, w, h) },
             body = { m, w, h -> DrawSection(ScreenSection.BODY, m, w, h) },
             footer = { m, w, h -> DrawSection(ScreenSection.FOOTER, m, w, h) },
             leftPaneContent = { m, w, h -> DrawSection(ScreenSection.LEFT_PANE, m, w, h) },
             rightPaneContent = { m, w, h -> DrawSection(ScreenSection.RIGHT_PANE, m, w, h) }
-
         )
     }
-
-
 }

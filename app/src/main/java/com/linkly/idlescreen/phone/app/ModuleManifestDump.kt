@@ -66,7 +66,8 @@ private fun buildSystemSettingsJsonGeneric(manifest: ModuleManifestInterface): J
                 put("name", "launchableScreens")
                 put("description", "Launchable screens exposed by this module")
                 put("type", "JSON")
-                put("controlType", "JSON_SCREEN")
+                put("controlType", "JSON")
+                put("elementName", "LaunchableScreen")
                 put("defaultValue", screensJson)
             }
         )
@@ -104,6 +105,8 @@ private fun buildManifestJson(manifest: ModuleManifestInterface): JsonObject = b
     putStringArray("allowedCompanies", manifest.allowedCompanies)
     putStringArray("collidesWithModules", manifest.collidesWithModules)
     putStringArray("collidesWithTags", manifest.collidesWithTags)
+    putStringArray("dependsUponModules", manifest.dependsUponModules)
+
 
 
     // Existing core capability fields
@@ -141,12 +144,21 @@ private fun buildManifestJson(manifest: ModuleManifestInterface): JsonObject = b
                         spec.minInt?.let { put("minInt", it) }
                         spec.maxInt?.let { put("maxInt", it) }
 
+
                         if (!spec.allowedValues.isNullOrEmpty()) {
                             val allowed = buildJsonArray {
                                 spec.allowedValues.forEach { v -> add(JsonPrimitive(v.toString())) }
                             }
                             put("allowedValues", allowed)
                         }
+                        // elementName is used by some modules to describe the JSON element type.
+                        // Only emit when it's non-blank so empty strings don't clutter output.
+                        spec.elementName
+                            ?.takeIf { it.isNotBlank() }
+                            ?.let { put("elementName", it) }
+
+                        // If the module provides structured JSON options, include them too
+                        spec.allowedValuesJson?.let { put("allowedValuesJson", it) }
                     }
                 )
             }

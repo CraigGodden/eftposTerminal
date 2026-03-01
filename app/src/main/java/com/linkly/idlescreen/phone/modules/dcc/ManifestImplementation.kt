@@ -7,7 +7,7 @@ import com.linkly.idlescreen.phone.plugin.ModuleVarSpec
 import com.linkly.idlescreen.phone.plugin.ModuleVarType
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.encodeToJsonElement
 
 class DccManifest : ModuleManifestInterface {
     // Unique ID for this module within the terminal.
@@ -18,17 +18,23 @@ class DccManifest : ModuleManifestInterface {
     override val mustHaveMerchantPassword: Boolean = false
     override val onlyLaunchIfStandalone: Boolean = false
 
+
+
+    // Example DCC Json Definition. Needs to be Finished....
+
+
     @Serializable
-    data class dccHostInfo(
+    data class DccHostInfo(
         val name: String,
         val value: String,
         val description: String,
         val onlyAvailableToCompany : String? = null,
     )
 
-    val dccHosts = listOf<dccHostInfo>(
-        dccHostInfo("Anz", "Anz", "Anz DCC Host", onlyAvailableToCompany = "ANZ"),
-        dccHostInfo("BSB", "BSB", "BSB DCC Host")
+    val dccHosts = listOf<DccHostInfo>(
+        DccHostInfo("None", "None", "No DCC Host", onlyAvailableToCompany = ""),
+        DccHostInfo("Anz", "Anz", "Anz DCC Host", onlyAvailableToCompany = "ANZ"),
+        DccHostInfo("BSB", "BSB", "BSB DCC Host")
     )
 
     // No TMS-configurable vars yet for DCC; placeholder for future.
@@ -36,10 +42,10 @@ class DccManifest : ModuleManifestInterface {
         ModuleVarSpec(
             name = "dccHost",
             type = ModuleVarType.JSON,
-            defaultValue = "",
+            defaultValue = Json.encodeToJsonElement(dccHosts[0]),
             controlType = ModuleControlType.SELECT,
-            elementName = "dccHostInfo",
-            allowedValuesJson = dccHosts.map { Json.encodeToString(dccHostInfo.serializer(), it) } as JsonElement?,
+            elementName = DccHostInfo::class.simpleName!!,
+            allowedValuesJson = Json.encodeToJsonElement(dccHosts),
             description = "Which DCC Host this terminal will use for DCC"
         ),
     )

@@ -50,12 +50,9 @@ fun PayAppSaleBanner(
     modifier: Modifier = Modifier,
     onCancel: () -> Unit = {},
 
-
     amountTextStyleRef: String? = null,
     amountPrefix: String = "Amount",
     txnTypeTextStyleRef: String? = null,
-
-
 
     showTxnType: Boolean = true,
     showAmount: Boolean = true,
@@ -74,6 +71,7 @@ fun PayAppSaleBanner(
 
     val dividerWidthDp = saleBannerStyle?.dividerWidthDp ?: 0
     val dividerColor = saleBannerStyle?.dividerColor ?: "white"
+    val dividerAtBottom = saleBannerStyle?.dividerAtBottom ?: false
     val singleLineAmountAndType = saleBannerStyle?.singleLineAmountAndType ?: false
 
     // Shared amount strings/styles.
@@ -157,22 +155,15 @@ fun PayAppSaleBanner(
                     ?: theme.style.banner?.bannerName
                     ?: ""
             val showBanner = theme.style.payScreen?.saleBanner?.banner?.show ?: false
-            val cancelButtonPosition = theme.style.payScreen?.saleBanner?.cancelButtonPosition ?: "NONE"
-        ///    val showCancelButton = cancelButtonPosition!= "NONE" && cancelButtonPosition != "BOTTOM"
+            val cancelButtonPosition = theme.style.payScreen.saleBanner.cancelButtonPosition
 
-            val cardLogoPosition = theme.style.payScreen?.saleBanner?.cardLogo?.position ?: "NONE"
-
-            Log.d("PayAppSaleBanner", "cardLogoPosition: $cardLogoPosition")
-
-            //val cardLogoAtTop = (cardLogoPosition=="TOP")
-            //val cardLogoAtTop = theme.style.payScreen?.saleBanner?.cardLogo?.top ?: false
-
+            val cardLogoPosition = theme.style.payScreen.saleBanner.cardLogo?.position
             val cardLogoIconSizeDp = theme.style.payScreen.saleBanner.cardLogo?.iconSizeDp ?:  36
             val cardLogoAllowScroll = theme.style.payScreen.saleBanner.cardLogo?.scroll ?: true
             val cardLogoBackgroundColor = theme.style.payScreen.saleBanner.cardLogo?.backgroundColor ?: "#00000000"
 
             @Composable
-            fun showCardLogoIfRequired(position: String){
+            fun showCardLogoIfRequired(position: SalesBannerCardLogoPosition){
                 if (showCardLogo && cardLogoPosition == position) {
 
                     DrawPayScreenCardLogo(
@@ -184,7 +175,12 @@ fun PayAppSaleBanner(
 
 
             }
-            showCardLogoIfRequired("TOP")
+
+            // Not supporting this as it moves the Cancel Button Down
+            // and it painful to fix that here!!
+          //  showCardLogoIfRequired("TOP")
+
+
             if (showBanner) {
                 DrawPayScreenBanner(
                     bannerName = bannerName,
@@ -197,6 +193,7 @@ fun PayAppSaleBanner(
                     onCancel = onCancel
                 )
             }
+            showCardLogoIfRequired(SalesBannerCardLogoPosition.BELOW_BANNER)
 
             if (showTxnType) {
                 val ts = theme.resolveTextStyle(txnTypeTextStyleRef) ?: getDefaultTextStyle()
@@ -234,16 +231,16 @@ fun PayAppSaleBanner(
             if (!singleLineAmountAndType && showAmount) {
                 showAmountStandalone()
             }
-            showCardLogoIfRequired("BELOW_AMOUNT")
+            showCardLogoIfRequired(SalesBannerCardLogoPosition.BELOW_AMOUNT)
 
             if (dividerWidthDp>0) {
                 ThemedDivider(color = dividerColor, thickness = dividerWidthDp.dp )
             }
 
             if (actionText != null) {
-                val actionTextStyleRef = theme.style.payScreen?.saleBanner?.actionTextStyleRef ?: "header"
-                val actionTextPaddingBeforeDp = theme.style.payScreen?.saleBanner?.actionTextPaddingBeforeDp ?: 4
-                val actionTextPaddingAfterDp = theme.style.payScreen?.saleBanner?.actionTextPaddingAfterDp ?: 4
+                val actionTextStyleRef = theme.style.payScreen.saleBanner.actionTextStyleRef
+                val actionTextPaddingBeforeDp = theme.style.payScreen.saleBanner.actionTextPaddingBeforeDp
+                val actionTextPaddingAfterDp = theme.style.payScreen.saleBanner.actionTextPaddingAfterDp
                 val ts = theme.resolveTextStyle(actionTextStyleRef) ?: getDefaultTextStyle()
 
                 @Composable
@@ -299,13 +296,13 @@ fun PayAppSaleBanner(
                     }
                 }
             }
-            showCardLogoIfRequired("BOTTOM")
-            if (actionText != null && dividerWidthDp>0) {
+            showCardLogoIfRequired(SalesBannerCardLogoPosition.BOTTOM)
+            if (actionText != null && dividerAtBottom && dividerWidthDp>0) {
                 ThemedDivider(color = dividerColor,thickness = dividerWidthDp.dp )
             }
-            val gapAfterDividerDp = theme.style.payScreen?.saleBanner?.gapAfterDividerDp ?: 0
-            if (gapAfterDividerDp>0){
-                Spacer(modifier = Modifier.height(gapAfterDividerDp.dp))
+            val endGap = theme.style.payScreen.saleBanner.gapAtEndDp
+            if (endGap>0){
+                Spacer(modifier = Modifier.height(endGap.dp))
             }
         }
     }
@@ -317,7 +314,7 @@ fun DrawPayScreenCardLogo(
     iconSizeDp:Int = 36,
     allowScroll:Boolean = true,
     widgetSpan: Int = -1,
-    backgroundColor:String = "#00000000"
+    backgroundColor:String = "transparent"
 ){
     val cardLogoRender = RenderNode(
         type = RenderType.CARD_LOGO_SECTION,
@@ -333,14 +330,10 @@ fun DrawPayScreenCardLogo(
             spanColumns = widgetSpan,
             backgroundColor = backgroundColor,
             render = cardLogoRender,
-            showBorder = false
+            borderWidthDp = 0
         )
     }
-    RenderWidgetHere(
-        widget = demoWidget,
-        contentPadding = 0.dp
-
-    )
+    RenderWidgetHere( widget = demoWidget )
 }
 
 @Composable
@@ -349,9 +342,9 @@ fun BoxScope.DrawPayScreenCancelButton(
     onCancel: () -> Unit,
 ) {
     val theme = LocalTheme.current
-    val cancelButtonStyle = theme.style.buttons?.payScreenCancelButton
-    val iconSize = cancelButtonStyle?.iconSizeDp?.dp ?: 24.dp
-    val iconModifier = theme.getButtonModifierFromStyle(styleName = cancelButtonStyle?.buttonStyleRef)
+    val cancelButtonStyle = theme.style.buttons.payScreenCancelButton
+    val iconSize = cancelButtonStyle.iconSizeDp.dp
+    val iconModifier = theme.getButtonModifierFromStyle(styleName = cancelButtonStyle.buttonStyleRef)
 
     Box(
         modifier = Modifier
@@ -375,7 +368,7 @@ fun DrawPayScreenBanner(
     bannerHeightDp: Int = 0,
     bannerWidthDp: Int = 0,
     drawCancelButton: Boolean = false,
-    cancelButtonPosition: String = "RIGHT",
+    cancelButtonPosition: SalesBannerCancelPosition = SalesBannerCancelPosition.RIGHT,
     /** When true, center the banner relative to the full banner width (independent of cancel button). */
     centerBanner: Boolean = false,
     contentScale: ContentScale = ContentScale.FillWidth,
@@ -391,8 +384,8 @@ fun DrawPayScreenBanner(
         .padding(bottom = 0.dp)
 
     // Normalize cancel button position.
-    val cancelPos = cancelButtonPosition.trim().uppercase()
-    val showCancel = drawCancelButton && cancelPos != "NONE" && cancelPos != "OFF" && cancelPos != "FALSE"
+ //  val cancelPos = cancelButtonPosition.trim().uppercase()
+    val showCancel = drawCancelButton && cancelButtonPosition != SalesBannerCancelPosition.NONE
 
     Box(
         modifier = boxModifierBase,
@@ -447,7 +440,11 @@ fun DrawPayScreenBanner(
 
         // Cancel button overlay pinned to the requested side.
         if (showCancel) {
-            val cancelAlignment = if (cancelPos == "LEFT") Alignment.CenterStart else Alignment.CenterEnd
+            val cancelAlignment =
+                if (cancelButtonPosition == SalesBannerCancelPosition.LEFT)
+                    Alignment.CenterStart
+                else
+                    Alignment.CenterEnd
             Box(
                 modifier = Modifier
                     .align(cancelAlignment)

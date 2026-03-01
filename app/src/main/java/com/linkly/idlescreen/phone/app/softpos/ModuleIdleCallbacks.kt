@@ -165,7 +165,7 @@ class ModuleIdleCallbacks(
                     pinToTop = pinToTop,
                     pinToBottom = pinToBottom,
                     backgroundColor = backgroundColor ?: widget.backgroundColor,
-                    showBorder = showBorder ?: widget.showBorder,
+                //    showBorder = showBorder ?: widget.showBorder,
                     autoDismissAfterMs = autoDismissAfterMs ?: widget.autoDismissAfterMs
                 ) else widget
             }
@@ -179,7 +179,7 @@ class ModuleIdleCallbacks(
                 pinToTop = pinToTop,
                 pinToBottom = pinToBottom,
                 backgroundColor = backgroundColor,
-                showBorder = showBorder,
+             //   showBorder = showBorder,
                 autoDismissAfterMs = autoDismissAfterMs
             )
         }

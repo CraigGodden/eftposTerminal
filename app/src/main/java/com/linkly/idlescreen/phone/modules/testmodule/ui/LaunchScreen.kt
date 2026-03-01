@@ -22,6 +22,7 @@ import com.linkly.idlescreen.phone.app.ThemedText
 import com.linkly.idlescreen.phone.app.WidgetPayload
 import com.linkly.idlescreen.phone.app.WidgetsStyle
 import com.linkly.idlescreen.phone.plugin.BaseModule.Companion.LocalModule
+import com.linkly.idlescreen.phone.plugin.BaseModule.Companion.LocalTheme
 import com.linkly.idlescreen.phone.plugin.PluginManager
 
 /**
@@ -38,7 +39,7 @@ fun TestModuleAppUi(
     var currentScreen by remember { mutableStateOf(1) }
     var showAltScreen by remember { mutableStateOf(false) }
 
-    val theme = PluginManager.getTheme()
+    val theme = LocalTheme.current
 
     val widgetRender = RenderNode(
         type = RenderType.CARD,
@@ -82,6 +83,8 @@ fun TestModuleAppUi(
             spanColumns = 2,
             onClick = Action(ActionType.CALL_MODULE, reason = "DemoWidgetClick"),
             render = widgetRender,
+            // Override the widgets theme setings with these.
+            borderWidthDp = 1
         )
     }
 
@@ -137,12 +140,13 @@ fun TestModuleAppUi(
 
                     if (theme != null) {
                         Spacer(Modifier.height(16.dp))
-                        val ws = WidgetsStyle(
-
-
-                        )
+                        // 1. Use our own style for the widget
+                     //   val ws = WidgetsStyle(                  )
+                        // 2. Use the theme style ( could also leave it out which will use the theme)
+                        val ws = theme.style.widgets
                         RenderWidgetHere(widget = demoWidget,
-                            widgetStyle = ws)
+                            widgetStyle = ws
+                        )
                     }
                 }
             }

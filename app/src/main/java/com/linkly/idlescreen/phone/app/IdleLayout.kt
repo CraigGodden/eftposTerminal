@@ -527,6 +527,12 @@ data class ScreenFooterStyle(
     val forceHeightDp: Int = 0,
 )
 
+enum class SalesBannerCardLogoPosition {
+    NONE,
+    BOTTOM,
+    BELOW_AMOUNT,
+    BELOW_BANNER
+}
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable
 data class PayScreenSaleBannerCardLogoStyle(
@@ -534,8 +540,9 @@ data class PayScreenSaleBannerCardLogoStyle(
     val scroll: Boolean = true,
     val iconSizeDp: Int = 36,
     val backgroundColor: String?,
-    val top: Boolean = false,
-    val position: String? = null,
+   // val top: Boolean = false,
+   // val position: String? = null,
+    val position: SalesBannerCardLogoPosition = SalesBannerCardLogoPosition.NONE,
 )
 
 @SuppressLint("UnsafeOptInUsageError")
@@ -545,6 +552,14 @@ data class PayScreenSaleBannerBannerStyle(
     val heightDp: Int = 0,
     val name: String? = null
 )
+
+
+enum class SalesBannerCancelPosition {
+    NONE,
+    LEFT,
+    RIGHT
+
+}
 
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable
@@ -568,12 +583,13 @@ data class ScreenSaleBannerStyle(
     /** Optional elevation (shadow) for the sale banner container. 0 disables shadow. */
     val elevationDp: Int = 0,
 
-    val cancelButtonPosition: String = "RIGHT",
+    val cancelButtonPosition: SalesBannerCancelPosition = SalesBannerCancelPosition.RIGHT,
     val singleLineAmountAndType: Boolean = false,
 
     val dividerWidthDp: Int = 0,
     val dividerColor: String = "black",
-    val gapAfterDividerDp: Int = 0,
+    val gapAtEndDp: Int = 0,
+    val dividerAtBottom: Boolean = false,
 
     val actionTextStyleRef: String = "",
     val actionTextPaddingBeforeDp: Int = 0,

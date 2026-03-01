@@ -37,7 +37,7 @@ fun IdleBody(
     launcherState: Boolean,
     isCovered: Boolean = false
 ) {
-    val theme = PluginManager.getTheme()!!
+    val theme = LocalTheme.current
     if (isCovered) return
 
     Background()

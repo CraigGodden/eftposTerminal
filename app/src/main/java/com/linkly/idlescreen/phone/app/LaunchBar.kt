@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.linkly.idlescreen.phone.components.toColor
 import com.linkly.idlescreen.phone.components.resolveThemeColor
+import com.linkly.idlescreen.phone.plugin.BaseModule.Companion.LocalDispatch
 import com.linkly.idlescreen.phone.plugin.BaseModule.Companion.LocalTheme
 import com.linkly.idlescreen.phone.plugin.PluginManager
 import kotlin.math.floor
@@ -35,6 +36,7 @@ import kotlin.math.floor
 fun LaunchBar(
     launchBar: List<LaunchBarItem>,
 ) {
+    val dispatch = LocalDispatch.current
     val theme = LocalTheme.current
     val lb = theme.style.launchBar
 
@@ -275,7 +277,7 @@ fun LaunchBar(
                     Column(
                         modifier = Modifier
                             .clip(RoundedCornerShape(14.dp))
-                            .clickable { PluginManager.dispatch(item.onClick) }
+                            .clickable { dispatch(item.onClick) }
                             .padding(horizontal = 6.dp, vertical = 3.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {

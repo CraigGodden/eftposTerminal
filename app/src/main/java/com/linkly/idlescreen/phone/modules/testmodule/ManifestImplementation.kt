@@ -1,6 +1,5 @@
 package com.linkly.idlescreen.phone.modules.testmodule
 
-import com.linkly.idlescreen.phone.app.debugCodePoints
 import com.linkly.idlescreen.phone.modules.bricked.BrickedDisplayType
 import com.linkly.idlescreen.phone.plugin.LaunchableScreen
 import com.linkly.idlescreen.phone.plugin.ModuleCategory
@@ -10,7 +9,10 @@ import com.linkly.idlescreen.phone.plugin.ModuleVarType
 import com.linkly.idlescreen.phone.plugin.ModuleEntryPoints
 import com.linkly.idlescreen.phone.plugin.ModuleManifestInterface
 import com.linkly.idlescreen.phone.plugin.ModuleTags
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.encodeToJsonElement
 import kotlinx.serialization.json.put
 
 /**
@@ -58,13 +60,27 @@ class TestModuleManifest : ModuleManifestInterface {
     // The list of Launchable Screens and where we put them automatically
     override val launchableScreens = listOf(
         LaunchableScreen(
-            onLaunchBar = true, // on LaunchBar if autoBuild is true
-            onLauncher = true,  // will be on the launcher unless supportLaunch from TMS is false
+            onLaunchBar = true, // on LaunchBar
+            onLauncher = true,  // on the launcher
             moduleId = moduleId,
             label  = "Test", // Name that will show on the LaunchBar / Launcher
-            icon = "icons/ant.gif",//.also { it.debugCodePoints("ICONDBG_MANIFEST") },
+            icon = "icons/ant.gif",
             id ="ShowTestScreen"  // info for module to know how to launch
         )
+    )
+
+    //------- Example Class for a Json Select Module Var
+    @Serializable
+    data class JsonClassExample(
+        val name: String,
+        val value: String,
+        val description: String = "",
+    )
+
+    val jsonExample = listOf<JsonClassExample>(
+        JsonClassExample("None", "None"),
+        JsonClassExample("Anz", "Anz"),
+        JsonClassExample("NAB", "NAB")
     )
 
     // --- Variables that the TMS will give us and their format.
@@ -155,6 +171,17 @@ class TestModuleManifest : ModuleManifestInterface {
             controlType = ModuleControlType.SLIDER,
             description = "Number of Sprites on the screen"
         ),
+
+        ModuleVarSpec(
+            // A selectable from a list of Json entries!
+            name = "jsonExample",
+            type = ModuleVarType.JSON,
+            defaultValue = Json.encodeToJsonElement(jsonExample[0]),
+            controlType = ModuleControlType.SELECT,
+            elementName = JsonClassExample::class.simpleName!!,
+            allowedValuesJson = Json.encodeToJsonElement(jsonExample),
+            description = "Select from a JSON list"
+        )
     )
 
     override val registeredEntryPoints: Set<ModuleEntryPoints> = setOf(

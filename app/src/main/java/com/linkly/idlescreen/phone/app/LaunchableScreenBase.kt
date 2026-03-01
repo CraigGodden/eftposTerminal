@@ -14,6 +14,10 @@ class LaunchableScreenBase( val theme: IdleScreenLayout): ScreenBase() {
         // nothing needed to init for Launchables
     }
 
+    // Do we hide the sections we don't want here?
+    // Do we implement a system-wide Footer and/or Header?
+
+
     @Composable
     fun RenderBody(modifier: Modifier = Modifier, onCancel: () -> Unit) {
         val screenStyle = theme.style.launchableScreen

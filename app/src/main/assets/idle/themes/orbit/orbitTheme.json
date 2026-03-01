@@ -518,7 +518,8 @@
 
         "dividerWidthDp": 2,
         "dividerColor": "#66FFFFFF",
-        "gapAfterDividerDp": 5,
+        "dividerAtBottom": false,
+        "gapAtEndDp": 5,
 
         "background": "gray",
         "topCornerRadiusDp": 32 ,

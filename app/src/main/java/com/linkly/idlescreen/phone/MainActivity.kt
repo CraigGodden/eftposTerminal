@@ -103,27 +103,14 @@ class MainActivity : ComponentActivity() {
                                 colorScheme = colorScheme,
                                 typography = typography
                             ) {
-
-
-
                                 Surface {
-
-
                                     CompositionLocalProvider(
                                         LocalTheme provides idleTheme,
                                         LocalDispatch provides dispatch,
                                     ) {
                                         SoftPosIdleScreen()
                                     }
-
-
-
-
                                 }
-
-
-
-
                             }
                         }
 

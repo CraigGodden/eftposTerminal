@@ -127,7 +127,6 @@ class SecondaryScreenController(private val entriesState: MutableState<List<Seco
                 pinToTop = index == 0,
                 pinToBottom = index == list.lastIndex,
                 backgroundColor = null,
-                showBorder = null,
             )
         }
     }

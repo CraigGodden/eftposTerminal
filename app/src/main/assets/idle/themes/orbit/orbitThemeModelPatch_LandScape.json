@@ -96,7 +96,7 @@
         "cancelButtonPosition": "RIGHT",
         "cardLogo": {
           "iconSizeDp": 24,
-          "position": "BOTTOM"
+          "position": "BELOW_AMOUNT"
         }
       }
     }

@@ -177,7 +177,7 @@ data class WidgetPayload(
     val appId: String,
     val render: RenderNode,
     val onClick: Action? = null,
-    // How many columns this widget should span in the grid (1 = normal, 2 = double-width, etc.)
+    // How many columns this widget should span in the grid ( -1 = FullScreen Width, 1 = normal, 2 = double-width, etc.)
     val spanColumns: Int = 1,
     // Explicit widget section: TOP (above ads) or BOTTOM (below ads, above LaunchBar).
     // Defaults to BOTTOM to preserve existing behavior.
@@ -186,12 +186,15 @@ data class WidgetPayload(
     val pinToTop: Boolean = false,
     // Whether this widget should be pinned to the bottom of its section.
     val pinToBottom: Boolean = false,
-    // Optional per-widget background color (e.g. "#FF0000"); if null, the theme's widget card background is used.
+
+    // Optional Settings so a Widget can Override its theme.
+    // - Useful when its drawn on a container using a common theme.
     val backgroundColor: String? = null,
-    // Optional per-widget border override: true = force show, false = force hide, null = use theme default.
-    val showBorder: Boolean? = null,
+    val borderWidthDp: Int? = null,
+
     // Optional auto-dismiss timeout in milliseconds; when non-null, the host may remove this
-    // widget automatically after the specified delay.
+    // --- Not implemented...
+
     val autoDismissAfterMs: Long? = null,
 )
 

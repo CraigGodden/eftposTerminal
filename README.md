@@ -54,21 +54,18 @@ Layout
 
 
 ### Changes Made
-- iconOverlay in badges and SimpleEmoji- allows Emoji over emoji
-- language Module interface to TMS
-- date now adheres to show instead of aboveTime for removing it.
-- allowBadge etc is now a part of the Manifest. SupportBadges is fixed bool from Module only
-- defaultSection in widgets style defines where module widgets go by default
-  - modules can override this, but probably not a good idea!
-- leftPane and rightPane sections added to the layout
-  - defined in widget width
-- Card Logo can now go on the left or right pane.
-  - can also disable scrolling when drawn on widget panes to draw down the widget.
-- GetCardScreen implements the PayScreen interface
-  - callbacks to draw sections
-  - screen decides what goes where.
-  - default SaleBanner from theme
-  - landscape left and right panes definable in Dp or Percent.
+- Theme definition now defaults most things to non-null default values. 
+- MerchantModel Theme overrides per terminal Model.
+  - Theme logic finds the correct terminal mode and its merchant overrides.
+- Launchable Screen Base to help writing common Launchables.
+  - core ScreenBody class could be used to write more Base Screens.
+- PayScreenBase
+  - action Icons added
+  - card Logo option for the bottom
+  - theme Style for PayScreen in style.payScreen.style
+- ModuleVars now supports a JSON allowedValues list as well as a string list.
+  - testModule has an example.
+  - manifest generates the allowedValuesJson list
 
 
 

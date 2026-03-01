@@ -21,18 +21,22 @@ import com.linkly.idlescreen.phone.plugin.BaseModule.Companion.LocalTheme
 import com.linkly.idlescreen.phone.plugin.PluginManager
 
 
-fun resolveTextStyleRef( ref: String?, fallback: TextStyle? = null ): TextStyle {
-    return PluginManager.getTheme()?.resolveTextStyle(ref)
-        ?: fallback
-        ?: getDefaultTextStyle()
-}
+
 /**
  * Simple standalone launch screen for the Weather module
  */
 @Composable
 fun LanguagesAppUi(onExit: () -> Unit) {
-    val (currentScreen, setCurrentScreen) = remember { mutableStateOf(1) }
     val theme = LocalTheme.current
+    fun resolveTextStyleRef( ref: String?, fallback: TextStyle? = null ): TextStyle {
+        return theme.resolveTextStyle(ref)
+            ?: fallback
+            ?: getDefaultTextStyle()
+    }
+
+    val (currentScreen, setCurrentScreen) = remember { mutableStateOf(1) }
+
+
 
     //------ Derive our Launchable from the Built-in Themed Launcbable ScreenBase
     // - we get a common Launchable look and feel that is theme defined by using this

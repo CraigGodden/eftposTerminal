@@ -39,6 +39,7 @@ import com.linkly.idlescreen.phone.app.TimeConfig
 import com.linkly.idlescreen.phone.app.WidgetPayload
 import com.linkly.idlescreen.phone.app.dumpAllModuleManifestsToFileDebug
 import com.linkly.idlescreen.phone.plugin.*
+import com.linkly.idlescreen.phone.plugin.BaseModule.Companion.LocalTheme
 import java.io.File
 
 // Module Screen Handler
@@ -105,7 +106,7 @@ object ModuleUI {
 @Composable
 fun SoftPosIdleScreen( ) {
     val ctx = LocalContext.current
-    val theme = PluginManager.getTheme()!!
+    val theme = LocalTheme.current
 
     // Forces a full IdleBody subtree recompose when incremented.
     var idleRecomposeKey by remember { mutableStateOf(0) }
@@ -364,9 +365,8 @@ fun SoftPosIdleScreen( ) {
     val secondaryDisplayHost = remember {
         SecondaryDisplayHost(
             context = ctx,
-           // idleTheme = theme,
+            theme = theme,
             activeContentState = activeSecondaryContentState,
-          //  dispatch = PluginManager.dispatch,
         )
     }
     // Put a callback into the ModuleUI object to allow it to clear the secondary screen

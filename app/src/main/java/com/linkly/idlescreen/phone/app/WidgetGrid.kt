@@ -34,7 +34,6 @@ import com.linkly.idlescreen.phone.components.resolveThemeColor
 import com.linkly.idlescreen.phone.components.toColor
 import com.linkly.idlescreen.phone.plugin.BaseModule.Companion.LocalDispatch
 import com.linkly.idlescreen.phone.plugin.BaseModule.Companion.LocalTheme
-import com.linkly.idlescreen.phone.plugin.PluginManager
 import kotlin.collections.forEach
 import kotlin.collections.forEachIndexed
 import kotlin.collections.orEmpty
@@ -1130,7 +1129,6 @@ fun WidgetGrid(
         val widthForCells = (effectiveInnerWidth - totalGapWidth).coerceAtLeast(0.dp)
 
         val cellWidth = (widthForCells / columns).coerceAtLeast(minCellWidth)
-        val widgetContentPaddingDp = widgetStyle.contentPaddingDp ?: 6  // Inner Widget Padding
 
         Column(
             modifier = Modifier
@@ -1154,7 +1152,6 @@ fun WidgetGrid(
                             modifier = Modifier
                                 .width(w)
                                 .padding(horizontal = gap / 2),
-                            contentPadding = widgetContentPaddingDp.dp,
                             clickable = true,
                             widgetStyle = widgetStyle,
                         )
@@ -1171,20 +1168,12 @@ fun WidgetGrid(
 fun RenderWidgetHere(
     widget: WidgetPayload,
     modifier: Modifier = Modifier,
-    contentPadding: Dp = 8.dp,
     clickable: Boolean = true,
     widgetStyle: WidgetsStyle = LocalTheme.current.style.widgets,
-
-    // Widget Anywhere overrides????
-    // - bgColor  --> done by widget
-    // - corner radius (overall, top, bottom
-    // - border color and width
-
 ) {
     RenderWidget(
         widget = widget,
         modifier = modifier,
-        contentPadding = contentPadding,
         clickable = clickable,
         outsideWidgetContainer = true,
         widgetStyle = widgetStyle,
@@ -1195,31 +1184,21 @@ fun RenderWidgetHere(
 fun RenderWidget(
     widget: WidgetPayload,
     modifier: Modifier = Modifier,
-    contentPadding: Dp = 8.dp,
     clickable: Boolean = true,
     widgetStyle: WidgetsStyle = LocalTheme.current.style.widgets,
 
+    // Specifies to draw this widget whereever we are and it gets no info from the Widget Container.
     outsideWidgetContainer: Boolean = false,
 
-
-    // Widget Anywhere overrides????
-    // - bgColor  --> done by widget
-    // - corner radius (overall, top, bottom
-    // - border color and width
-
 ) {
-
-
-
-
     val theme = LocalTheme.current
-    val defaultCardBg =
+    val defaultWidgetBg =
         widgetStyle.background.let { raw -> theme.resolveThemeColor(raw) ?: raw.toColor() }
             ?: Color.Transparent
 
-    val cardBg = widget.backgroundColor
+    val widgetBgColour = widget.backgroundColor
         ?.let { raw -> theme.resolveThemeColor(raw) ?: raw.toColor() }
-        ?: defaultCardBg
+        ?: defaultWidgetBg
 
     val cardTopRadius = (widgetStyle.topCornerRadiusDp ?: widgetStyle.cornerRadiusDp).dp
     val cardBottomRadius = (widgetStyle.bottomCornerRadiusDp ?: widgetStyle.cornerRadiusDp).dp
@@ -1230,26 +1209,29 @@ fun RenderWidget(
         bottomEnd = cardBottomRadius
     )
 
-    val themeBorderColor = widgetStyle.borderColor?.toColor()
-    val themeBorderWidth = widgetStyle.borderWidthDp.dp
+    val themeBorderColor = widgetStyle.borderColor.toColor()
+   // val themeBorderWidth = widgetStyle.borderWidthDp.dp
 
     // Per-widget border override logic (same as your grid)
-    val widgetWantsBorder = widget.showBorder
+  //  val widgetWantsBorder = widget.showBorder
+    val widgetBorderWidth = widget.borderWidthDp ?: widgetStyle.borderWidthDp
+    val widgetWantsBorder = widgetBorderWidth > 0
+
     val effectiveBorderColor = when (widgetWantsBorder) {
         false -> null
-        true, null -> themeBorderColor
+        true -> themeBorderColor
     }
     val effectiveBorderWidth = when (widgetWantsBorder) {
         false -> 0.dp
-        true, null -> themeBorderWidth
+        true -> widgetBorderWidth.dp
     }
 
+    val dispatch = LocalDispatch.current
     val clickMod =
-        if (clickable && widget.onClick != null) Modifier.clickable { PluginManager.dispatch(widget.onClick) }
-        else Modifier
-    if (outsideWidgetContainer){
-        // fix the modifier to have the correct width base on the payload wisget size.
-    }
+        if (clickable && widget.onClick != null)
+            Modifier.clickable { dispatch(widget.onClick) }
+        else
+            Modifier
     Box(
         modifier = modifier
             .clip(cardShape)
@@ -1258,6 +1240,7 @@ fun RenderWidget(
                     base.border(effectiveBorderWidth, effectiveBorderColor, cardShape)
                 } else base
             }
+            // If the Widget is being rendered outside a container, fix the width
             .let { base ->
                 if (outsideWidgetContainer) {
                     if (widget.spanColumns == -1)
@@ -1266,15 +1249,9 @@ fun RenderWidget(
                         base.width( (widget.spanColumns * 110).dp)
                 } else base
             }
-            .background(cardBg)
+            .background(widgetBgColour)
             .then(clickMod)
-            .padding(contentPadding)
-
-
-
-
-
-
+            .padding(widgetStyle.contentPaddingDp.dp)
 
     ) {
         RenderNodeView(widget.render)

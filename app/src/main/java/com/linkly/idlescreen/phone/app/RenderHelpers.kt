@@ -52,6 +52,7 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.core.graphics.createBitmap
+import com.linkly.idlescreen.phone.plugin.BaseModule.Companion.LocalDispatch
 import com.linkly.idlescreen.phone.plugin.BaseModule.Companion.LocalTheme
 import com.linkly.idlescreen.phone.plugin.BaseModule.Companion.getLanguageString
 import com.linkly.idlescreen.phone.plugin.PluginManager
@@ -503,7 +504,7 @@ fun BadgeIconGrid(
     // Base theme dot style; each badge can override pieces of this.
     themeDotStyle: BadgeDotStyle? = null,
 ) {
-
+    val dispatch = LocalDispatch.current
     val theme = LocalTheme.current
     val iconModifier = theme.getButtonModifierFromStyle(
         styleName = theme.style.badgeBar?.buttonStyleRef
@@ -553,7 +554,7 @@ fun BadgeIconGrid(
 
                         val clickableItemModifier =
                             if (badge.onClick != null ) {
-                                baseItemModifier.clickable { PluginManager.dispatch(badge.onClick) }
+                                baseItemModifier.clickable { dispatch(badge.onClick) }
                             } else {
                                 baseItemModifier
                             }
@@ -685,7 +686,7 @@ fun SimpleIconOrEmoji(
     val hasText = !iconText.isNullOrBlank()
     if (!hasIcon && !hasText) return
 
-    val theme = PluginManager.getTheme()
+    val theme = LocalTheme.current
     val effectiveStyle = textStyle ?: getDefaultTextStyle()
 
     val iconBlock: @Composable () -> Unit = {
@@ -1107,7 +1108,7 @@ fun String?.asComposeTextStyle(
     fallback: ComposeTextStyle = MaterialTheme.typography.bodyMedium,
 
     ): androidx.compose.ui.text.TextStyle {
-    val theme = PluginManager.getTheme()
+    val theme = LocalTheme.current
 
     val resolved= theme?.resolveTextStyle(this)
 

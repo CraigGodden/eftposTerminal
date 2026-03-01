@@ -18,11 +18,10 @@ import com.linkly.idlescreen.phone.plugin.PluginManager
  */
 class SecondaryDisplayHost(
     private val context: Context,
-//    private val idleTheme: IdleScreenLayout,
+    theme : IdleScreenLayout,
     private val activeContentState: MutableState<SecondaryScreenContent?>,
-  //  private val dispatch: (Action?) -> Unit,
 ) {
-    val idleTheme = PluginManager.getTheme()!!
+    val idleTheme = theme
     // Expose whether an actual external display is available (for debugging / UI fallback).
     var hasExternalDisplay: Boolean = false
         private set

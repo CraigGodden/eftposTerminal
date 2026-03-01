@@ -18,6 +18,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.linkly.idlescreen.phone.components.resolveThemeColor
+import com.linkly.idlescreen.phone.plugin.BaseModule.Companion.LocalDispatch
 import com.linkly.idlescreen.phone.plugin.BaseModule.Companion.LocalTheme
 import com.linkly.idlescreen.phone.plugin.PluginManager
 
@@ -147,7 +148,7 @@ fun DrawToasts(
     modifier: Modifier = Modifier,
 ) {
     if (toastsState.isEmpty()) return
-    val theme = PluginManager.getTheme()!!
+    val dispatch = LocalDispatch.current
 
     Column(
         modifier = modifier
@@ -161,7 +162,7 @@ fun DrawToasts(
                     toast = toast,
                     onClicked = { clickedId, dismissOnly ->
                         if (!dismissOnly) {
-                            toast.onClick?.let(PluginManager.dispatch)
+                            toast.onClick?.let(dispatch)
                         }
                         onClearToast(clickedId)
                     },

@@ -15,8 +15,8 @@ import com.linkly.idlescreen.phone.PayApp.PayState
 import com.linkly.idlescreen.phone.PayApp.TransRec
 import com.linkly.idlescreen.phone.app.asComposeTextStyle
 import com.linkly.idlescreen.phone.app.toComposeTextStyle
+import com.linkly.idlescreen.phone.plugin.BaseModule.Companion.LocalTheme
 import com.linkly.idlescreen.phone.plugin.ModuleResult
-import com.linkly.idlescreen.phone.plugin.PluginManager
 import kotlinx.coroutines.delay
 
 @Composable
@@ -121,7 +121,7 @@ fun TestModulePowerUpScreen(
 
 
             val dateStyle =
-                PluginManager.getTheme()?.toComposeTextStyle("time")
+                LocalTheme.current.toComposeTextStyle("time")
                     ?: MaterialTheme.typography.bodyMedium
 
             Text(
@@ -131,7 +131,7 @@ fun TestModulePowerUpScreen(
 
             Text(
                 text = "Default test",
-                style = PluginManager.getTheme()?.toComposeTextStyle("date") ?:MaterialTheme.typography.bodyMedium
+                style = LocalTheme.current.toComposeTextStyle("date") ?:MaterialTheme.typography.bodyMedium
             )
 
 

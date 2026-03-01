@@ -7,6 +7,7 @@ import com.linkly.idlescreen.phone.plugin.ModuleEntryPoints
 import com.linkly.idlescreen.phone.plugin.ModuleManifestInterface
 import com.linkly.idlescreen.phone.plugin.ModuleVarSpec
 import com.linkly.idlescreen.phone.plugin.ModuleVarType
+import kotlinx.serialization.json.JsonPrimitive
 
 
 class PurchaseManifest : ModuleManifestInterface {
@@ -18,7 +19,7 @@ class PurchaseManifest : ModuleManifestInterface {
             moduleId = moduleId,
 
             label = "Purchase", // Name that will show on the LaunchBar / Launcher
-            icon = "💰️󠁳󠁣󠁴󠁿",   // Emoji or icon path
+            icon = "💰️",   // Emoji or icon path
             id = "PurchaseScreen"  // info for module to know how to launch
         ),
 
@@ -27,7 +28,7 @@ class PurchaseManifest : ModuleManifestInterface {
             onLauncher = true,  // will be on the launcher unless supportLaunch from TMS is false
             moduleId = moduleId,
             label  = "Sales", // Name that will show on the LaunchBar / Launcher
-            icon = "💰️󠁳󠁣󠁴󠁿",   // Emoji or icon path
+            icon = "💰️",   // Emoji or icon path
             id ="SalesSelection"  // info for module to know how to launch
         ),
     )
@@ -42,7 +43,7 @@ class PurchaseManifest : ModuleManifestInterface {
         ModuleVarSpec(
             name = "maxAmountCents",
             type = ModuleVarType.INT,
-            defaultValue = 100_00,
+            defaultValue = JsonPrimitive(100_00),
             description = "Maximum allowed purchase amount in cents",
             minInt = 0,
             controlType = ModuleControlType.SLIDER
@@ -50,7 +51,7 @@ class PurchaseManifest : ModuleManifestInterface {
         ModuleVarSpec(
             name = "returnToIdleTimeout",
             type = ModuleVarType.INT,
-            defaultValue = 0,
+            defaultValue = JsonPrimitive(0),
             description = "How long in seconds before returning to idle screen after a transaction (0 to disable)",
             minInt = 0,
             controlType = ModuleControlType.SLIDER
