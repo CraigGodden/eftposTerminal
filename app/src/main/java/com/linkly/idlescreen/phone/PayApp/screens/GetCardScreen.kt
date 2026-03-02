@@ -54,18 +54,17 @@ fun getCardScreen(
         actionTextRightIcon = "icons/contactless-reverse.png",
     )
     val isActualLandscape = basePayScreen.isActualLandscape()
-    //---- Draw differently if theme puts both sections on the Body
-    val crs = theme.style.payScreen?.layout?.cardReadSection ?: "None"
-    val crb = theme.style.payScreen?.layout?.cardButtonsSection ?: "None"
-    val bothComposablesOnBody = (crs == "BODY" && crb == "BODY") && isActualLandscape
 
     val fired = remember { mutableStateOf(false) }
     val cancelled = remember { mutableStateOf(false) }
 
+
+    // test.... Not implemented
     @Composable
     fun drawTinyCardBody(section: ScreenSection, modifier: Modifier, w: Dp? = null, h: Dp? = null ) {
     }
     fun drawLandscapeCardBody(section: ScreenSection, modifier: Modifier, w: Dp? = null, h: Dp? = null ) {
+
     }
     fun drawPortraitCardBody(section: ScreenSection, modifier: Modifier, w: Dp? = null, h: Dp? = null ) {
     }
@@ -174,6 +173,8 @@ fun getCardScreen(
         }
     }
 
+
+    // Landscape Draw code.
     @Composable
     fun DrawCardSelectionAndButtonsSideBySide(
         section: ScreenSection,
@@ -205,14 +206,11 @@ fun getCardScreen(
             }
         }
     }
-    //-------- Theme Defined Sections
-    // Render selection and buttons via separate sections (as before).
-    // Ensure they don't overlap by having each renderer wrap to content height.
+
+
     basePayScreen.addSection(
-         sectionName = basePayScreen.parseToSection(payScreenLayout?.cardReadSection),
+        sectionName = ScreenSection.BODY,
          renderer = { section, m, w, h ->
-
-
             // Ideas for this?????
             if (h!! < 160.dp) {
                 drawTinyCardBody(section, m, w, h)
@@ -224,28 +222,15 @@ fun getCardScreen(
                 drawPortraitCardBody(section, m, w, h)
             }
 
-
-
-                   if (bothComposablesOnBody) {
+            // Draw a landscape version side by side.
+            if (isActualLandscape) {
                 Column(modifier = m.fillMaxWidth()) {
-
                     DrawCardSelectionAndButtonsSideBySide(section, Modifier.fillMaxWidth(), w, h)
-                    Spacer(Modifier.height(8.dp))
-                    Text(
-                        text = "Card selection and buttons side-by-side and ..............................",
-                        color = Color.White
-                    )
                 }
-            } else {
-                getCardSelection(section, m.fillMaxWidth().wrapContentHeight(), w, h)
             }
-        }
-    )
-
-    basePayScreen.addSection(
-        sectionName = basePayScreen.parseToSection(payScreenLayout?.cardButtonsSection),
-        renderer = { section, m, w, h ->
-            if (!bothComposablesOnBody) {
+            else {
+                // Portrait version is in line.
+                getCardSelection(section, m.fillMaxWidth().wrapContentHeight(), w, h)
                 getCardButtons(section, m.fillMaxWidth().wrapContentHeight(), w, h)
             }
         }

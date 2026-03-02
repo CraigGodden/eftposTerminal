@@ -1,12 +1,14 @@
 package com.linkly.idlescreen.phone.app
+
 import android.content.Context
 import android.util.Log
 import androidx.compose.runtime.Composable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonPrimitive
 import java.io.IOException
 import kotlin.collections.component1
 import kotlin.collections.component2
@@ -100,7 +102,6 @@ fun loadThemeFromAssets(context: Context): Pair<IdleScreenLayout?, String?> {
     }
 
 
-
     fun readFileByPath(vararg paths: String): String? {
         for (path in paths) {
             try {
@@ -147,18 +148,122 @@ fun loadThemeFromAssets(context: Context): Pair<IdleScreenLayout?, String?> {
   //  val modelVersion = modelPatched.jsonObject["model"]?.jsonObject["version"]?.jsonPrimitive?.content ?: ""
     // See if there is a merchant Model Patch for this terminal
     val nowTheme = json.decodeFromJsonElement(IdleScreenLayout.serializer(), modelPatched)
-    val modelVersion = nowTheme.model.model + nowTheme.model.version
+    val modelVersion = (nowTheme.model.model + nowTheme.model.version).trim()
+
     val patchName = "orbitThemeMerchantModelPatch.$modelVersion.json"
     Log.d("IdleScreenHelpers", "patchName: $patchName")
 
     val orbitThemeMerchantModelPatchRaw = readFileByPath(
-        themePath +patchName,
+        themePath + patchName,
     )
     // Apply merchant Model Patch
     val mmPatch = applyPatchIfPresent(modelPatched, orbitThemeMerchantModelPatchRaw)
 
     // Apply the Merchant Patch
-    val patchedElem = applyPatchIfPresent(mmPatch, orbitThemeMerchantPatchRaw)
+    var patchedElem = applyPatchIfPresent(mmPatch, orbitThemeMerchantPatchRaw)
+
+    /**
+     * Replace a path `/some/dir/file.ext` with `/some/dir/file_<modelVersion>.ext` if that
+     * model-specific file exists on disk.
+     */
+    fun resolveModelSpecificPathIfExists(rawPath: String): String {
+        val p = rawPath.trim()
+        if (p.isBlank()) return rawPath
+
+        // Accept both:
+        //  - absolute-ish theme paths: "/idle/icons/banner.png" or "/icons/banner.png"
+        //  - relative theme paths:     "icons/banner.png"
+        val hasSlash = p.contains('/')
+        val looksLikeFile = hasSlash && p.substringAfterLast('/').contains('.')
+        if (!looksLikeFile) return rawPath
+
+        Log.d("IdleScreenHelpers", "Checking for model-specific asset: $p")
+
+        // Keep whether the caller used a leading slash so we can preserve style on output.
+        val hadLeadingSlash = p.startsWith('/')
+
+        // Normalize to an idle-relative path we can check on disk.
+        // The app copies assets under filesDir/idle/..., so ensure we check inside that.
+        val normalizedRel: String = run {
+            val noLeading = p.removePrefix("/")
+            when {
+                noLeading.startsWith("idle/") -> noLeading
+                else -> "idle/$noLeading"
+            }
+        }
+
+        val lastSlash = normalizedRel.lastIndexOf('/')
+        val lastDot = normalizedRel.lastIndexOf('.')
+        if (lastDot <= lastSlash) return rawPath
+
+        val dir = normalizedRel.substring(0, lastSlash + 1)          // e.g. "idle/icons/"
+        val filename = normalizedRel.substring(lastSlash + 1, lastDot) // e.g. "banner"
+        val ext = normalizedRel.substring(lastDot)                   // e.g. ".png"
+
+        // Try <file>_<modelVersion>.<ext>
+        val candidateRel = "$dir${filename}_${modelVersion.lowercase()}$ext"
+
+        Log.d("IdleScreenHelpers", "candidateRel: $candidateRel")
+
+        val candidateFile = java.io.File(context.filesDir, candidateRel)
+        if (!candidateFile.exists()) return rawPath
+
+        // Convert back to the same style as the input string.
+        // If the input included "idle/" prefix, keep it; otherwise drop it.
+        val candidateOut = run {
+            val withoutIdlePrefix = candidateRel.removePrefix("idle/")
+            val base = if (p.removePrefix("/").startsWith("idle/")) candidateRel else withoutIdlePrefix
+            if (hadLeadingSlash) "/$base" else base
+        }
+
+        Log.d("IdleScreenHelpers", "Using model-specific asset: $candidateOut (was $p)")
+        return candidateOut
+    }
+    fun rewritePaths(elem: JsonElement): JsonElement {
+        return when (elem) {
+            is JsonObject -> {
+                val out = elem.toMutableMap()
+                for ((k, v) in elem) {
+                    out[k] = rewritePaths(v)
+                }
+                JsonObject(out)
+            }
+
+            is JsonArray -> {
+                JsonArray(elem.map { child -> rewritePaths(child) })
+            }
+
+            is JsonPrimitive -> {
+                if (elem.isString) {
+                    val raw = elem.content
+                    // Treat values like "icons/banner.png" or "/idle/icons/banner.png" as asset paths.
+                    if (raw.contains('/') && raw.substringAfterLast('/').contains('.')) {
+                        JsonPrimitive(resolveModelSpecificPathIfExists(raw))
+                    } else {
+                        elem
+                    }
+                } else {
+                    elem
+                }
+            }
+
+            JsonNull -> JsonNull
+        }
+    }
+
+
+    /**----- Rename Files in the theme with there Model Dependant version if there is one.
+     *
+     * Recursively walk the theme and:
+     * - look for any strings on the RHS that look like file paths.
+     * - Get the file from the theme and check if the file with ModelVersion added exists.
+     * - If the modelVersion of the file exists, then replace it in the theme
+     *
+     *  This allows the theme to have a standard file name 'wallpaper.jpg'
+     *  and the models wallpaper would be on the terminal called wallpaper_p20.jpg.
+     *  The P20 would use wallpaper_p20.jpg and other terminals would use wallpaper.jpg
+     */
+    patchedElem = rewritePaths(patchedElem)
 
     val finalThemeString = json.encodeToString(JsonElement.serializer(), patchedElem)
     val decodedTheme = json.decodeFromJsonElement(IdleScreenLayout.serializer(), patchedElem)

@@ -29,7 +29,6 @@ PayApp
 - launchBar on side scrolls??
 
 
-
 - implement default directories
 - generate theme manifest using ModuleVars
 
@@ -42,30 +41,14 @@ PayApp
 
 Layout
 - GetCard screen to draw languages and accesibility in its footer.
-- 
 
-
-
-- doco theme
-- doTx API  --> Scott
-- DoREstCall --> Scott
+- PayScreen --> default wallpaper.
 
 
 
 
 ### Changes Made
-- Theme definition now defaults most things to non-null default values. 
-- MerchantModel Theme overrides per terminal Model.
-  - Theme logic finds the correct terminal mode and its merchant overrides.
-- Launchable Screen Base to help writing common Launchables.
-  - core ScreenBody class could be used to write more Base Screens.
-- PayScreenBase
-  - action Icons added
-  - card Logo option for the bottom
-  - theme Style for PayScreen in style.payScreen.style
-- ModuleVars now supports a JSON allowedValues list as well as a string list.
-  - testModule has an example.
-  - manifest generates the allowedValuesJson list
+
 
 
 

@@ -70,9 +70,6 @@
     "payScreen": {
 
       "layout":{
-        "cardReadSection": "BODY",
-        "cardButtonsSection": "BODY",
-        "bannerSection": "HEADER"
       },
       "leftPane": {
         "widthDp": 0,

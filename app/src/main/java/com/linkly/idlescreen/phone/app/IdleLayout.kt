@@ -82,7 +82,10 @@ data class TypographyStyle(
 
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable
-data class Background(val image: String, val scale: Scale, val dimOverlay: Double)
+data class Background(
+    val image: String,
+    val scale: Scale,
+    val dimOverlay: Double)
 
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable
@@ -458,19 +461,7 @@ data class DateLineStyle(
 @Serializable
 data class ScreenLayoutStyle(
     val gapDp: Int = 0,
-    val bannerSection: String = ScreenSection.HEADER.name,
-
-    val cardReadSection: String = ScreenSection.BODY.name,
-    val cardButtonsSection: String = ScreenSection.BODY.name,
-    val accountSelectSection: String = ScreenSection.BODY.name,
-    val pinEntrySection: String = ScreenSection.BODY.name,
-    val processingSection: String = ScreenSection.BODY.name,
-
-    val resultsResultSection: String = ScreenSection.BODY.name,
-    val resultsReceiptSection: String = ScreenSection.BODY.name,
-    val resultsOptionsSection: String = ScreenSection.BODY.name,
-
-
+   // val bannerSection: String = ScreenSection.HEADER.name,
     )
 
 
@@ -616,6 +607,7 @@ data class ScreenStyleStyle(
     val borderColor: String = "black",
     val borderWidthDp: Int = 0,
     val cornerRadiusDp: Int = 0,
+    val wallpaper: String = "",
 )
 
 @SuppressLint("UnsafeOptInUsageError")

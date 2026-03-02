@@ -488,13 +488,11 @@
     },
     "payScreen": {
       "layout":{
-        "gapDp": 0,
-        "cardReadSection": "BODY",
-        "cardButtonsSection": "BODY",
-        "bannerSection": "HEADER"
+        "gapDp": 0
       },
       "style": {
         "background": "darkGray",
+        "wallpaper": "icons/wallpaper.jpg",
         "paddingDp": 0,
         "borderColor": "#33FFFFFF",
         "borderWidthDp": 0,
@@ -581,9 +579,23 @@
         "borderWidthDp": 0,
         "cornerRadiusDp": 0
       }
+    },
+    "launchableScreen": {
+      "layout":{
+        "gapDp": 0
+      },
+      "style": {
+        "background": "darkGray",
+        "wallpaper": "icons/wallpaper.jpg",
+        "paddingDp": 0,
+        "borderColor": "#33FFFFFF",
+        "borderWidthDp": 0,
+        "cornerRadiusDp": 0
+      }
     }
 
-},
+
+  },
   "colors": {
     "primary": "blueGray",
     "onPrimary": "#FFFFFF",

@@ -24,10 +24,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import coil.compose.AsyncImage
 import com.linkly.idlescreen.phone.components.resolveThemeColor
 import com.linkly.idlescreen.phone.components.toColor
 import com.linkly.idlescreen.phone.plugin.BaseModule.Companion.LocalTheme
@@ -81,10 +83,13 @@ fun ScreenBody(
 
     // This should cover the full screen so overlays (e.g. saleBanner) can show their own background on top.
     val screenStyle = screenTheme.style
-    val containerBg: Color = (screenStyle?.background
-        ?.takeIf { it.isNotBlank() }
-        ?.let { raw -> theme.resolveThemeColor(raw) ?: raw.toColor() })
+    val bgRaw = screenStyle.background.trim().takeIf { it.isNotBlank() }
+    val containerBg: Color = bgRaw
+        ?.let { raw -> theme.resolveThemeColor(raw) ?: raw.toColor() }
         ?: Color.Transparent
+
+    // Wallpaper from screen style
+    val wallpaper = screenStyle.wallpaper.trim()
 
     val leftPaneStyle = screenTheme?.leftPane
     val rightPaneStyle = screenTheme?.rightPane
@@ -147,12 +152,29 @@ fun ScreenBody(
         (footerStyle?.maxHeightDp ?: 0).takeIf { it > 0 }?.dp
     } else null
 
+
     // Use a Box so we can pin the footer to the bottom of the available screen.
     Box(
         modifier = modifier
             .fillMaxSize()
             .background(containerBg)
     ) {
+        // Draw wallpaper image behind everything, if configured.
+        if (wallpaper.isNotEmpty()) {
+            AsyncImage(
+                model = asset(wallpaper),
+                contentDescription = null,
+                modifier = Modifier.fillMaxSize(),
+                contentScale = ContentScale.Crop,
+            )
+
+            // Reuse global dim overlay so wallpapers don't wash out text.
+            val dim = theme.style.background.dimOverlay.toFloat().coerceIn(0f, 0.85f)
+            if (dim > 0f) {
+                Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = dim)))
+            }
+        }
+
         Column(
             modifier = Modifier
                 .fillMaxWidth()

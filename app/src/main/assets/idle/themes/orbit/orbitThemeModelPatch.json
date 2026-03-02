@@ -70,8 +70,6 @@
     "payScreen": {
 
       "layout":{
-        "cardReadSection": "BODY",
-        "cardButtonsSection": "BODY",
         "bannerSection": "HEADER"
       },
       "leftPane": {
@@ -80,7 +78,7 @@
       },
       "rightPane": {
         "widthDp": 0,
-        "widthPercent": 0.20
+        "widthPercent": 0.2
       },
       "header": {
         "maxHeightDp": 0
@@ -96,7 +94,7 @@
         "cancelButtonPosition": "RIGHT",
         "cardLogo": {
             "iconSizeDp": 24,
-            "position": "BELOW_BANNER"
+            "position": "BOTTOM"
         }
       }
     }

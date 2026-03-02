@@ -7,7 +7,7 @@ import com.linkly.idlescreen.phone.PayApp.TransRec
 
 class PayScreenBase(
     val theme: IdleScreenLayout,
-    val transRec: TransRec,
+    val transRec: TransRec,    // used to get the amount and TxnType
 
     //--- Boolean options that the Screen can set to change the default behavior
     val showDefaultBanner: Boolean = true,
@@ -23,9 +23,9 @@ class PayScreenBase(
     init {
         //---- Set up the Default Banner to be called back to the owner when it needs to be drawn
         if (showDefaultBanner) {
-            val payScreenLayout = theme.style.payScreen?.layout
-            val bannerTarget = parseToSection(payScreenLayout?.bannerSection, ScreenSection.HEADER)
-            addToRenderList(bannerTarget) { section, m, w, h ->
+    //        val payScreenLayout = theme.style.payScreen?.layout
+ //           val bannerTarget = parseToSection(payScreenLayout?.bannerSection, ScreenSection.HEADER)
+            addToRenderList(ScreenSection.HEADER) { section, m, w, h ->
                 DrawDefaultSalesBanner(
                     theme = theme,
                     transRec = transRec,

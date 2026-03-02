@@ -67,7 +67,6 @@ fun LanguagesAppUi(onExit: () -> Unit) {
             Box(
                 modifier = Modifier
                     .fillMaxSize(),
-              //      .background(Color(0xFF263238)),
                 contentAlignment = Alignment.Center
             ) {
                 when (currentScreen) {
@@ -114,7 +113,7 @@ fun LanguagesAppUi(onExit: () -> Unit) {
                 }
             }
         }
-        )
+    )
 
     // LEFT and RIGHT panes only get callbacks if they have width defined in theme
     screenBody.addSection(
