@@ -2,14 +2,14 @@ package com.linkly.idlescreen.phone.app
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import com.linkly.idlescreen.phone.plugin.BaseModule.Companion.LocalTheme
 
 
-//---- This class is mostly a wrapper that Launchables Screens can use
-// - It uses the base class and just passes it the Launcbables theme to use.
+//---- This class is mostly a wrapper that launchable Screens can use
+// - It uses the base class and just passes it the Launchable theme to use.
 // - The callback to draw tells the app width and height that it gets on this terminal
-//.   - The app should use this to draw its content appropriately
+// - The app should use this to draw its content appropriately
 class LaunchableScreenBase(
-    val theme: IdleScreenLayout
 ): ScreenBase() {
 
     init{
@@ -31,7 +31,7 @@ class LaunchableScreenBase(
 
     @Composable
     fun RenderBody(modifier: Modifier = Modifier, onCancel: () -> Unit) {
-        val screenStyle = theme.style.launchableScreen
+        val screenStyle = LocalTheme.current.style.launchableScreen
         RenderScreenBody(
             screenStyle = screenStyle,
             modifier = modifier,

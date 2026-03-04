@@ -520,6 +520,7 @@
         "gapAtEndDp": 5,
 
         "background": "gray",
+        "wallpaper": "",
         "topCornerRadiusDp": 32 ,
         "bottomCornerRadiusDp": 32,
         "elevationDp": 50,

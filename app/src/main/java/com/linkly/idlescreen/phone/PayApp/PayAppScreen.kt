@@ -21,8 +21,6 @@ import kotlin.collections.List
 @Composable
 fun PayAppScreen(
     onOk: () -> Unit,
-    powerUpOnly: Boolean = false,
-    isPowerUpComplete: Boolean = false,
     transRecParam: TransRec? = null,
     onEventComplete: () -> Unit = {}
 ) {
@@ -68,7 +66,7 @@ fun PayAppScreen(
         }
     }
 
-    var currentState by remember { mutableStateOf(if (powerUpOnly) PayState.POWER_UP else PayState.START) }
+    var currentState by remember { mutableStateOf(     PayState.START) }
     var hasDispatchedPowerUp by remember { mutableStateOf(false) }
     var skipScreen by remember { mutableStateOf(false) }
 
@@ -80,8 +78,7 @@ fun PayAppScreen(
         transRec.currentState = currentState
 
         //-- Hack to allow modules to change the receipt before the print screen takes control
-        if (currentState== PayState.PROCESSING)
-        {
+        if (currentState== PayState.PROCESSING){
             //about to go to the printing state...
             for (module in modules) {
                 val engine = module
@@ -90,8 +87,7 @@ fun PayAppScreen(
             }
 
         }
-        if (!powerUpOnly && currentState == PayState.START)
-        {
+        if (currentState == PayState.START) {
             Log.d("PayAppScreen", "PayAppScreen START");
             transRec.receiptPatch.reset()
 
@@ -101,18 +97,6 @@ fun PayAppScreen(
                 if (!engine.moduleEnabled) continue;
                 engine.onTxn(transRec);  // should send Mpo2, but we dont have it.
             }
-        }
-        // When we leave POWER_UP into END during the boot session, treat
-        // that as completion so future PAY launches are normal sales.
-        if (currentState == PayState.END && powerUpOnly) {
-
-            // Issue the system Ready Event to all modules
-            for (module in modules) {
-                val engine = module
-             //  if (!engine.moduleEnabled) continue;
-                engine.onSystemReady();
-            }
-            hasDispatchedPowerUp = true
         }
     }
 
@@ -236,7 +220,7 @@ fun PayAppScreen(
     }
     // Map each PayState to the PluginEntryPoints that should be considered at that state.
     fun entryPointsForState(state: PayState): List<ModuleEntryPoints> = when (state) {
-        PayState.POWER_UP        -> listOf(ModuleEntryPoints.OnPowerUp)
+   //     PayState.POWER_UP        -> listOf(ModuleEntryPoints.OnPowerUp)
         PayState.START           -> listOf(ModuleEntryPoints.OnTxnStart)
         PayState.GET_CARD        -> listOf(ModuleEntryPoints.OnGetCard)
         PayState.AFTER_CARD_READ -> listOf(ModuleEntryPoints.OnCardRead)
@@ -346,41 +330,14 @@ fun PayAppScreen(
                                     skipScreen = true;
                             }
 
+                            runStatePluginsOnce(currentState)
 
-//                            if (currentState == PayState.POWER_UP) {
-//                                // First entry into POWER_UP: call engine onPowerUp once,
-//                                // then inspect wantsFullScreenUi/wantsPopupUi and
-//                                // queue any module UI for this event via selectPluginUiForEvent.
-//                                if (!hasDispatchedPowerUp) {
-//                                    hasDispatchedPowerUp = true
-//                                    PluginManager.sendPowerUpToModules()
-//                                    // Let modules that set wantsFullScreenUi or wantsPopupUi
-//                                    // during onPowerUp register their UI (full-screen or popup).
-//                                    selectPluginUiForEvent(ModuleEntryPoints.OnPowerUp)
-//                                }
-//                            }
-//                            else if (!powerUpOnly)
-//                            {
-                                runStatePluginsOnce(currentState)
-
-                                if (currentState == PayState.POS_RESPONSE) {
-                                    sendMpos2ResponseToModules()
-                                }
-
-                         //   }
-
+                            if (currentState == PayState.POS_RESPONSE) {
+                                 sendMpos2ResponseToModules()
+                            }
                         }
 
                         when (currentState) {
-//                            PayState.POWER_UP -> {
-//                                  val (result, target) = PowerUpScreen(
-//                                        transRec = transRec,
-//                                        modifier = Modifier.padding(24.dp),
-//                                        isComplete = hasDispatchedPowerUp,
-//                                        onEvent = { }
-//                                    )
-//                                    applyTransition(result, target, PayState.END)
-//                            }
                             PayState.START -> {
                                 val (result, target) = StartScreen(
                                     transRec = transRec,
@@ -389,7 +346,6 @@ fun PayAppScreen(
                                 )
                                 applyTransition(result, target, PayState.GET_CARD)
                             }
-
                             PayState.GET_CARD -> {
                                 val extraButtons: List<GetCardButton> = BaseModule.getGetCardButtons()
                                 val (result, target) = getCardScreen(
@@ -402,7 +358,6 @@ fun PayAppScreen(
                                 // applyTransition will honor that target state.
                                 applyTransition(result, target, PayState.AFTER_CARD_READ)
                             }
-
                             PayState.AFTER_CARD_READ -> {
                                 // AFTER_CARD_READ is a pure event. OnCardRead has
                                 // been dispatched via runStatePluginsOnce. If no plugin
@@ -418,7 +373,6 @@ fun PayAppScreen(
                                     resetPluginsRunFor(PayState.AFTER_CARD_READ)
                                 }
                             }
-
                             PayState.GET_ACCOUNT -> {
                                 val (result, target) = GetAccountScreen(
                                     transRec = transRec,
@@ -427,7 +381,6 @@ fun PayAppScreen(
                                 )
                                 applyTransition(result, target, PayState.GET_PIN)
                             }
-
                             PayState.GET_PIN -> {
                                 val (result, target) = GetPinScreen(
                                     transRec = transRec,
@@ -436,7 +389,6 @@ fun PayAppScreen(
                                 )
                                 applyTransition(result, target, PayState.PROCESSING)
                             }
-
                             PayState.PROCESSING -> {
                                 val (result, target) = ProcessingScreen(
                                     transRec = transRec,
@@ -451,7 +403,6 @@ fun PayAppScreen(
                                 )
                                 applyTransition(result, target, PayState.PRINTING)
                             }
-
                             PayState.PRINTING -> {
                                 val (result, target) = printingScreen(
                                     transRec = transRec,
@@ -477,7 +428,6 @@ fun PayAppScreen(
                                 )
                                 applyTransition(result, target, PayState.END)
                             }
-
                             PayState.CANCELLED -> {
                                 val (result, target) = ResultScreen(
                                     transRec = transRec,
@@ -496,16 +446,7 @@ fun PayAppScreen(
                                     applyTransition(result, target, PayState.END)
                                 }
                             }
-
                             PayState.END -> {
-                                if (powerUpOnly) {
-                                    // In power-up-only mode, don't render ResultScreen or
-                                    // any other PayApp UI; just return immediately to Idle.
-                                    LaunchedEffect(Unit) {
-                                        // onEventComplete is fired by the state observer above.
-                                        onOk()
-                                    }
-                                } else {
                                     // Normal transaction END flow
                                     LaunchedEffect(Unit) {
                                         // onEventComplete is fired by the state observer above.
@@ -518,7 +459,6 @@ fun PayAppScreen(
                                     if (result != null) {
                                         onOk()
                                     }
-                                }
                             }
 
                             else -> {}

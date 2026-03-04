@@ -45,13 +45,13 @@ fun TestModuleFullScreen(
         }
         PayState.PRINTING ->
             "TestModule - Printing" to "Printing receipts in TestModule."
-        PayState.POWER_UP ->
-            "TestModule - Power Up " to "Power Up in TestModule."
+//        PayState.POWER_UP ->
+//            "TestModule - Power Up " to "Power Up in TestModule."
         else ->
             "TestModule - State" to "PayState is ${transRec.currentState}"
     }
 
-    val show_cancel = transRec.currentState != PayState.POWER_UP
+    val show_cancel = true;//transRec.currentState != PayState.POWER_UP
 
     Box(
         modifier = modifier.fillMaxSize().background(Color(0xFF004D40)),

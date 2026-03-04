@@ -11,8 +11,6 @@ interface PayAppHost {
     @Composable
     fun PayAppSurface(
         transRec: TransRec,
-        powerUpOnly: Boolean,
-        isPowerUpComplete: Boolean,
         onFinished: () -> Unit,
         onEventComplete: () -> Unit
     )

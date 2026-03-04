@@ -3,10 +3,11 @@ package com.linkly.idlescreen.phone.app
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.linkly.idlescreen.phone.PayApp.TransRec
+import com.linkly.idlescreen.phone.plugin.BaseModule.Companion.LocalTheme
 
 
 class PayScreenBase(
-    val theme: IdleScreenLayout,
+   // val theme: IdleScreenLayout,
     val transRec: TransRec,    // used to get the amount and TxnType
 
     //--- Boolean options that the Screen can set to change the default behavior
@@ -27,7 +28,7 @@ class PayScreenBase(
  //           val bannerTarget = parseToSection(payScreenLayout?.bannerSection, ScreenSection.HEADER)
             addToRenderList(ScreenSection.HEADER) { section, m, w, h ->
                 DrawDefaultSalesBanner(
-                    theme = theme,
+                    theme = LocalTheme.current,
                     transRec = transRec,
                     inner = m,
                     showCardLogo = showCardLogoOnBanner,
@@ -47,8 +48,8 @@ class PayScreenBase(
 
     @Composable
     fun RenderBody(modifier: Modifier = Modifier, onCancel: () -> Unit) {
-        //--- Use the PayScreen Theme to draw this screen.
-        val screenStyle = theme.style.payScreen ?: return
+        //--- Use the PayScreen Themeto draw this screen.
+        val screenStyle = LocalTheme.current.style.payScreen ?: return
         RenderScreenBody(
             screenStyle = screenStyle,
             modifier = modifier,

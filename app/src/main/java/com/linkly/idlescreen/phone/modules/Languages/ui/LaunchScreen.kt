@@ -41,7 +41,7 @@ fun LanguagesAppUi(onExit: () -> Unit) {
     //------ Derive our Launchable from the Built-in Themed Launcbable ScreenBase
     // - we get a common Launchable look and feel that is theme defined by using this
     // - We subscribe to callbacks to draw our body
-    val screenBody = LaunchableScreenBase(theme)
+    val screenBody = LaunchableScreenBase()
     screenBody.setDebugBoxEnabled(true)
 
     // Force a callback For the Header
@@ -114,12 +114,24 @@ fun LanguagesAppUi(onExit: () -> Unit) {
             }
         }
     )
+    screenBody.addSection(sectionName = ScreenSection.FOOTER,
+        renderer = { section, m, w, h ->
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier.padding(24.dp)
+            ) {
 
-    // LEFT and RIGHT panes only get callbacks if they have width defined in theme
-    screenBody.addSection(
-        sectionName = ScreenSection.LEFT_PANE,
-        renderer = { section, m, w, h ->}
+                ThemedText(
+                    text = "footer",
+                    style = resolveTextStyleRef("bodyWhite"),
+                    modifier = Modifier.padding(top = 8.dp, bottom = 16.dp)
+                )
+            }
+
+        }
     )
+
+
 
     screenBody.RenderBody(Modifier, onCancel = { onExit() })
 

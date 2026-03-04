@@ -40,11 +40,10 @@ fun getCardScreen(
     extraButtons: List<GetCardButton> = emptyList(),
 ): Pair<NextStateResult?, PayState?> {
 
-    val theme = LocalTheme.current
-    val payScreenLayout = theme.style.payScreen?.layout
+  // val theme = LocalTheme.current
 
     val basePayScreen = PayScreenBase(
-        theme = theme,
+      //  theme = theme,
         transRec = transRec,
         showDefaultBanner = true,
         showCardLogoOnBanner = true,
@@ -208,8 +207,7 @@ fun getCardScreen(
     }
 
 
-    basePayScreen.addSection(
-        sectionName = ScreenSection.BODY,
+    basePayScreen.addSection( sectionName = ScreenSection.BODY,
          renderer = { section, m, w, h ->
             // Ideas for this?????
             if (h!! < 160.dp) {

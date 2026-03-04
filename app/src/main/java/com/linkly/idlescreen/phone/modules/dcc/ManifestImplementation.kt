@@ -20,7 +20,7 @@ class DccManifest : ModuleManifestInterface {
 
 
 
-    // Example DCC Json Definition. Needs to be Finished....
+    // Example DCC JSON Definition. Needs to be Finished....
 
 
     @Serializable

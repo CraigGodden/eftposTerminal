@@ -318,12 +318,12 @@ fun SoftPosIdleScreen( ) {
             }
         }
 
-        payController.startPowerUp3()
+        payController.startPowerUp()
     }
     // Create all of the Modules the app has defined.
-    val modules = remember(Unit) {
-        PluginManager.getOrCreateModules()
-    }
+//    val modules = remember(Unit) {
+//        PluginManager.getOrCreateModules()
+//    }
 
 
     //----------- Helper Functions for our IdleScreen implementation ------------
@@ -342,10 +342,8 @@ fun SoftPosIdleScreen( ) {
         }
     }
 
-
     @Composable
     fun OpenLauncher(launcherEntries: List<LauncherItem>,) {
-
         AppLauncher(
             launchBar = launcherEntries,
             onDismiss = { closeAppLauncher() },
@@ -427,8 +425,6 @@ fun SoftPosIdleScreen( ) {
 
         payAppScreen.PayAppSurface(
             transRec = payTransRec,
-            powerUpOnly = payUiRequest.reason == "POWER_UP",
-            isPowerUpComplete = true,
             onFinished = {
                 payController.finish()
             },

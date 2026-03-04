@@ -127,7 +127,7 @@ data class Style(
     val buttons: ButtonsStyle = ButtonsStyle(),
     val linkly: LinklyStyle = LinklyStyle(),
     val banner: BannerStyle = BannerStyle(),
-    val secondaryScreen: SecondaryScreenStyle? = null,
+    val secondaryScreen: SecondaryScreenStyle = SecondaryScreenStyle(widgets = WidgetsStyle()),
     val payScreen: ScreenStyle = ScreenStyle(),
     val launchableScreen: ScreenStyle = ScreenStyle(),
     val textStyles: Map<String, TextStyleAlias>? = null,
@@ -161,10 +161,11 @@ data class LinklyStyle(
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable
 data class PoweredByStyle(
-    val position: String? = null,
+    val position: String = PoweredByPosition.BOTTOM_CENTER.name,
     val imageSizeDp: Int = 20,
-    val imageName: String? = null,
-)
+    val imageName: String = "icons/poweredbylinkly2.png",
+
+    )
 
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable

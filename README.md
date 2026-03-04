@@ -6,15 +6,6 @@
 ## TODO:
 
 
-- Secondary Screen Idle Layout
-   - configured by TMS
-   - either:
-     - send the entire widget down
-     - send flags (card logo, banner, time, etc) and let the module build the widget
-     - or Both
-
-
-
 - UDP for client to find the Terminal
 
 PayApp
@@ -22,7 +13,6 @@ PayApp
   - Future --> PayApp screens from a PayApp Module, not IdleScreen.
 
 
-- Vars for Language Module
 - GetCard Language select works for the sale only
 - Fix screens during a sale
 - Fix ThemedText to actually take the correct style and work it out.

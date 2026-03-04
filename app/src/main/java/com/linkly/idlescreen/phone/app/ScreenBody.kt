@@ -196,7 +196,8 @@ fun ScreenBody(
                         }
                     }
             ) {
-                 header(Modifier.fillMaxWidth().wrapContentHeight(), this@BoxWithConstraints.maxWidth, headerMaxH)
+               //  header(Modifier.fillMaxWidth().wrapContentHeight(), this@BoxWithConstraints.maxWidth, headerMaxH)
+                header(Modifier.fillMaxWidth().wrapContentHeight(), this@BoxWithConstraints.maxWidth, this@BoxWithConstraints.maxHeight )
             }
 
             // Left Pane
