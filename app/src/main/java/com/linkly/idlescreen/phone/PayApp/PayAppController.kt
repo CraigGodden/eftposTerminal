@@ -120,9 +120,6 @@ class PayAppController(private val appScope: CoroutineScope) {
         this.contactlessEnabled = contactlessEnabled
     }
 
-
-
-
     fun startPowerUp() {
         flowJob?.cancel()
 
@@ -227,6 +224,25 @@ class PayAppController(private val appScope: CoroutineScope) {
         _uiRequest.value = PayUiRequest.Show(reason)
     }
 
+    private suspend fun runEntryPointAcrossModulesWithUi(
+        entryPoint: ModuleEntryPoints,
+        transRec: TransRec,
+        resumeScreen: PayScreen,
+        block: suspend (BaseModule) -> Unit
+    ): PayUiResult {
+        for (module in ModuleUI.modules_) {
+            if (!currentCoroutineContext().isActive) break
+            if (!module.moduleEnabled) continue
+            if (!module.manifest.registeredEntryPoints.contains(entryPoint)) continue
+
+            val r = runModuleEventWithUi(resumeScreen = resumeScreen) {
+                block(module)
+            }
+            if (r == PayUiResult.Cancelled) return PayUiResult.Cancelled
+        }
+        return PayUiResult.Completed
+    }
+
     fun startSale2(transRec: TransRec, reason: String? = null) {
         // Stop any existing flow first
         flowJob?.cancel()
@@ -237,124 +253,84 @@ class PayAppController(private val appScope: CoroutineScope) {
 
         flowJob = appScope.launch {
             try {
-                // 1) Transaction start hooks (modules may show UI)
                 _screen.value = PayScreen.SaleEntry(transRec = transRec)
 
-                // Let enabled modules run OnTxnStart and potentially show a UI.
-                for (module in ModuleUI.modules_) {
-                    if (!isActive) break
-                    if (!module.moduleEnabled) continue
-                    if (!module.manifest.registeredEntryPoints.contains(ModuleEntryPoints.OnTxnStart)) continue
-
-                    val r = runModuleEventWithUi(resumeScreen = _screen.value) {
-                        module.onTxnStart(transRec)
-                    }
-                    if (r == PayUiResult.Cancelled) {
-                        finishOverlay()
-                        return@launch
-                    }
+                // OnTxnStart
+                if (runEntryPointAcrossModulesWithUi(
+                        entryPoint = ModuleEntryPoints.OnTxnStart,
+                        transRec = transRec,
+                        resumeScreen = _screen.value,
+                    ) { m -> m.onTxnStart(transRec) } == PayUiResult.Cancelled
+                ) {
+                    finishOverlay(); return@launch
                 }
 
-                // Wait for user to continue/cancel on the entry screen.
+                // Await entry screen
                 when (showScreenAndAwaitResult(PayScreen.SaleEntry(transRec = transRec)).await()) {
                     PayUiResult.Completed -> Unit
-                    PayUiResult.Cancelled -> {
-                        finishOverlay()
-                        return@launch
-                    }
+                    PayUiResult.Cancelled -> { finishOverlay(); return@launch }
                 }
 
-                // 2) Get Card screen + module OnGetCard, and allow module UI
+                // Get card + OnGetCard
                 _screen.value = PayScreen.GetCard(transRec = transRec)
-                for (module in ModuleUI.modules_) {
-                    if (!isActive) break
-                    if (!module.moduleEnabled) continue
-                    if (!module.manifest.registeredEntryPoints.contains(ModuleEntryPoints.OnGetCard)) continue
-
-                    val r = runModuleEventWithUi(resumeScreen = _screen.value) {
-                        module.onGetCard(transRec)
-                    }
-                    if (r == PayUiResult.Cancelled) {
-                        finishOverlay()
-                        return@launch
-                    }
+                if (runEntryPointAcrossModulesWithUi(
+                        entryPoint = ModuleEntryPoints.OnGetCard,
+                        transRec = transRec,
+                        resumeScreen = _screen.value,
+                    ) { m -> m.onGetCard(transRec) } == PayUiResult.Cancelled
+                ) {
+                    finishOverlay(); return@launch
                 }
 
                 when (showScreenAndAwaitResult(PayScreen.GetCard(transRec = transRec)).await()) {
                     PayUiResult.Completed -> Unit
-                    PayUiResult.Cancelled -> {
-                        finishOverlay()
-                        return@launch
-                    }
+                    PayUiResult.Cancelled -> { finishOverlay(); return@launch }
                 }
 
-                // 3) After card read event (modules may show UI like DCC)
+                // After card read + OnCardRead
                 _screen.value = PayScreen.Processing(transRec = transRec, step = "afterCardRead")
-                for (module in ModuleUI.modules_) {
-                    if (!isActive) break
-                    if (!module.moduleEnabled) continue
-                    if (!module.manifest.registeredEntryPoints.contains(ModuleEntryPoints.OnCardRead)) continue
-
-                    val r = runModuleEventWithUi(resumeScreen = _screen.value) {
-                        module.onCardRead(transRec)
-                    }
-                    if (r == PayUiResult.Cancelled) {
-                        finishOverlay()
-                        return@launch
-                    }
+                if (runEntryPointAcrossModulesWithUi(
+                        entryPoint = ModuleEntryPoints.OnCardRead,
+                        transRec = transRec,
+                        resumeScreen = _screen.value,
+                    ) { m -> m.onCardRead(transRec) } == PayUiResult.Cancelled
+                ) {
+                    finishOverlay(); return@launch
                 }
 
-                // 4) Host processing (OnHostMessageSend/Response)
+                // Processing + OnHostMessageSend
                 _screen.value = PayScreen.Processing(transRec = transRec, step = "processing")
-                for (module in ModuleUI.modules_) {
-                    if (!isActive) break
-                    if (!module.moduleEnabled) continue
-                    if (!module.manifest.registeredEntryPoints.contains(ModuleEntryPoints.OnHostMessageSend)) continue
-
-                    val r = runModuleEventWithUi(resumeScreen = _screen.value) {
-                        module.onHostMessageSend(transRec)
-                    }
-                    if (r == PayUiResult.Cancelled) {
-                        finishOverlay()
-                        return@launch
-                    }
+                if (runEntryPointAcrossModulesWithUi(
+                        entryPoint = ModuleEntryPoints.OnHostMessageSend,
+                        transRec = transRec,
+                        resumeScreen = _screen.value,
+                    ) { m -> m.onHostMessageSend(transRec) } == PayUiResult.Cancelled
+                ) {
+                    finishOverlay(); return@launch
                 }
 
-                // Wait for the processing UI to complete
                 when (showScreenAndAwaitResult(PayScreen.Processing(transRec = transRec, step = "processing")).await()) {
                     PayUiResult.Completed -> Unit
-                    PayUiResult.Cancelled -> {
-                        finishOverlay()
-                        return@launch
-                    }
+                    PayUiResult.Cancelled -> { finishOverlay(); return@launch }
                 }
 
-                // Let modules observe host response.
-                for (module in ModuleUI.modules_) {
-                    if (!isActive) break
-                    if (!module.moduleEnabled) continue
-                    if (!module.manifest.registeredEntryPoints.contains(ModuleEntryPoints.OnHostMessageResponse)) continue
-
-                    val r = runModuleEventWithUi(resumeScreen = _screen.value) {
-                        module.onHostMessageResponse(transRec)
-                    }
-                    if (r == PayUiResult.Cancelled) {
-                        finishOverlay()
-                        return@launch
-                    }
+                // OnHostMessageResponse
+                if (runEntryPointAcrossModulesWithUi(
+                        entryPoint = ModuleEntryPoints.OnHostMessageResponse,
+                        transRec = transRec,
+                        resumeScreen = _screen.value,
+                    ) { m -> m.onHostMessageResponse(transRec) } == PayUiResult.Cancelled
+                ) {
+                    finishOverlay(); return@launch
                 }
 
-                // 5) Printing
+                // Printing
                 _screen.value = PayScreen.Printing(transRec = transRec)
                 when (showScreenAndAwaitResult(PayScreen.Printing(transRec = transRec)).await()) {
                     PayUiResult.Completed -> Unit
-                    PayUiResult.Cancelled -> {
-                        finishOverlay()
-                        return@launch
-                    }
+                    PayUiResult.Cancelled -> { finishOverlay(); return@launch }
                 }
 
-                // 6) Completion screen
                 _screen.value = PayScreen.Completed(transRec = transRec)
                 showScreenAndAwaitResult(PayScreen.Completed(transRec = transRec)).await()
 

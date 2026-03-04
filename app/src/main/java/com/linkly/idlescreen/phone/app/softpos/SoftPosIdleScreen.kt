@@ -419,17 +419,17 @@ fun SoftPosIdleScreen( ) {
 
     // PayController test that still calls the old PayAppScreen
     //---- Show PayApp Screen if we are being asked to by the PayController.
-    if (payUiRequest is PayUiRequest.Show && payTransRec != null) {
-
-        Log.d("IdleHost", "Showing PayUiRequest.Show = ${payTransRec.tamounts.amount}")
-
-        payAppScreen.PayAppSurface(
-            transRec = payTransRec,
-            onFinished = {
-                payController.finish()
-            },
-            onEventComplete = { /* optional */ }
-        )
-    }
+//    if (payUiRequest is PayUiRequest.Show && payTransRec != null) {
+//
+//        Log.d("IdleHost", "Showing PayUiRequest.Show = ${payTransRec.tamounts.amount}")
+//
+//        payAppScreen.PayAppSurface(
+//            transRec = payTransRec,
+//            onFinished = {
+//                payController.finish()
+//            },
+//            onEventComplete = { /* optional */ }
+//        )
+//    }
 
     }

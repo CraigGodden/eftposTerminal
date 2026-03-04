@@ -67,6 +67,27 @@ fun copyAssetsToFilesDir(context: Context, assetPath: String = "") {
     }
 }
 
+/*    Create a usable Theme for this terminal
+
+    1. Load the base theme (orbitTheme.json or defaultTheme.json)
+    2. Load the typography (orbitTypography.json or defaultTypography.json) and merge it into the theme if not already present
+    3. If there is a orbitThemeModelPatch.json, apply it to the theme
+    4. Read the model version from the theme (e.g. "P20")
+
+    5. If there is a orbitThemeAcquirerPatch.json, apply it to the theme
+    6. If there is a orbitThemeAcquirerModelPatch.<modelVersion>.json, apply it to the theme
+
+
+    7. If there is a orbitThemeMerchantModelPatch.<modelVersion>.json, apply it to the theme
+    8. If there is a orbitThemeMerchantPatch.json, apply it to the theme
+
+    9. Iterate the end theme and adjust any resources to use Model versions if they exist
+        - eg. "wallpaper": "files/wallpaper" --> replace by "files/wallpaper_<modelVersion>" if it exists
+
+
+
+
+ */
 fun loadThemeFromAssets(context: Context): Pair<IdleScreenLayout?, String?> {
 
     val json = Json { ignoreUnknownKeys = true }
@@ -131,6 +152,12 @@ fun loadThemeFromAssets(context: Context): Pair<IdleScreenLayout?, String?> {
     val orbitThemeModelPatchRaw = readFileByPath(
         themePath +"orbitThemeModelPatch.json",
     )
+
+    // (5) Acquirer patch (non-model-specific)
+    val orbitThemeAcquirerPatchRaw = readFileByPath(
+        themePath +"orbitThemeAcquirerPatch.json",
+    )
+
     val orbitThemeMerchantPatchRaw = readFileByPath(
         themePath +"orbitThemeMerchantPatch.json",
     )
@@ -142,22 +169,34 @@ fun loadThemeFromAssets(context: Context): Pair<IdleScreenLayout?, String?> {
     }
 
     val themeElem = Json.parseToJsonElement(orbitTheme)
+
+    // (3) Apply base model patch
     val modelPatched = applyPatchIfPresent(themeElem, orbitThemeModelPatchRaw)
 
-
-  //  val modelVersion = modelPatched.jsonObject["model"]?.jsonObject["version"]?.jsonPrimitive?.content ?: ""
-    // See if there is a merchant Model Patch for this terminal
+    // (4) Read model version from theme (after base model patch)
     val nowTheme = json.decodeFromJsonElement(IdleScreenLayout.serializer(), modelPatched)
     val modelVersion = (nowTheme.model.model + nowTheme.model.version).trim()
 
+    // (5) Apply acquirer patch
+    val acquirerPatched = applyPatchIfPresent(modelPatched, orbitThemeAcquirerPatchRaw)
+
+    // (6) Apply acquirer model patch for this terminal model
+    val acquirerModelPatchName = "orbitThemeAcquirerModelPatch.$modelVersion.json"
+    val orbitThemeAcquirerModelPatchRaw = readFileByPath(
+        themePath + acquirerModelPatchName,
+    )
+    val acquirerModelPatched = applyPatchIfPresent(acquirerPatched, orbitThemeAcquirerModelPatchRaw)
+
+    // (7) Merchant model patch for this terminal model
     val patchName = "orbitThemeMerchantModelPatch.$modelVersion.json"
     Log.d("IdleScreenHelpers", "patchName: $patchName")
 
     val orbitThemeMerchantModelPatchRaw = readFileByPath(
         themePath + patchName,
     )
+
     // Apply merchant Model Patch
-    val mmPatch = applyPatchIfPresent(modelPatched, orbitThemeMerchantModelPatchRaw)
+    val mmPatch = applyPatchIfPresent(acquirerModelPatched, orbitThemeMerchantModelPatchRaw)
 
     // Apply the Merchant Patch
     var patchedElem = applyPatchIfPresent(mmPatch, orbitThemeMerchantPatchRaw)

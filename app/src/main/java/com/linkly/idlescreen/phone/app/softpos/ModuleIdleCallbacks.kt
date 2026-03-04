@@ -435,7 +435,7 @@ class ModuleIdleCallbacks(
             else -> 0
         }!!
 
-        payController.startSale(tr, reason = id)
+        payController.startSale2(tr, reason = id)
     }
 
     override fun updatePosDialog(
