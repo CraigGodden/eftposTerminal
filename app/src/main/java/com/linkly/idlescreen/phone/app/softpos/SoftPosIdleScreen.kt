@@ -16,7 +16,6 @@ import com.linkly.idlescreen.phone.PayApp.PayAppHost
 import com.linkly.idlescreen.phone.PayApp.PayAppService
 import com.linkly.idlescreen.phone.PayApp.PayOverlayHost
 import com.linkly.idlescreen.phone.PayApp.PayScreen
-import com.linkly.idlescreen.phone.PayApp.PayUiRequest
 import com.linkly.idlescreen.phone.app.Action
 import com.linkly.idlescreen.phone.app.ActionType
 import com.linkly.idlescreen.phone.app.AdvertisingPayload
@@ -172,9 +171,9 @@ fun SoftPosIdleScreen( ) {
 
 
     // part of the Old PayAppScreen way
-    val payUiRequest = payController.uiRequest.collectAsState(initial = PayUiRequest.None).value
-    val payTransRec = payController.transRec.collectAsState(initial = null).value
-    val payShowing = (payUiRequest is PayUiRequest.Show && payTransRec != null)
+ //   val payUiRequest = payController.uiRequest.collectAsState(initial = PayUiRequest.None).value
+ //   val payTransRec = payController.transRec.collectAsState(initial = null).value
+  //  val payShowing = (payUiRequest is PayUiRequest.Show && payTransRec != null)
 
 
     // New....

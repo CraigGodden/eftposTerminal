@@ -1,6 +1,8 @@
 package com.linkly.idlescreen.phone.PayApp
 
 import android.util.Log
+import com.linkly.idlescreen.phone.PayApp.flows.PowerUpFlow
+import com.linkly.idlescreen.phone.PayApp.flows.SaleFlow
 import com.linkly.idlescreen.phone.app.softpos.ModuleUI
 import com.linkly.idlescreen.phone.plugin.BaseModule
 import com.linkly.idlescreen.phone.plugin.ModuleEntryPoints
@@ -25,36 +27,36 @@ import kotlinx.serialization.json.put
 import kotlin.collections.isNotEmpty
 
 
-sealed class PayUiState {
-    data object Hidden : PayUiState()
-
-    data class PowerUp(
-        val transRec: TransRec,
-        val message: String? = null,
-        val isCancellable: Boolean = false
-    ) : PayUiState()
-
-    data class SaleEntry(
-        val transRec: TransRec,
-        val title: String? = null,
-        val prompt: String? = null
-    ) : PayUiState()
-
-    data class Processing(
-        val transRec: TransRec,
-        val step: String? = null
-    ) : PayUiState()
-
-    data class Completed(
-        val transRec: TransRec,
-        val result: String // e.g. "APPROVED", "DECLINED"
-    ) : PayUiState()
-
-    data class Error(
-        val transRec: TransRec?,
-        val message: String
-    ) : PayUiState()
-}
+//sealed class PayUiState {
+//    data object Hidden : PayUiState()
+//
+//    data class PowerUp(
+//        val transRec: TransRec,
+//        val message: String? = null,
+//        val isCancellable: Boolean = false
+//    ) : PayUiState()
+//
+//    data class SaleEntry(
+//        val transRec: TransRec,
+//        val title: String? = null,
+//        val prompt: String? = null
+//    ) : PayUiState()
+//
+//    data class Processing(
+//        val transRec: TransRec,
+//        val step: String? = null
+//    ) : PayUiState()
+//
+//    data class Completed(
+//        val transRec: TransRec,
+//        val result: String // e.g. "APPROVED", "DECLINED"
+//    ) : PayUiState()
+//
+//    data class Error(
+//        val transRec: TransRec?,
+//        val message: String
+//    ) : PayUiState()
+//}
 
 sealed class PayUiEvent {
     data object CancelPressed : PayUiEvent()
@@ -74,26 +76,26 @@ sealed class PayUiResult {
 }
 
 
-sealed class PayUiRequest {
-    object None : PayUiRequest()
-    data class Show(val reason: String? = null) : PayUiRequest()   // simplest first step
-
-
-    data class ShowSale(
-        val transRec: TransRec,
-        val reason: String? = null,
-        val result: CompletableDeferred<PayUiResult> = CompletableDeferred()
-    ) : PayUiRequest()
-
-
-}
+//sealed class PayUiRequest {
+//    object None : PayUiRequest()
+//    data class Show(val reason: String? = null) : PayUiRequest()   // simplest first step
+//
+//
+//    data class ShowSale(
+//        val transRec: TransRec,
+//        val reason: String? = null,
+//        val result: CompletableDeferred<PayUiResult> = CompletableDeferred()
+//    ) : PayUiRequest()
+//
+//
+//}
 
 class PayAppController(private val appScope: CoroutineScope) {
 
 
     // Demo Only vars
-    private val _uiRequest = MutableStateFlow<PayUiRequest>(PayUiRequest.None)
-    val uiRequest: StateFlow<PayUiRequest> = _uiRequest
+ //   private val _uiRequest = MutableStateFlow<PayUiRequest>(PayUiRequest.None)
+  //  val uiRequest: StateFlow<PayUiRequest> = _uiRequest
     private val _transRec = MutableStateFlow<TransRec?>(null)
     val transRec: StateFlow<TransRec?> = _transRec
 
@@ -108,6 +110,10 @@ class PayAppController(private val appScope: CoroutineScope) {
     // Holds the active "await result" for whichever screen is currently shown.
     private var pendingResult: CompletableDeferred<PayUiResult>? = null
 
+    // --- Flow control extras ---
+    // Retry support: UI can request a retry, and the flow will jump to the last retryable step.
+    private var pendingRetryReason: String? = null
+
     private var flowJob: Job? = null
 
     private var lastTransRec: TransRec = TransRec()
@@ -121,38 +127,17 @@ class PayAppController(private val appScope: CoroutineScope) {
     }
 
     fun startPowerUp() {
+        // Stop any existing flow first
         flowJob?.cancel()
 
         flowJob = appScope.launch {
-            _screen.value = PayScreen.PowerUp(transRec = TransRec(), isComplete = false)
-
-            for (module in ModuleUI.modules_) {
-                if (!isActive) break
-
-                val result = runModuleEventWithUi(
-                    resumeScreen = _screen.value,
-                    event = { module.PowerUpEvent() }
-                )
-
-//                if (result == PayUiResult.Cancelled) {
-//                    finishOverlay()
-//                    return@launch
-//                }
-            }
-
-
-            for (module in ModuleUI.modules_) {
-                if (!isActive) break
-
-                val result = runModuleEventWithUi(
-                    resumeScreen = _screen.value,
-                    event = { module.onSystemReady() }
-                )
-            }
-
-            // Close the initial PowerUp screen after all module events finish.
-            _screen.value = PayScreen.Hidden
-            finishOverlay()
+            PowerUpFlow(
+                appScope = appScope,
+                setTransRec = { _transRec.value = it },
+                setScreen = { _screen.value = it },
+                finishOverlay = { finishOverlay() },
+                runModuleEventWithUi = { resumeScreen, event -> runModuleEventWithUi(resumeScreen, event) },
+            ).run()
         }
     }
 
@@ -221,7 +206,35 @@ class PayAppController(private val appScope: CoroutineScope) {
         mpos2RequestModuleId = reason ?: "";
 
         _transRec.value = transRec
-        _uiRequest.value = PayUiRequest.Show(reason)
+       // _uiRequest.value = PayUiRequest.Show(reason)
+    }
+
+    fun startSale2(transRec: TransRec, reason: String? = null) {
+        // Stop any existing flow first
+        flowJob?.cancel()
+
+        lastTransRec = transRec
+        mpos2RequestModuleId = reason ?: ""
+        _transRec.value = transRec
+
+        flowJob = appScope.launch {
+            SaleFlow(
+                appScope = appScope,
+                setTransRec = { _transRec.value = it },
+                setScreen = { _screen.value = it },
+                finishOverlay = { finishOverlay() },
+                runEntryPointAcrossModulesWithUi = { entryPoint, tr, resumeScreen, block ->
+                    runEntryPointAcrossModulesWithUi(
+                        entryPoint = entryPoint,
+                        transRec = tr,
+                        resumeScreen = resumeScreen,
+                        block = block,
+                    )
+                },
+                showScreenAndAwaitResult = { screen -> showScreenAndAwaitResult(screen) },
+                consumePendingRetryReason = { consumePendingRetryReason() },
+            ).run(transRec)
+        }
     }
 
     private suspend fun runEntryPointAcrossModulesWithUi(
@@ -243,104 +256,21 @@ class PayAppController(private val appScope: CoroutineScope) {
         return PayUiResult.Completed
     }
 
-    fun startSale2(transRec: TransRec, reason: String? = null) {
-        // Stop any existing flow first
-        flowJob?.cancel()
+    // -----------------------------
+    // Sale flow state machine (flattened)
+    // -----------------------------
 
-        lastTransRec = transRec
-        mpos2RequestModuleId = reason ?: ""
-        _transRec.value = transRec
+    // REMOVE the entire inlined sale flow state machine section:
+    // - SaleFlowStep enum
+    // - SaleFlowState sealed interface
+    // - cancelledStateOrNull/isRetryableStep/screenForStep/nextStep/runEntryPointForStep/awaitUiForStep
+    // - stepSaleFlow/runSaleStateMachine
 
-        flowJob = appScope.launch {
-            try {
-                _screen.value = PayScreen.SaleEntry(transRec = transRec)
-
-                // OnTxnStart
-                if (runEntryPointAcrossModulesWithUi(
-                        entryPoint = ModuleEntryPoints.OnTxnStart,
-                        transRec = transRec,
-                        resumeScreen = _screen.value,
-                    ) { m -> m.onTxnStart(transRec) } == PayUiResult.Cancelled
-                ) {
-                    finishOverlay(); return@launch
-                }
-
-                // Await entry screen
-                when (showScreenAndAwaitResult(PayScreen.SaleEntry(transRec = transRec)).await()) {
-                    PayUiResult.Completed -> Unit
-                    PayUiResult.Cancelled -> { finishOverlay(); return@launch }
-                }
-
-                // Get card + OnGetCard
-                _screen.value = PayScreen.GetCard(transRec = transRec)
-                if (runEntryPointAcrossModulesWithUi(
-                        entryPoint = ModuleEntryPoints.OnGetCard,
-                        transRec = transRec,
-                        resumeScreen = _screen.value,
-                    ) { m -> m.onGetCard(transRec) } == PayUiResult.Cancelled
-                ) {
-                    finishOverlay(); return@launch
-                }
-
-                when (showScreenAndAwaitResult(PayScreen.GetCard(transRec = transRec)).await()) {
-                    PayUiResult.Completed -> Unit
-                    PayUiResult.Cancelled -> { finishOverlay(); return@launch }
-                }
-
-                // After card read + OnCardRead
-                _screen.value = PayScreen.Processing(transRec = transRec, step = "afterCardRead")
-                if (runEntryPointAcrossModulesWithUi(
-                        entryPoint = ModuleEntryPoints.OnCardRead,
-                        transRec = transRec,
-                        resumeScreen = _screen.value,
-                    ) { m -> m.onCardRead(transRec) } == PayUiResult.Cancelled
-                ) {
-                    finishOverlay(); return@launch
-                }
-
-                // Processing + OnHostMessageSend
-                _screen.value = PayScreen.Processing(transRec = transRec, step = "processing")
-                if (runEntryPointAcrossModulesWithUi(
-                        entryPoint = ModuleEntryPoints.OnHostMessageSend,
-                        transRec = transRec,
-                        resumeScreen = _screen.value,
-                    ) { m -> m.onHostMessageSend(transRec) } == PayUiResult.Cancelled
-                ) {
-                    finishOverlay(); return@launch
-                }
-
-                when (showScreenAndAwaitResult(PayScreen.Processing(transRec = transRec, step = "processing")).await()) {
-                    PayUiResult.Completed -> Unit
-                    PayUiResult.Cancelled -> { finishOverlay(); return@launch }
-                }
-
-                // OnHostMessageResponse
-                if (runEntryPointAcrossModulesWithUi(
-                        entryPoint = ModuleEntryPoints.OnHostMessageResponse,
-                        transRec = transRec,
-                        resumeScreen = _screen.value,
-                    ) { m -> m.onHostMessageResponse(transRec) } == PayUiResult.Cancelled
-                ) {
-                    finishOverlay(); return@launch
-                }
-
-                // Printing
-                _screen.value = PayScreen.Printing(transRec = transRec)
-                when (showScreenAndAwaitResult(PayScreen.Printing(transRec = transRec)).await()) {
-                    PayUiResult.Completed -> Unit
-                    PayUiResult.Cancelled -> { finishOverlay(); return@launch }
-                }
-
-                _screen.value = PayScreen.Completed(transRec = transRec)
-                showScreenAndAwaitResult(PayScreen.Completed(transRec = transRec)).await()
-
-                finish()
-                finishOverlay()
-            } catch (t: Throwable) {
-                Log.e("PayAppController", "Sale flow crashed", t)
-                finishOverlay()
-            }
-        }
+    // For retry: SaleFlow pulls and clears this.
+    private fun consumePendingRetryReason(): String? {
+        val r = pendingRetryReason
+        pendingRetryReason = null
+        return r
     }
 
     fun finish() {
@@ -348,7 +278,7 @@ class PayAppController(private val appScope: CoroutineScope) {
 
 
         // old....
-        _uiRequest.value = PayUiRequest.None
+       // _uiRequest.value = PayUiRequest.None
         _transRec.value = null
     }
 
@@ -383,23 +313,9 @@ class PayAppController(private val appScope: CoroutineScope) {
         return result
     }
 
-    /**
-     * Optional convenience overload for your existing call site.
-     * Keeps transRec/reason handling outside the generic method.
-     */
-    fun showPowerUpAndAwaitResult(transRec: TransRec, reason: String? = null): CompletableDeferred<PayUiResult> {
-        _transRec.value = transRec
-        return showScreenAndAwaitResult(
-            PayScreen.PowerUp(
-                transRec = transRec,
-                isComplete = false
-            )
-        )
-    }
-
     fun onUiCompleted() {
-        val req = _uiRequest.value
-        if (req is PayUiRequest.ShowSale) req.result.complete(PayUiResult.Completed)
+       // val req = _uiRequest.value
+       // if (req is PayUiRequest.ShowSale) req.result.complete(PayUiResult.Completed)
     }
     fun onUiEvent(event: PayUiEvent) {
         when (event) {
@@ -409,18 +325,21 @@ class PayAppController(private val appScope: CoroutineScope) {
             PayUiEvent.DismissPressed -> {
                 pendingResult?.complete(PayUiResult.Completed)
                 pendingResult = null
-                finish()
             }
 
             PayUiEvent.CancelClicked,
             PayUiEvent.CancelPressed -> {
                 pendingResult?.complete(PayUiResult.Cancelled)
                 pendingResult = null
-                finish()
             }
 
             is PayUiEvent.RetryPressed -> {
-                // Example navigation: keep awaiting, just change screen elsewhere if needed.
+                // Signal the state machine to jump back to the last retryable step.
+                pendingRetryReason = event.reason
+
+                // Also complete any current screen awaiter so the flow can progress immediately.
+                pendingResult?.complete(PayUiResult.Completed)
+                pendingResult = null
             }
         }
     }
