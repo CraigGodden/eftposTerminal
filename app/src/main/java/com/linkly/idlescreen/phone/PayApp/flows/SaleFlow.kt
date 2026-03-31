@@ -2,23 +2,19 @@ package com.linkly.idlescreen.phone.PayApp.flows
 
 import android.util.Log
 import com.linkly.idlescreen.phone.PayApp.PayScreen
-import com.linkly.idlescreen.phone.PayApp.PayUiEvent
 import com.linkly.idlescreen.phone.PayApp.PayUiResult
 import com.linkly.idlescreen.phone.PayApp.TransRec
 import com.linkly.idlescreen.phone.plugin.BaseModule
 import com.linkly.idlescreen.phone.plugin.ModuleEntryPoints
 import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.isActive
 
 /**
- * Sale flow state machine.
+ * Sale flow state machine (state-driven).
  *
- * Each step is a handler, so customizing behavior is as simple as editing/adding a single step.
  */
 internal class SaleFlow(
-    private val appScope: CoroutineScope,
     private val setTransRec: (TransRec?) -> Unit,
     private val setScreen: (PayScreen) -> Unit,
     private val finishOverlay: () -> Unit,
@@ -30,11 +26,10 @@ internal class SaleFlow(
     ) -> PayUiResult,
     private val showScreenAndAwaitResult: (PayScreen) -> CompletableDeferred<PayUiResult>,
     private val consumePendingRetryReason: () -> String?,
+    private val runPayAppReturnAcrossModulesWithUi: suspend (transRec: TransRec, resumeScreen: PayScreen) -> PayUiResult,
 ) {
 
-    // --- Core machine types ---
-
-    private enum class StepId {
+    private enum class Step {
         TxnStart,
         SaleEntryAwait,
         GetCardEntryPoint,
@@ -48,346 +43,208 @@ internal class SaleFlow(
         Done,
     }
 
-    private data class Running(
-        val transRec: TransRec,
-        val step: StepId,
-        val lastScreen: PayScreen? = null,
-        val lastStepStartedAtMs: Long = 0L,
-        val lastRetryableStep: StepId? = null,
-    )
-
-    private data class Ctx(
-        val transRec: TransRec,
-        val setScreen: (PayScreen) -> Unit,
-        val finishOverlay: () -> Unit,
-        val runEntryPointAcrossModulesWithUi: suspend (
-            entryPoint: ModuleEntryPoints,
-            transRec: TransRec,
-            resumeScreen: PayScreen,
-            block: suspend (BaseModule) -> Unit,
-        ) -> PayUiResult,
-        val showScreenAndAwaitResult: (PayScreen) -> CompletableDeferred<PayUiResult>,
-        val screenFor: (StepId, TransRec) -> PayScreen?,
-        val showAndMaybeAwait: suspend (StepId, Running) -> PayUiResult,
-        val defaultNext: (StepId) -> StepId,
-    )
-
-    private sealed interface StepResult {
-        data class Next(val next: StepId) : StepResult
-        data object Finished : StepResult
-        data object Cancelled : StepResult
-    }
-
-    private interface StepHandler {
-        val id: StepId
-        suspend fun run(ctx: Ctx, state: Running): StepResult
-    }
-
-    // --- Shared helpers ---
-
-    private fun isRetryable(step: StepId): Boolean {
+    private fun isRetryable(step: Step): Boolean {
         return when (step) {
-            StepId.GetCardEntryPoint,
-            StepId.GetCardAwait,
-            StepId.ProcessingAwait,
-            StepId.HostMessageResponse -> true
+            Step.GetCardEntryPoint,
+            Step.GetCardAwait,
+            Step.ProcessingAwait,
+            Step.HostMessageResponse -> true
 
             else -> false
         }
     }
 
-    private fun defaultNext(step: StepId): StepId {
+    private fun shouldAwait(step: Step): Boolean {
         return when (step) {
-            StepId.TxnStart -> StepId.SaleEntryAwait
-            StepId.SaleEntryAwait -> StepId.GetCardEntryPoint
-            StepId.GetCardEntryPoint -> StepId.GetCardAwait
-            StepId.GetCardAwait -> StepId.CardRead
-            StepId.CardRead -> StepId.HostMessageSend
-            StepId.HostMessageSend -> StepId.ProcessingAwait
-            StepId.ProcessingAwait -> StepId.HostMessageResponse
-            StepId.HostMessageResponse -> StepId.PrintingAwait
-            StepId.PrintingAwait -> StepId.CompletedAwait
-            StepId.CompletedAwait -> StepId.Done
-            StepId.Done -> StepId.Done
-        }
-    }
-
-    private fun shouldAwaitUi(step: StepId): Boolean {
-        return when (step) {
-            StepId.SaleEntryAwait,
-            StepId.GetCardAwait,
-            StepId.ProcessingAwait,
-            StepId.PrintingAwait,
-            StepId.CompletedAwait -> true
+            Step.SaleEntryAwait,
+            Step.GetCardAwait,
+            Step.ProcessingAwait,
+            Step.PrintingAwait,
+            Step.CompletedAwait -> true
 
             else -> false
         }
     }
 
-    private fun screenFor(step: StepId, transRec: TransRec): PayScreen? {
-        return when (step) {
-            StepId.TxnStart,
-            StepId.SaleEntryAwait -> PayScreen.SaleEntry(transRec = transRec)
-
-            StepId.GetCardEntryPoint,
-            StepId.GetCardAwait -> PayScreen.GetCard(transRec = transRec)
-
-            StepId.CardRead -> PayScreen.Processing(transRec = transRec, step = "afterCardRead")
-
-            StepId.HostMessageSend,
-            StepId.ProcessingAwait,
-            StepId.HostMessageResponse -> PayScreen.Processing(transRec = transRec, step = "processing")
-
-            StepId.PrintingAwait -> PayScreen.Printing(transRec = transRec)
-            StepId.CompletedAwait -> PayScreen.Completed(transRec = transRec)
-
-            StepId.Done -> null
-        }
+    private suspend fun showAndMaybeAwait(step: Step, screen: PayScreen): PayUiResult {
+        setScreen(screen)
+        return if (shouldAwait(step)) showScreenAndAwaitResult(screen).await() else PayUiResult.Completed
     }
-
-    private suspend fun showAndMaybeAwait(step: StepId, ctx: Ctx, state: Running): PayUiResult {
-        val screen = ctx.screenFor(step, state.transRec) ?: return PayUiResult.Completed
-        ctx.setScreen(screen)
-        return if (shouldAwaitUi(step)) ctx.showScreenAndAwaitResult(screen).await() else PayUiResult.Completed
-    }
-
-    // --- Step implementations (customize per-step here) ---
-
-    private object TxnStartStep : StepHandler {
-        override val id: StepId = StepId.TxnStart
-
-        override suspend fun run(ctx: Ctx, state: Running): StepResult {
-            val screen = ctx.screenFor(id, state.transRec) ?: return StepResult.Finished
-            ctx.setScreen(screen)
-
-            val r = ctx.runEntryPointAcrossModulesWithUi(
-                ModuleEntryPoints.OnTxnStart,
-                state.transRec,
-                screen,
-            ) { m -> m.onTxnStart(state.transRec) }
-
-            if (r == PayUiResult.Cancelled) return StepResult.Cancelled
-            return StepResult.Next(ctx.defaultNext(id))
-        }
-    }
-
-    private object SaleEntryAwaitStep : StepHandler {
-        override val id: StepId = StepId.SaleEntryAwait
-
-        override suspend fun run(ctx: Ctx, state: Running): StepResult {
-            val r = ctx.showAndMaybeAwait(id, state)
-            if (r == PayUiResult.Cancelled) return StepResult.Cancelled
-            return StepResult.Next(ctx.defaultNext(id))
-        }
-    }
-
-    private object GetCardEntryPointStep : StepHandler {
-        override val id: StepId = StepId.GetCardEntryPoint
-
-        override suspend fun run(ctx: Ctx, state: Running): StepResult {
-            val screen = ctx.screenFor(id, state.transRec) ?: return StepResult.Finished
-            ctx.setScreen(screen)
-
-            val r = ctx.runEntryPointAcrossModulesWithUi(
-                ModuleEntryPoints.OnGetCard,
-                state.transRec,
-                screen,
-            ) { m -> m.onGetCard(state.transRec) }
-
-            if (r == PayUiResult.Cancelled) return StepResult.Cancelled
-            return StepResult.Next(ctx.defaultNext(id))
-        }
-    }
-
-    private object GetCardAwaitStep : StepHandler {
-        override val id: StepId = StepId.GetCardAwait
-
-        override suspend fun run(ctx: Ctx, state: Running): StepResult {
-            val r = ctx.showAndMaybeAwait(id, state)
-            if (r == PayUiResult.Cancelled) return StepResult.Cancelled
-            return StepResult.Next(ctx.defaultNext(id))
-        }
-    }
-
-    private object CardReadStep : StepHandler {
-        override val id: StepId = StepId.CardRead
-
-        override suspend fun run(ctx: Ctx, state: Running): StepResult {
-            val screen = ctx.screenFor(id, state.transRec) ?: return StepResult.Finished
-            ctx.setScreen(screen)
-
-            val r = ctx.runEntryPointAcrossModulesWithUi(
-                ModuleEntryPoints.OnCardRead,
-                state.transRec,
-                screen,
-            ) { m -> m.onCardRead(state.transRec) }
-
-            if (r == PayUiResult.Cancelled) return StepResult.Cancelled
-            return StepResult.Next(ctx.defaultNext(id))
-        }
-    }
-
-    private object HostMessageSendStep : StepHandler {
-        override val id: StepId = StepId.HostMessageSend
-
-        override suspend fun run(ctx: Ctx, state: Running): StepResult {
-            val screen = ctx.screenFor(id, state.transRec) ?: return StepResult.Finished
-            ctx.setScreen(screen)
-
-            val r = ctx.runEntryPointAcrossModulesWithUi(
-                ModuleEntryPoints.OnHostMessageSend,
-                state.transRec,
-                screen,
-            ) { m -> m.onHostMessageSend(state.transRec) }
-
-            if (r == PayUiResult.Cancelled) return StepResult.Cancelled
-            return StepResult.Next(ctx.defaultNext(id))
-        }
-    }
-
-    private object ProcessingAwaitStep : StepHandler {
-        override val id: StepId = StepId.ProcessingAwait
-
-        override suspend fun run(ctx: Ctx, state: Running): StepResult {
-            val r = ctx.showAndMaybeAwait(id, state)
-            if (r == PayUiResult.Cancelled) return StepResult.Cancelled
-            return StepResult.Next(ctx.defaultNext(id))
-        }
-    }
-
-    private object HostMessageResponseStep : StepHandler {
-        override val id: StepId = StepId.HostMessageResponse
-
-        override suspend fun run(ctx: Ctx, state: Running): StepResult {
-            val screen = ctx.screenFor(id, state.transRec) ?: return StepResult.Finished
-            ctx.setScreen(screen)
-
-            val r = ctx.runEntryPointAcrossModulesWithUi(
-                ModuleEntryPoints.OnHostMessageResponse,
-                state.transRec,
-                screen,
-            ) { m -> m.onHostMessageResponse(state.transRec) }
-
-            if (r == PayUiResult.Cancelled) return StepResult.Cancelled
-            return StepResult.Next(ctx.defaultNext(id))
-        }
-    }
-
-    private object PrintingAwaitStep : StepHandler {
-        override val id: StepId = StepId.PrintingAwait
-
-        override suspend fun run(ctx: Ctx, state: Running): StepResult {
-            val r = ctx.showAndMaybeAwait(id, state)
-            if (r == PayUiResult.Cancelled) return StepResult.Cancelled
-            return StepResult.Next(ctx.defaultNext(id))
-        }
-    }
-
-    private object CompletedAwaitStep : StepHandler {
-        override val id: StepId = StepId.CompletedAwait
-
-        override suspend fun run(ctx: Ctx, state: Running): StepResult {
-            val r = ctx.showAndMaybeAwait(id, state)
-            if (r == PayUiResult.Cancelled) return StepResult.Cancelled
-            return StepResult.Next(ctx.defaultNext(id))
-        }
-    }
-
-    private object DoneStep : StepHandler {
-        override val id: StepId = StepId.Done
-
-        override suspend fun run(ctx: Ctx, state: Running): StepResult {
-            return StepResult.Finished
-        }
-    }
-
-    private fun handlerFor(step: StepId): StepHandler {
-        return when (step) {
-            StepId.TxnStart -> TxnStartStep
-            StepId.SaleEntryAwait -> SaleEntryAwaitStep
-            StepId.GetCardEntryPoint -> GetCardEntryPointStep
-            StepId.GetCardAwait -> GetCardAwaitStep
-            StepId.CardRead -> CardReadStep
-            StepId.HostMessageSend -> HostMessageSendStep
-            StepId.ProcessingAwait -> ProcessingAwaitStep
-            StepId.HostMessageResponse -> HostMessageResponseStep
-            StepId.PrintingAwait -> PrintingAwaitStep
-            StepId.CompletedAwait -> CompletedAwaitStep
-            StepId.Done -> DoneStep
-        }
-    }
-
-    // --- Public runner ---
 
     suspend fun run(transRec: TransRec) {
         setTransRec(transRec)
 
-        lateinit var ctxRef: Ctx
-        ctxRef = Ctx(
-            transRec = transRec,
-            setScreen = setScreen,
-            finishOverlay = finishOverlay,
-            runEntryPointAcrossModulesWithUi = runEntryPointAcrossModulesWithUi,
-            showScreenAndAwaitResult = showScreenAndAwaitResult,
-            screenFor = { step, tr -> screenFor(step, tr) },
-            showAndMaybeAwait = { step, running -> showAndMaybeAwait(step, ctxRef, running) },
-            defaultNext = { step -> defaultNext(step) },
-        )
-
-        var state = Running(
-            transRec = transRec,
-            step = StepId.TxnStart,
-            lastStepStartedAtMs = System.currentTimeMillis(),
-        )
+        var step = Step.TxnStart
+        var lastRetryableStep: Step? = null
 
         try {
             while (currentCoroutineContext().isActive) {
+                // Retry: UI sets a reason, controller exposes it via consumePendingRetryReason().
                 val retryReason = consumePendingRetryReason()
                 if (retryReason != null) {
-                    val target = state.lastRetryableStep
+                    val target = lastRetryableStep
                     if (target != null) {
                         Log.d("PayAppController", "Retry requested ($retryReason). Jumping back to $target")
-                        state = state.copy(step = target)
+                        step = target
                     } else {
                         Log.d("PayAppController", "Retry requested ($retryReason) but no retryable step recorded; ignoring")
                     }
                 }
 
-                if (state.step == StepId.Done) {
+                if (step == Step.Done) {
+                    // Give modules a chance to react just before we return to idle.
+                    // They can show screens via ModuleUI and we'll display them using the controller's UI runner.
+                    val resumeScreen = PayScreen.Completed(transRec = transRec)
+                    val r = runPayAppReturnAcrossModulesWithUi(transRec, resumeScreen)
+                    if (r == PayUiResult.Cancelled) {
+                        finishOverlay()
+                        return
+                    }
+
                     finishOverlay()
                     return
                 }
 
-                state = state.copy(
-                    lastStepStartedAtMs = System.currentTimeMillis(),
-                    lastRetryableStep = if (isRetryable(state.step)) state.step else state.lastRetryableStep,
-                )
+                if (isRetryable(step)) lastRetryableStep = step
 
-                val handler = handlerFor(state.step)
-                when (val r = handler.run(ctxRef, state)) {
-                    StepResult.Cancelled -> {
-                        finishOverlay()
-                        return
+                // Each step returns the next step explicitly.
+                step = when (step) {
+                    Step.TxnStart -> {
+                        val screen = PayScreen.SaleEntry(transRec = transRec)
+                        setScreen(screen)
+
+                        val r = runEntryPointAcrossModulesWithUi(
+                            ModuleEntryPoints.OnTxnStart,
+                            transRec,
+                            screen,
+                        ) { m -> m.onTxnStart(transRec) }
+
+                        if (r == PayUiResult.Cancelled) {
+                            finishOverlay(); return
+                        }
+
+                        Step.SaleEntryAwait
                     }
 
-                    StepResult.Finished -> {
-                        finishOverlay()
-                        return
+                    Step.SaleEntryAwait -> {
+                        val screen = PayScreen.SaleEntry(transRec = transRec)
+                        val r = showAndMaybeAwait(step, screen)
+                        if (r == PayUiResult.Cancelled) {
+                            finishOverlay(); return
+                        }
+                        Step.GetCardEntryPoint
                     }
 
-                    is StepResult.Next -> {
-                        state = state.copy(step = r.next)
+                    Step.GetCardEntryPoint -> {
+                        val screen = PayScreen.GetCard(transRec = transRec)
+                        setScreen(screen)
+
+                        val r = runEntryPointAcrossModulesWithUi(
+                            ModuleEntryPoints.OnGetCard,
+                            transRec,
+                            screen,
+                        ) { m -> m.onGetCard(transRec) }
+
+                        if (r == PayUiResult.Cancelled) {
+                            finishOverlay(); return
+                        }
+
+                        Step.GetCardAwait
                     }
+
+                    Step.GetCardAwait -> {
+                        val screen = PayScreen.GetCard(transRec = transRec)
+                        val r = showAndMaybeAwait(step, screen)
+                        if (r == PayUiResult.Cancelled) {
+                            finishOverlay(); return
+                        }
+                        Step.CardRead
+                    }
+
+                    Step.CardRead -> {
+                        val screen = PayScreen.Processing(transRec = transRec, step = "afterCardRead")
+                        setScreen(screen)
+
+                        val r = runEntryPointAcrossModulesWithUi(
+                            ModuleEntryPoints.OnCardRead,
+                            transRec,
+                            screen,
+                        ) { m -> m.onCardRead(transRec) }
+
+                        if (r == PayUiResult.Cancelled) {
+                            finishOverlay(); return
+                        }
+
+                        Step.HostMessageSend
+                    }
+
+                    Step.HostMessageSend -> {
+                        val screen = PayScreen.Processing(transRec = transRec, step = "processing")
+                        setScreen(screen)
+
+                        val r = runEntryPointAcrossModulesWithUi(
+                            ModuleEntryPoints.OnHostMessageSend,
+                            transRec,
+                            screen,
+                        ) { m -> m.onHostMessageSend(transRec) }
+
+                        if (r == PayUiResult.Cancelled) {
+                            finishOverlay(); return
+                        }
+
+                        Step.ProcessingAwait
+                    }
+
+                    Step.ProcessingAwait -> {
+                        val screen = PayScreen.Processing(transRec = transRec, step = "processing")
+                        val r = showAndMaybeAwait(step, screen)
+                        if (r == PayUiResult.Cancelled) {
+                            finishOverlay(); return
+                        }
+                        Step.HostMessageResponse
+                    }
+
+                    Step.HostMessageResponse -> {
+                        val screen = PayScreen.Processing(transRec = transRec, step = "processing")
+                        setScreen(screen)
+
+                        val r = runEntryPointAcrossModulesWithUi(
+                            ModuleEntryPoints.OnHostMessageResponse,
+                            transRec,
+                            screen,
+                        ) { m -> m.onHostMessageResponse(transRec) }
+
+                        if (r == PayUiResult.Cancelled) {
+                            finishOverlay(); return
+                        }
+
+                        Step.PrintingAwait
+                    }
+
+                    Step.PrintingAwait -> {
+                        val screen = PayScreen.Printing(transRec = transRec)
+                        val r = showAndMaybeAwait(step, screen)
+                        if (r == PayUiResult.Cancelled) {
+                            finishOverlay(); return
+                        }
+                        Step.CompletedAwait
+                    }
+
+                    Step.CompletedAwait -> {
+                        val screen = PayScreen.Completed(transRec = transRec)
+                        val r = showAndMaybeAwait(step, screen)
+                        if (r == PayUiResult.Cancelled) {
+                            finishOverlay(); return
+                        }
+                        Step.Done
+                    }
+
+                    Step.Done -> Step.Done
                 }
             }
         } catch (t: Throwable) {
             Log.e("PayAppController", "Sale flow crashed", t)
             finishOverlay()
         }
-    }
-
-    /** Sale flow currently ignores explicit UI events; retry is signaled via [consumePendingRetryReason]. */
-    fun onUiEvent(event: PayUiEvent) {
-        // placeholder if we later want to handle sale-specific UI events.
     }
 }

@@ -219,7 +219,6 @@ class PayAppController(private val appScope: CoroutineScope) {
 
         flowJob = appScope.launch {
             SaleFlow(
-                appScope = appScope,
                 setTransRec = { _transRec.value = it },
                 setScreen = { _screen.value = it },
                 finishOverlay = { finishOverlay() },
@@ -233,6 +232,9 @@ class PayAppController(private val appScope: CoroutineScope) {
                 },
                 showScreenAndAwaitResult = { screen -> showScreenAndAwaitResult(screen) },
                 consumePendingRetryReason = { consumePendingRetryReason() },
+                runPayAppReturnAcrossModulesWithUi = { tr, resumeScreen ->
+                    runPayAppReturnAcrossModulesWithUi(transRec = tr, resumeScreen = resumeScreen)
+                },
             ).run(transRec)
         }
     }
@@ -276,9 +278,6 @@ class PayAppController(private val appScope: CoroutineScope) {
     fun finish() {
         _screen.value = PayScreen.Hidden
 
-
-        // old....
-       // _uiRequest.value = PayUiRequest.None
         _transRec.value = null
     }
 
@@ -473,6 +472,27 @@ class PayAppController(private val appScope: CoroutineScope) {
                 }
             }
         }
+    }
+
+    private suspend fun runPayAppReturnAcrossModulesWithUi(
+        transRec: TransRec,
+        resumeScreen: PayScreen,
+    ): PayUiResult {
+        // Prefer manifest gating if present; fall back to calling all enabled modules.
+        for (module in ModuleUI.modules_) {
+            if (!currentCoroutineContext().isActive) break
+            if (!module.moduleEnabled) continue
+
+            // If module advertises OnAppReturn entry point, treat that as subscription.
+            val subscribed = module.manifest.registeredEntryPoints.contains(ModuleEntryPoints.OnAppReturn)
+            if (!subscribed) continue
+
+            val r = runModuleEventWithUi(resumeScreen = resumeScreen) {
+                module.onPayAppReturn(transRec)
+            }
+            if (r == PayUiResult.Cancelled) return PayUiResult.Cancelled
+        }
+        return PayUiResult.Completed
     }
 
 
